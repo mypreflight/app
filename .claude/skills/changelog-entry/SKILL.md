@@ -35,7 +35,7 @@ Write down what the pilot sees now, what was wrong or missing before, and the ex
 Then pin the three fields the build checks:
 
 - **`date`**: the UTC merge time of the PR that made the change live, the last one if several had to land, e.g. `2026-11-03T10:31:52Z`.
-- **`version`**: the web app version current once the change is live. For an app PR, its own `package.json` version. For an API- or Transponder-only change, the app version that was live at that moment:
+- **`version`**: the web app version current once the change is live. For an app PR, its own `package.json` version, which the `version` check sets on the PR. It moves up when another app PR merges first, so read it again once the PR has merged. For an API- or Transponder-only change, the app version that was live at that moment:
 
   ```bash
   git -C ~/Projects/ft/flight-tracker-app fetch -q
@@ -154,7 +154,7 @@ footnote: "Fuel reports typed in for the demo."
 SimBrief tells you how much fuel you should have at every fix, but until now nothing showed what you actually had. ...
 ```
 
-Bump `version` in the landing `package.json` (and `package-lock.json`); the PR check fails when the version is already tagged.
+Leave `version` in the landing `package.json` alone; the landing `version` check sets it from the PR title.
 
 ## 6. Check and open the PR
 
@@ -166,7 +166,7 @@ npm run preview
 
 Open `/changelog/` and `/changelog/<folder>/` and look at the entry in light and dark, on desktop and at phone width. Switch Before and After, open `/changelog/?version=<version>` and confirm it lands on the entry, and follow "See on GitHub".
 
-Then open the PR to `mypreflight/landing`, titled `Add the changelog entry for <title>`. Link the feature PRs in the body. Open it as a draft while any of them is unmerged, and say so. If it carries a Discord post, say so too: merging it posts to the releases channel once the site deploys, and the `discord` check's job summary shows the exact message. No Claude attribution in commits or the PR body.
+Then open the PR to `mypreflight/landing`, titled `docs(changelog): Add the changelog entry for <title>`. Link the feature PRs in the body. Open it as a draft while any of them is unmerged, and say so. If it carries a Discord post, say so too: merging it posts to the releases channel once the site deploys, and the `discord` check's job summary shows the exact message. No Claude attribution in commits or the PR body.
 
 ## Before you finish
 

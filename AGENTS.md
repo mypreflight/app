@@ -309,7 +309,7 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   onto that parallel; the rest goes to the polar file, which `useFirPolarLines` loads for the globe and
   `separatePolarShapes` draws in the projected layer, so the boundaries meet at the pole. The main files are URL
   sources, so the style diff compares a URL rather than the GeoJSON on every overlay change; none is precached.
-  `.github/workflows/fir-boundaries.yaml` reruns the generator every Thursday and opens a PR with a patch bump when
+  `.github/workflows/fir-boundaries.yaml` reruns the generator every Thursday and opens a `chore(airspace): …` PR when
   VATSpy changed; its steps live in `.github/scripts/generate_fir_boundaries.sh` and `open_fir_boundaries_pr.sh`. A PR opened with `GITHUB_TOKEN` does not start the integrity checks; set a `FIR_BOUNDARIES_TOKEN`
   secret (contents and pull requests write) to have them run, or close and reopen the PR.
 - **FIR style:** grey dash-dot lines, so they don't read as the basemap's evenly dashed state borders; lighter in dark
@@ -413,9 +413,9 @@ Discord OAuth is a full-page redirect, unlike Google's in-page identity token, s
 
 ## CI/CD
 
-- **PR** (`integrity.yaml`): version check → install → lint → typecheck → build → Storybook build → Playwright Chromium → story tests. It does not pass `VITE_DISCORD_CLIENT_ID`, so Discord surfaces are absent from PR builds; `release.yaml` does pass it.
+- **PR** (`integrity.yaml`): install → lint → typecheck → build → Storybook build → Playwright Chromium → story tests. It does not pass `VITE_DISCORD_CLIENT_ID`, so Discord surfaces are absent from PR builds; `release.yaml` does pass it.
 - **Push to main** (`release.yaml`): build → git tag from `package.json` version → GitHub release → deploy to GitHub Pages (`./build/client`)
-- Version must be bumped in `package.json` before merging (enforced by `bin/check_version_is_free`)
+- Versions: title every PR as a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) (`feat: …`, `fix(scope): …`, `feat!: …`) and never edit `version` in `package.json`. The `version` check sets it on the PR from `main` and the title: `feat` raises the minor version, a `!` before the colon the major version, and every other type (`build`, `chore`, `ci`, `docs`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`) the patch version. Any other title fails the check. It commits to the PR branch, and after each merge to `main` the `update-pull-requests` workflow merges `main` into every open PR, so pull before you push. PRs are squashed under their title.
 
 ### Deployment Domain
 
