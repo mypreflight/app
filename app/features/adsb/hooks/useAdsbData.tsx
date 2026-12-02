@@ -1,4 +1,5 @@
 import React, { createContext, type ReactNode, useCallback, useContext, useEffect, useReducer } from "react";
+import { mergeTrack } from "~/features/adsb/lib/mergeTrack";
 import type { FlightPathElement } from "~/features/flight";
 import { usePublicApi } from "~/shared/api/usePublicApi";
 
@@ -17,7 +18,7 @@ const initialState: State = {
 };
 
 type Action =
-  | { type: "SET_PATH_ELEMENTS"; payload: FlightPathElement[] }
+  | { type: "SET_PATH_ELEMENTS"; payload: { callsign: string; flightPath: FlightPathElement[] } }
   | { type: "SET_LOADING"; payload: boolean }
   | { type: "SET_CALLSIGN"; payload: string | null };
 
@@ -26,13 +27,21 @@ const reducer = (state: State, action: Action): State => {
     case "SET_LOADING":
       return { ...state, loading: action.payload };
     case "SET_PATH_ELEMENTS":
+      if (action.payload.callsign !== state.callsign) {
+        return state;
+      }
+
       return {
         ...state,
-        flightPath: action.payload,
+        flightPath: mergeTrack(state.flightPath, action.payload.flightPath),
         lastRequestedAt: new Date(),
       };
     case "SET_CALLSIGN":
-      return { ...state, callsign: action.payload };
+      if (action.payload === state.callsign) {
+        return state;
+      }
+
+      return { ...state, callsign: action.payload, flightPath: [] };
     default:
       return state;
   }
@@ -65,10 +74,11 @@ export const AdsbProvider = ({ children }: AdsbProviderProps) => {
   }, []);
 
   const loadFlightPath = useCallback(async () => {
-    if (!state.callsign) return;
+    const callsign = state.callsign;
+    if (!callsign) return;
     dispatch({ type: "SET_LOADING", payload: true });
-    const flightPath = await adsbService.getRecordsByCallsign(state.callsign);
-    dispatch({ type: "SET_PATH_ELEMENTS", payload: flightPath });
+    const flightPath = await adsbService.getRecordsByCallsign(callsign);
+    dispatch({ type: "SET_PATH_ELEMENTS", payload: { callsign, flightPath } });
     dispatch({ type: "SET_LOADING", payload: false });
   }, [adsbService, state.callsign]);
 
