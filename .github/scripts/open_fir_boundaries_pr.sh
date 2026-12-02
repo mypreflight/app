@@ -19,11 +19,10 @@ if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
   exit 0
 fi
 
-npm version patch --no-git-tag-version
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git switch -c "$branch"
-git add public/airspace package.json package-lock.json
+git add public/airspace
 git commit -m "Update FIR boundaries to VATSpy $short_commit"
 git push origin "$branch"
 
@@ -35,4 +34,4 @@ git push origin "$branch"
   echo '```'
 } > "$body_file"
 
-gh pr create --title "Update FIR boundaries to VATSpy $short_commit" --body-file "$body_file"
+gh pr create --title "chore(airspace): Update FIR boundaries to VATSpy $short_commit" --body-file "$body_file"
