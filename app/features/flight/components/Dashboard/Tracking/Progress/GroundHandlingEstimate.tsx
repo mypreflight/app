@@ -29,7 +29,7 @@ export function GroundHandlingEstimate({ groundHandling, status, serviceType }: 
   const progress = groundHandlingProgress(handling, serviceType, now);
 
   return (
-    <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+    <p className="mt-2 w-0 min-w-full text-xs text-gray-500 dark:text-gray-400">
       <span className="font-bold text-gray-700 dark:text-gray-200">{title}</span>{" "}
       {progress.kind === "estimate" ? (
         <>
