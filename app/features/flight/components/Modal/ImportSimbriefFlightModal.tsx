@@ -1,10 +1,17 @@
-import { Modal, ModalBody, ModalHeader, Spinner } from "flowbite-react";
-import React, { useEffect, useState } from "react";
+import { Modal, ModalBody, ModalHeader } from "flowbite-react";
+import React, { useEffect, useMemo, useState } from "react";
 import { FaCircleExclamation, FaFileImport } from "react-icons/fa6";
 import type { Flight } from "~/features/flight";
-import { describeSimbriefImportFailure } from "~/features/flight/lib/describeSimbriefImportFailure";
+import { SimbriefImportChecklist } from "~/features/flight/components/Modal/SimbriefImportChecklist";
+import { useSimbriefImportProgress } from "~/features/flight/hooks/useSimbriefImportProgress";
+import {
+  describeSimbriefImportFailure,
+  simbriefImportFailureStage,
+} from "~/features/flight/lib/describeSimbriefImportFailure";
+import { simbriefImportStepIndex, simbriefImportSteps } from "~/features/flight/lib/simbriefImportSteps";
 import type { SimbriefFlight } from "~/features/user";
 import { SimbriefPlanTile } from "~/features/user/components/SimbriefPlanTile";
+import { SimbriefPlanTileLoader } from "~/features/user/components/SimbriefPlanTileLoader";
 import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
@@ -34,6 +41,9 @@ export function ImportSimbriefFlightModal({ simbriefUserId, imported, close }: P
   const [latest, setLatest] = useState<LatestPlan>({ status: "loading" });
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const plan = latest.status === "ready" ? latest.plan : null;
+  const steps = useMemo(() => simbriefImportSteps(plan), [plan]);
+  const { progress, start, finish, fail, reset } = useSimbriefImportProgress(steps);
 
   useEffect(() => {
     let active = true;
@@ -55,11 +65,21 @@ export function ImportSimbriefFlightModal({ simbriefUserId, imported, close }: P
   const importPlan = async () => {
     setPending(true);
     setFailure(null);
+    start();
 
     try {
       const flight = await flightService.importFlightFromSimbrief();
+      await finish();
       await imported(flight);
     } catch (reason) {
+      const failedAt = simbriefImportStepIndex(steps, simbriefImportFailureStage(reason));
+
+      if (failedAt === null) {
+        reset();
+      } else {
+        fail(failedAt);
+      }
+
       setFailure(describeSimbriefImportFailure(reason));
       setPending(false);
     }
@@ -74,12 +94,7 @@ export function ImportSimbriefFlightModal({ simbriefUserId, imported, close }: P
         />
       </ModalHeader>
       <ModalBody>
-        {latest.status === "loading" && (
-          <p className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-            <Spinner size="sm" aria-hidden={true} />
-            Loading your latest plan…
-          </p>
-        )}
+        {latest.status === "loading" && <SimbriefPlanTileLoader />}
         {latest.status === "ready" && <SimbriefPlanTile plan={latest.plan} />}
         {latest.status === "failed" && (
           <p className="text-pretty text-sm text-gray-600 dark:text-gray-400">
@@ -87,9 +102,17 @@ export function ImportSimbriefFlightModal({ simbriefUserId, imported, close }: P
           </p>
         )}
 
-        <p className="mt-4 text-pretty text-sm text-gray-600 dark:text-gray-400">
-          You’ll be checked in with the plan’s estimated times.
-        </p>
+        {progress.phase === "idle" ? (
+          <p className="mt-4 text-pretty text-sm text-gray-600 dark:text-gray-400">
+            You’ll be checked in with the plan’s estimated times.
+          </p>
+        ) : (
+          <SimbriefImportChecklist
+            steps={steps}
+            progress={progress}
+            className="mt-4 border-t border-gray-200 pt-3 dark:border-gray-800"
+          />
+        )}
 
         {failure !== null && <FailureAlert>{failure}</FailureAlert>}
       </ModalBody>

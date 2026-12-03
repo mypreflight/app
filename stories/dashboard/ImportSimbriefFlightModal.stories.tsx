@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { ImportSimbriefFlightModal } from "~/features/flight/components/Modal/ImportSimbriefFlightModal";
 import type { SimbriefAccount } from "~/features/user";
+import { flightFixture } from "../fixtures/flights";
 import { withApi } from "../support/api";
 
 const latestPlan: SimbriefAccount = {
@@ -63,6 +64,119 @@ export const LatestPlan: Story = {
   },
 };
 
+export const LoadingPlan: Story = {
+  decorators: [
+    withApi({
+      userService: { verifySimbriefUser: () => new Promise<never>(() => {}) },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "SimBrief hasn't answered the preview yet. The tile's outline holds its place, so the plan drops in without the modal changing size.",
+      },
+    },
+  },
+  play: async () => {
+    const body = within(document.body);
+
+    await expect(await body.findByText("Loading your latest plan…")).toBeInTheDocument();
+    await expect(body.getByRole("button", { name: "Import and check in" })).toBeEnabled();
+  },
+};
+
+export const Importing: Story = {
+  decorators: [
+    withApi({
+      userService: { verifySimbriefUser: async () => latestPlan },
+      flightService: { importFlightFromSimbrief: () => new Promise<never>(() => {}) },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The pilot pressed Import and check in. The note about estimated times gives way to the import's stages, ticking off under the plan, and the modal can't be dismissed until the server answers.",
+      },
+    },
+  },
+  play: async () => {
+    const body = within(document.body);
+
+    await body.findByText("D-AIMC");
+    await userEvent.click(body.getByRole("button", { name: "Import and check in" }));
+
+    const progress = await body.findByRole("list", { name: "Import progress" });
+    const current = within(progress)
+      .getAllByRole("listitem")
+      .find((step) => step.getAttribute("aria-current") === "step");
+
+    await expect(current).toHaveTextContent("Retrieving the OFP from SimBrief");
+    await expect(current).toHaveTextContent("DLH80");
+    await expect(body.queryByText("You’ll be checked in with the plan’s estimated times.")).not.toBeInTheDocument();
+    await expect(body.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  },
+};
+
+export const ImportedAndCheckedIn: Story = {
+  decorators: [
+    withApi({
+      userService: { verifySimbriefUser: async () => latestPlan },
+      flightService: { importFlightFromSimbrief: async () => flightFixture() },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The server answered before the timed stages ran out, so the rest tick off at once and every stage reads done for a moment before the flight page opens.",
+      },
+    },
+  },
+  play: async ({ args }) => {
+    const body = within(document.body);
+
+    await body.findByText("D-AIMC");
+    await userEvent.click(body.getByRole("button", { name: "Import and check in" }));
+    await waitFor(() => expect(args.imported).toHaveBeenCalled(), { timeout: 3000 });
+
+    const steps = within(body.getByRole("list", { name: "Import progress" })).getAllByRole("listitem");
+
+    for (const step of steps) {
+      await expect(step).toHaveTextContent("done");
+    }
+  },
+};
+
+export const ImportFailed: Story = {
+  decorators: [
+    withApi({
+      userService: { verifySimbriefUser: async () => latestPlan },
+      flightService: { importFlightFromSimbrief: async () => Promise.reject({ statusCode: 500 }) },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The server failed without saying at which stage. The modal doesn't guess one: the stages give way to the note again, the alert says what happened, and the import can be retried.",
+      },
+    },
+  },
+  play: async () => {
+    const body = within(document.body);
+
+    await body.findByText("D-AIMC");
+    await userEvent.click(body.getByRole("button", { name: "Import and check in" }));
+
+    await expect(await body.findByRole("alert")).toHaveTextContent("The import failed on our side.");
+    await expect(body.queryByRole("list", { name: "Import progress" })).not.toBeInTheDocument();
+    await expect(body.getByText("You’ll be checked in with the plan’s estimated times.")).toBeInTheDocument();
+    await expect(body.getByRole("button", { name: "Import and check in" })).toBeEnabled();
+  },
+};
+
 export const PreviewUnavailable: Story = {
   decorators: [
     withApi({
@@ -97,7 +211,8 @@ export const ImportRefused: Story = {
   parameters: {
     docs: {
       description: {
-        story: "The plan's airline isn't in MyPreflight, so the import is refused and the modal says why.",
+        story:
+          "The plan's airline isn't in MyPreflight, so the import is refused at the operator and aircraft stage and the modal says why.",
       },
     },
   },
@@ -108,6 +223,7 @@ export const ImportRefused: Story = {
     await userEvent.click(body.getByRole("button", { name: "Import and check in" }));
 
     await expect(await body.findByRole("alert")).toHaveTextContent("MyPreflight doesn’t have this plan’s airline yet.");
+    await expect(body.getByText("Verifying the operator and aircraft").closest("li")).toHaveTextContent("failed");
     await expect(args.imported).not.toHaveBeenCalled();
   },
 };
