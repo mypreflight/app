@@ -1,4 +1,4 @@
-import React, { type ReactNode, useEffect, useState } from "react";
+import React, { type ReactNode } from "react";
 import { ArrivalBriefing } from "~/features/flight/components/Briefing/ArrivalBriefing";
 import { BriefingDocumentButtons } from "~/features/flight/components/Briefing/BriefingDocumentButtons";
 import { BriefingPhaseHeader } from "~/features/flight/components/Briefing/BriefingPhaseHeader";
@@ -23,6 +23,7 @@ import { TrackingView, trackFlightPath } from "~/features/flight/lib/trackingVie
 import { type Flight, FlightServiceType, FlightSource } from "~/features/flight/model";
 import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
 import type { OceanicCrossing } from "~/features/route/model";
+import { useNow } from "~/shared/hooks/useNow";
 import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 
 type Props = {
@@ -31,18 +32,6 @@ type Props = {
 
 const MINUTE = 60_000;
 const SIMBRIEF_ONLY = "Available for flights planned with SimBrief.";
-
-function useMinuteClock(): Date {
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const interval = setInterval(() => setNow(new Date()), MINUTE);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  return now;
-}
 
 function zulu(date: Date | null | undefined): string | null {
   return date === null || date === undefined ? null : `${dateToIcaoTime(date)}Z`;
@@ -75,7 +64,7 @@ function crossingSummary(crossing: OceanicCrossing | null | undefined): string |
 export function FlightBriefing({ trackingView }: Props) {
   const { flight } = useTrackedFlight();
   const route = useRouteBriefingState();
-  const now = useMinuteClock();
+  const now = useNow(MINUTE);
   const { documentHref, entry } = useFlightDocuments(trackingView);
 
   if (flight === null) {

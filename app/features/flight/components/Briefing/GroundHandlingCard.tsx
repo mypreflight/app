@@ -12,6 +12,7 @@ import type { FlightServiceType, GroundHandling, GroundHandlingCount } from "~/f
 import { useNow } from "~/shared/hooks/useNow";
 import { durationMinutes, formatCompactDuration } from "~/shared/lib/time";
 import { dateToIcaoTime, FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { ProgressBar } from "~/shared/ui/Display/ProgressBar";
 import { StatBlock } from "~/shared/ui/Display/StatBlock";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
@@ -79,21 +80,6 @@ function ProgressSummary({
         />
       );
   }
-}
-
-function ProgressBar({ label, percent }: { label: string; percent: number }) {
-  return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      aria-valuenow={percent}
-      aria-valuemin={0}
-      aria-valuemax={100}
-      className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
-    >
-      <div className="h-full rounded-full bg-indigo-500 dark:bg-indigo-400" style={{ width: `${percent}%` }} />
-    </div>
-  );
 }
 
 function CountRow({

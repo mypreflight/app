@@ -5,6 +5,7 @@ import {
   type NetQuantity,
   type ResponseCode,
 } from "~/features/cargo-manifest/model";
+import { capitalise } from "~/shared/lib/text";
 
 type Assessment = Pick<ColdChain, "reason" | "solution" | "enduranceHours" | "exposureHours" | "marginHours">;
 
@@ -18,10 +19,6 @@ function articleFor(hours: number): string {
   const digits = String(Math.floor(hours));
 
   return digits.startsWith("8") || digits === "11" || digits === "18" ? "An" : "A";
-}
-
-function capitalise(phrase: string): string {
-  return `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}`;
 }
 
 export function netQuantityOf({ amount, unit }: NetQuantity): string {

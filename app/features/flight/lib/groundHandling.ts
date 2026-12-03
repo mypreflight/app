@@ -9,6 +9,8 @@ import {
   type GroundHandlings,
 } from "~/features/flight/model";
 import type { ApiGroundHandlingCountResponse, ApiGroundHandlingResponse } from "~/features/flight/request";
+import { toDateOrNull } from "~/shared/lib/date";
+import { capitalise } from "~/shared/lib/text";
 
 export const GROUND_HANDLING_STALE_AFTER_MS = 60_000;
 
@@ -25,14 +27,10 @@ export type GroundHandlingProgress =
   | { kind: "completed"; at: Date }
   | { kind: "bypassed"; lastSeenAt: Date };
 
-function parseDate(value: string | null): Date | null {
-  return value === null ? null : new Date(value);
-}
-
 function parseCount<Count extends ApiGroundHandlingCountResponse>(
   count: Count,
 ): Omit<Count, "estimatedDoneAt"> & { estimatedDoneAt: Date | null } {
-  return { ...count, estimatedDoneAt: parseDate(count.estimatedDoneAt) };
+  return { ...count, estimatedDoneAt: toDateOrNull(count.estimatedDoneAt) };
 }
 
 export function parseGroundHandling(response: ApiGroundHandlingResponse): GroundHandling {
@@ -40,10 +38,10 @@ export function parseGroundHandling(response: ApiGroundHandlingResponse): Ground
     ...response,
     startedAt: new Date(response.startedAt),
     lastSeenAt: new Date(response.lastSeenAt),
-    completedAt: parseDate(response.completedAt),
+    completedAt: toDateOrNull(response.completedAt),
     passengers: response.passengers === null ? null : parseCount(response.passengers),
     holds: response.holds.map(parseCount),
-    estimatedCompletionAt: parseDate(response.estimatedCompletionAt),
+    estimatedCompletionAt: toDateOrNull(response.estimatedCompletionAt),
   };
 }
 
@@ -109,7 +107,7 @@ export function groundHandlingTitle(service: GroundHandlingService, serviceType:
 }
 
 export function holdLabel(hold: GroundHandlingHold): string {
-  return `${hold.hold.charAt(0).toUpperCase()}${hold.hold.slice(1)} hold`;
+  return `${capitalise(hold.hold)} hold`;
 }
 
 export function percentOf(count: GroundHandlingCount): number {

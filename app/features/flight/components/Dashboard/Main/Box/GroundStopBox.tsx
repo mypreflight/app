@@ -1,5 +1,5 @@
 import { Button } from "flowbite-react";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { Link } from "react-router";
 import { AircraftRegistrationLink } from "~/features/aircraft/components/Aircraft/AircraftRegistrationLink";
@@ -10,6 +10,7 @@ import { useCountdown } from "~/features/flight/components/Dashboard/Tracking/Pr
 import { GroundStopMap } from "~/features/flight/components/Map/Box/GroundStopMap";
 import type { GroundStop } from "~/features/flight/hooks/useGroundStop";
 import { standName } from "~/features/parking-position/lib/standName";
+import { useNow } from "~/shared/hooks/useNow";
 import { isSameUtcDay } from "~/shared/lib/date";
 import { padZero } from "~/shared/lib/time";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
@@ -39,12 +40,7 @@ function utcOffset(date: Date, timezone: string): string {
 }
 
 function LocalTime({ timezone }: { timezone: string }) {
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), LOCAL_TIME_REFRESH_MS);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow(LOCAL_TIME_REFRESH_MS);
 
   return <StatBlock label="Local time" value={dateToTimezoneTime(now, timezone)} meta={utcOffset(now, timezone)} />;
 }
