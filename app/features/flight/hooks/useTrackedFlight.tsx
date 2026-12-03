@@ -27,7 +27,7 @@ import {
 } from "~/features/flight";
 import { type FlightConnectionStatus, subscribeToFlightEvents } from "~/features/flight/events.socket";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
-import { mergeGroundHandling } from "~/features/flight/lib/groundHandling";
+import { NO_GROUND_HANDLING } from "~/features/flight/lib/groundHandling";
 import { NO_LOADSHEETS } from "~/features/flight/lib/loadsheets";
 import type { GsxSettingsResponse } from "~/features/user/request";
 import { useApi } from "~/shared/api/useApi";
@@ -61,7 +61,7 @@ const initialState: State = {
   diversion: null,
   delayRequest: null,
   gsxSettings: null,
-  groundHandling: {},
+  groundHandling: NO_GROUND_HANDLING,
   loading: false,
   connectionStatus: "connecting",
 };
@@ -102,16 +102,18 @@ const reducer = (state: State, action: Action): State => {
       return { ...state, delayRequest: action.payload };
     case "SET_GSX_SETTINGS":
       return { ...state, gsxSettings: action.payload };
-    case "MERGE_GROUND_HANDLING": {
-      const groundHandling = mergeGroundHandling(state.groundHandling, action.payload, state.flightId);
-      return groundHandling === state.groundHandling ? state : { ...state, groundHandling };
-    }
+    case "MERGE_GROUND_HANDLING":
+      return action.payload.flightId === state.flightId
+        ? { ...state, groundHandling: { ...state.groundHandling, [action.payload.service]: action.payload } }
+        : state;
     case "SET_LOADING":
       return { ...state, loading: action.payload };
     case "SET_CONNECTION_STATUS":
       return { ...state, connectionStatus: action.payload };
     case "SET_FLIGHT_ID":
-      return action.payload === state.flightId ? state : { ...state, flightId: action.payload, groundHandling: {} };
+      return action.payload === state.flightId
+        ? state
+        : { ...state, flightId: action.payload, groundHandling: NO_GROUND_HANDLING };
     default:
       return state;
   }
@@ -165,7 +167,7 @@ export const TrackedFlightContext = createContext<TrackedFlightContextType>({
   diversion: null,
   delayRequest: null,
   gsxSettings: null,
-  groundHandling: {},
+  groundHandling: NO_GROUND_HANDLING,
   loading: false,
   connectionStatus: "connecting",
   setFlightId: () => {},

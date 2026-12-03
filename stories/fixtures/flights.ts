@@ -11,6 +11,7 @@ import {
 } from "~/features/flight";
 import type { TrackedFlightContextType } from "~/features/flight/hooks/useTrackedFlight";
 import { airportRoute } from "~/features/flight/lib/flightMapBounds";
+import { NO_GROUND_HANDLING } from "~/features/flight/lib/groundHandling";
 import type { ApiFlightResponse } from "~/features/flight/request";
 import type { GsxSettingsResponse } from "~/features/user/request";
 import { greatCirclePath } from "~/shared/lib/greatCircle";
@@ -285,7 +286,7 @@ export function trackedFlight(
     diversion: null,
     delayRequest: null,
     gsxSettings,
-    groundHandling: {},
+    groundHandling: NO_GROUND_HANDLING,
     loading: false,
     connectionStatus: "live",
     setFlightId: fn(),

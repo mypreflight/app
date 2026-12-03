@@ -21,6 +21,13 @@ export type ApiGroundHandlingCountResponse = {
   estimatedDoneAt: string | null;
 };
 
+export type ApiGroundHandlingHoldResponse = ApiGroundHandlingCountResponse & {
+  hold: string;
+  unit: string;
+  trip: number | null;
+  trips: number | null;
+};
+
 export type ApiGroundHandlingResponse = {
   flightId: string;
   service: GroundHandlingService;
@@ -30,12 +37,7 @@ export type ApiGroundHandlingResponse = {
   completedAt: string | null;
   passengers: ApiGroundHandlingCountResponse | null;
   bagsPercent: number | null;
-  holds: (ApiGroundHandlingCountResponse & {
-    hold: string;
-    unit: string;
-    trip: number | null;
-    trips: number | null;
-  })[];
+  holds: ApiGroundHandlingHoldResponse[];
   estimatedCompletionAt: string | null;
 };
 

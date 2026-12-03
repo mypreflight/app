@@ -12,11 +12,15 @@ import type { ApiGroundHandlingCountResponse, ApiGroundHandlingResponse } from "
 
 export const GROUND_HANDLING_STALE_AFTER_MS = 60_000;
 
+export const GROUND_HANDLING_CLOCK_TICK_MS = 15_000;
+
+export const NO_GROUND_HANDLING: GroundHandlings = {};
+
+export type PerformingProgress = { kind: "estimate"; at: Date } | { kind: "estimating" } | { kind: "finishingUp" };
+
 export type GroundHandlingProgress =
+  | PerformingProgress
   | { kind: "requested" }
-  | { kind: "estimate"; at: Date }
-  | { kind: "estimating" }
-  | { kind: "finishingUp" }
   | { kind: "stale"; lastSeenAt: Date }
   | { kind: "completed"; at: Date }
   | { kind: "bypassed"; lastSeenAt: Date };
@@ -25,47 +29,22 @@ function parseDate(value: string | null): Date | null {
   return value === null ? null : new Date(value);
 }
 
-function parseCount(count: ApiGroundHandlingCountResponse): GroundHandlingCount {
-  return { done: count.done, total: count.total, estimatedDoneAt: parseDate(count.estimatedDoneAt) };
+function parseCount<Count extends ApiGroundHandlingCountResponse>(
+  count: Count,
+): Omit<Count, "estimatedDoneAt"> & { estimatedDoneAt: Date | null } {
+  return { ...count, estimatedDoneAt: parseDate(count.estimatedDoneAt) };
 }
 
 export function parseGroundHandling(response: ApiGroundHandlingResponse): GroundHandling {
   return {
-    flightId: response.flightId,
-    service: response.service,
-    state: response.state,
+    ...response,
     startedAt: new Date(response.startedAt),
     lastSeenAt: new Date(response.lastSeenAt),
     completedAt: parseDate(response.completedAt),
     passengers: response.passengers === null ? null : parseCount(response.passengers),
-    bagsPercent: response.bagsPercent,
-    holds: response.holds.map((hold) => ({
-      ...parseCount(hold),
-      hold: hold.hold,
-      unit: hold.unit,
-      trip: hold.trip,
-      trips: hold.trips,
-    })),
+    holds: response.holds.map(parseCount),
     estimatedCompletionAt: parseDate(response.estimatedCompletionAt),
   };
-}
-
-export function mergeGroundHandling(
-  current: GroundHandlings,
-  incoming: GroundHandling,
-  flightId: string | null,
-): GroundHandlings {
-  if (incoming.flightId !== flightId) {
-    return current;
-  }
-
-  const held = current[incoming.service];
-
-  if (held !== undefined && held.lastSeenAt.getTime() > incoming.lastSeenAt.getTime()) {
-    return current;
-  }
-
-  return { ...current, [incoming.service]: incoming };
 }
 
 export function showsPassengers(serviceType: FlightServiceType): boolean {
@@ -106,6 +85,10 @@ export function groundHandlingProgress(
     return { kind: "requested" };
   }
 
+  return performingProgress(handling, serviceType);
+}
+
+export function performingProgress(handling: GroundHandling, serviceType: FlightServiceType): PerformingProgress {
   if (handling.estimatedCompletionAt !== null) {
     return { kind: "estimate", at: handling.estimatedCompletionAt };
   }
@@ -126,9 +109,7 @@ export function groundHandlingTitle(service: GroundHandlingService, serviceType:
 }
 
 export function holdLabel(hold: GroundHandlingHold): string {
-  const name = hold.hold.trim();
-
-  return name === "" ? "Hold" : `${name.charAt(0).toUpperCase()}${name.slice(1)} hold`;
+  return `${hold.hold.charAt(0).toUpperCase()}${hold.hold.slice(1)} hold`;
 }
 
 export function percentOf(count: GroundHandlingCount): number {

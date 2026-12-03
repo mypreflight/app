@@ -31,11 +31,11 @@ function durationOrDash(start: Date | null | undefined, end: Date | null | undef
 
 type Props = {
   flight: Flight;
-  groundHandling?: GroundHandlings;
+  groundHandling: GroundHandlings;
   className?: string;
 };
 
-export function PhaseMetrics({ flight, groundHandling = {}, className }: Props) {
+export function PhaseMetrics({ flight, groundHandling, className }: Props) {
   const { scheduled, actual } = flight.timesheet;
   const event = nextEvent(flight.status);
   const estimate = (

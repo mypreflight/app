@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  GROUND_HANDLING_CLOCK_TICK_MS,
   type GroundHandlingProgress,
   groundHandlingProgress,
   groundHandlingTitle,
@@ -14,8 +15,6 @@ import { dateToIcaoTime, FormattedIcaoTime } from "~/shared/ui/Date/FormattedIca
 import { StatBlock } from "~/shared/ui/Display/StatBlock";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
-
-const CLOCK_TICK_MS = 15_000;
 
 type Props = {
   handling: GroundHandling;
@@ -131,11 +130,7 @@ function CountFigure({ count, unit }: { count: GroundHandlingCount; unit: string
 }
 
 function trackEstimate(count: GroundHandlingCount): string | null {
-  if (count.estimatedDoneAt === null || count.done >= count.total) {
-    return null;
-  }
-
-  return `Done about ${dateToIcaoTime(count.estimatedDoneAt)}Z`;
+  return count.estimatedDoneAt === null ? null : `Done about ${dateToIcaoTime(count.estimatedDoneAt)}Z`;
 }
 
 function trackDetail(parts: (string | null)[]): string | undefined {
@@ -145,7 +140,7 @@ function trackDetail(parts: (string | null)[]): string | undefined {
 }
 
 export function GroundHandlingCard({ handling, serviceType }: Props) {
-  const now = useNow(CLOCK_TICK_MS);
+  const now = useNow(GROUND_HANDLING_CLOCK_TICK_MS);
   const progress = groundHandlingProgress(handling, serviceType, now);
   const live = progress.kind === "estimate" || progress.kind === "estimating";
   const passengers = showsPassengers(serviceType) ? handling.passengers : null;
@@ -183,12 +178,12 @@ export function GroundHandlingCard({ handling, serviceType }: Props) {
                   <span className="ms-0.5 text-xs font-normal text-gray-500 dark:text-gray-400">%</span>
                 </>
               }
-              percent={Math.min(100, Math.max(0, handling.bagsPercent))}
+              percent={handling.bagsPercent}
             />
           )}
           {handling.holds.map((hold) => (
             <CountRow
-              key={hold.hold}
+              key={`${hold.hold}:${hold.unit}`}
               label={holdLabel(hold)}
               figure={<CountFigure count={hold} unit={hold.unit} />}
               detail={trackDetail([
