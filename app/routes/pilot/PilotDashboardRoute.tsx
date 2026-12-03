@@ -26,10 +26,14 @@ import { useCurrentRotation } from "~/features/rotation/hooks/useCurrentRotation
 import { RecentActivityBox } from "~/features/stats/components/Dashboard/RecentActivityBox";
 import { CurrentLocationBox } from "~/features/travel/components/CurrentLocationBox";
 import { CurrentLocationBoxLoader } from "~/features/travel/components/CurrentLocationBoxLoader";
+import type { SimbriefAccount } from "~/features/user";
 import { ChangeSimbriefIdModal } from "~/features/user/components/ChangeSimbriefIdModal";
+import { useSimbriefPlanPrefetch } from "~/features/user/hooks/useSimbriefPlanPrefetch";
 import { useUserTravels } from "~/features/user/hooks/useUserTravels";
 import { useAppEnvironment } from "~/shared/hooks/useAppEnvironment";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
+
+type SimbriefModal = { kind: "connect" } | { kind: "import"; prefetchedPlan: Promise<SimbriefAccount> | null };
 
 export default function PilotDashboardRoute() {
   const { user } = useAuth();
@@ -57,15 +61,20 @@ export default function PilotDashboardRoute() {
   } = useNextScheduledFlight(activeRotations, loadingRotation, currentFlightId);
   const navigate = useNavigate();
   const { success } = useToast();
-  const [simbriefModal, setSimbriefModal] = useState<"connect" | "import" | null>(null);
+  const [simbriefModal, setSimbriefModal] = useState<SimbriefModal | null>(null);
   usePageTitle("Dashboard");
 
   const simbriefUserId = user?.simbriefUserId ?? null;
+  const simbriefPlan = useSimbriefPlanPrefetch(simbriefUserId);
   const simbriefImport =
     currentFlightId === null
       ? {
           hasSimbriefId: simbriefUserId !== null,
-          open: () => setSimbriefModal(simbriefUserId === null ? "connect" : "import"),
+          open: () =>
+            setSimbriefModal(
+              simbriefUserId === null ? { kind: "connect" } : { kind: "import", prefetchedPlan: simbriefPlan.take() },
+            ),
+          prefetch: simbriefPlan.prefetch,
         }
       : null;
 
@@ -149,16 +158,17 @@ export default function PilotDashboardRoute() {
           <DebugFlightListBox />
         </div>
       )}
-      {simbriefModal === "connect" && (
+      {simbriefModal?.kind === "connect" && (
         <ChangeSimbriefIdModal
           current={null}
           close={() => setSimbriefModal(null)}
-          onSaved={(saved) => setSimbriefModal(saved === null ? null : "import")}
+          onSaved={(saved) => setSimbriefModal(saved === null ? null : { kind: "import", prefetchedPlan: null })}
         />
       )}
-      {simbriefModal === "import" && simbriefUserId !== null && (
+      {simbriefModal?.kind === "import" && simbriefUserId !== null && (
         <ImportSimbriefFlightModal
           simbriefUserId={simbriefUserId}
+          prefetchedPlan={simbriefModal.prefetchedPlan}
           imported={handleImported}
           close={() => setSimbriefModal(null)}
         />
