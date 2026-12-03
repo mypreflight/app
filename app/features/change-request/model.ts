@@ -6,6 +6,7 @@ import type {
   ApiChangeRequestWithFieldsResponse,
 } from "~/features/change-request/request";
 import { UserRole } from "~/features/user/model";
+import { toDateOrNull } from "~/shared/lib/date";
 
 export enum ChangeRequestResource {
   Airport = "airport",
@@ -60,7 +61,7 @@ export class ChangeRequest {
     this.requestedBy = response.requestedBy;
     this.decidedBy = response.decidedBy;
     this.rejectionReason = response.rejectionReason;
-    this.decidedAt = response.decidedAt === null ? null : new Date(response.decidedAt);
+    this.decidedAt = toDateOrNull(response.decidedAt);
     this.createdAt = new Date(response.createdAt);
     this.target = response.target;
   }

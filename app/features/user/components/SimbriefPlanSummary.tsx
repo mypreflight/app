@@ -1,4 +1,5 @@
 import type { SimbriefAircraft, SimbriefFlight } from "~/features/user";
+import { toDateOrNull } from "~/shared/lib/date";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { MetaRow } from "~/shared/ui/Display/MetaRow";
@@ -18,15 +19,11 @@ function describeAircraft({ name, type, registration }: SimbriefAircraft): strin
   return registration === null ? model : `${model} · ${registration}`;
 }
 
-function toDate(value: string | null): Date | null {
-  return value === null ? null : new Date(value);
-}
-
 export function SimbriefPlanSummary({ plan, className = "" }: Props) {
   const { origin, destination, callsign, aircraft, scheduledOffBlockTime, generatedAt } = plan;
   const aircraftLabel = describeAircraft(aircraft);
-  const departure = toDate(scheduledOffBlockTime);
-  const generated = toDate(generatedAt);
+  const departure = toDateOrNull(scheduledOffBlockTime);
+  const generated = toDateOrNull(generatedAt);
 
   return (
     <div className={`space-y-1.5 text-sm ${className}`}>

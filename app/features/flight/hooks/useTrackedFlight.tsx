@@ -19,12 +19,15 @@ import {
   type FilledSchedule,
   type Flight,
   type FlightEvent,
+  type GroundHandling,
+  type GroundHandlings,
   isEmergencyEvent,
   type Loadsheet,
   type Loadsheets,
 } from "~/features/flight";
 import { type FlightConnectionStatus, subscribeToFlightEvents } from "~/features/flight/events.socket";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
+import { NO_GROUND_HANDLING } from "~/features/flight/lib/groundHandling";
 import { NO_LOADSHEETS } from "~/features/flight/lib/loadsheets";
 import type { GsxSettingsResponse } from "~/features/user/request";
 import { useApi } from "~/shared/api/useApi";
@@ -43,6 +46,7 @@ type State = {
   diversion: Diversion | null;
   delayRequest: DelayRequest | null;
   gsxSettings: GsxSettingsResponse | null;
+  groundHandling: GroundHandlings;
   loading: boolean;
   connectionStatus: FlightConnectionStatus;
 };
@@ -57,6 +61,7 @@ const initialState: State = {
   diversion: null,
   delayRequest: null,
   gsxSettings: null,
+  groundHandling: NO_GROUND_HANDLING,
   loading: false,
   connectionStatus: "connecting",
 };
@@ -71,6 +76,7 @@ type Action =
   | { type: "SET_TRACKED_FLIGHT_DIVERSION"; payload: Diversion | null }
   | { type: "SET_TRACKED_FLIGHT_DELAY"; payload: DelayRequest | null }
   | { type: "SET_GSX_SETTINGS"; payload: GsxSettingsResponse | null }
+  | { type: "MERGE_GROUND_HANDLING"; payload: GroundHandling }
   | { type: "SET_LOADING"; payload: boolean }
   | { type: "SET_CONNECTION_STATUS"; payload: FlightConnectionStatus }
   | { type: "SET_FLIGHT_ID"; payload: string | null };
@@ -96,12 +102,18 @@ const reducer = (state: State, action: Action): State => {
       return { ...state, delayRequest: action.payload };
     case "SET_GSX_SETTINGS":
       return { ...state, gsxSettings: action.payload };
+    case "MERGE_GROUND_HANDLING":
+      return action.payload.flightId === state.flightId
+        ? { ...state, groundHandling: { ...state.groundHandling, [action.payload.service]: action.payload } }
+        : state;
     case "SET_LOADING":
       return { ...state, loading: action.payload };
     case "SET_CONNECTION_STATUS":
       return { ...state, connectionStatus: action.payload };
     case "SET_FLIGHT_ID":
-      return { ...state, flightId: action.payload };
+      return action.payload === state.flightId
+        ? state
+        : { ...state, flightId: action.payload, groundHandling: NO_GROUND_HANDLING };
     default:
       return state;
   }
@@ -117,6 +129,7 @@ export type TrackedFlightContextType = {
   diversion: Diversion | null;
   delayRequest: DelayRequest | null;
   gsxSettings: GsxSettingsResponse | null;
+  groundHandling: GroundHandlings;
   loading: boolean;
   connectionStatus: FlightConnectionStatus;
   setFlightId: (flightId: string) => void;
@@ -154,6 +167,7 @@ export const TrackedFlightContext = createContext<TrackedFlightContextType>({
   diversion: null,
   delayRequest: null,
   gsxSettings: null,
+  groundHandling: NO_GROUND_HANDLING,
   loading: false,
   connectionStatus: "connecting",
   setFlightId: () => {},
@@ -246,6 +260,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
         markRefreshed();
         loadFlight({ silent: true });
       },
+      onGroundHandling: (handling) => dispatch({ type: "MERGE_GROUND_HANDLING", payload: handling }),
       onStatus: (status) => dispatch({ type: "SET_CONNECTION_STATUS", payload: status }),
       onError: (error) => console.error("Flight events subscription failed", error),
     });
@@ -459,6 +474,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       diversion: state.diversion,
       delayRequest: state.delayRequest,
       gsxSettings: state.gsxSettings,
+      groundHandling: state.groundHandling,
       loading: state.loading,
       connectionStatus: state.connectionStatus,
       setFlightId,
@@ -495,6 +511,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       state.diversion,
       state.delayRequest,
       state.gsxSettings,
+      state.groundHandling,
       state.loading,
       state.connectionStatus,
       setFlightId,

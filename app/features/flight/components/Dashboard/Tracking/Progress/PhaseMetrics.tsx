@@ -1,5 +1,6 @@
 import React from "react";
-import { type Flight, FlightStatus } from "~/features/flight";
+import { type Flight, FlightStatus, type GroundHandlings } from "~/features/flight";
+import { GroundHandlingEstimate } from "~/features/flight/components/Dashboard/Tracking/Progress/GroundHandlingEstimate";
 import { PhaseCountdown } from "~/features/flight/components/Dashboard/Tracking/Progress/PhaseCountdown";
 import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracking/TimeCertaintyMark";
 import { type BlockEventKey, resolveBlockTime } from "~/features/flight/lib/blockEvents";
@@ -30,17 +31,22 @@ function durationOrDash(start: Date | null | undefined, end: Date | null | undef
 
 type Props = {
   flight: Flight;
+  groundHandling: GroundHandlings;
   className?: string;
 };
 
-export function PhaseMetrics({ flight, className }: Props) {
+export function PhaseMetrics({ flight, groundHandling, className }: Props) {
   const { scheduled, actual } = flight.timesheet;
   const event = nextEvent(flight.status);
+  const estimate = (
+    <GroundHandlingEstimate groundHandling={groundHandling} status={flight.status} serviceType={flight.serviceType} />
+  );
 
   if (event !== null) {
     return (
       <div className={className}>
         <PhaseCountdown event={EVENT_LABELS[event]} target={resolveBlockTime(event, flight.timesheet)} />
+        {estimate}
       </div>
     );
   }
@@ -65,6 +71,7 @@ export function PhaseMetrics({ flight, className }: Props) {
           </span>
         </span>
       </div>
+      {estimate}
     </div>
   );
 }

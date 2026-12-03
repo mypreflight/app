@@ -2,6 +2,7 @@ import React from "react";
 import { FaPlaneDeparture } from "react-icons/fa6";
 import { AircraftImage } from "~/features/aircraft/components/Aircraft/AircraftImage";
 import type { SimbriefAirport, SimbriefFlight } from "~/features/user";
+import { toDateOrNull } from "~/shared/lib/date";
 import { formatDuration } from "~/shared/lib/time";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
@@ -34,15 +35,11 @@ function TimeStat({ label, date, align }: { label: string; date: Date | null; al
   );
 }
 
-function toDate(value: string | null): Date | null {
-  return value === null ? null : new Date(value);
-}
-
 export function SimbriefPlanTile({ plan }: Props) {
   const { origin, destination, aircraft, scheduledOffBlockTime, scheduledOnBlockTime, generatedAt } = plan;
-  const offBlock = toDate(scheduledOffBlockTime);
-  const onBlock = toDate(scheduledOnBlockTime);
-  const generated = toDate(generatedAt);
+  const offBlock = toDateOrNull(scheduledOffBlockTime);
+  const onBlock = toDateOrNull(scheduledOnBlockTime);
+  const generated = toDateOrNull(generatedAt);
   const blockMinutes =
     offBlock !== null && onBlock !== null ? Math.round((onBlock.getTime() - offBlock.getTime()) / MINUTE_MS) : null;
   const aircraftType = aircraft.type ?? null;

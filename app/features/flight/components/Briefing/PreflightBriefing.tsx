@@ -3,20 +3,21 @@ import { AirportWeatherCard } from "~/features/airport/components/AirportWeather
 import { useAirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { BriefingAirportCard } from "~/features/flight/components/Briefing/Airport/BriefingAirportCard";
 import { BriefingColumn, BriefingColumns } from "~/features/flight/components/Briefing/BriefingColumns";
+import { GroundHandlingCard } from "~/features/flight/components/Briefing/GroundHandlingCard";
 import { PassengersSummaryCard } from "~/features/flight/components/Briefing/PassengersSummaryCard";
 import { CrewColumn } from "~/features/flight/components/FuelAndLoadsheet/CrewColumn";
 import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoadsheet/FuelAndLoadsheetPanel";
 import { useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
-import type { SpecialServiceRequest } from "~/features/flight/model";
+import { GroundHandlingService, type SpecialServiceRequest } from "~/features/flight/model";
 
 type Props = {
   documentHref: (document: BriefingDocument, request?: SpecialServiceRequest | null) => string;
 };
 
 export function PreflightBriefing({ documentHref }: Props) {
-  const { flight, loadsheets } = useTrackedFlight();
+  const { flight, loadsheets, groundHandling } = useTrackedFlight();
   const destinationWeather = useAirportWeather(flight?.destinationAirport.id ?? null);
   const cabin = useFlightCabin(flight);
 
@@ -25,6 +26,7 @@ export function PreflightBriefing({ documentHref }: Props) {
   }
 
   const { destinationAirport } = flight;
+  const boarding = groundHandling[GroundHandlingService.Boarding];
 
   return (
     <BriefingColumns>
@@ -40,6 +42,7 @@ export function PreflightBriefing({ documentHref }: Props) {
         <CrewColumn flightId={flight.id} />
       </BriefingColumn>
       <BriefingColumn>
+        {boarding !== undefined && <GroundHandlingCard handling={boarding} serviceType={flight.serviceType} />}
         <FuelAndLoadsheetPanel
           flightId={flight.id}
           serviceType={flight.serviceType}

@@ -1,14 +1,9 @@
-import { useEffect, useState } from "react";
+import { useNow } from "~/shared/hooks/useNow";
 import { MONTHS_SHORT_UPPER } from "~/shared/lib/date";
 import { padZero } from "~/shared/lib/time";
 
 export function SidebarClock() {
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
+  const now = useNow(1000);
 
   const date = `${padZero(now.getUTCDate())} ${MONTHS_SHORT_UPPER[now.getUTCMonth()]} ${now.getUTCFullYear()}`;
   const time = `${padZero(now.getUTCHours())}:${padZero(now.getUTCMinutes())}:${padZero(now.getUTCSeconds())}`;

@@ -9,3 +9,7 @@ export function isSameUtcDay(a: Date, b: Date): boolean {
     a.getUTCDate() === b.getUTCDate()
   );
 }
+
+export function toDateOrNull(value: string | null): Date | null {
+  return value === null ? null : new Date(value);
+}

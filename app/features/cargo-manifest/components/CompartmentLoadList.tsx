@@ -4,6 +4,7 @@ import { twMerge } from "tailwind-merge";
 import { compartmentsOf, type HoldCompartment, type HoldVariant } from "~/features/cargo-hold/model";
 import type { CompartmentLoad, FlightCargoManifest } from "~/features/cargo-manifest/model";
 import { toHuman } from "~/i18n/translate";
+import { ProgressBar } from "~/shared/ui/Display/ProgressBar";
 import { SpecRow } from "~/shared/ui/Display/SpecRow";
 
 type Props = {
@@ -41,12 +42,11 @@ function Gauge({ label, used, limit, unit }: { label: string; used: number; limi
           )}
         </span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-        <div
-          className={twMerge("h-full rounded-full", over ? "bg-red-500" : "bg-gray-500 dark:bg-gray-400")}
-          style={{ width: `${Math.min(share ?? 0, 100)}%` }}
-        />
-      </div>
+      <ProgressBar
+        label={label}
+        percent={Math.min(share ?? 0, 100)}
+        barClassName={over ? "bg-red-500" : "bg-gray-500 dark:bg-gray-400"}
+      />
     </div>
   );
 }

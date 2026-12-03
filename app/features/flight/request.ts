@@ -7,11 +7,39 @@ import type {
   FlightServiceType,
   FlightStatus,
   FuelBreakdown,
+  GroundHandlingService,
+  GroundHandlingState,
   LoadsheetKind,
   Pilot,
   Tracking,
 } from "~/features/flight";
 import type { Operator } from "~/features/operator";
+
+export type ApiGroundHandlingCountResponse = {
+  done: number;
+  total: number;
+  estimatedDoneAt: string | null;
+};
+
+export type ApiGroundHandlingHoldResponse = ApiGroundHandlingCountResponse & {
+  hold: string;
+  unit: string;
+  trip: number | null;
+  trips: number | null;
+};
+
+export type ApiGroundHandlingResponse = {
+  flightId: string;
+  service: GroundHandlingService;
+  state: GroundHandlingState;
+  startedAt: string;
+  lastSeenAt: string;
+  completedAt: string | null;
+  passengers: ApiGroundHandlingCountResponse | null;
+  bagsPercent: number | null;
+  holds: ApiGroundHandlingHoldResponse[];
+  estimatedCompletionAt: string | null;
+};
 
 export type AlternateAirportRequest = {
   airportId: string;

@@ -31,7 +31,7 @@ function Elapsed({ since }: { since: Date }) {
 }
 
 export function FlightPhaseCard() {
-  const { flight, events } = useTrackedFlight();
+  const { flight, events, groundHandling } = useTrackedFlight();
 
   if (!flight) {
     return null;
@@ -59,7 +59,7 @@ export function FlightPhaseCard() {
 
         <LifecycleTrack steps={steps} serviceType={flight.serviceType} className="self-end [grid-area:track]" />
 
-        <PhaseMetrics flight={flight} className="[grid-area:figure]" />
+        <PhaseMetrics flight={flight} groundHandling={groundHandling} className="[grid-area:figure]" />
 
         <NextStepPanel className="[grid-area:action]" />
       </div>

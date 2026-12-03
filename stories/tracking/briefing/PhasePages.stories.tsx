@@ -6,6 +6,7 @@ import { EnRouteBriefing } from "~/features/flight/components/Briefing/EnRouteBr
 import { PreflightBriefing } from "~/features/flight/components/Briefing/PreflightBriefing";
 import { BriefingPhase } from "~/features/flight/lib/briefingPhase";
 import { natApi } from "../../fixtures/briefing";
+import { GROUND_HANDLING_SCENARIOS } from "../../fixtures/groundHandling";
 import { withApi } from "../../support/api";
 import { NAT_STATUSES, type NatArgs, onNatFlight } from "../../support/briefing";
 import { atWidth } from "../../support/frames";
@@ -28,11 +29,18 @@ const meta = {
     phase: BriefingPhase.Preflight,
     status: FlightStatus.CheckedIn,
     reports: 0,
+    groundHandling: null,
   },
   argTypes: {
     phase: { control: "inline-radio", options: Object.values(BriefingPhase) },
     status: { control: "select", options: NAT_STATUSES },
     reports: { control: { type: "range", min: 0, max: 6 }, description: "Oceanic fixes already reported, in cruise." },
+    groundHandling: {
+      control: "select",
+      options: [null, ...GROUND_HANDLING_SCENARIOS],
+      description:
+        "What GSX last reported for boarding (before off-block) or deboarding (from on-block), or null when it reported nothing.",
+    },
   },
   parameters: {
     docs: {
@@ -64,4 +72,27 @@ export const Arrival: Story = {
 
 export const PreflightOnALaptop: Story = {
   decorators: [atWidth(900)],
+};
+
+export const PreflightWhileBoarding: Story = {
+  args: { status: FlightStatus.BoardingStarted, groundHandling: "estimate" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Boarding in progress with the GSX integration on: the boarding card opens the second column, above the fuel and loadsheet.",
+      },
+    },
+  },
+};
+
+export const ArrivalWhileDeboarding: Story = {
+  args: { phase: BriefingPhase.Arrival, status: FlightStatus.OffboardingStarted, groundHandling: "estimate" },
+  parameters: {
+    docs: {
+      description: {
+        story: "Deboarding in progress with the GSX integration on: the deboarding card opens the second column.",
+      },
+    },
+  },
 };
