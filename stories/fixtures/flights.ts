@@ -285,6 +285,7 @@ export function trackedFlight(
     diversion: null,
     delayRequest: null,
     gsxSettings,
+    groundHandling: {},
     loading: false,
     connectionStatus: "live",
     setFlightId: fn(),

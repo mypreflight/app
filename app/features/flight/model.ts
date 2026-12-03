@@ -386,6 +386,46 @@ export function groundServiceSourceOf(event: FlightEvent): GroundServiceSource |
   return Object.values(GroundServiceSource).find((candidate) => candidate === source) ?? null;
 }
 
+export enum GroundHandlingService {
+  Boarding = "boarding",
+  Deboarding = "deboarding",
+}
+
+export enum GroundHandlingState {
+  Requested = "requested",
+  Performing = "performing",
+  Completed = "completed",
+  Bypassed = "bypassed",
+}
+
+export type GroundHandlingCount = {
+  done: number;
+  total: number;
+  estimatedDoneAt: Date | null;
+};
+
+export type GroundHandlingHold = GroundHandlingCount & {
+  hold: string;
+  unit: string;
+  trip: number | null;
+  trips: number | null;
+};
+
+export type GroundHandling = {
+  flightId: string;
+  service: GroundHandlingService;
+  state: GroundHandlingState;
+  startedAt: Date;
+  lastSeenAt: Date;
+  completedAt: Date | null;
+  passengers: GroundHandlingCount | null;
+  bagsPercent: number | null;
+  holds: GroundHandlingHold[];
+  estimatedCompletionAt: Date | null;
+};
+
+export type GroundHandlings = Partial<Record<GroundHandlingService, GroundHandling>>;
+
 export type FlightPathElement = {
   callsign: string;
   date: string;

@@ -1,5 +1,7 @@
 import { io, type Socket } from "socket.io-client";
-import type { FlightEvent } from "~/features/flight";
+import type { FlightEvent, GroundHandling } from "~/features/flight";
+import { parseGroundHandling } from "~/features/flight/lib/groundHandling";
+import type { ApiGroundHandlingResponse } from "~/features/flight/request";
 import { getMyPreflightApiHost } from "~/shared/lib/getMyPreflightApiHost";
 import { refreshAccessToken } from "~/shared/lib/refreshAccessToken";
 import { readAccessToken } from "~/shared/lib/tokenStorage";
@@ -16,6 +18,7 @@ export type FlightSubscribeError = { flightId: string; message: string };
 export type FlightEventsListeners = {
   onHistory: (events: FlightEvent[]) => void;
   onEvent: (event: FlightEvent) => void;
+  onGroundHandling?: (handling: GroundHandling) => void;
   onStatus?: (status: FlightConnectionStatus) => void;
   onError?: (error: FlightSubscribeError) => void;
 };
@@ -60,6 +63,9 @@ export function subscribeToFlightEvents(flightId: string, listeners: FlightEvent
   });
   socket.on("flight.events", (history: FlightEventResponse[]) => listeners.onHistory(history.map(parseEvent)));
   socket.on("flight.event", (event: FlightEventResponse) => listeners.onEvent(parseEvent(event)));
+  socket.on("flight.ground-handling", (handling: ApiGroundHandlingResponse) =>
+    listeners.onGroundHandling?.(parseGroundHandling(handling)),
+  );
   socket.on("flight.subscribe.error", (error: FlightSubscribeError) => listeners.onError?.(error));
 
   socket.on("connect_error", (error: Error) => {
