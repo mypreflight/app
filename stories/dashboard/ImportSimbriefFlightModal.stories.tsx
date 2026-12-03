@@ -86,6 +86,31 @@ export const LoadingPlan: Story = {
   },
 };
 
+const unansweredPreview = fn(() => new Promise<never>(() => {}));
+
+export const PrefetchedPlan: Story = {
+  args: { prefetchedPlan: Promise.resolve(latestPlan) },
+  decorators: [
+    withApi({
+      userService: { verifySimbriefUser: unansweredPreview },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The dashboard started loading the plan when the pointer reached the Import button, so the modal shows that plan instead of asking SimBrief again.",
+      },
+    },
+  },
+  play: async () => {
+    const body = within(document.body);
+
+    await expect(await body.findByText("D-AIMC")).toBeInTheDocument();
+    await expect(unansweredPreview).not.toHaveBeenCalled();
+  },
+};
+
 export const Importing: Story = {
   decorators: [
     withApi({

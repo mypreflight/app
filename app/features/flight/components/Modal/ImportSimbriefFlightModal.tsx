@@ -9,7 +9,7 @@ import {
   simbriefImportFailureStage,
 } from "~/features/flight/lib/describeSimbriefImportFailure";
 import { simbriefImportStepIndex, simbriefImportSteps } from "~/features/flight/lib/simbriefImportSteps";
-import type { SimbriefFlight } from "~/features/user";
+import type { SimbriefAccount, SimbriefFlight } from "~/features/user";
 import { SimbriefPlanTile } from "~/features/user/components/SimbriefPlanTile";
 import { SimbriefPlanTileLoader } from "~/features/user/components/SimbriefPlanTileLoader";
 import { useApi } from "~/shared/api/useApi";
@@ -18,6 +18,7 @@ import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   simbriefUserId: string;
+  prefetchedPlan?: Promise<SimbriefAccount> | null;
   imported: (flight: Flight) => Promise<void> | void;
   close: () => void;
 };
@@ -36,7 +37,7 @@ function FailureAlert({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function ImportSimbriefFlightModal({ simbriefUserId, imported, close }: Props) {
+export function ImportSimbriefFlightModal({ simbriefUserId, prefetchedPlan = null, imported, close }: Props) {
   const { userService, flightService } = useApi();
   const [latest, setLatest] = useState<LatestPlan>({ status: "loading" });
   const [pending, setPending] = useState(false);
@@ -48,8 +49,7 @@ export function ImportSimbriefFlightModal({ simbriefUserId, imported, close }: P
   useEffect(() => {
     let active = true;
 
-    userService
-      .verifySimbriefUser(simbriefUserId)
+    (prefetchedPlan ?? userService.verifySimbriefUser(simbriefUserId))
       .then((account) => {
         if (active) setLatest({ status: "ready", plan: account.latestFlight });
       })
@@ -60,7 +60,7 @@ export function ImportSimbriefFlightModal({ simbriefUserId, imported, close }: P
     return () => {
       active = false;
     };
-  }, [userService, simbriefUserId]);
+  }, [userService, simbriefUserId, prefetchedPlan]);
 
   const importPlan = async () => {
     setPending(true);

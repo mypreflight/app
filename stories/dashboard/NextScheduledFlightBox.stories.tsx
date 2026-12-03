@@ -28,7 +28,7 @@ const meta = {
     simbriefImport: {
       control: false,
       description:
-        "Set while the pilot has no flight in progress: whether they added a SimBrief ID, and what opens the import.",
+        "Set while the pilot has no flight in progress: whether they added a SimBrief ID, what opens the import, and what starts loading their latest plan when the pointer reaches the button.",
     },
   },
   parameters: {
@@ -90,7 +90,7 @@ export const Unavailable: Story = {
 };
 
 export const ScheduledLeavesImportOut: Story = {
-  args: { flight: flightFromNewYork(), simbriefImport: { hasSimbriefId: true, open: fn() } },
+  args: { flight: flightFromNewYork(), simbriefImport: { hasSimbriefId: true, open: fn(), prefetch: fn() } },
   parameters: {
     docs: {
       description: {
@@ -104,7 +104,7 @@ export const ScheduledLeavesImportOut: Story = {
 };
 
 export const NothingScheduledWithImport: Story = {
-  args: { simbriefImport: { hasSimbriefId: true, open: fn() } },
+  args: { simbriefImport: { hasSimbriefId: true, open: fn(), prefetch: fn() } },
   parameters: {
     docs: {
       description: {
@@ -115,13 +115,17 @@ export const NothingScheduledWithImport: Story = {
   play: async ({ canvas, args }) => {
     await expect(canvas.getByText("No flight scheduled")).toBeVisible();
     await expect(canvas.queryByText("Awaiting dispatch")).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: "Import from SimBrief" }));
+    const importButton = canvas.getByRole("button", { name: "Import from SimBrief" });
+    await userEvent.hover(importButton);
+    await expect(args.simbriefImport?.prefetch).toHaveBeenCalled();
+    await expect(args.simbriefImport?.open).not.toHaveBeenCalled();
+    await userEvent.click(importButton);
     await expect(args.simbriefImport?.open).toHaveBeenCalled();
   },
 };
 
 export const NothingScheduledWithoutSimbriefId: Story = {
-  args: { simbriefImport: { hasSimbriefId: false, open: fn() } },
+  args: { simbriefImport: { hasSimbriefId: false, open: fn(), prefetch: fn() } },
   parameters: {
     docs: {
       description: {
@@ -137,7 +141,7 @@ export const NothingScheduledWithoutSimbriefId: Story = {
 };
 
 export const NothingScheduledOnPhone: Story = {
-  args: { simbriefImport: { hasSimbriefId: false, open: fn() } },
+  args: { simbriefImport: { hasSimbriefId: false, open: fn(), prefetch: fn() } },
   decorators: [atWidth(CARD_WIDTHS.phone)],
   parameters: {
     docs: { description: { story: "The same prompt at phone width, where it's the first flight card." } },

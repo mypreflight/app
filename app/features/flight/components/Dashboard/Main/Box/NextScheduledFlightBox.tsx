@@ -17,6 +17,7 @@ import { TilePlaceholder } from "~/shared/ui/Layout/TilePlaceholder";
 export type SimbriefImportOption = {
   hasSimbriefId: boolean;
   open: () => void;
+  prefetch: () => void;
 };
 
 type Props = {
@@ -32,7 +33,7 @@ function importLabel({ hasSimbriefId }: SimbriefImportOption): string {
 
 function ImportButton({ simbriefImport }: { simbriefImport: SimbriefImportOption }) {
   return (
-    <Button size="sm" color="alternative" onClick={simbriefImport.open}>
+    <Button size="sm" color="alternative" onClick={simbriefImport.open} onPointerEnter={simbriefImport.prefetch}>
       <FaFileImport className="me-2 size-3.5" aria-hidden={true} />
       {importLabel(simbriefImport)}
     </Button>
@@ -51,7 +52,13 @@ function ImportPrompt({ simbriefImport }: { simbriefImport: SimbriefImportOption
           : "Add your SimBrief ID in order to import your first flight plan."
       }
       action={
-        <Button color="indigo" size="sm" onClick={simbriefImport.open} className="px-4">
+        <Button
+          color="indigo"
+          size="sm"
+          onClick={simbriefImport.open}
+          onPointerEnter={simbriefImport.prefetch}
+          className="px-4"
+        >
           {importLabel(simbriefImport)}
         </Button>
       }
