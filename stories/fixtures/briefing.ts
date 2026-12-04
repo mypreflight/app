@@ -1,5 +1,6 @@
 import { fn } from "storybook/test";
 import type { AirportWeatherReport } from "~/features/airport";
+import type { CabinSeatMap } from "~/features/cabin-layout/model";
 import { type Flight, FlightStatus, type ManifestPassenger } from "~/features/flight";
 import type { TrackedFlightContextType } from "~/features/flight/hooks/useTrackedFlight";
 import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
@@ -17,12 +18,14 @@ import assignments from "./frankfurt-departure-assignments.json";
 import briefing from "./frankfurt-new-york-nat-briefing.json";
 import loadsheets from "./frankfurt-new-york-nat-loadsheets.json";
 import manifest from "./frankfurt-new-york-nat-manifest.json";
+import seatMap from "./frankfurt-new-york-nat-seat-map.json";
 import runways from "./frankfurt-runways.json";
 import weather from "./frankfurt-weather.json";
 import { routeBriefingState } from "./routes";
 
 export const natBriefing = briefing as unknown as EtopsBriefing;
 export const natManifest = manifest as unknown as ManifestPassenger[];
+export const natSeatMap = seatMap as unknown as CabinSeatMap;
 export const frankfurtWeather = weather as unknown as AirportWeatherReport[];
 export const frankfurtRunways = runways as unknown as Runway[];
 export const natLoadsheets = latestLoadsheets(
@@ -106,6 +109,9 @@ export const natApi: ServiceStubs = {
       passengers: natManifest,
     }),
     fetchCrewByFlightId: async () => [],
+  },
+  cabinLayoutService: {
+    fetchSeatMap: async () => natSeatMap,
   },
   runwayService: {
     fetchById: async () => assignments.runway as never,

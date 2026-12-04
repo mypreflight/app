@@ -1,28 +1,45 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
+import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model";
 import { PassengerInformationList } from "~/features/flight/components/Briefing/PassengerInformationList";
-import type { ManifestPassenger, SpecialServiceRequest } from "~/features/flight/model";
-import { natManifest } from "../../fixtures/briefing";
+import { type ManifestPassenger, PassengerStatus, SpecialServiceRequest } from "~/features/flight/model";
+import { natManifest, natSeatMap } from "../../fixtures/briefing";
 import { atWidth, onCard } from "../../support/frames";
 
-function Stateful({ passengers }: { passengers: ManifestPassenger[] }) {
+function Stateful({ passengers, seatMap }: { passengers: ManifestPassenger[]; seatMap: CabinSeatMap | null }) {
   const [request, setRequest] = useState<SpecialServiceRequest | null>(null);
+  const manifest = {
+    flightId: "lh82",
+    cabinLayout: natSeatMap.layoutId,
+    cabinLayoutRevision: natSeatMap.revision,
+    passengerCount: passengers.length,
+    passengersByCabin: {},
+    passengers,
+  };
 
-  return <PassengerInformationList passengers={passengers} request={request} onRequestChange={setRequest} />;
+  return (
+    <PassengerInformationList
+      manifest={manifest}
+      seatMap={seatMap}
+      mismatch={null}
+      request={request}
+      onRequestChange={setRequest}
+    />
+  );
 }
 
 const meta = {
   title: "Tracking/Briefing/Passenger information list",
   component: Stateful,
-  decorators: [onCard, atWidth(688)],
-  args: { passengers: natManifest },
-  argTypes: { passengers: { control: false } },
+  decorators: [onCard, atWidth(960)],
+  args: { passengers: natManifest, seatMap: natSeatMap },
+  argTypes: { passengers: { control: false }, seatMap: { control: false } },
   parameters: {
     docs: {
       description: {
         component:
-          "The PIL: every passenger by seat, with any special service request spelled out. The filter narrows it to one request. Seeded LH82 manifest, 348 passengers.",
+          "The PIL: every passenger by seat, with any special service request spelled out and no-shows marked, or the same passengers on the cabin drawing. The filter narrows either to one request. Seeded LH82 manifest, 348 passengers on the Lufthansa 747-8.",
       },
     },
   },
@@ -31,6 +48,9 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
+
+const showSeatMap = (canvas: ReturnType<typeof within>) =>
+  userEvent.click(canvas.getByRole("button", { name: "Show passengers: Seat map" }));
 
 export const EveryPassenger: Story = {
   play: async ({ canvasElement }) => {
@@ -61,5 +81,67 @@ export const NoRequests: Story = {
 
     await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
     await expect(canvas.queryByRole("button", { name: /^All/ })).not.toBeInTheDocument();
+  },
+};
+
+const NO_SHOW_SEATS = new Set(natManifest.slice(0, 3).map((passenger) => passenger.designator));
+
+export const NoShows: Story = {
+  args: {
+    passengers: natManifest.map((passenger) =>
+      NO_SHOW_SEATS.has(passenger.designator) ? { ...passenger, status: PassengerStatus.NoShow } : passenger,
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const marked = canvas
+      .getAllByRole("row")
+      .slice(1)
+      .filter((row) => within(row).queryByText("No-show") !== null);
+
+    await expect(marked).toHaveLength(NO_SHOW_SEATS.size);
+    for (const row of marked) {
+      await expect(NO_SHOW_SEATS.has(within(row).getAllByRole("cell")[0].textContent ?? "")).toBe(true);
+    }
+  },
+};
+
+export const SeatMap: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await showSeatMap(canvas);
+
+    await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
+    await expect(canvasElement.querySelectorAll("[data-seat]").length).toBeGreaterThan(0);
+    await expect(canvas.getByText("Special service")).toBeInTheDocument();
+  },
+};
+
+const MAIN_DECK_MINORS = natManifest.filter(
+  (passenger) => passenger.deck === Deck.Main && passenger.ssr === SpecialServiceRequest.UnaccompaniedMinor,
+);
+
+export const SeatMapOfUnaccompaniedMinors: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /^UMNR/ }));
+    await showSeatMap(canvas);
+
+    const highlighted = [...canvasElement.querySelectorAll("[data-seat]")].filter((seat) =>
+      seat.getAttribute("aria-label")?.includes("Unaccompanied minor"),
+    );
+    await expect(highlighted.map((seat) => seat.getAttribute("data-seat")).sort()).toEqual(
+      MAIN_DECK_MINORS.map((passenger) => passenger.designator).sort(),
+    );
+  },
+};
+
+export const SeatMapUnavailable: Story = {
+  args: { seatMap: null },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await showSeatMap(canvas);
+
+    await expect(canvas.getByText(/could not be retrieved/)).toBeInTheDocument();
   },
 };

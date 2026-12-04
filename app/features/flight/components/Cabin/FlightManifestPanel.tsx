@@ -9,6 +9,7 @@ import {
   layoutMismatch,
   loadsheetHeadcount,
   manifestTally,
+  newerSeatMapRevision,
   orderedPassengers,
 } from "~/features/flight/lib/manifest";
 import type { Flight, Loadsheets } from "~/features/flight/model";
@@ -32,10 +33,7 @@ export function FlightManifestPanel({ flight, loadsheets, aircraftHref }: Props)
   const manifest = cabin.status === "ready" ? cabin.manifest : null;
   const fetchedSeatMap = cabin.status === "ready" ? cabin.seatMap : null;
 
-  const redrawnRevision =
-    manifest !== null && fetchedSeatMap !== null && fetchedSeatMap.revision !== manifest.cabinLayoutRevision
-      ? fetchedSeatMap.revision
-      : null;
+  const redrawnRevision = manifest === null ? null : newerSeatMapRevision(manifest, fetchedSeatMap);
   const seatMap = redrawnRevision === null ? fetchedSeatMap : null;
 
   const figures = useMemo(() => {

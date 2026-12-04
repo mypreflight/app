@@ -5,7 +5,7 @@ import type { CabinSeatMap } from "~/features/cabin-layout/model";
 import { occupancyMode } from "~/features/flight/components/Cabin/occupancyMode";
 import { NoticePanel } from "~/features/flight/components/Dashboard/Tracking/Progress/NoticePanel";
 import { type LayoutMismatch, passengersOffDrawing } from "~/features/flight/lib/manifest";
-import type { FlightManifest } from "~/features/flight/model";
+import type { FlightManifest, SpecialServiceRequest } from "~/features/flight/model";
 import { DataField } from "~/shared/ui/Display/DataField";
 
 type Props = {
@@ -13,10 +13,11 @@ type Props = {
   seatMap: CabinSeatMap | null;
   mismatch: LayoutMismatch | null;
   redrawnRevision: number | null;
+  request?: SpecialServiceRequest | null;
 };
 
-export function CabinOccupancyPanel({ manifest, seatMap, mismatch, redrawnRevision }: Props) {
-  const mode = useMemo(() => occupancyMode(manifest.passengers), [manifest.passengers]);
+export function CabinOccupancyPanel({ manifest, seatMap, mismatch, redrawnRevision, request = null }: Props) {
+  const mode = useMemo(() => occupancyMode(manifest.passengers, request), [manifest.passengers, request]);
   const offDrawing = seatMap === null ? 0 : passengersOffDrawing(manifest.passengers, seatMap);
 
   return (
@@ -42,14 +43,14 @@ export function CabinOccupancyPanel({ manifest, seatMap, mismatch, redrawnRevisi
           tone="neutral"
           icon={FaChair}
           title="The cabin has been redrawn since this flight was seated"
-          description={`The catalogue now holds revision ${redrawnRevision} of ${manifest.cabinLayout}, while this flight was seated against revision ${manifest.cabinLayoutRevision}. The seats the manifest names need not exist in the cabin as it is drawn now, so the drawing is withheld. The passenger manifest below is complete.`}
+          description={`The catalogue now holds revision ${redrawnRevision} of ${manifest.cabinLayout}, while this flight was seated against revision ${manifest.cabinLayoutRevision}. The seats the manifest names need not exist in the cabin as it is drawn now, so the drawing is withheld. Every passenger is still on the list.`}
         />
       )}
 
       {redrawnRevision === null && seatMap === null && (
         <p className="rounded-lg bg-gray-50 px-4 py-6 text-center text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-          The cabin drawing for <span className="font-mono">{manifest.cabinLayout}</span> could not be retrieved. The
-          manifest below is complete.
+          The cabin drawing for <span className="font-mono">{manifest.cabinLayout}</span> could not be retrieved. Every
+          passenger is still on the list.
         </p>
       )}
 
@@ -60,8 +61,8 @@ export function CabinOccupancyPanel({ manifest, seatMap, mismatch, redrawnRevisi
           {offDrawing > 0 && (
             <p className="text-xs text-gray-500 dark:text-gray-400">
               {offDrawing === 1
-                ? "One seated passenger holds a seat the drawing does not carry, and appears in the manifest only."
-                : `${offDrawing} seated passengers hold seats the drawing does not carry, and appear in the manifest only.`}
+                ? "One seated passenger holds a seat the drawing does not carry, and appears on the list only."
+                : `${offDrawing} seated passengers hold seats the drawing does not carry, and appear on the list only.`}
             </p>
           )}
         </>

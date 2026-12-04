@@ -2,7 +2,13 @@ import { parseDesignator } from "~/features/cabin-layout/lib/designator";
 import { CABIN_ORDER } from "~/features/cabin-layout/lib/seatAppearance";
 import { seatIndex, seatKey } from "~/features/cabin-layout/lib/seatIndex";
 import type { CabinClass, CabinSeatCounts, CabinSeatMap, Deck } from "~/features/cabin-layout/model";
-import { type Flight, type Loadsheets, type ManifestPassenger, PassengerStatus } from "~/features/flight/model";
+import {
+  type Flight,
+  type FlightManifest,
+  type Loadsheets,
+  type ManifestPassenger,
+  PassengerStatus,
+} from "~/features/flight/model";
 
 export type ManifestTally = {
   booked: number;
@@ -128,6 +134,10 @@ export function orderedPassengers(passengers: ManifestPassenger[], decks: Deck[]
     }
     return compareNames(left.name, right.name);
   });
+}
+
+export function newerSeatMapRevision(manifest: FlightManifest, seatMap: CabinSeatMap | null): number | null {
+  return seatMap !== null && seatMap.revision !== manifest.cabinLayoutRevision ? seatMap.revision : null;
 }
 
 export function passengersOffDrawing(passengers: ManifestPassenger[], seatMap: CabinSeatMap): number {
