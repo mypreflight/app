@@ -341,7 +341,7 @@ export function CabinDiagram({
 
   if (orientation === "vertical") {
     const available = Math.min(width - LABEL_COLUMN_PX * 2, MAX_ACROSS_PX);
-    const acrossPx = Math.max(available, basis * minScale) * (frame.width / basis);
+    const acrossPx = Math.max(available, 0) * (frame.width / basis);
     const lengthPx = (acrossPx * frame.length) / frame.width;
     const inset = lengthPx > 0 ? (SEPARATOR_MARGIN_PX * frame.length) / lengthPx : 0;
     const tallEnough = (span: number) => (lengthPx * span) / frame.length >= LINE_PX;

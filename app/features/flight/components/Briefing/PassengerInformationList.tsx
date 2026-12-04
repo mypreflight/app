@@ -53,7 +53,7 @@ const VIEWS: { value: PilView; label: string }[] = [
   { value: "seat-map", label: "Seat map" },
 ];
 
-const SIDE_BY_SIDE_PX = 880;
+const SIDE_BY_SIDE_PX = 896;
 
 const tableTheme = {
   root: {
@@ -165,7 +165,7 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
         <div
           className={twMerge(
             "md:min-h-0 md:overflow-y-auto",
-            sideBySide && "max-h-full w-76 shrink-0",
+            sideBySide && "max-h-full w-80 shrink-0",
             !sideBySide && view !== "seat-map" && "hidden",
           )}
         >

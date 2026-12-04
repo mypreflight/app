@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model";
 import { PassengerInformationList } from "~/features/flight/components/Briefing/PassengerInformationList";
 import { type ManifestPassenger, PassengerStatus, SpecialServiceRequest } from "~/features/flight/model";
+import tripleSevenSeatMap from "../../fixtures/boston-philadelphia-777-seat-map.json";
 import { natManifest, natSeatMap } from "../../fixtures/briefing";
 import { atWidth, onCard } from "../../support/frames";
 
@@ -284,5 +285,38 @@ export const RequestFromTheLinkNobodyHas: Story = {
     await expect(requestSelect(canvas)).toHaveDisplayValue(/^STCR/);
     await userEvent.selectOptions(requestSelect(canvas), "");
     await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
+  },
+};
+
+function drawingPane(canvasElement: HTMLElement): HTMLElement {
+  const pane = capHeight(canvasElement.querySelector("[data-seat]")?.closest(".md\\:overflow-y-auto"));
+  pane.style.paddingRight = "17px";
+  return pane;
+}
+
+export const DeckSwitchFitsBesideTheList: Story = {
+  decorators: wide,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    drawingPane(canvasElement);
+    await pause(100);
+
+    const main = canvas.getByRole("button", { name: /^Main deck/ }).getBoundingClientRect();
+    const upper = canvas.getByRole("button", { name: /^Upper deck/ }).getBoundingClientRect();
+    await expect(upper.top).toBe(main.top);
+  },
+};
+
+export const TripleSevenFitsBesideTheList: Story = {
+  args: { seatMap: tripleSevenSeatMap as CabinSeatMap },
+  decorators: wide,
+  play: async ({ canvasElement }) => {
+    const pane = drawingPane(canvasElement);
+    await pause(100);
+
+    await expect(pane.scrollWidth).toBeLessThanOrEqual(pane.clientWidth);
+    for (const label of canvasElement.querySelectorAll<HTMLElement>("figure span.truncate")) {
+      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    }
   },
 };
