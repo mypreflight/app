@@ -1,5 +1,5 @@
 import { Badge, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow, Tooltip } from "flowbite-react";
-import React, { useMemo, useState } from "react";
+import React, { useId, useMemo, useState } from "react";
 import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model";
 import { CabinOccupancyPanel } from "~/features/flight/components/Cabin/CabinOccupancyPanel";
 import { SegmentedControl } from "~/features/flight/components/Map/Element/SegmentedControl";
@@ -12,7 +12,7 @@ import {
   type SpecialServiceRequest,
 } from "~/features/flight/model";
 import { toHuman } from "~/i18n/translate";
-import { StatBlock } from "~/shared/ui/Display/StatBlock";
+import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { FilterChoice } from "~/shared/ui/Filter/FilterChoice";
 
 type PilView = "list" | "seat-map";
@@ -51,40 +51,71 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
   const counts = useMemo(() => requestCounts(services), [services]);
   const cabins = useMemo(() => cabinCounts(passengers), [passengers]);
   const shown = request === null ? seated : services.filter((service) => service.ssr === request);
+  const noShows = passengers.filter((passenger) => passenger.status === PassengerStatus.NoShow).length;
   const redrawnRevision = newerSeatMapRevision(manifest, seatMap);
+  const requestsLabelId = useId();
+
+  const breakdown = [
+    ...cabins.map(({ cabin, count }) => ({ key: cabin, label: toHuman.cabinLayout.cabinClass(cabin), count })),
+    ...(noShows > 0 ? [{ key: "no-show", label: noShows === 1 ? "No-show" : "No-shows", count: noShows }] : []),
+  ];
 
   return (
-    <div className="flex flex-col gap-3 md:h-full">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {cabins.map(({ cabin, count }) => (
-          <StatBlock key={cabin} label={toHuman.cabinLayout.cabinClass(cabin)} value={count} />
-        ))}
-      </div>
+    <div className="flex flex-col gap-4 md:h-full">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="flex items-baseline gap-1.5">
+              <span className="font-mono text-lg font-bold tabular-nums text-gray-900 dark:text-white">
+                {passengers.length}
+              </span>
+              <span className="text-sm text-gray-500 dark:text-gray-400">
+                {passengers.length === 1 ? "passenger" : "passengers"}
+              </span>
+            </p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {breakdown.map(({ key, label, count }, index) => (
+                <React.Fragment key={key}>
+                  <span className="whitespace-nowrap">
+                    {label}{" "}
+                    <span className="font-mono font-bold tabular-nums text-gray-700 dark:text-gray-200">{count}</span>
+                    {index < breakdown.length - 1 && (
+                      <span aria-hidden={true} className="ms-1.5">
+                        ·
+                      </span>
+                    )}
+                  </span>{" "}
+                </React.Fragment>
+              ))}
+            </p>
+          </div>
+          <div className="shrink-0">
+            <SegmentedControl ariaLabel="Show passengers" value={view} onChange={setView} options={VIEWS} />
+          </div>
+        </div>
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
         {counts.length > 0 && (
-          <fieldset className="m-0 flex min-w-0 flex-1 flex-wrap gap-1.5 border-0 p-0">
-            <legend className="sr-only">Show requests</legend>
-            <FilterChoice
-              label="All"
-              count={passengers.length}
-              isSelected={request === null}
-              onSelect={() => onRequestChange(null)}
-            />
-            {counts.map(({ request: code, count }) => (
-              <FilterChoice
-                key={code}
-                label={code}
-                count={count}
-                isSelected={request === code}
-                onSelect={() => onRequestChange(request === code ? null : code)}
-              />
-            ))}
+          <fieldset
+            aria-labelledby={requestsLabelId}
+            className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0 sm:flex-row sm:items-start sm:gap-3"
+          >
+            <FieldLabel id={requestsLabelId} className="shrink-0 sm:flex sm:h-7.5 sm:items-center">
+              Requests
+            </FieldLabel>
+            <div className="flex min-w-0 flex-wrap gap-1.5">
+              <FilterChoice label="All" isSelected={request === null} onSelect={() => onRequestChange(null)} />
+              {counts.map(({ request: code, count }) => (
+                <FilterChoice
+                  key={code}
+                  label={code}
+                  count={count}
+                  isSelected={request === code}
+                  onSelect={() => onRequestChange(request === code ? null : code)}
+                />
+              ))}
+            </div>
           </fieldset>
         )}
-        <div className="ms-auto shrink-0">
-          <SegmentedControl ariaLabel="Show passengers" value={view} onChange={setView} options={VIEWS} />
-        </div>
       </div>
 
       {view === "list" ? (
@@ -98,6 +129,7 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
             redrawnRevision={redrawnRevision}
             request={request}
             orientation="vertical"
+            compactFacts
           />
         </div>
       )}
@@ -141,7 +173,7 @@ function PassengerTable({ passengers }: { passengers: ManifestPassenger[] }) {
                   <span className="text-gray-500 dark:text-gray-400">—</span>
                 ) : (
                   <Tooltip content={toHuman.flight.specialServiceRequest(passenger.ssr)}>
-                    <span className="cursor-default rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs font-bold text-gray-900 dark:bg-gray-800 dark:text-white">
+                    <span className="inline-flex h-5 cursor-default items-center rounded bg-gray-100 px-1.5 font-mono text-xs font-bold leading-none text-gray-900 dark:bg-gray-800 dark:text-white">
                       {passenger.ssr}
                       <span className="sr-only">{` ${toHuman.flight.specialServiceRequest(passenger.ssr)}`}</span>
                     </span>

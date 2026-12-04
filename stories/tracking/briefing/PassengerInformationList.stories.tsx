@@ -57,7 +57,8 @@ export const EveryPassenger: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
-    await expect(canvas.getByRole("button", { name: /^All/ })).toHaveTextContent(String(natManifest.length));
+    await expect(canvas.getByText(String(natManifest.length))).toBeInTheDocument();
+    await expect(canvas.getByRole("group", { name: "Requests" })).toBeInTheDocument();
   },
 };
 

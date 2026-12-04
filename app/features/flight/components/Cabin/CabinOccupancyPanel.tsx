@@ -16,6 +16,7 @@ type Props = {
   redrawnRevision: number | null;
   request?: SpecialServiceRequest | null;
   orientation?: CabinOrientation;
+  compactFacts?: boolean;
 };
 
 export function CabinOccupancyPanel({
@@ -25,18 +26,27 @@ export function CabinOccupancyPanel({
   redrawnRevision,
   request = null,
   orientation = "horizontal",
+  compactFacts = false,
 }: Props) {
   const mode = useMemo(() => occupancyMode(manifest.passengers, request), [manifest.passengers, request]);
   const offDrawing = seatMap === null ? 0 : passengersOffDrawing(manifest.passengers, seatMap);
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
-        <DataField label="Cabin layout" value={manifest.cabinLayout} mono />
-        <DataField label="Seated against" value={`Revision ${manifest.cabinLayoutRevision}`} />
-        <DataField label="Cabin seats" value={seatMap === null ? "—" : String(seatMap.totalSeats)} mono />
-        <DataField label="Aircraft" value={seatMap?.aircraftTypeDisplayed ?? "—"} />
-      </div>
+      {compactFacts ? (
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          {seatMap !== null && `${seatMap.aircraftTypeDisplayed}, ${seatMap.totalSeats} seats. `}
+          Seated against <span className="font-mono">{manifest.cabinLayout}</span>, revision{" "}
+          {manifest.cabinLayoutRevision}.
+        </p>
+      ) : (
+        <div className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
+          <DataField label="Cabin layout" value={manifest.cabinLayout} mono />
+          <DataField label="Seated against" value={`Revision ${manifest.cabinLayoutRevision}`} />
+          <DataField label="Cabin seats" value={seatMap === null ? "—" : String(seatMap.totalSeats)} mono />
+          <DataField label="Aircraft" value={seatMap?.aircraftTypeDisplayed ?? "—"} />
+        </div>
+      )}
 
       {mismatch !== null && (
         <NoticePanel
