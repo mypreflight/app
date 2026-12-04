@@ -21,6 +21,8 @@ export default function AccountRoute() {
     return null;
   }
 
+  const isPilot = user.role === UserRole.CabinCrew;
+
   return (
     <div className="mx-auto w-full max-w-xl">
       <SectionHeader title="Account" />
@@ -30,12 +32,12 @@ export default function AccountRoute() {
         <EmailSection />
         <PasswordSection />
         <GoogleAccountSection />
-        <DiscordAccountSection />
+        {isPilot && <DiscordAccountSection />}
         <SignedInDevicesSection />
         <SimbriefSection />
         <SourcePreferenceSection preference="defaultWeatherSource" />
         <SourcePreferenceSection preference="defaultAtisSource" />
-        {user.role === UserRole.CabinCrew && <GsxSection />}
+        {isPilot && <GsxSection />}
       </Container>
     </div>
   );

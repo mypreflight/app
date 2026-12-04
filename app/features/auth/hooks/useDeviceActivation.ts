@@ -12,7 +12,8 @@ export type DeviceActivationState =
   | { status: "gone"; userCode: string }
   | { status: "awaiting"; request: DeviceSignIn; deciding: DeviceDecision | null; failure: string | null }
   | { status: "approved"; request: DeviceSignIn }
-  | { status: "declined"; request: DeviceSignIn };
+  | { status: "declined"; request: DeviceSignIn }
+  | { status: "needsPilot" };
 
 export type DeviceActivationControl = {
   state: DeviceActivationState;
