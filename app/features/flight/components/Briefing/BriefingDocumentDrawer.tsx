@@ -6,7 +6,7 @@ export type DrawerWidth = "document" | "split" | "wide";
 
 const WIDTHS: Record<DrawerWidth, string> = {
   document: "max-w-[45rem]",
-  split: "max-w-[57.5rem]",
+  split: "max-w-[58.5rem]",
   wide: "max-w-5xl",
 };
 
