@@ -34,7 +34,7 @@ const VIEWS: { value: PilView; label: string }[] = [
 
 const tableTheme = {
   root: {
-    base: "w-auto",
+    base: "w-auto @min-[55rem]:w-full",
   },
   head: {
     cell: {
@@ -94,7 +94,7 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
               ))}
             </p>
           </div>
-          <div className="shrink-0 @4xl:hidden">
+          <div className="shrink-0 @min-[55rem]:hidden">
             <SegmentedControl ariaLabel="Show passengers" value={view} onChange={setView} options={VIEWS} />
           </div>
         </div>
@@ -123,10 +123,10 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
         )}
       </div>
 
-      <div className="flex flex-col gap-4 md:min-h-0 @4xl:flex-row @4xl:items-start">
+      <div className="flex flex-col gap-4 md:min-h-0 @min-[55rem]:flex-row @min-[55rem]:items-start">
         <div
           className={twMerge(
-            "md:min-h-0 md:overflow-y-auto @4xl:block @4xl:max-h-full @4xl:min-w-84 @4xl:flex-1",
+            "md:min-h-0 md:overflow-y-auto @min-[55rem]:block @min-[55rem]:max-h-full @min-[55rem]:w-76 @min-[55rem]:shrink-0",
             view === "seat-map" ? "block" : "hidden",
           )}
         >
@@ -155,7 +155,7 @@ function PassengerTable({ passengers, className }: { passengers: ManifestPasseng
   return (
     <div
       className={twMerge(
-        "w-fit max-w-full overflow-auto rounded-xl border border-gray-200 md:min-h-0 dark:border-gray-700 @4xl:block @4xl:max-h-full @4xl:min-w-0",
+        "w-fit max-w-full overflow-auto rounded-xl border border-gray-200 md:min-h-0 dark:border-gray-700 @min-[55rem]:block @min-[55rem]:max-h-full @min-[55rem]:min-w-0 @min-[55rem]:flex-1",
         className,
       )}
     >
@@ -180,7 +180,7 @@ function PassengerTable({ passengers, className }: { passengers: ManifestPasseng
               </TableCell>
               <TableCell className="whitespace-nowrap font-medium text-gray-900 dark:text-white">
                 <span className="flex items-center gap-2">
-                  <span className="max-w-40 truncate" onPointerEnter={showFullNameWhenCut}>
+                  <span className="max-w-52 truncate" onPointerEnter={showFullNameWhenCut}>
                     {passenger.name}
                   </span>
                   {passenger.status === PassengerStatus.NoShow && (

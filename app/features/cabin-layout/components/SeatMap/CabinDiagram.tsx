@@ -37,8 +37,8 @@ const LETTER_MIN_GAP_PX = 6;
 const OPEN_DELAY_MS = 180;
 const TOOLTIP_CLEARANCE_PX = 150;
 const SEPARATOR_MARGIN_PX = 3;
-const LABEL_COLUMN_PX = 88;
-const MAX_ACROSS_PX = 160;
+const LABEL_COLUMN_PX = 80;
+const MAX_ACROSS_PX = 144;
 const LINE_PX = 16;
 
 type Hover = {
