@@ -1,4 +1,4 @@
-import { Badge, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow } from "flowbite-react";
+import { Badge, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow, Tooltip } from "flowbite-react";
 import React, { useMemo, useState } from "react";
 import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model";
 import { CabinOccupancyPanel } from "~/features/flight/components/Cabin/CabinOccupancyPanel";
@@ -90,13 +90,14 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
       {view === "list" ? (
         <PassengerTable passengers={shown} />
       ) : (
-        <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
+        <div className="md:min-h-0 md:overflow-y-auto">
           <CabinOccupancyPanel
             manifest={manifest}
             seatMap={redrawnRevision === null ? seatMap : null}
             mismatch={mismatch}
             redrawnRevision={redrawnRevision}
             request={request}
+            orientation="vertical"
           />
         </div>
       )}
@@ -106,7 +107,7 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
 
 function PassengerTable({ passengers }: { passengers: ManifestPassenger[] }) {
   return (
-    <div className="overflow-auto rounded-xl border border-gray-200 md:min-h-0 md:flex-1 dark:border-gray-700">
+    <div className="overflow-auto rounded-xl border border-gray-200 md:min-h-0 dark:border-gray-700">
       <Table theme={tableTheme}>
         <TableHead>
           <TableRow>
@@ -135,18 +136,16 @@ function PassengerTable({ passengers }: { passengers: ManifestPassenger[] }) {
                 )}
               </TableCell>
               <TableCell className="whitespace-nowrap">{toHuman.cabinLayout.cabinClass(passenger.cabin)}</TableCell>
-              <TableCell className="min-w-44 whitespace-normal">
+              <TableCell className="whitespace-nowrap">
                 {passenger.ssr === null ? (
                   <span className="text-gray-500 dark:text-gray-400">—</span>
                 ) : (
-                  <span className="flex items-baseline gap-1.5">
-                    <span className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs font-bold text-gray-900 dark:bg-gray-800 dark:text-white">
+                  <Tooltip content={toHuman.flight.specialServiceRequest(passenger.ssr)}>
+                    <span className="cursor-default rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs font-bold text-gray-900 dark:bg-gray-800 dark:text-white">
                       {passenger.ssr}
+                      <span className="sr-only">{` ${toHuman.flight.specialServiceRequest(passenger.ssr)}`}</span>
                     </span>
-                    <span className="text-gray-600 dark:text-gray-300">
-                      {toHuman.flight.specialServiceRequest(passenger.ssr)}
-                    </span>
-                  </span>
+                  </Tooltip>
                 )}
               </TableCell>
               <TableCell className="whitespace-nowrap font-mono text-gray-500 dark:text-gray-400">

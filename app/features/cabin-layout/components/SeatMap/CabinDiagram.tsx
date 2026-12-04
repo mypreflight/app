@@ -3,7 +3,13 @@ import { twMerge } from "tailwind-merge";
 import { Seat } from "~/features/cabin-layout/components/SeatMap/Seat";
 import { SeatFacts } from "~/features/cabin-layout/components/SeatMap/SeatFacts";
 import { SeatTooltip } from "~/features/cabin-layout/components/SeatMap/SeatTooltip";
-import { type CabinFrame, type CabinSection, cabinFrame, fuselagePath } from "~/features/cabin-layout/lib/cabinFrame";
+import {
+  type CabinFrame,
+  type CabinOrientation,
+  type CabinSection,
+  cabinFrame,
+  fuselagePath,
+} from "~/features/cabin-layout/lib/cabinFrame";
 import {
   CABIN_SHORT_LABELS,
   CONDITION_LABELS,
@@ -22,6 +28,7 @@ type Props = {
   mode: SeatMode;
   spotlit?: CabinClass | null;
   describedBy?: string;
+  orientation?: CabinOrientation;
 };
 
 const CAPS_CHAR_PX = 9;
@@ -30,6 +37,9 @@ const LETTER_MIN_GAP_PX = 6;
 const OPEN_DELAY_MS = 180;
 const TOOLTIP_CLEARANCE_PX = 150;
 const SEPARATOR_MARGIN_PX = 3;
+const LABEL_COLUMN_PX = 88;
+const MAX_ACROSS_PX = 160;
+const LINE_PX = 16;
 
 type Hover = {
   seat: CabinSeat;
@@ -63,7 +73,15 @@ function useMeasuredWidth() {
   return { ref, width };
 }
 
-export function CabinDiagram({ deck, basis, minScale, mode, spotlit = null, describedBy }: Props) {
+export function CabinDiagram({
+  deck,
+  basis,
+  minScale,
+  mode,
+  spotlit = null,
+  describedBy,
+  orientation = "horizontal",
+}: Props) {
   const frame = useMemo(() => cabinFrame(deck), [deck]);
   const { ref, width } = useMeasuredWidth();
   const openTimer = useRef<number | null>(null);
@@ -94,6 +112,8 @@ export function CabinDiagram({ deck, basis, minScale, mode, spotlit = null, desc
       }
 
       const appearance = mode.resolve(seat, deck.deck);
+      const alongStart = section.contentStart + (seat.y - section.sourceStart);
+      const rotate = seat.rotation === 0 ? undefined : `${seat.rotation}deg`;
 
       return [
         {
@@ -101,17 +121,26 @@ export function CabinDiagram({ deck, basis, minScale, mode, spotlit = null, desc
           appearance,
           condition: seatCondition(seat),
           description: seatDescription(seat, appearance),
-          style: {
-            left: `${along(section.contentStart + (seat.y - section.sourceStart))}%`,
-            top: `${across(seat.x + seat.width)}%`,
-            width: `${along(seat.height)}%`,
-            height: `${(seat.width / frame.width) * 100}%`,
-            rotate: seat.rotation === 0 ? undefined : `${seat.rotation}deg`,
-          } as React.CSSProperties,
+          style:
+            orientation === "vertical"
+              ? {
+                  left: `${((seat.x - frame.acrossOrigin) / frame.width) * 100}%`,
+                  top: `${along(alongStart)}%`,
+                  width: `${(seat.width / frame.width) * 100}%`,
+                  height: `${along(seat.height)}%`,
+                  rotate,
+                }
+              : {
+                  left: `${along(alongStart)}%`,
+                  top: `${across(seat.x + seat.width)}%`,
+                  width: `${along(seat.height)}%`,
+                  height: `${(seat.width / frame.width) * 100}%`,
+                  rotate,
+                },
         },
       ];
     });
-  }, [deck, frame, mode]);
+  }, [deck, frame, mode, orientation]);
 
   useEffect(() => {
     const dismissOutside = (event: PointerEvent) => {
@@ -143,7 +172,7 @@ export function CabinDiagram({ deck, basis, minScale, mode, spotlit = null, desc
 
   useEffect(() => {
     const scroller = ref.current;
-    if (scroller === null || frame === null || spotlit === null || width === 0) {
+    if (scroller === null || frame === null || spotlit === null || width === 0 || orientation === "vertical") {
       return;
     }
 
@@ -164,7 +193,7 @@ export function CabinDiagram({ deck, basis, minScale, mode, spotlit = null, desc
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     scroller.scrollTo({ left: target, behavior: still ? "auto" : "smooth" });
-  }, [spotlit, frame, basis, minScale, width, ref]);
+  }, [spotlit, frame, basis, minScale, width, ref, orientation]);
 
   function openFor(target: HTMLElement, immediate: boolean) {
     const seat = seatsByDesignator.get(target.dataset.seat ?? "");
@@ -246,7 +275,145 @@ export function CabinDiagram({ deck, basis, minScale, mode, spotlit = null, desc
     return null;
   }
 
+  const tooltip = popup && (
+    <SeatTooltip seat={popup.seat} x={popup.x} y={popup.y} below={popup.below}>
+      {mode.tooltip?.(popup.seat, deck.deck) ?? <SeatFacts seat={popup.seat} />}
+    </SeatTooltip>
+  );
+
+  const seatControls = placements.map((placement) => (
+    <Seat
+      key={placement.seat.designator}
+      designator={placement.seat.designator}
+      appearance={placement.appearance}
+      condition={placement.condition}
+      reversed={placement.seat.reversed}
+      orientation={orientation}
+      isMuted={spotlit !== null && placement.seat.cabin !== spotlit}
+      description={placement.description}
+      style={placement.style}
+    />
+  ));
+
+  const pointerHandlers = {
+    onPointerMove: trackPointer,
+    onPointerDown: tapSeat,
+    onPointerLeave: leavePointer,
+    onFocusCapture: focusSeat,
+    onBlurCapture: clearPointer,
+  };
+
   const along = (value: number) => (value / frame.length) * 100;
+
+  if (orientation === "vertical") {
+    const available = Math.min(width - LABEL_COLUMN_PX * 2, MAX_ACROSS_PX);
+    const acrossPx = Math.max(available, basis * minScale) * (frame.width / basis);
+    const lengthPx = (acrossPx * frame.length) / frame.width;
+    const inset = lengthPx > 0 ? (SEPARATOR_MARGIN_PX * frame.length) / lengthPx : 0;
+    const tallEnough = (span: number) => (lengthPx * span) / frame.length >= LINE_PX;
+    const leftOf = (value: number) => ((value - frame.acrossOrigin) / frame.width) * 100;
+
+    const lettersAcross = (section: CabinSection) => {
+      const visible: typeof section.letters = [];
+      let last = Number.NEGATIVE_INFINITY;
+      for (const entry of section.letters) {
+        const left = ((entry.across - frame.acrossOrigin) / frame.width) * acrossPx;
+        if (left - last < MONO_CHAR_PX + 2) {
+          continue;
+        }
+        last = left;
+        visible.push(entry);
+      }
+      return visible;
+    };
+
+    return (
+      <figure aria-describedby={describedBy} className="flex flex-col">
+        <figcaption className="sr-only">
+          {`Schematic cabin diagram of the ${toHuman.cabinLayout.deck(deck.deck)}: ${deck.seatCount} seats across ${frame.rowCount} rows, nose to the top.`}
+        </figcaption>
+        <div ref={ref} className="flex justify-center">
+          <div className="relative shrink-0" style={{ width: `${LABEL_COLUMN_PX}px` }}>
+            {frame.sections.map((section) =>
+              tallEnough(section.contentLength) ? (
+                <span
+                  key={`${section.firstRow}-head`}
+                  style={{ top: `${along(section.contentStart)}%` }}
+                  className="absolute right-0 truncate pe-2.5 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"
+                >
+                  {CABIN_SHORT_LABELS[section.cabin]}
+                </span>
+              ) : null,
+            )}
+          </div>
+
+          <div
+            className="relative shrink-0"
+            style={{ width: `${acrossPx}px`, height: `${lengthPx}px` }}
+            {...pointerHandlers}
+          >
+            <svg
+              viewBox={`0 0 ${frame.width} ${frame.length}`}
+              preserveAspectRatio="none"
+              aria-hidden={true}
+              className="absolute inset-0 size-full overflow-visible"
+            >
+              <g transform="matrix(0 1 1 0 0 0)">
+                <path
+                  d={fuselagePath(frame)}
+                  vectorEffect="non-scaling-stroke"
+                  strokeWidth={1}
+                  className="fill-gray-50 stroke-gray-300 dark:fill-gray-800/40 dark:stroke-gray-600"
+                />
+                {frame.sections.slice(1).map((section) => (
+                  <line
+                    key={`${section.firstRow}-divider`}
+                    x1={section.gutterStart + inset}
+                    x2={section.gutterStart + inset}
+                    y1={0}
+                    y2={frame.width}
+                    vectorEffect="non-scaling-stroke"
+                    strokeWidth={1}
+                    className="stroke-gray-300 dark:stroke-gray-600"
+                  />
+                ))}
+              </g>
+            </svg>
+
+            {frame.sections.map((section) =>
+              lettersAcross(section).map(({ letter, across: centre }) => (
+                <span
+                  key={`${section.firstRow}-${letter}`}
+                  style={{ top: `${along(section.gutterStart + frame.gutter / 2)}%`, left: `${leftOf(centre)}%` }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 font-mono text-xs leading-none text-gray-500 dark:text-gray-400"
+                >
+                  {letter}
+                </span>
+              )),
+            )}
+
+            {seatControls}
+          </div>
+
+          <div className="relative shrink-0" style={{ width: `${LABEL_COLUMN_PX}px` }}>
+            {frame.sections.map((section) =>
+              tallEnough(section.contentLength) ? (
+                <span
+                  key={`${section.firstRow}-rows`}
+                  style={{ top: `${along(section.contentStart)}%` }}
+                  className="absolute left-0 truncate ps-2.5 font-mono text-xs text-gray-500 dark:text-gray-400"
+                >
+                  {rowRange(section)}
+                </span>
+              ) : null,
+            )}
+          </div>
+        </div>
+        {tooltip}
+      </figure>
+    );
+  }
+
   const across = (value: number) => ((frame.acrossOrigin + frame.width - value) / frame.width) * 100;
   const diagramWidth = diagramWidthOf(frame, basis, minScale, width);
   const diagramHeight = (diagramWidth * frame.width) / frame.length;
@@ -301,15 +468,7 @@ export function CabinDiagram({ deck, basis, minScale, mode, spotlit = null, desc
               )}
             </div>
 
-            <div
-              className="relative"
-              style={{ aspectRatio: `${frame.length} / ${frame.width}` }}
-              onPointerMove={trackPointer}
-              onPointerDown={tapSeat}
-              onPointerLeave={leavePointer}
-              onFocusCapture={focusSeat}
-              onBlurCapture={clearPointer}
-            >
+            <div className="relative" style={{ aspectRatio: `${frame.length} / ${frame.width}` }} {...pointerHandlers}>
               <svg
                 viewBox={`0 0 ${frame.length} ${frame.width}`}
                 preserveAspectRatio="none"
@@ -348,18 +507,7 @@ export function CabinDiagram({ deck, basis, minScale, mode, spotlit = null, desc
                 )),
               )}
 
-              {placements.map((placement) => (
-                <Seat
-                  key={placement.seat.designator}
-                  designator={placement.seat.designator}
-                  appearance={placement.appearance}
-                  condition={placement.condition}
-                  reversed={placement.seat.reversed}
-                  isMuted={spotlit !== null && placement.seat.cabin !== spotlit}
-                  description={placement.description}
-                  style={placement.style}
-                />
-              ))}
+              {seatControls}
             </div>
 
             <div className="relative mt-2 h-4">
@@ -380,11 +528,7 @@ export function CabinDiagram({ deck, basis, minScale, mode, spotlit = null, desc
             </div>
           </div>
         </div>
-        {popup && (
-          <SeatTooltip seat={popup.seat} x={popup.x} y={popup.y} below={popup.below}>
-            {mode.tooltip?.(popup.seat, deck.deck) ?? <SeatFacts seat={popup.seat} />}
-          </SeatTooltip>
-        )}
+        {tooltip}
       </div>
     </figure>
   );

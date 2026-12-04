@@ -32,14 +32,14 @@ function Stateful({ passengers, seatMap }: { passengers: ManifestPassenger[]; se
 const meta = {
   title: "Tracking/Briefing/Passenger information list",
   component: Stateful,
-  decorators: [onCard, atWidth(960)],
+  decorators: [onCard, atWidth(688)],
   args: { passengers: natManifest, seatMap: natSeatMap },
   argTypes: { passengers: { control: false }, seatMap: { control: false } },
   parameters: {
     docs: {
       description: {
         component:
-          "The PIL: every passenger by seat, with any special service request spelled out and no-shows marked, or the same passengers on the cabin drawing. The filter narrows either to one request. Seeded LH82 manifest, 348 passengers on the Lufthansa 747-8.",
+          "The PIL: every passenger by seat, with the code of any special service request (spelled out on hover) and no-shows marked, or the same passengers on the cabin drawing, nose up. The filter narrows either to one request. Seeded LH82 manifest, 348 passengers on the Lufthansa 747-8.",
       },
     },
   },
@@ -114,6 +114,7 @@ export const SeatMap: Story = {
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
     await expect(canvasElement.querySelectorAll("[data-seat]").length).toBeGreaterThan(0);
     await expect(canvas.getByText("Special service")).toBeInTheDocument();
+    await expect(canvas.getByText(/nose to the top/)).toBeInTheDocument();
   },
 };
 

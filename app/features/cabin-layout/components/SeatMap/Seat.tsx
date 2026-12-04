@@ -1,5 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
+import type { CabinOrientation } from "~/features/cabin-layout/lib/cabinFrame";
 import { type SeatAppearance, SeatCondition } from "~/features/cabin-layout/lib/seatAppearance";
 
 type Props = {
@@ -7,6 +8,7 @@ type Props = {
   appearance: SeatAppearance;
   condition: SeatCondition | null;
   reversed: boolean;
+  orientation: CabinOrientation;
   isMuted: boolean;
   description: string;
   style: React.CSSProperties;
@@ -38,7 +40,12 @@ function seatClassName(fill: string, isMuted: boolean): string {
   return merged;
 }
 
-function SeatControl({ designator, appearance, condition, reversed, isMuted, description, style }: Props) {
+const BACKREST_TOWARDS_NOSE: Record<CabinOrientation, string> = {
+  horizontal: "inset-y-0 left-0 w-[3px] rounded-l-[1px]",
+  vertical: "inset-x-0 top-0 h-[3px] rounded-t-[1px]",
+};
+
+function SeatControl({ designator, appearance, condition, reversed, orientation, isMuted, description, style }: Props) {
   return (
     <button
       type="button"
@@ -53,7 +60,7 @@ function SeatControl({ designator, appearance, condition, reversed, isMuted, des
       {reversed && (
         <span
           aria-hidden={true}
-          className="absolute inset-y-0 left-0 w-[3px] rounded-l-[1px] bg-gray-900 dark:bg-gray-100"
+          className={twMerge("absolute bg-gray-900 dark:bg-gray-100", BACKREST_TOWARDS_NOSE[orientation])}
         />
       )}
     </button>

@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { FaChair, FaTriangleExclamation } from "react-icons/fa6";
 import { SeatMap } from "~/features/cabin-layout/components/SeatMap/SeatMap";
+import type { CabinOrientation } from "~/features/cabin-layout/lib/cabinFrame";
 import type { CabinSeatMap } from "~/features/cabin-layout/model";
 import { occupancyMode } from "~/features/flight/components/Cabin/occupancyMode";
 import { NoticePanel } from "~/features/flight/components/Dashboard/Tracking/Progress/NoticePanel";
@@ -14,9 +15,17 @@ type Props = {
   mismatch: LayoutMismatch | null;
   redrawnRevision: number | null;
   request?: SpecialServiceRequest | null;
+  orientation?: CabinOrientation;
 };
 
-export function CabinOccupancyPanel({ manifest, seatMap, mismatch, redrawnRevision, request = null }: Props) {
+export function CabinOccupancyPanel({
+  manifest,
+  seatMap,
+  mismatch,
+  redrawnRevision,
+  request = null,
+  orientation = "horizontal",
+}: Props) {
   const mode = useMemo(() => occupancyMode(manifest.passengers, request), [manifest.passengers, request]);
   const offDrawing = seatMap === null ? 0 : passengersOffDrawing(manifest.passengers, seatMap);
 
@@ -56,7 +65,7 @@ export function CabinOccupancyPanel({ manifest, seatMap, mismatch, redrawnRevisi
 
       {seatMap !== null && (
         <>
-          <SeatMap seatMap={seatMap} mode={mode} diagramOnly />
+          <SeatMap seatMap={seatMap} mode={mode} diagramOnly orientation={orientation} />
 
           {offDrawing > 0 && (
             <p className="text-xs text-gray-500 dark:text-gray-400">

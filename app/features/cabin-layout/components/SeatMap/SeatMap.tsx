@@ -4,7 +4,7 @@ import { CabinDiagram } from "~/features/cabin-layout/components/SeatMap/CabinDi
 import { DeckSwitcher } from "~/features/cabin-layout/components/SeatMap/DeckSwitcher";
 import { SeatLegend } from "~/features/cabin-layout/components/SeatMap/SeatLegend";
 import { SeatTable } from "~/features/cabin-layout/components/SeatMap/SeatTable";
-import { minimumScale, widestFrame } from "~/features/cabin-layout/lib/cabinFrame";
+import { type CabinOrientation, minimumScale, widestAcross, widestFrame } from "~/features/cabin-layout/lib/cabinFrame";
 import { cabinClassMode, ratingMode, type SeatMode } from "~/features/cabin-layout/lib/seatAppearance";
 import type { CabinClass, CabinSeatMap, Deck } from "~/features/cabin-layout/model";
 import { toHuman } from "~/i18n/translate";
@@ -17,6 +17,7 @@ type Props = {
   seatMap: CabinSeatMap;
   mode?: SeatMode;
   diagramOnly?: boolean;
+  orientation?: CabinOrientation;
 };
 
 const TABLE_PREVIEW_HEIGHT = 120;
@@ -27,7 +28,7 @@ const CHOICES = [
   { key: "rating", label: "By rating", mode: ratingMode },
 ];
 
-export function SeatMap({ seatMap, mode, diagramOnly = false }: Props) {
+export function SeatMap({ seatMap, mode, diagramOnly = false, orientation = "horizontal" }: Props) {
   const [selectedDeck, setSelectedDeck] = useState<Deck>(seatMap.decks[0].deck);
   const [choice, setChoice] = useState(CHOICES[0].key);
   const [isTableOpen, setIsTableOpen] = useState(false);
@@ -51,7 +52,10 @@ export function SeatMap({ seatMap, mode, diagramOnly = false }: Props) {
     setAreCabinsOpen(false);
   }
 
-  const basis = useMemo(() => widestFrame(seatMap.decks), [seatMap.decks]);
+  const basis = useMemo(
+    () => (orientation === "vertical" ? widestAcross(seatMap.decks) : widestFrame(seatMap.decks)),
+    [seatMap.decks, orientation],
+  );
   const minScale = useMemo(() => minimumScale(seatMap.decks), [seatMap.decks]);
 
   return (
@@ -86,6 +90,7 @@ export function SeatMap({ seatMap, mode, diagramOnly = false }: Props) {
         mode={activeMode}
         spotlit={areCabinsOpen ? spotlit : null}
         describedBy={diagramOnly ? undefined : summaryId}
+        orientation={orientation}
       />
 
       <SeatLegend seats={deck.seats} deck={deck.deck} mode={activeMode} />

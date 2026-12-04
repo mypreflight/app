@@ -75,7 +75,6 @@ function documentView(
     case BriefingDocument.Pil:
       return {
         title: "Passenger information list",
-        width: "wide",
         body: <PilDocument flight={flight} request={pilRequest} onRequestChange={onPilRequestChange} />,
       };
     case BriefingDocument.Cabin:
