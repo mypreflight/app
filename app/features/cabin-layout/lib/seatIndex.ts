@@ -1,5 +1,10 @@
 import type { CabinSeat, CabinSeatMap, Deck } from "~/features/cabin-layout/model";
 
+export type SeatAddress = {
+  deck: Deck;
+  designator: string;
+};
+
 export function seatKey(deck: Deck, designator: string): string {
   return `${deck}:${designator}`;
 }

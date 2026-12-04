@@ -4,7 +4,8 @@ import { seatKey } from "~/features/cabin-layout/lib/seatIndex";
 import type { CabinSeat, Deck } from "~/features/cabin-layout/model";
 import { SeatOccupantFacts } from "~/features/flight/components/Cabin/SeatOccupantFacts";
 import { passengersBySeat } from "~/features/flight/lib/manifest";
-import { type ManifestPassenger, PassengerStatus } from "~/features/flight/model";
+import { type ManifestPassenger, PassengerStatus, type SpecialServiceRequest } from "~/features/flight/model";
+import { toHuman } from "~/i18n/translate";
 
 export enum SeatOccupancy {
   Boarded = "boarded",
@@ -34,32 +35,40 @@ const OCCUPANCY_LABELS: Record<SeatOccupancy, string> = {
   [SeatOccupancy.Empty]: "Empty",
 };
 
-function occupancyOf(passenger: ManifestPassenger | undefined): SeatOccupancy {
+function occupancyOf(passenger: ManifestPassenger | undefined, request: SpecialServiceRequest | null): SeatOccupancy {
   if (passenger === undefined) {
     return SeatOccupancy.Empty;
   }
   if (passenger.status === PassengerStatus.NoShow) {
     return SeatOccupancy.NoShow;
   }
-  return passenger.ssr === null ? SeatOccupancy.Boarded : SeatOccupancy.SpecialService;
+  if (passenger.ssr === null || (request !== null && passenger.ssr !== request)) {
+    return SeatOccupancy.Boarded;
+  }
+  return SeatOccupancy.SpecialService;
 }
 
-export function occupancyMode(passengers: ManifestPassenger[]): SeatMode {
+export function occupancyMode(passengers: ManifestPassenger[], request: SpecialServiceRequest | null = null): SeatMode {
   const seated = passengersBySeat(passengers);
   const occupantOf = (seat: CabinSeat, deck: Deck) => seated.get(seatKey(deck, seat.designator));
+  const labels: Record<SeatOccupancy, string> = {
+    ...OCCUPANCY_LABELS,
+    [SeatOccupancy.SpecialService]:
+      request === null ? OCCUPANCY_LABELS[SeatOccupancy.SpecialService] : toHuman.flight.specialServiceRequest(request),
+  };
 
   return {
     resolve: (seat, deck) => {
-      const occupancy = occupancyOf(occupantOf(seat, deck));
+      const occupancy = occupancyOf(occupantOf(seat, deck), request);
 
-      return { fill: OCCUPANCY_FILLS[occupancy], label: OCCUPANCY_LABELS[occupancy] };
+      return { fill: OCCUPANCY_FILLS[occupancy], label: labels[occupancy] };
     },
     legend: (seats, deck) => {
-      const present = new Set(seats.map((seat) => occupancyOf(occupantOf(seat, deck))));
+      const present = new Set(seats.map((seat) => occupancyOf(occupantOf(seat, deck), request)));
 
       return OCCUPANCY_ORDER.filter((occupancy) => present.has(occupancy)).map((occupancy) => ({
         key: occupancy,
-        label: OCCUPANCY_LABELS[occupancy],
+        label: labels[occupancy],
         fill: OCCUPANCY_FILLS[occupancy],
       }));
     },

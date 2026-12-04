@@ -4,8 +4,9 @@ import { CabinDiagram } from "~/features/cabin-layout/components/SeatMap/CabinDi
 import { DeckSwitcher } from "~/features/cabin-layout/components/SeatMap/DeckSwitcher";
 import { SeatLegend } from "~/features/cabin-layout/components/SeatMap/SeatLegend";
 import { SeatTable } from "~/features/cabin-layout/components/SeatMap/SeatTable";
-import { minimumScale, widestFrame } from "~/features/cabin-layout/lib/cabinFrame";
+import { type CabinOrientation, minimumScale, widestAcross, widestFrame } from "~/features/cabin-layout/lib/cabinFrame";
 import { cabinClassMode, ratingMode, type SeatMode } from "~/features/cabin-layout/lib/seatAppearance";
+import type { SeatAddress } from "~/features/cabin-layout/lib/seatIndex";
 import type { CabinClass, CabinSeatMap, Deck } from "~/features/cabin-layout/model";
 import { toHuman } from "~/i18n/translate";
 import { BlurReveal } from "~/shared/ui/Display/BlurReveal";
@@ -17,6 +18,10 @@ type Props = {
   seatMap: CabinSeatMap;
   mode?: SeatMode;
   diagramOnly?: boolean;
+  orientation?: CabinOrientation;
+  highlighted?: SeatAddress | null;
+  revealHighlighted?: boolean;
+  onSeatHover?: (seat: SeatAddress | null) => void;
 };
 
 const TABLE_PREVIEW_HEIGHT = 120;
@@ -27,8 +32,17 @@ const CHOICES = [
   { key: "rating", label: "By rating", mode: ratingMode },
 ];
 
-export function SeatMap({ seatMap, mode, diagramOnly = false }: Props) {
+export function SeatMap({
+  seatMap,
+  mode,
+  diagramOnly = false,
+  orientation = "horizontal",
+  highlighted = null,
+  revealHighlighted = false,
+  onSeatHover,
+}: Props) {
   const [selectedDeck, setSelectedDeck] = useState<Deck>(seatMap.decks[0].deck);
+  const [followed, setFollowed] = useState(highlighted);
   const [choice, setChoice] = useState(CHOICES[0].key);
   const [isTableOpen, setIsTableOpen] = useState(false);
   const [areCabinsOpen, setAreCabinsOpen] = useState(false);
@@ -46,12 +60,27 @@ export function SeatMap({ seatMap, mode, diagramOnly = false }: Props) {
     setSelectedDeck(next);
   }
 
+  if (highlighted !== followed) {
+    setFollowed(highlighted);
+    if (
+      revealHighlighted &&
+      highlighted !== null &&
+      highlighted.deck !== selectedDeck &&
+      seatMap.decks.some((entry) => entry.deck === highlighted.deck)
+    ) {
+      selectDeck(highlighted.deck);
+    }
+  }
+
   function closeCabins() {
     setSpotlit(null);
     setAreCabinsOpen(false);
   }
 
-  const basis = useMemo(() => widestFrame(seatMap.decks), [seatMap.decks]);
+  const basis = useMemo(
+    () => (orientation === "vertical" ? widestAcross(seatMap.decks) : widestFrame(seatMap.decks)),
+    [seatMap.decks, orientation],
+  );
   const minScale = useMemo(() => minimumScale(seatMap.decks), [seatMap.decks]);
 
   return (
@@ -86,6 +115,12 @@ export function SeatMap({ seatMap, mode, diagramOnly = false }: Props) {
         mode={activeMode}
         spotlit={areCabinsOpen ? spotlit : null}
         describedBy={diagramOnly ? undefined : summaryId}
+        orientation={orientation}
+        highlighted={highlighted?.deck === deck.deck ? highlighted.designator : null}
+        revealHighlighted={revealHighlighted}
+        onSeatHover={
+          onSeatHover && ((designator) => onSeatHover(designator === null ? null : { deck: deck.deck, designator }))
+        }
       />
 
       <SeatLegend seats={deck.seats} deck={deck.deck} mode={activeMode} />

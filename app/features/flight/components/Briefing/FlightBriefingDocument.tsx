@@ -14,6 +14,7 @@ import { FlightTimesheets } from "~/features/flight/components/Overview/FlightTi
 import { useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
+import { layoutMismatch } from "~/features/flight/lib/manifest";
 import type { Flight, SpecialServiceRequest } from "~/features/flight/model";
 import { NotocConfirmationStep } from "~/features/notoc/components/NotocConfirmationStep";
 import { FuelMarginNote } from "~/features/route/components/NavLog/FuelMarginNote";
@@ -74,6 +75,7 @@ function documentView(
     case BriefingDocument.Pil:
       return {
         title: "Passenger information list",
+        width: "split",
         body: <PilDocument flight={flight} request={pilRequest} onRequestChange={onPilRequestChange} />,
       };
     case BriefingDocument.Cabin:
@@ -145,7 +147,9 @@ function PilDocument({
 
   return (
     <PassengerInformationList
-      passengers={cabin.manifest.passengers}
+      manifest={cabin.manifest}
+      seatMap={cabin.seatMap}
+      mismatch={layoutMismatch(flight)}
       request={request}
       onRequestChange={onRequestChange}
     />

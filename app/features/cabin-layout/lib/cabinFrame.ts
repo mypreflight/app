@@ -7,6 +7,8 @@ const GUTTER_SEATS = 1.15;
 const MIN_SEAT_ALONG_PX = 12;
 const MIN_LETTER_SPACING_PX = 9;
 
+export type CabinOrientation = "horizontal" | "vertical";
+
 export type CabinLetter = {
   letter: string;
   across: number;
@@ -171,6 +173,10 @@ export function cabinFrame(deck: CabinSeatMapDeck): CabinFrame | null {
 
 export function widestFrame(decks: CabinSeatMapDeck[]): number {
   return Math.max(...decks.map((deck) => cabinFrame(deck)?.length ?? 0), 1);
+}
+
+export function widestAcross(decks: CabinSeatMapDeck[]): number {
+  return Math.max(...decks.map((deck) => cabinFrame(deck)?.width ?? 0), 1);
 }
 
 function tightestLetterGap(frame: CabinFrame): number {
