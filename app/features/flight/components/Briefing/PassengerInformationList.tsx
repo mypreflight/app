@@ -1,12 +1,29 @@
-import { Badge, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow, Tooltip } from "flowbite-react";
-import React, { useId, useMemo, useState } from "react";
+import {
+  Badge,
+  Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeadCell,
+  TableRow,
+  Tooltip,
+} from "flowbite-react";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { CABIN_SHORT_LABELS } from "~/features/cabin-layout/lib/seatAppearance";
+import { type SeatAddress, seatKey } from "~/features/cabin-layout/lib/seatIndex";
 import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model";
 import { CabinOccupancyPanel } from "~/features/flight/components/Cabin/CabinOccupancyPanel";
 import { SegmentedControl } from "~/features/flight/components/Map/Element/SegmentedControl";
 import { type LayoutMismatch, newerSeatMapRevision } from "~/features/flight/lib/manifest";
-import { bySeat, cabinCounts, requestCounts, requestedServices } from "~/features/flight/lib/passengerInformation";
+import {
+  bySeat,
+  cabinCounts,
+  findSpecialServiceRequest,
+  requestCounts,
+  requestedServices,
+} from "~/features/flight/lib/passengerInformation";
 import {
   type FlightManifest,
   type ManifestPassenger,
@@ -14,10 +31,14 @@ import {
   type SpecialServiceRequest,
 } from "~/features/flight/model";
 import { toHuman } from "~/i18n/translate";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
-import { FilterChoice } from "~/shared/ui/Filter/FilterChoice";
+import { useElementSize } from "~/shared/hooks/useElementSize";
 
 type PilView = "list" | "seat-map";
+
+type PointedSeat = {
+  seat: SeatAddress;
+  from: "list" | "drawing";
+};
 
 type Props = {
   manifest: FlightManifest;
@@ -32,9 +53,11 @@ const VIEWS: { value: PilView; label: string }[] = [
   { value: "seat-map", label: "Seat map" },
 ];
 
+const SIDE_BY_SIDE_PX = 880;
+
 const tableTheme = {
   root: {
-    base: "w-auto @min-[55rem]:w-full",
+    base: "w-auto",
   },
   head: {
     cell: {
@@ -48,8 +71,15 @@ const tableTheme = {
   },
 };
 
+function sameSeat(left: SeatAddress, right: SeatAddress): boolean {
+  return left.deck === right.deck && left.designator === right.designator;
+}
+
 export function PassengerInformationList({ manifest, seatMap, mismatch, request, onRequestChange }: Props) {
   const [view, setView] = useState<PilView>("list");
+  const [pointed, setPointed] = useState<PointedSeat | null>(null);
+  const { ref, width } = useElementSize<HTMLDivElement>();
+  const requestId = useId();
   const passengers = manifest.passengers;
   const seated = useMemo(() => bySeat(passengers), [passengers]);
   const services = useMemo(() => requestedServices(passengers), [passengers]);
@@ -58,7 +88,12 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
   const shown = request === null ? seated : services.filter((service) => service.ssr === request);
   const noShows = passengers.filter((passenger) => passenger.status === PassengerStatus.NoShow).length;
   const redrawnRevision = newerSeatMapRevision(manifest, seatMap);
-  const requestsLabelId = useId();
+  const sideBySide = width >= SIDE_BY_SIDE_PX;
+  const options =
+    request === null || counts.some((entry) => entry.request === request) ? counts : [...counts, { request, count: 0 }];
+
+  const pointFromList = useCallback((seat: SeatAddress | null) => point(setPointed, seat, "list"), []);
+  const pointFromDrawing = useCallback((seat: SeatAddress | null) => point(setPointed, seat, "drawing"), []);
 
   const breakdown = [
     ...cabins.map(({ cabin, count }) => ({ key: cabin, label: toHuman.cabinLayout.cabinClass(cabin), count })),
@@ -66,9 +101,9 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
   ];
 
   return (
-    <div className="@container flex flex-col gap-4 md:h-full">
-      <div className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-3">
+    <div ref={ref} className="flex flex-col gap-4 md:h-full">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 grow basis-72 items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="flex items-baseline gap-1.5">
               <span className="font-mono text-lg font-bold tabular-nums text-gray-900 dark:text-white">
@@ -94,40 +129,44 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
               ))}
             </p>
           </div>
-          <div className="shrink-0 @min-[55rem]:hidden">
-            <SegmentedControl ariaLabel="Show passengers" value={view} onChange={setView} options={VIEWS} />
-          </div>
+          {!sideBySide && (
+            <div className="shrink-0">
+              <SegmentedControl ariaLabel="Show passengers" value={view} onChange={setView} options={VIEWS} />
+            </div>
+          )}
         </div>
 
-        {counts.length > 0 && (
-          <fieldset
-            aria-labelledby={requestsLabelId}
-            className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0 sm:flex-row sm:items-start sm:gap-3"
-          >
-            <FieldLabel id={requestsLabelId} className="shrink-0 sm:flex sm:h-7.5 sm:items-center">
-              Requests
-            </FieldLabel>
-            <div className="flex min-w-0 flex-wrap gap-1.5">
-              <FilterChoice label="All" isSelected={request === null} onSelect={() => onRequestChange(null)} />
-              {counts.map(({ request: code, count }) => (
-                <FilterChoice
-                  key={code}
-                  label={code}
-                  count={count}
-                  isSelected={request === code}
-                  onSelect={() => onRequestChange(request === code ? null : code)}
-                />
+        {options.length > 0 && (
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor={requestId}
+              className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400"
+            >
+              Request
+            </label>
+            <Select
+              id={requestId}
+              sizing="sm"
+              value={request ?? ""}
+              onChange={(event) => onRequestChange(findSpecialServiceRequest(event.target.value))}
+            >
+              <option value="">All passengers</option>
+              {options.map(({ request: code, count }) => (
+                <option key={code} value={code}>
+                  {`${code} · ${toHuman.flight.specialServiceRequest(code)} (${count})`}
+                </option>
               ))}
-            </div>
-          </fieldset>
+            </Select>
+          </div>
         )}
       </div>
 
-      <div className="flex flex-col gap-4 md:min-h-0 @min-[55rem]:flex-row @min-[55rem]:items-start">
+      <div className={twMerge("flex flex-col gap-4 md:min-h-0", sideBySide && "flex-row items-start")}>
         <div
           className={twMerge(
-            "md:min-h-0 md:overflow-y-auto @min-[55rem]:block @min-[55rem]:max-h-full @min-[55rem]:w-76 @min-[55rem]:shrink-0",
-            view === "seat-map" ? "block" : "hidden",
+            "md:min-h-0 md:overflow-y-auto",
+            sideBySide && "max-h-full w-76 shrink-0",
+            !sideBySide && view !== "seat-map" && "hidden",
           )}
         >
           <CabinOccupancyPanel
@@ -138,12 +177,38 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
             request={request}
             orientation="vertical"
             compactFacts
+            highlighted={sideBySide ? (pointed?.seat ?? null) : null}
+            revealHighlighted={pointed?.from === "list"}
+            onSeatHover={sideBySide ? pointFromDrawing : undefined}
           />
         </div>
-        <PassengerTable passengers={shown} className={view === "list" ? undefined : "hidden"} />
+        <PassengerTable
+          passengers={shown}
+          sideBySide={sideBySide}
+          highlighted={sideBySide ? (pointed?.seat ?? null) : null}
+          revealHighlighted={pointed?.from === "drawing"}
+          onHover={pointFromList}
+          className={!sideBySide && view !== "list" ? "hidden" : undefined}
+        />
       </div>
     </div>
   );
+}
+
+function point(
+  setPointed: React.Dispatch<React.SetStateAction<PointedSeat | null>>,
+  seat: SeatAddress | null,
+  from: PointedSeat["from"],
+) {
+  setPointed((current) => {
+    if (seat === null) {
+      return current === null || current.from !== from ? current : null;
+    }
+    if (current !== null && current.from === from && sameSeat(current.seat, seat)) {
+      return current;
+    }
+    return { seat, from };
+  });
 }
 
 function showFullNameWhenCut(event: React.PointerEvent<HTMLSpanElement>) {
@@ -151,15 +216,50 @@ function showFullNameWhenCut(event: React.PointerEvent<HTMLSpanElement>) {
   name.title = name.scrollWidth > name.clientWidth ? (name.textContent ?? "") : "";
 }
 
-function PassengerTable({ passengers, className }: { passengers: ManifestPassenger[]; className?: string }) {
+type TableProps = {
+  passengers: ManifestPassenger[];
+  sideBySide: boolean;
+  highlighted: SeatAddress | null;
+  revealHighlighted: boolean;
+  onHover: (seat: SeatAddress | null) => void;
+  className?: string;
+};
+
+function PassengerTable({ passengers, sideBySide, highlighted, revealHighlighted, onHover, className }: TableProps) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const highlightedKey = highlighted === null ? null : seatKey(highlighted.deck, highlighted.designator);
+  const byKey = useMemo(
+    () => new Map(passengers.map((passenger) => [seatKey(passenger.deck, passenger.designator), passenger])),
+    [passengers],
+  );
+
+  useEffect(() => {
+    if (!revealHighlighted || highlightedKey === null) {
+      return;
+    }
+    boxRef.current
+      ?.querySelector<HTMLElement>(`[data-seat-key="${CSS.escape(highlightedKey)}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  }, [highlightedKey, revealHighlighted]);
+
+  function hoverRow(event: React.PointerEvent<HTMLDivElement>) {
+    const row = (event.target as HTMLElement).closest<HTMLElement>("[data-seat-key]");
+    const passenger = row === null ? undefined : byKey.get(row.dataset.seatKey ?? "");
+    onHover(passenger === undefined ? null : { deck: passenger.deck, designator: passenger.designator });
+  }
+
   return (
     <div
+      ref={boxRef}
+      onPointerOver={hoverRow}
+      onPointerLeave={() => onHover(null)}
       className={twMerge(
-        "w-fit max-w-full overflow-auto rounded-xl border border-gray-200 md:min-h-0 dark:border-gray-700 @min-[55rem]:block @min-[55rem]:max-h-full @min-[55rem]:min-w-0 @min-[55rem]:flex-1",
+        "w-fit max-w-full overflow-auto rounded-xl border border-gray-200 md:min-h-0 dark:border-gray-700",
+        sideBySide && "max-h-full min-w-0 flex-1",
         className,
       )}
     >
-      <Table theme={tableTheme}>
+      <Table theme={tableTheme} className={sideBySide ? "w-full" : undefined}>
         <TableHead>
           <TableRow>
             <TableHeadCell>Seat</TableHeadCell>
@@ -169,46 +269,65 @@ function PassengerTable({ passengers, className }: { passengers: ManifestPasseng
           </TableRow>
         </TableHead>
         <TableBody className="divide-y">
-          {passengers.map((passenger) => (
-            <TableRow key={`${passenger.deck}-${passenger.designator}`}>
-              <TableCell className="whitespace-nowrap">
-                <span className="font-mono font-bold text-gray-900 dark:text-white">{passenger.designator}</span>
-                <span className="ms-2 text-xs text-gray-500 dark:text-gray-400">
-                  {CABIN_SHORT_LABELS[passenger.cabin]}
-                  {passenger.deck === Deck.Upper && ", upper deck"}
-                </span>
-              </TableCell>
-              <TableCell className="whitespace-nowrap font-medium text-gray-900 dark:text-white">
-                <span className="flex items-center gap-2">
-                  <span className="max-w-52 truncate" onPointerEnter={showFullNameWhenCut}>
-                    {passenger.name}
-                  </span>
-                  {passenger.status === PassengerStatus.NoShow && (
-                    <Badge color="warning" size="xs" className="shrink-0">
-                      No-show
-                    </Badge>
-                  )}
-                </span>
-              </TableCell>
-              <TableCell className="whitespace-nowrap">
-                {passenger.ssr === null ? (
-                  <span className="text-gray-500 dark:text-gray-400">—</span>
-                ) : (
-                  <Tooltip content={toHuman.flight.specialServiceRequest(passenger.ssr)}>
-                    <span className="inline-flex h-5 cursor-default items-center rounded bg-gray-100 px-1.5 font-mono text-xs font-bold leading-none text-gray-900 dark:bg-gray-800 dark:text-white">
-                      {passenger.ssr}
-                      <span className="sr-only">{` ${toHuman.flight.specialServiceRequest(passenger.ssr)}`}</span>
-                    </span>
-                  </Tooltip>
-                )}
-              </TableCell>
-              <TableCell className="whitespace-nowrap font-mono text-gray-500 dark:text-gray-400">
-                {passenger.pnr}
-              </TableCell>
-            </TableRow>
-          ))}
+          {passengers.map((passenger) => {
+            const key = seatKey(passenger.deck, passenger.designator);
+            return (
+              <PassengerRow key={key} seatKey={key} passenger={passenger} isHighlighted={key === highlightedKey} />
+            );
+          })}
         </TableBody>
       </Table>
     </div>
   );
 }
+
+const PassengerRow = React.memo(function PassengerRow({
+  seatKey: key,
+  passenger,
+  isHighlighted,
+}: {
+  seatKey: string;
+  passenger: ManifestPassenger;
+  isHighlighted: boolean;
+}) {
+  return (
+    <TableRow
+      data-seat-key={key}
+      data-highlighted={isHighlighted || undefined}
+      className="scroll-mt-9 data-highlighted:bg-gray-100 dark:data-highlighted:bg-gray-800"
+    >
+      <TableCell className="whitespace-nowrap">
+        <span className="font-mono font-bold text-gray-900 dark:text-white">{passenger.designator}</span>
+        <span className="ms-2 text-xs text-gray-500 dark:text-gray-400">
+          {CABIN_SHORT_LABELS[passenger.cabin]}
+          {passenger.deck === Deck.Upper && ", upper deck"}
+        </span>
+      </TableCell>
+      <TableCell className="whitespace-nowrap font-medium text-gray-900 dark:text-white">
+        <span className="flex items-center gap-2">
+          <span className="max-w-52 truncate" onPointerEnter={showFullNameWhenCut}>
+            {passenger.name}
+          </span>
+          {passenger.status === PassengerStatus.NoShow && (
+            <Badge color="warning" size="xs" className="shrink-0">
+              No-show
+            </Badge>
+          )}
+        </span>
+      </TableCell>
+      <TableCell className="whitespace-nowrap">
+        {passenger.ssr === null ? (
+          <span className="text-gray-500 dark:text-gray-400">—</span>
+        ) : (
+          <Tooltip content={toHuman.flight.specialServiceRequest(passenger.ssr)}>
+            <span className="inline-flex h-5 cursor-default items-center rounded bg-gray-100 px-1.5 font-mono text-xs font-bold leading-none text-gray-900 dark:bg-gray-800 dark:text-white">
+              {passenger.ssr}
+              <span className="sr-only">{` ${toHuman.flight.specialServiceRequest(passenger.ssr)}`}</span>
+            </span>
+          </Tooltip>
+        )}
+      </TableCell>
+      <TableCell className="whitespace-nowrap font-mono text-gray-500 dark:text-gray-400">{passenger.pnr}</TableCell>
+    </TableRow>
+  );
+});

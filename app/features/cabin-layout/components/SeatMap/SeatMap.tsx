@@ -6,6 +6,7 @@ import { SeatLegend } from "~/features/cabin-layout/components/SeatMap/SeatLegen
 import { SeatTable } from "~/features/cabin-layout/components/SeatMap/SeatTable";
 import { type CabinOrientation, minimumScale, widestAcross, widestFrame } from "~/features/cabin-layout/lib/cabinFrame";
 import { cabinClassMode, ratingMode, type SeatMode } from "~/features/cabin-layout/lib/seatAppearance";
+import type { SeatAddress } from "~/features/cabin-layout/lib/seatIndex";
 import type { CabinClass, CabinSeatMap, Deck } from "~/features/cabin-layout/model";
 import { toHuman } from "~/i18n/translate";
 import { BlurReveal } from "~/shared/ui/Display/BlurReveal";
@@ -18,6 +19,9 @@ type Props = {
   mode?: SeatMode;
   diagramOnly?: boolean;
   orientation?: CabinOrientation;
+  highlighted?: SeatAddress | null;
+  revealHighlighted?: boolean;
+  onSeatHover?: (seat: SeatAddress | null) => void;
 };
 
 const TABLE_PREVIEW_HEIGHT = 120;
@@ -28,8 +32,17 @@ const CHOICES = [
   { key: "rating", label: "By rating", mode: ratingMode },
 ];
 
-export function SeatMap({ seatMap, mode, diagramOnly = false, orientation = "horizontal" }: Props) {
+export function SeatMap({
+  seatMap,
+  mode,
+  diagramOnly = false,
+  orientation = "horizontal",
+  highlighted = null,
+  revealHighlighted = false,
+  onSeatHover,
+}: Props) {
   const [selectedDeck, setSelectedDeck] = useState<Deck>(seatMap.decks[0].deck);
+  const [followed, setFollowed] = useState(highlighted);
   const [choice, setChoice] = useState(CHOICES[0].key);
   const [isTableOpen, setIsTableOpen] = useState(false);
   const [areCabinsOpen, setAreCabinsOpen] = useState(false);
@@ -45,6 +58,18 @@ export function SeatMap({ seatMap, mode, diagramOnly = false, orientation = "hor
     setSpotlit(null);
     setSeatQuery("");
     setSelectedDeck(next);
+  }
+
+  if (highlighted !== followed) {
+    setFollowed(highlighted);
+    if (
+      revealHighlighted &&
+      highlighted !== null &&
+      highlighted.deck !== selectedDeck &&
+      seatMap.decks.some((entry) => entry.deck === highlighted.deck)
+    ) {
+      selectDeck(highlighted.deck);
+    }
   }
 
   function closeCabins() {
@@ -91,6 +116,11 @@ export function SeatMap({ seatMap, mode, diagramOnly = false, orientation = "hor
         spotlit={areCabinsOpen ? spotlit : null}
         describedBy={diagramOnly ? undefined : summaryId}
         orientation={orientation}
+        highlighted={highlighted?.deck === deck.deck ? highlighted.designator : null}
+        revealHighlighted={revealHighlighted}
+        onSeatHover={
+          onSeatHover && ((designator) => onSeatHover(designator === null ? null : { deck: deck.deck, designator }))
+        }
       />
 
       <SeatLegend seats={deck.seats} deck={deck.deck} mode={activeMode} />

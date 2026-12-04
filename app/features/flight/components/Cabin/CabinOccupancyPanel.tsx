@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { FaChair, FaTriangleExclamation } from "react-icons/fa6";
 import { SeatMap } from "~/features/cabin-layout/components/SeatMap/SeatMap";
 import type { CabinOrientation } from "~/features/cabin-layout/lib/cabinFrame";
+import type { SeatAddress } from "~/features/cabin-layout/lib/seatIndex";
 import type { CabinSeatMap } from "~/features/cabin-layout/model";
 import { occupancyMode } from "~/features/flight/components/Cabin/occupancyMode";
 import { NoticePanel } from "~/features/flight/components/Dashboard/Tracking/Progress/NoticePanel";
@@ -17,6 +18,9 @@ type Props = {
   request?: SpecialServiceRequest | null;
   orientation?: CabinOrientation;
   compactFacts?: boolean;
+  highlighted?: SeatAddress | null;
+  revealHighlighted?: boolean;
+  onSeatHover?: (seat: SeatAddress | null) => void;
 };
 
 export function CabinOccupancyPanel({
@@ -27,6 +31,9 @@ export function CabinOccupancyPanel({
   request = null,
   orientation = "horizontal",
   compactFacts = false,
+  highlighted = null,
+  revealHighlighted = false,
+  onSeatHover,
 }: Props) {
   const mode = useMemo(() => occupancyMode(manifest.passengers, request), [manifest.passengers, request]);
   const offDrawing = seatMap === null ? 0 : passengersOffDrawing(manifest.passengers, seatMap);
@@ -75,7 +82,15 @@ export function CabinOccupancyPanel({
 
       {seatMap !== null && (
         <>
-          <SeatMap seatMap={seatMap} mode={mode} diagramOnly orientation={orientation} />
+          <SeatMap
+            seatMap={seatMap}
+            mode={mode}
+            diagramOnly
+            orientation={orientation}
+            highlighted={highlighted}
+            revealHighlighted={revealHighlighted}
+            onSeatHover={onSeatHover}
+          />
 
           {offDrawing > 0 && (
             <p className="text-xs text-gray-500 dark:text-gray-400">

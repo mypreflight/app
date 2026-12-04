@@ -29,6 +29,9 @@ type Props = {
   spotlit?: CabinClass | null;
   describedBy?: string;
   orientation?: CabinOrientation;
+  highlighted?: string | null;
+  revealHighlighted?: boolean;
+  onSeatHover?: (designator: string | null) => void;
 };
 
 const CAPS_CHAR_PX = 9;
@@ -81,11 +84,15 @@ export function CabinDiagram({
   spotlit = null,
   describedBy,
   orientation = "horizontal",
+  highlighted = null,
+  revealHighlighted = false,
+  onSeatHover,
 }: Props) {
   const frame = useMemo(() => cabinFrame(deck), [deck]);
   const { ref, width } = useMeasuredWidth();
   const openTimer = useRef<number | null>(null);
   const scrolledTo = useRef<number | null>(null);
+  const reported = useRef<string | null>(null);
   const [popup, setPopup] = useState<Hover | null>(null);
 
   const seatsByDesignator = useMemo(() => new Map(deck.seats.map((seat) => [seat.designator, seat])), [deck.seats]);
@@ -195,7 +202,28 @@ export function CabinDiagram({
     scroller.scrollTo({ left: target, behavior: still ? "auto" : "smooth" });
   }, [spotlit, frame, basis, minScale, width, ref, orientation]);
 
+  useEffect(() => {
+    if (!revealHighlighted || highlighted === null || width === 0) {
+      return;
+    }
+    ref.current
+      ?.querySelector<HTMLElement>(`[data-seat="${CSS.escape(highlighted)}"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [highlighted, revealHighlighted, width, ref]);
+
+  function report(designator: string | null) {
+    if (reported.current !== designator) {
+      reported.current = designator;
+      onSeatHover?.(designator);
+    }
+  }
+
   function openFor(target: HTMLElement, immediate: boolean) {
+    if (onSeatHover !== undefined) {
+      report(target.dataset.seat ?? null);
+      return;
+    }
+
     const seat = seatsByDesignator.get(target.dataset.seat ?? "");
     if (seat === undefined) {
       return;
@@ -230,6 +258,10 @@ export function CabinDiagram({
       return;
     }
     const target = seatUnder(event);
+    if (onSeatHover !== undefined) {
+      report(target?.dataset.seat ?? null);
+      return;
+    }
     if (target === null || popup?.seat.designator === target.dataset.seat) {
       return;
     }
@@ -269,6 +301,7 @@ export function CabinDiagram({
       window.clearTimeout(openTimer.current);
     }
     setPopup(null);
+    report(null);
   }
 
   if (frame === null) {
@@ -290,6 +323,7 @@ export function CabinDiagram({
       reversed={placement.seat.reversed}
       orientation={orientation}
       isMuted={spotlit !== null && placement.seat.cabin !== spotlit}
+      isHighlighted={placement.seat.designator === highlighted}
       description={placement.description}
       style={placement.style}
     />

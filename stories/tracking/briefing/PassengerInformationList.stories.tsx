@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model";
 import { PassengerInformationList } from "~/features/flight/components/Briefing/PassengerInformationList";
 import { type ManifestPassenger, PassengerStatus, SpecialServiceRequest } from "~/features/flight/model";
@@ -39,7 +39,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The PIL: every passenger by seat, with the code of any special service request (spelled out on hover) and no-shows marked, or the same passengers on the cabin drawing, nose up. The filter narrows either to one request. Seeded LH82 manifest, 348 passengers on the Lufthansa 747-8.",
+          "The PIL: every passenger by seat, with the code of any special service request (spelled out on hover) and no-shows marked, and the same passengers on the cabin drawing, nose up: beside the list when the panel is wide enough, behind a switch when it isn't. Side by side, pointing at a row highlights its seat and pointing at a seat highlights its row. The Request select narrows both to one code. Seeded LH82 manifest, 348 passengers on the Lufthansa 747-8.",
       },
     },
   },
@@ -48,6 +48,31 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
+
+const requestSelect = (canvas: ReturnType<typeof within>) => canvas.getByRole("combobox", { name: "Request" });
+
+const wide: Story["decorators"] = [
+  (Story) => (
+    <div style={{ width: 992 }}>
+      <Story />
+    </div>
+  ),
+];
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function capHeight(element: Element | null | undefined): HTMLElement {
+  const box = element as HTMLElement;
+  box.style.maxHeight = "320px";
+  box.style.overflowY = "auto";
+  return box;
+}
+
+function isInside(element: Element | null, box: HTMLElement, topInset = 0): boolean {
+  const inner = (element as HTMLElement).getBoundingClientRect();
+  const outer = box.getBoundingClientRect();
+  return inner.top >= outer.top + topInset - 1 && inner.bottom <= outer.bottom + 1;
+}
 
 const showSeatMap = (canvas: ReturnType<typeof within>) =>
   userEvent.click(canvas.getByRole("button", { name: "Show passengers: Seat map" }));
@@ -58,7 +83,7 @@ export const EveryPassenger: Story = {
 
     await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
     await expect(canvas.getByText(String(natManifest.length))).toBeInTheDocument();
-    await expect(canvas.getByRole("group", { name: "Requests" })).toBeInTheDocument();
+    await expect(requestSelect(canvas)).toHaveDisplayValue("All passengers");
     await expect(canvasElement.querySelector("[data-seat]")).not.toBeVisible();
   },
 };
@@ -66,7 +91,7 @@ export const EveryPassenger: Story = {
 export const UnaccompaniedMinors: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: /^UMNR/ }));
+    await userEvent.selectOptions(requestSelect(canvas), "UMNR");
 
     const rows = canvas.getAllByRole("row").slice(1);
     await expect(rows.length).toBeGreaterThan(0);
@@ -82,7 +107,7 @@ export const NoRequests: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
-    await expect(canvas.queryByRole("button", { name: /^All/ })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("combobox", { name: "Request" })).not.toBeInTheDocument();
   },
 };
 
@@ -128,7 +153,7 @@ const MAIN_DECK_MINORS = natManifest.filter(
 export const SeatMapOfUnaccompaniedMinors: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: /^UMNR/ }));
+    await userEvent.selectOptions(requestSelect(canvas), "UMNR");
     await showSeatMap(canvas);
 
     const highlighted = [...canvasElement.querySelectorAll("[data-seat]")].filter((seat) =>
@@ -151,13 +176,7 @@ export const SeatMapUnavailable: Story = {
 };
 
 export const SideBySide: Story = {
-  decorators: [
-    (Story) => (
-      <div style={{ width: 992 }}>
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: wide,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -184,5 +203,86 @@ export const LongName: Story = {
     await expect(long).toHaveAttribute("title", LONG_NAME);
     await userEvent.hover(short);
     await expect(short).toHaveAttribute("title", "");
+  },
+};
+
+export const RowPointsAtItsSeat: Story = {
+  decorators: wide,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pane = capHeight(canvasElement.querySelector("[data-seat]")?.closest(".md\\:overflow-y-auto"));
+    const farRow = canvasElement.querySelector<HTMLElement>('tr[data-seat-key="main:45C"]');
+
+    await userEvent.hover(within(farRow as HTMLElement).getByText("45C"));
+
+    const farSeat = canvasElement.querySelector('[data-seat="45C"]');
+    await expect(farSeat).toHaveAttribute("data-highlighted");
+    await waitFor(() => expect(isInside(farSeat, pane)).toBe(true));
+
+    const upperRow = canvasElement.querySelector<HTMLElement>('tr[data-seat-key="upper:84C"]');
+    await userEvent.hover(within(upperRow as HTMLElement).getByText("84C"));
+
+    await expect(canvas.getByRole("button", { name: /^Upper deck/ })).toHaveAttribute("aria-pressed", "true");
+    const seat = canvasElement.querySelector('[data-seat="84C"]');
+    await expect(seat).toBeVisible();
+    await expect(seat).toHaveAttribute("data-highlighted");
+    await expect(upperRow).toHaveAttribute("data-highlighted");
+  },
+};
+
+export const SeatPointsAtItsRow: Story = {
+  decorators: wide,
+  play: async ({ canvasElement }) => {
+    const box = capHeight(canvasElement.querySelector("table")?.closest(".overflow-auto"));
+    box.scrollTop = box.scrollHeight;
+    const headHeight = canvasElement.querySelector("thead")?.getBoundingClientRect().height ?? 0;
+
+    await userEvent.hover(canvasElement.querySelector('[data-seat="01A"]') as HTMLElement);
+
+    const row = canvasElement.querySelector('tr[data-seat-key="main:01A"]') as HTMLElement;
+    await expect(row).toHaveAttribute("data-highlighted");
+    await waitFor(() => expect(isInside(row, box, headHeight)).toBe(true));
+    await pause(300);
+    await expect(within(document.body).queryByRole("tooltip", { name: /01A/ })).not.toBeInTheDocument();
+  },
+};
+
+export const NarrowSeatMapKeepsItsTooltip: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await showSeatMap(canvas);
+
+    await userEvent.hover(canvasElement.querySelector('[data-seat="01A"]') as HTMLElement);
+
+    await expect(await within(document.body).findByRole("tooltip", { name: /01A/ })).toBeVisible();
+  },
+};
+
+export const RequestFromTheLinkNobodyHas: Story = {
+  render: (args) => {
+    const [request, setRequest] = useState<SpecialServiceRequest | null>(SpecialServiceRequest.Stretcher);
+    return (
+      <PassengerInformationList
+        manifest={{
+          flightId: "lh82",
+          cabinLayout: natSeatMap.layoutId,
+          cabinLayoutRevision: natSeatMap.revision,
+          passengerCount: args.passengers.length,
+          passengersByCabin: {},
+          passengers: args.passengers,
+        }}
+        seatMap={args.seatMap}
+        mismatch={null}
+        request={request}
+        onRequestChange={setRequest}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(requestSelect(canvas)).toHaveDisplayValue(/^STCR/);
+    await userEvent.selectOptions(requestSelect(canvas), "");
+    await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
   },
 };

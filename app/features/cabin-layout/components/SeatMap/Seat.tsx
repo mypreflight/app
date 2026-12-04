@@ -10,6 +10,7 @@ type Props = {
   reversed: boolean;
   orientation: CabinOrientation;
   isMuted: boolean;
+  isHighlighted: boolean;
   description: string;
   style: React.CSSProperties;
 };
@@ -24,7 +25,7 @@ const CONDITION_OVERLAY: Record<SeatCondition, string> = {
 };
 
 const BASE =
-  "absolute rounded-[2px] border transition-[scale,box-shadow,opacity] duration-[90ms] ease-out hover:z-10 hover:scale-[1.45] hover:ring-1 hover:ring-gray-900 focus-visible:z-10 focus-visible:scale-[1.45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 motion-reduce:transition-none dark:hover:ring-white";
+  "absolute scroll-m-8 rounded-[2px] border transition-[scale,box-shadow,opacity] duration-[90ms] ease-out hover:z-10 hover:scale-[1.45] hover:ring-1 hover:ring-gray-900 focus-visible:z-10 focus-visible:scale-[1.45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 motion-reduce:transition-none dark:hover:ring-white data-highlighted:z-10 data-highlighted:scale-[1.6] data-highlighted:ring-2 data-highlighted:ring-gray-900 data-highlighted:ring-offset-1 data-highlighted:ring-offset-white dark:data-highlighted:ring-white dark:data-highlighted:ring-offset-gray-900";
 
 const classNames = new Map<string, string>();
 
@@ -45,11 +46,22 @@ const BACKREST_TOWARDS_NOSE: Record<CabinOrientation, string> = {
   vertical: "inset-x-0 top-0 h-[3px] rounded-t-[1px]",
 };
 
-function SeatControl({ designator, appearance, condition, reversed, orientation, isMuted, description, style }: Props) {
+function SeatControl({
+  designator,
+  appearance,
+  condition,
+  reversed,
+  orientation,
+  isMuted,
+  isHighlighted,
+  description,
+  style,
+}: Props) {
   return (
     <button
       type="button"
       data-seat={designator}
+      data-highlighted={isHighlighted || undefined}
       aria-label={description}
       style={style}
       className={seatClassName(appearance.fill, isMuted)}
