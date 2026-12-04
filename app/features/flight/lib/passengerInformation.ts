@@ -29,6 +29,10 @@ export function compareSeats(left: ManifestPassenger, right: ManifestPassenger):
   return leftDeck - rightDeck || leftRow - rightRow || leftLetter.localeCompare(rightLetter);
 }
 
+export function bySeat(passengers: ManifestPassenger[]): ManifestPassenger[] {
+  return [...passengers].sort(compareSeats);
+}
+
 export function requestedServices(passengers: ManifestPassenger[]): RequestedService[] {
   return passengers.filter((passenger): passenger is RequestedService => passenger.ssr !== null).sort(compareSeats);
 }

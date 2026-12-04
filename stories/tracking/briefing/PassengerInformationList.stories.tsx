@@ -22,7 +22,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The PIL: every passenger with a special service request, by seat, with the request spelled out. The filter narrows it to one request. Seeded LH82 manifest, 348 passengers.",
+          "The PIL: every passenger by seat, with any special service request spelled out. The filter narrows it to one request. Seeded LH82 manifest, 348 passengers.",
       },
     },
   },
@@ -32,7 +32,14 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const AllRequests: Story = {};
+export const EveryPassenger: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
+    await expect(canvas.getByRole("button", { name: /^All/ })).toHaveTextContent(String(natManifest.length));
+  },
+};
 
 export const UnaccompaniedMinors: Story = {
   play: async ({ canvasElement }) => {
@@ -49,4 +56,10 @@ export const UnaccompaniedMinors: Story = {
 
 export const NoRequests: Story = {
   args: { passengers: natManifest.map((passenger) => ({ ...passenger, ssr: null })) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
+    await expect(canvas.queryByRole("button", { name: /^All/ })).not.toBeInTheDocument();
+  },
 };
