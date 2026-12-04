@@ -163,6 +163,25 @@ export const SideBySide: Story = {
     await expect(canvas.queryByRole("button", { name: "Show passengers: Seat map" })).not.toBeInTheDocument();
     await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
     await expect(canvasElement.querySelectorAll("[data-seat]").length).toBeGreaterThan(0);
-    await expect(canvas.getByRole("columnheader", { name: "Name record" })).toBeInTheDocument();
+    await expect(canvas.getByRole("columnheader", { name: "PNR" })).toBeInTheDocument();
+  },
+};
+
+const LONG_NAME = "Maksymilian Konstanty Krasowiecki-Wierzbicki";
+
+export const LongName: Story = {
+  args: {
+    passengers: natManifest.map((passenger, index) => (index === 0 ? { ...passenger, name: LONG_NAME } : passenger)),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const long = canvas.getByText(LONG_NAME);
+    const short = canvas.getByText(natManifest[1].name);
+
+    await expect(long.scrollWidth).toBeGreaterThan(long.clientWidth);
+    await userEvent.hover(long);
+    await expect(long).toHaveAttribute("title", LONG_NAME);
+    await userEvent.hover(short);
+    await expect(short).toHaveAttribute("title", "");
   },
 };

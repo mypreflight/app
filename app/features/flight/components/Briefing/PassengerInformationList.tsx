@@ -33,6 +33,9 @@ const VIEWS: { value: PilView; label: string }[] = [
 ];
 
 const tableTheme = {
+  root: {
+    base: "w-auto",
+  },
   head: {
     cell: {
       base: "sticky top-0 z-10 bg-gray-50 px-2.5 py-2 sm:px-2.5 dark:bg-gray-800",
@@ -123,7 +126,7 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
       <div className="flex flex-col gap-4 md:min-h-0 @4xl:flex-row @4xl:items-start">
         <div
           className={twMerge(
-            "md:min-h-0 md:overflow-y-auto @4xl:block @4xl:max-h-full @4xl:w-84 @4xl:shrink-0",
+            "md:min-h-0 md:overflow-y-auto @4xl:block @4xl:max-h-full @4xl:min-w-84 @4xl:flex-1",
             view === "seat-map" ? "block" : "hidden",
           )}
         >
@@ -143,11 +146,16 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
   );
 }
 
+function showFullNameWhenCut(event: React.PointerEvent<HTMLSpanElement>) {
+  const name = event.currentTarget;
+  name.title = name.scrollWidth > name.clientWidth ? (name.textContent ?? "") : "";
+}
+
 function PassengerTable({ passengers, className }: { passengers: ManifestPassenger[]; className?: string }) {
   return (
     <div
       className={twMerge(
-        "overflow-auto rounded-xl border border-gray-200 md:min-h-0 dark:border-gray-700 @4xl:block @4xl:max-h-full @4xl:min-w-0 @4xl:flex-1",
+        "w-fit max-w-full overflow-auto rounded-xl border border-gray-200 md:min-h-0 dark:border-gray-700 @4xl:block @4xl:max-h-full @4xl:min-w-0",
         className,
       )}
     >
@@ -157,7 +165,7 @@ function PassengerTable({ passengers, className }: { passengers: ManifestPasseng
             <TableHeadCell>Seat</TableHeadCell>
             <TableHeadCell>Passenger</TableHeadCell>
             <TableHeadCell>Request</TableHeadCell>
-            <TableHeadCell>Name record</TableHeadCell>
+            <TableHeadCell>PNR</TableHeadCell>
           </TableRow>
         </TableHead>
         <TableBody className="divide-y">
@@ -171,12 +179,16 @@ function PassengerTable({ passengers, className }: { passengers: ManifestPasseng
                 </span>
               </TableCell>
               <TableCell className="whitespace-nowrap font-medium text-gray-900 dark:text-white">
-                {passenger.name}
-                {passenger.status === PassengerStatus.NoShow && (
-                  <Badge color="warning" size="xs" className="ms-2 align-middle">
-                    No-show
-                  </Badge>
-                )}
+                <span className="flex items-center gap-2">
+                  <span className="max-w-40 truncate" onPointerEnter={showFullNameWhenCut}>
+                    {passenger.name}
+                  </span>
+                  {passenger.status === PassengerStatus.NoShow && (
+                    <Badge color="warning" size="xs" className="shrink-0">
+                      No-show
+                    </Badge>
+                  )}
+                </span>
               </TableCell>
               <TableCell className="whitespace-nowrap">
                 {passenger.ssr === null ? (
