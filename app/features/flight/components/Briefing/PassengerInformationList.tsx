@@ -147,6 +147,7 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
             <Select
               id={requestId}
               sizing="sm"
+              className="[&_select]:pe-9"
               value={request ?? ""}
               onChange={(event) => onRequestChange(findSpecialServiceRequest(event.target.value))}
             >
