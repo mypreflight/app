@@ -102,7 +102,8 @@ export const NoShows: Story = {
 
     await expect(marked).toHaveLength(NO_SHOW_SEATS.size);
     for (const row of marked) {
-      await expect(NO_SHOW_SEATS.has(within(row).getAllByRole("cell")[0].textContent ?? "")).toBe(true);
+      const seat = within(row).getAllByRole("cell")[0].textContent ?? "";
+      await expect([...NO_SHOW_SEATS].some((designator) => seat.startsWith(designator))).toBe(true);
     }
   },
 };
@@ -145,5 +146,23 @@ export const SeatMapUnavailable: Story = {
     await showSeatMap(canvas);
 
     await expect(canvas.getByText(/could not be retrieved/)).toBeInTheDocument();
+  },
+};
+
+export const SideBySide: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ width: 992 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.queryByRole("button", { name: "Show passengers: Seat map" })).not.toBeInTheDocument();
+    await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
+    await expect(canvasElement.querySelectorAll("[data-seat]").length).toBeGreaterThan(0);
+    await expect(canvas.getByRole("columnheader", { name: "Name record" })).toBeInTheDocument();
   },
 };

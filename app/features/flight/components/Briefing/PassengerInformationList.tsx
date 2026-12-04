@@ -1,5 +1,7 @@
 import { Badge, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow, Tooltip } from "flowbite-react";
 import React, { useId, useMemo, useState } from "react";
+import { twMerge } from "tailwind-merge";
+import { CABIN_SHORT_LABELS } from "~/features/cabin-layout/lib/seatAppearance";
 import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model";
 import { CabinOccupancyPanel } from "~/features/flight/components/Cabin/CabinOccupancyPanel";
 import { SegmentedControl } from "~/features/flight/components/Map/Element/SegmentedControl";
@@ -61,7 +63,7 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
   ];
 
   return (
-    <div className="flex flex-col gap-4 md:h-full">
+    <div className="@container flex flex-col gap-4 md:h-full">
       <div className="flex flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -89,7 +91,7 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
               ))}
             </p>
           </div>
-          <div className="shrink-0">
+          <div className="shrink-0 @4xl:hidden">
             <SegmentedControl ariaLabel="Show passengers" value={view} onChange={setView} options={VIEWS} />
           </div>
         </div>
@@ -118,10 +120,13 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
         )}
       </div>
 
-      {view === "list" ? (
-        <PassengerTable passengers={shown} />
-      ) : (
-        <div className="md:min-h-0 md:overflow-y-auto">
+      <div className="flex flex-col gap-4 md:min-h-0 @4xl:flex-row @4xl:items-start">
+        <div
+          className={twMerge(
+            "md:min-h-0 md:overflow-y-auto @4xl:block @4xl:max-h-full @4xl:w-84 @4xl:shrink-0",
+            view === "seat-map" ? "block" : "hidden",
+          )}
+        >
           <CabinOccupancyPanel
             manifest={manifest}
             seatMap={redrawnRevision === null ? seatMap : null}
@@ -132,22 +137,27 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
             compactFacts
           />
         </div>
-      )}
+        <PassengerTable passengers={shown} className={view === "list" ? undefined : "hidden"} />
+      </div>
     </div>
   );
 }
 
-function PassengerTable({ passengers }: { passengers: ManifestPassenger[] }) {
+function PassengerTable({ passengers, className }: { passengers: ManifestPassenger[]; className?: string }) {
   return (
-    <div className="overflow-auto rounded-xl border border-gray-200 md:min-h-0 dark:border-gray-700">
+    <div
+      className={twMerge(
+        "overflow-auto rounded-xl border border-gray-200 md:min-h-0 dark:border-gray-700 @4xl:block @4xl:max-h-full @4xl:min-w-0 @4xl:flex-1",
+        className,
+      )}
+    >
       <Table theme={tableTheme}>
         <TableHead>
           <TableRow>
             <TableHeadCell>Seat</TableHeadCell>
             <TableHeadCell>Passenger</TableHeadCell>
-            <TableHeadCell>Cabin</TableHeadCell>
             <TableHeadCell>Request</TableHeadCell>
-            <TableHeadCell>Booking</TableHeadCell>
+            <TableHeadCell>Name record</TableHeadCell>
           </TableRow>
         </TableHead>
         <TableBody className="divide-y">
@@ -155,9 +165,10 @@ function PassengerTable({ passengers }: { passengers: ManifestPassenger[] }) {
             <TableRow key={`${passenger.deck}-${passenger.designator}`}>
               <TableCell className="whitespace-nowrap">
                 <span className="font-mono font-bold text-gray-900 dark:text-white">{passenger.designator}</span>
-                {passenger.deck === Deck.Upper && (
-                  <span className="ms-1.5 text-xs text-gray-500 dark:text-gray-400">upper deck</span>
-                )}
+                <span className="ms-2 text-xs text-gray-500 dark:text-gray-400">
+                  {CABIN_SHORT_LABELS[passenger.cabin]}
+                  {passenger.deck === Deck.Upper && ", upper deck"}
+                </span>
               </TableCell>
               <TableCell className="whitespace-nowrap font-medium text-gray-900 dark:text-white">
                 {passenger.name}
@@ -167,7 +178,6 @@ function PassengerTable({ passengers }: { passengers: ManifestPassenger[] }) {
                   </Badge>
                 )}
               </TableCell>
-              <TableCell className="whitespace-nowrap">{toHuman.cabinLayout.cabinClass(passenger.cabin)}</TableCell>
               <TableCell className="whitespace-nowrap">
                 {passenger.ssr === null ? (
                   <span className="text-gray-500 dark:text-gray-400">—</span>
