@@ -59,6 +59,7 @@ export const EveryPassenger: Story = {
     await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
     await expect(canvas.getByText(String(natManifest.length))).toBeInTheDocument();
     await expect(canvas.getByRole("group", { name: "Requests" })).toBeInTheDocument();
+    await expect(canvasElement.querySelector("[data-seat]")).not.toBeVisible();
   },
 };
 
@@ -162,8 +163,8 @@ export const SideBySide: Story = {
 
     await expect(canvas.queryByRole("button", { name: "Show passengers: Seat map" })).not.toBeInTheDocument();
     await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
-    await expect(canvasElement.querySelectorAll("[data-seat]").length).toBeGreaterThan(0);
-    await expect(canvas.getByRole("columnheader", { name: "PNR" })).toBeInTheDocument();
+    await expect(canvasElement.querySelector("[data-seat]")).toBeVisible();
+    await expect(canvas.getByRole("columnheader", { name: "PNR" })).toBeVisible();
   },
 };
 
