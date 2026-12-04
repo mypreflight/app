@@ -13,6 +13,7 @@ type ActivationArgs = {
   onDecide: (decision: DeviceDecision) => void;
   onRetry: () => void;
   onEnterAnotherCode: () => void;
+  onSignOut: () => void;
 };
 
 const AUTH_CARD = 448;
@@ -36,6 +37,7 @@ const meta = {
     onDecide: fn(),
     onRetry: fn(),
     onEnterAnotherCode: fn(),
+    onSignOut: fn(),
   },
   argTypes: {
     state: { control: "object" },
@@ -51,6 +53,8 @@ The page at \`/activate\` where a pilot approves a Transponder sign-in. The Tran
 - **Approving** shows what is asking, the device name when the Transponder sent one, the account it signs in to, and the
   code itself, so the pilot can compare it with the Transponder before approving. Nothing is approved without a click.
 - **A code that is unknown, expired or already used** gets one answer: start the sign-in again in the Transponder.
+- **Only pilots** can sign in to the Transponder. Signed in with any other account, the page doesn't look the code up
+  and offers to sign out; signing back in as a pilot returns to the same code.
 `,
       },
     },
@@ -250,6 +254,29 @@ export const LookupFailed: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Try again" }));
 
     await expect(args.onRetry).toHaveBeenCalled();
+  },
+};
+
+export const NeedsPilot: Story = {
+  args: {
+    state: { status: "needsPilot" },
+    account: "alice@example.com",
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Signed in as Operations or Admin. The code isn't looked up, and signing out keeps it for the pilot account.",
+      },
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.queryByRole("button", { name: "Approve" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Sign out" }));
+
+    await expect(args.onSignOut).toHaveBeenCalled();
   },
 };
 

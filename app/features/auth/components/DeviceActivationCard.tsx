@@ -14,6 +14,7 @@ type Props = {
   onDecide: (decision: DeviceDecision) => void;
   onRetry: () => void;
   onEnterAnotherCode: () => void;
+  onSignOut: () => void;
 };
 
 function EnterAnotherCodeButton({ onClick }: { onClick: () => void }) {
@@ -24,7 +25,7 @@ function EnterAnotherCodeButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-function ActivationContent({ state, account, onSubmitCode, onDecide, onRetry, onEnterAnotherCode }: Props) {
+function ActivationContent({ state, account, onSubmitCode, onDecide, onRetry, onEnterAnotherCode, onSignOut }: Props) {
   switch (state.status) {
     case "entering":
       return <DeviceCodeForm onSubmit={onSubmitCode} />;
@@ -100,6 +101,25 @@ function ActivationContent({ state, account, onSubmitCode, onDecide, onRetry, on
           <FaCircleInfo aria-hidden className="mt-0.5 shrink-0" />
           <span>Sign-in declined. The Transponder stays signed out.</span>
         </p>
+      );
+
+    case "needsPilot":
+      return (
+        <>
+          <p className="flex items-start gap-2 rounded-lg bg-gray-50 px-3 py-2.5 text-pretty text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+            <FaCircleInfo aria-hidden className="mt-0.5 shrink-0" />
+            <span>
+              Only pilot accounts can sign in to the Transponder, and{" "}
+              <span className="font-semibold break-all">{account}</span> is not one. Sign out, then sign in with your
+              pilot account to approve it.
+            </span>
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button color="indigo" className="min-h-11 font-bold" onClick={onSignOut}>
+              Sign out
+            </Button>
+          </div>
+        </>
       );
   }
 }
