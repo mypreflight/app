@@ -22,16 +22,16 @@ export function TimesheetCard({ title, schedule, emptyMessage, footer }: Props) 
           <StatBlock label="Departure date">
             {schedule.offBlockTime ? <FormattedIcaoDate date={schedule.offBlockTime} /> : <Empty />}
           </StatBlock>
-          <StatBlock label="OFF">
+          <StatBlock label="OUT">
             {schedule.offBlockTime ? <FormattedIcaoTime date={schedule.offBlockTime} /> : <Empty />}
           </StatBlock>
-          <StatBlock label="OUT">
+          <StatBlock label="OFF">
             {schedule.takeoffTime ? <FormattedIcaoTime date={schedule.takeoffTime} /> : <Empty />}
           </StatBlock>
-          <StatBlock label="IN">
+          <StatBlock label="ON">
             {schedule.arrivalTime ? <FormattedIcaoTime date={schedule.arrivalTime} /> : <Empty />}
           </StatBlock>
-          <StatBlock label="ON">
+          <StatBlock label="IN">
             {schedule.onBlockTime ? <FormattedIcaoTime date={schedule.onBlockTime} /> : <Empty />}
           </StatBlock>
         </div>

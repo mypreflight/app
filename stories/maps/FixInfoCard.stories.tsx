@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import React, { type ComponentProps, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { FixInfoCard } from "~/features/route/components/Chart/FixInfoCard";
 import { buildFixInsights, type FixInsight } from "~/features/route/lib/routeInsights";
@@ -39,6 +40,8 @@ const OCEANIC_FIX: PlannedRouteFix = {
     ],
   },
 };
+
+const AT_A_FORECAST_LEVEL: PlannedRouteFix = { ...OCEANIC_FIX, altitude: 38_000 };
 
 const TOP_OF_CLIMB: PlannedRouteFix = {
   ...OCEANIC_FIX,
@@ -124,7 +127,7 @@ export const FullPlan: Story = {
     docs: {
       description: {
         story:
-          "A fix from a full flight plan, with the FIR's name. Meta, Flight fix and Fuel share four columns, with each label above its value. Wind and environment starts folded, because it is the longest section and the least often read. Fuel's heading names the flight plan as the source of its figures.",
+          "A fix from a full flight plan, with the FIR's name. Meta, Flight fix and Fuel share four columns, with each label above its value. Wind and environment starts open, because the planned FL370 falls between the forecast's FL340 and FL380, and the table shows the wind on either side of it. Fuel's heading names the flight plan as the source of its figures.",
       },
     },
   },
@@ -138,11 +141,8 @@ export const FullPlan: Story = {
       "Wind and environment",
     ]);
     await expect(canvas.getByRole("button", { name: "Meta" })).toHaveAttribute("aria-expanded", "true");
-    await expect(canvas.getByRole("button", { name: "Wind and environment" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-    await expect(canvas.queryAllByRole("rowheader")).toEqual([]);
+    await expect(canvas.getByRole("button", { name: "Wind and environment" })).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByRole("rowheader", { name: "FL370 plan" })).toBeVisible();
     await expect(await canvas.findByText("SHANWICK OCEANIC")).toBeInTheDocument();
     await expect(canvas.getByText("EFOB").getBoundingClientRect().top).toBe(
       canvas.getByText("Leg burn").getBoundingClientRect().top,
@@ -153,7 +153,7 @@ export const FullPlan: Story = {
     await expect(canvas.getByText("Tropopause").getBoundingClientRect().left).toBe(
       canvas.getByText("EFOB").getBoundingClientRect().left,
     );
-    await expect(canvas.getByText("Wind").getBoundingClientRect().left).toBe(
+    await expect(canvas.getByText("Wind", { selector: "dt" }).getBoundingClientRect().left).toBe(
       canvas.getByText("Leg burn").getBoundingClientRect().left,
     );
     await expect(canvas.queryByText("AFOB")).toBeNull();
@@ -168,6 +168,72 @@ export const FullPlan: Story = {
     await expect(args.onNext).toHaveBeenCalledOnce();
     await expect(args.onCenter).toHaveBeenCalledOnce();
     await expect(args.onClose).toHaveBeenCalledOnce();
+  },
+};
+
+export const AtAForecastLevel: Story = {
+  args: { insight: insightOf(AT_A_FORECAST_LEVEL) },
+  parameters: {
+    docs: {
+      description: {
+        story: "A fix planned at one of the forecast's own levels. Wind and environment starts folded.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByRole("button", { name: "Wind and environment" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await expect(canvas.queryAllByRole("rowheader")).toEqual([]);
+  },
+};
+
+function SteppingCard(args: ComponentProps<typeof FixInfoCard>) {
+  const [fix, setFix] = useState(AT_A_FORECAST_LEVEL);
+
+  return (
+    <FixInfoCard
+      {...args}
+      insight={insightOf(fix)}
+      onPrevious={() => setFix(AT_A_FORECAST_LEVEL)}
+      onNext={() => setFix(OCEANIC_FIX)}
+    />
+  );
+}
+
+export const FollowsTheFix: Story = {
+  render: (args) => <SteppingCard {...args} />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Stepping between fixes, Wind and environment opens where the planned level falls between the forecast's levels and folds where it is one of them, until the section is folded or opened by hand. That choice then holds for every fix.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const wind = () => canvas.getByRole("button", { name: "Wind and environment" });
+
+    await expect(wind()).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Next fix" }));
+    await expect(wind()).toHaveAttribute("aria-expanded", "true");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Previous fix" }));
+    await expect(wind()).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Next fix" }));
+    await userEvent.click(wind());
+    await expect(wind()).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Previous fix" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Next fix" }));
+    await expect(wind()).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.queryAllByRole("rowheader")).toEqual([]);
   },
 };
 
@@ -190,14 +256,12 @@ export const FoldingSections: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Each section folds from its heading. Opened, the wind levels read from the highest down.",
+        story: "Each section folds from its heading. The wind levels read from the highest down.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-
-    await userEvent.click(canvas.getByRole("button", { name: "Wind and environment" }));
 
     await expect(canvas.getAllByRole("rowheader").map((level) => level.textContent)).toEqual([
       "FL380",
@@ -209,6 +273,10 @@ export const FoldingSections: Story = {
       "10,000ft",
       "0ft",
     ]);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Wind and environment" }));
+
+    await expect(canvas.queryAllByRole("rowheader")).toEqual([]);
 
     await userEvent.click(canvas.getByRole("button", { name: "Fuel · Flight plan" }));
 
@@ -242,7 +310,7 @@ export const ShortOfHeight: Story = {
       </div>
     ),
   ],
-  args: { className: "max-h-full" },
+  args: { className: "max-h-full", insight: insightOf(AT_A_FORECAST_LEVEL) },
   parameters: {
     docs: {
       description: {
