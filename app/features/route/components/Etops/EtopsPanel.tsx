@@ -1,6 +1,7 @@
 import { Badge } from "flowbite-react";
 import React from "react";
 import { Link } from "react-router";
+import { twMerge } from "tailwind-merge";
 import type { Airport } from "~/features/airport/model/airport.model";
 import { translateEtopsPointKind } from "~/features/route/i18n";
 import { formatElapsed, formatMetres } from "~/features/route/model/mapper/routeFigures.mapper";
@@ -23,6 +24,8 @@ type Props = {
   airportHref?: (airportId: string) => string;
 };
 
+const AIRPORT_UNAVAILABLE = "Airport unavailable";
+
 function airportCode(airport: Airport): string {
   return airport.iataCode || airport.icaoCode;
 }
@@ -37,9 +40,12 @@ function AirportCodeList({ ids, airports }: { ids: string[]; airports: Map<strin
           <span
             key={id}
             title={airport?.name}
-            className="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs font-bold text-gray-700 dark:bg-gray-800 dark:text-gray-200"
+            className={twMerge(
+              "rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs font-bold text-gray-700 dark:bg-gray-800 dark:text-gray-200",
+              airport === undefined && "font-normal text-gray-500 dark:text-gray-400",
+            )}
           >
-            {airport === undefined ? ABSENT : airportCode(airport)}
+            {airport === undefined ? AIRPORT_UNAVAILABLE : airportCode(airport)}
           </span>
         );
       })}
@@ -91,7 +97,7 @@ function SuitabilityRow({
   return (
     <div className="flex flex-col gap-2 border-t border-gray-200 pt-3 first:border-0 first:pt-0 dark:border-gray-800">
       {airport === undefined ? (
-        <span className="font-mono text-sm text-gray-500 dark:text-gray-400">Airport unavailable</span>
+        <span className="font-mono text-sm text-gray-500 dark:text-gray-400">{AIRPORT_UNAVAILABLE}</span>
       ) : (
         <AirportIdentity
           iataCode={airportCode(airport)}

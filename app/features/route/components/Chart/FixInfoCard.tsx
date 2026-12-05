@@ -31,11 +31,12 @@ type SectionProps = {
 };
 
 function FixSection({ title, source, defaultOpen = true, hidden, children }: SectionProps) {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const isOpen = choice ?? defaultOpen;
   const sectionRef = useRef<HTMLElement>(null);
 
   function toggle() {
-    flushSync(() => setIsOpen(!isOpen));
+    flushSync(() => setChoice(!isOpen));
 
     if (!isOpen) {
       sectionRef.current?.scrollIntoView({ block: "nearest" });
@@ -131,6 +132,7 @@ export function FixInfoCard({
   className,
 }: Props) {
   const { fix } = insight;
+  const levelIsBetweenForecasts = windRows(fix).length > fix.wind.levels.length;
   const name = fixName(fix.ident);
   const leg = fix.viaAirway === null ? fix.stage : `${fix.viaAirway} · ${fix.stage}`;
   const firName = useFirName(fix.fir);
@@ -215,7 +217,11 @@ export function FixInfoCard({
           </div>
         </FixSection>
 
-        <FixSection title="Wind and environment" defaultOpen={false} hidden={fix.wind.levels.length === 0}>
+        <FixSection
+          title="Wind and environment"
+          defaultOpen={levelIsBetweenForecasts}
+          hidden={fix.wind.levels.length === 0}
+        >
           <WindLevels rows={windRows(fix)} />
         </FixSection>
       </div>

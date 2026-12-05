@@ -69,7 +69,7 @@ export function EnRouteBriefing({ navLogHref }: Props) {
         <BriefingColumns>
           {hasOceanicTrack(crossing) && (
             <BriefingColumn>
-              <OceanicCrossingPanel crossing={crossing} />
+              <OceanicCrossingPanel crossing={crossing} fixes={briefing.route.fixes} />
             </BriefingColumn>
           )}
           {etops !== null && (

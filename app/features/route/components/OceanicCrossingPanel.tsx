@@ -1,11 +1,14 @@
 import { Badge } from "flowbite-react";
 import React from "react";
+import { twMerge } from "tailwind-merge";
+import { oceanicFixes } from "~/features/flight/model/calculation/briefingPhase.calculation";
 import { translateOceanicDirection, translateOceanicRouting } from "~/features/route/i18n";
 import {
   type OceanicCrossing,
   OceanicDirection,
   OceanicRouting,
   type OceanicTrack,
+  type PlannedRouteFix,
 } from "~/features/route/model/route.model";
 import { ABSENT } from "~/features/route/model/routeFigures.model";
 import { formatDate } from "~/shared/lib/time";
@@ -18,6 +21,7 @@ import { Container } from "~/shared/ui/Layout/Container";
 
 type Props = {
   crossing: OceanicCrossing;
+  fixes: PlannedRouteFix[];
 };
 
 const ROUTING_COLOR: Record<OceanicRouting, string> = {
@@ -34,7 +38,11 @@ function formatValidity(from: string | null, to: string | null): string {
   return `${formatDate(new Date(from))} — ${formatDate(new Date(to))}`;
 }
 
-function TrackDetail({ track }: { track: OceanicTrack }) {
+function plannedLevels(crossing: OceanicCrossing, fixes: PlannedRouteFix[]): number[] {
+  return [...new Set(oceanicFixes(fixes, crossing).map((fix) => fix.altitude / 100))];
+}
+
+function TrackDetail({ track, planned }: { track: OceanicTrack; planned: number[] }) {
   return (
     <div className="flex flex-col gap-2">
       <MetaRow label="Track" value={<span className="font-mono">{track.identifier}</span>} />
@@ -45,7 +53,7 @@ function TrackDetail({ track }: { track: OceanicTrack }) {
         label="Levels"
         value={
           <span className="font-mono">
-            {track.levels.length === 0 ? ABSENT : <FormattedFlightLevels levels={track.levels} />}
+            {track.levels.length === 0 ? ABSENT : <FormattedFlightLevels levels={track.levels} planned={planned} />}
           </span>
         }
       />
@@ -63,7 +71,13 @@ function TrackDetail({ track }: { track: OceanicTrack }) {
   );
 }
 
-function TrackMessage({ tracks, flownIdentifier }: { tracks: OceanicTrack[]; flownIdentifier: string | null }) {
+type TrackMessageProps = {
+  tracks: OceanicTrack[];
+  flownIdentifier: string | null;
+  planned: number[];
+};
+
+function TrackMessage({ tracks, flownIdentifier, planned }: TrackMessageProps) {
   return (
     <div className="mt-1 border-t border-gray-200 pt-3 dark:border-gray-800">
       <FieldLabel>Track message ({tracks.length} published)</FieldLabel>
@@ -82,30 +96,39 @@ function TrackMessage({ tracks, flownIdentifier }: { tracks: OceanicTrack[]; flo
           </tr>
         </thead>
         <tbody>
-          {tracks.map((track) => (
-            <tr
-              key={`${track.identifier}-${track.direction}`}
-              className={
-                track.identifier === flownIdentifier
-                  ? "bg-indigo-50 font-bold dark:bg-indigo-500/10"
-                  : "text-gray-600 dark:text-gray-300"
-              }
-            >
-              <td className="py-0.5 pe-3 font-mono text-sm">{track.identifier}</td>
-              <td className="py-0.5 pe-3 font-mono text-sm">{track.direction === OceanicDirection.East ? "E" : "W"}</td>
-              <td className="py-0.5 font-mono text-sm tabular-nums">
-                {track.levels.length === 0 ? ABSENT : <FormattedFlightLevels levels={track.levels} />}
-              </td>
-            </tr>
-          ))}
+          {tracks.map((track) => {
+            const isFlown = track.identifier === flownIdentifier;
+
+            return (
+              <tr
+                key={`${track.identifier}-${track.direction}`}
+                className={
+                  isFlown ? "bg-indigo-50 font-bold dark:bg-indigo-500/10" : "text-gray-600 dark:text-gray-300"
+                }
+              >
+                <td className="py-0.5 pe-3 font-mono text-sm">{track.identifier}</td>
+                <td className="py-0.5 pe-3 font-mono text-sm">
+                  {track.direction === OceanicDirection.East ? "E" : "W"}
+                </td>
+                <td className={twMerge("py-0.5 font-mono text-sm tabular-nums", isFlown && "font-normal")}>
+                  {track.levels.length === 0 ? (
+                    ABSENT
+                  ) : (
+                    <FormattedFlightLevels levels={track.levels} planned={isFlown ? planned : []} />
+                  )}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
   );
 }
 
-export function OceanicCrossingPanel({ crossing }: Props) {
+export function OceanicCrossingPanel({ crossing, fixes }: Props) {
   const flown = crossing.tracks.find((track) => track.identifier === crossing.trackId) ?? null;
+  const planned = plannedLevels(crossing, fixes);
 
   return (
     <Container header={<CardHeader title="Oceanic crossing" />} padding="spacious">
@@ -114,7 +137,7 @@ export function OceanicCrossingPanel({ crossing }: Props) {
         {crossing.direction !== null && <Badge color="gray">{translateOceanicDirection(crossing.direction)}</Badge>}
       </div>
 
-      {flown !== null && <TrackDetail track={flown} />}
+      {flown !== null && <TrackDetail track={flown} planned={planned} />}
 
       {flown === null && crossing.routing !== OceanicRouting.Random && (
         <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -122,7 +145,9 @@ export function OceanicCrossingPanel({ crossing }: Props) {
         </p>
       )}
 
-      {crossing.tracks.length > 0 && <TrackMessage tracks={crossing.tracks} flownIdentifier={crossing.trackId} />}
+      {crossing.tracks.length > 0 && (
+        <TrackMessage tracks={crossing.tracks} flownIdentifier={crossing.trackId} planned={planned} />
+      )}
     </Container>
   );
 }

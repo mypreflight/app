@@ -24,8 +24,8 @@ export function AirportEndpointCard({ airport, kind, schedule, details, actions 
   const date = isDeparture ? schedule.offBlockTime : schedule.onBlockTime;
   const gateTime = isDeparture ? schedule.offBlockTime : schedule.onBlockTime;
   const runwayTime = isDeparture ? schedule.takeoffTime : schedule.arrivalTime;
-  const gateLabel = isDeparture ? "OFF" : "IN";
-  const runwayLabel = isDeparture ? "OUT" : "ON";
+  const gateLabel = isDeparture ? "OUT" : "IN";
+  const runwayLabel = isDeparture ? "OFF" : "ON";
 
   const taxiMinutes = Math.round(Math.abs(runwayTime.getTime() - gateTime.getTime()) / MINUTE_MS);
 
