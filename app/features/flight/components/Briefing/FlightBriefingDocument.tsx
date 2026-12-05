@@ -3,9 +3,9 @@ import { FaRoute } from "react-icons/fa6";
 import { FlightCargoPanel } from "~/features/cargo-manifest/components/FlightCargoPanel";
 import { BriefingDocumentDrawer, type DrawerWidth } from "~/features/flight/components/Briefing/BriefingDocumentDrawer";
 import { PassengerInformationList } from "~/features/flight/components/Briefing/PassengerInformationList";
-import { FlightManifestPanel } from "~/features/flight/components/Cabin/FlightManifestPanel";
+import { TINTED_PANEL } from "~/features/flight/components/Briefing/tintedCard";
 import { ManifestUnavailableState } from "~/features/flight/components/Cabin/ManifestUnavailableState";
-import { CREW_PANEL, CrewList } from "~/features/flight/components/Crew/CrewList";
+import { CrewList } from "~/features/flight/components/Crew/CrewList";
 import { FlightDelaysTab } from "~/features/flight/components/Dashboard/Tabs/Tab/FlightDelaysTab";
 import { FlightEmergenciesDiversionsTab } from "~/features/flight/components/Dashboard/Tabs/Tab/FlightEmergenciesDiversionsTab";
 import { FlightOfpTab } from "~/features/flight/components/Dashboard/Tabs/Tab/FlightOfpTab";
@@ -56,7 +56,7 @@ export function FlightBriefingDocument({ document, pilRequest, onPilRequestChang
       title={view.title}
       width={view.width}
       className={view.className}
-      returnFocusTo={`briefing-document-${document}`}
+      returnFocusTo={`[data-briefing-document="${document}"]`}
       onClose={onClose}
     >
       {view.body}
@@ -83,14 +83,13 @@ function documentView(
       return {
         title: "Passenger information list",
         width: "split",
+        className: TINTED_PANEL,
         body: <PilDocument flight={flight} request={pilRequest} onRequestChange={onPilRequestChange} />,
       };
-    case BriefingDocument.Cabin:
-      return { title: "Cabin and manifest", width: "wide", body: <CabinDocument flight={flight} /> };
     case BriefingDocument.Cargo:
       return { title: "Cargo", width: "wide", body: <FlightCargoPanel flight={flight} /> };
     case BriefingDocument.Crew:
-      return { title: "Crew", width: "content", className: CREW_PANEL, body: <CrewDocument flight={flight} /> };
+      return { title: "Crew", width: "content", className: TINTED_PANEL, body: <CrewDocument flight={flight} /> };
     case BriefingDocument.Timesheet:
       return { title: "Timesheet", body: <FlightTimesheets /> };
     case BriefingDocument.Activity:
@@ -201,12 +200,6 @@ function PilDocument({
       onRequestChange={onRequestChange}
     />
   );
-}
-
-function CabinDocument({ flight }: { flight: Flight }) {
-  const { loadsheets } = useTrackedFlight();
-
-  return <FlightManifestPanel flight={flight} loadsheets={loadsheets} />;
 }
 
 function CrewDocument({ flight }: { flight: Flight }) {

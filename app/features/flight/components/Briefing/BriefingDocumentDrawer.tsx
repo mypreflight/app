@@ -23,12 +23,12 @@ type Props = {
   children: ReactNode;
 };
 
-function focusTarget(opener: HTMLElement | null, fallbackId: string | undefined): HTMLElement | null {
+function focusTarget(opener: HTMLElement | null, fallback: string | undefined): HTMLElement | null {
   if (opener !== null && opener !== document.body && opener.isConnected) {
     return opener;
   }
 
-  return fallbackId === undefined ? null : document.getElementById(fallbackId);
+  return fallback === undefined ? null : document.querySelector<HTMLElement>(fallback);
 }
 
 export function BriefingDocumentDrawer({

@@ -58,7 +58,7 @@ export const WithABottomBar: Story = {
         {OUTLET}
         <ShellSlotPortal slot={ShellSlot.BottomBar}>
           <BriefingRecordsStrip
-            load={[{ document: BriefingDocument.Cargo, label: "Cargo", href: "#cargo" }]}
+            onBoard={[{ document: BriefingDocument.Cargo, label: "Cargo", href: "#cargo" }]}
             records={[{ document: BriefingDocument.Timesheet, label: "Timesheet", href: "#timesheet" }]}
             canDeclareEmergency={false}
             canReportDiversion={false}

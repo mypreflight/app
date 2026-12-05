@@ -256,6 +256,10 @@ selection. If two things on a panel are indigo, one of them is wrong.
 emergency needs a word or an icon beside the hue, and danger red never marks anything that is not a problem — "today" on
 a heatmap is outlined in Ink Strong, not red.
 
+**The Change Marker Exception.** A change marker's green and red say only which way a figure moved since the
+preliminary, not that it is good or bad; the sign carries the meaning, so the hue is never alone. They stay at caption
+size beside the figure and never tint a surface.
+
 **The Integration Brand Exception.** A third-party integration may carry its own brand hue, only on the marks that
 identify it — its glyph and the ring around its account avatar — never on actions, text or surfaces. **Discord** and
 **Discord Light** (for dark mode, since the base fails 4.5:1 on the dark canvas) are the only such tokens today. They sit
@@ -360,7 +364,7 @@ sits on a near-black scrim.
 - **Card tint** (`linear-gradient(160deg, #ffffff, rgb(240 245 255 / 0.7))`; dark `linear-gradient(160deg, #111827,
   oklch(25.7% 0.09 281.288 / 0.4))`): a tinted card, the gradient running from its top-left corner.
 - **Panel wash** (`linear-gradient(to bottom, #ffffff, rgb(240 245 255 / 0.5))`; dark from `gray-950` to Night Depth
-  Tint at 30%): a side panel opened from a tinted card (`CREW_PANEL`).
+  Tint at 30%): a side panel opened from a tinted card (`TINTED_PANEL`).
 - **Tile on tint** (Paper at 80% with a Hairline edge at 80%; dark Night Paper at 60% with a Night Band edge): an inner
   tile on a tinted card or panel, translucent so the tint carries through.
 - **Plate** (Plate; dark Night Plate): an illustration's base.
@@ -422,7 +426,8 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press �
 
 ### Tinted Cards (rolling out)
 A card takes this form when it summarises something with a fuller view behind it, above all a group of people. The Crew
-card (`CrewCard` in `app/features/flight/components/Crew/`) is the reference implementation; build new ones from it.
+card (`CrewCard` in `app/features/flight/components/Crew/`) is the reference implementation; build new ones from it and
+from the shared classes in `app/features/flight/components/Briefing/tintedCard.ts`, so every tinted card reads alike.
 - **Surface:** the Card tint, with the usual 16px corners, 1px Hairline (Night Band) edge, `spacious` padding (14px by
   16px) and 16px between rows. Hover darkens the edge one step, to `gray-300` (dark `gray-700`).
 - **Anatomy, top to bottom:** a header row with the title in Label type and Muted colour, and the headline figure at the
@@ -434,6 +439,23 @@ card (`CrewCard` in `app/features/flight/components/Crew/`) is the reference imp
   what it opens ("Crew list"). Its hit area stretches over the whole card through an `::after` inset at 0 with the card's
   16px radius, and its focus ring is drawn inset on that pseudo-element, so the card's clip never cuts it. It is a link
   where the panel has an address (the briefing's `?document=`) and a button where it opens in place.
+- **When a figure leads:** a card about a count rather than a person, such as Passengers (`PassengersSummaryCard`), leads
+  with the figure instead of a portrait: the total in Data type at 30px over a caption that says where it comes from ("on
+  the final loadsheet"), with the illustration at the row's end. A card that reads a loadsheet puts the Preliminary and
+  Final switch at the right of its header row, raised above the opener's overlay so it stays its own control; it opens
+  on the final once one is issued. Its tiles hold one figure each, the count in Data type with its share beside it in
+  mono caption ("Economy 212 72%"), shares rounded so they add up to 100, and the cabin's seat at the tile's end. They
+  stay two to a row at every width, a long cabin name wrapping rather than the tiles stacking, and an odd last tile
+  spans the row.
+- **Nothing to split:** when a loadsheet carries no split by cabin, the tiles give way to a box of the same height (one
+  row of tiles, or two from three cabins), its 12px corners drawn in a dashed `gray-300` (dark `gray-700`) over Paper at
+  40%, holding the flight's seats side by side at 60% opacity and "No cabin split on this loadsheet." below them, all
+  centred. The seats are the cabins the flight has, so switching loadsheets moves nothing on the card.
+- **Change markers:** a figure on a final document that has a preliminary one beside it says how far it moved, right
+  after the figure: the signed difference in mono, semibold and two steps smaller than the figure ("296 −52"; 14px by a
+  30px total, 12px in a tile), `+` in `green-600` (dark `green-400`) and `−` (a true minus) in `red-600` (dark
+  `red-400`). A figure that did not move takes a light gray circled equals sign (`gray-300`, dark `gray-600`) instead. A
+  screen reader hears "52 fewer than the preliminary loadsheet" or "No change from the preliminary loadsheet".
 - **Loading and failure:** a skeleton in the card's own shape (a portrait, two lines, two tiles), pulsing unless motion
   is reduced. A failed load is one line with a warning icon that says how to recover: "The crew could not be loaded.
   Reload the page to try again."
@@ -453,22 +475,35 @@ People are drawn as their initials, never as photos or generic person icons.
   words beside it ("Not checked in", "Captain only", "None assigned").
 
 ### Illustrations
-A tinted card may carry one small illustration of what it holds. It is decoration: `aria-hidden`, and never the only
-place a fact appears.
-- **Style:** flat. Simple figures drawn in SVG from the theme's grays (`CrewIllustration`, its colours in `--clay-*`,
-  `--jacket-*`, `--ink` and `--plate` variables): light heads and shirts (`gray-100` to `gray-300`), uniforms in `gray-500`
-  to `gray-600` (a step lighter for the figures behind), details in `gray-700`. In dark mode every step moves
-  down the scale. Gradients are two stops at most one step apart. No radial highlights, photos, 3D renders, fades or drop
+A tinted card may carry one small illustration of what it holds, and its tiles a small glyph each when the tiles are
+kinds of one thing. Both are decoration: `aria-hidden`, and never the only place a fact appears.
+- **Style:** flat. Simple figures drawn in SVG from the theme's grays (`CrewIllustration` and `PassengersIllustration`,
+  their colours in `--clay-*`, `--jacket-*`, `--seat-*`, `--top-*`, `--ink` and `--plate` variables): light heads and
+  shirts (`gray-100` to `gray-300`), uniforms and seats in `gray-500` to `gray-600`, travellers' tops in `gray-400` to
+  `gray-500` (a step lighter for the figures behind), details in `gray-700`. In dark mode every step moves down the
+  scale, and travellers dress darker than their seats so each one stays readable. Gradients are two stops at most one step apart. No radial highlights, photos, 3D renders, fades or drop
   shadows.
 - **The plate:** the figures stand in a rounded Plate and rise out of its top edge. The plate's bottom edge is where they
   end, so nothing fades into the card. Overlapping figures are parted by a transparent gap around the front one, cut
   with a mask rather than painted, so the tint shows through it.
 - **True to the data:** the scene shows what the card says. The Crew card draws the captain in front, a first officer
   behind only when one is rostered and a flight attendant only when the cabin has crew, and draws nothing until the
-  captain checks in.
+  captain checks in. The Passengers card draws travellers in their seats, three from three passengers up (one in front,
+  one with long hair and one in headphones behind), fewer for one or two, and none on an empty flight.
+- **Seats:** each cabin tile on the Passengers card ends in its seat drawn from the side (`CabinSeatIllustration`),
+  34px tall on its own small Plate, facing the figures: economy upright on a two-leg frame, premium economy reclined
+  with a calf rest, business a lie-flat lounge on a base inside a winged shell, first a bed with a pillow in a suite
+  with a screen. The seats grow with the class, so the four read as a step up at a glance.
+- **Supernumeraries:** on a cargo flight the Passengers card becomes Supernumeraries. It counts them from the loadsheet
+  alone, with the same switch and change marker, and in the travellers' place draws jump seats folded down from a wall
+  slab (`TechnicalSeatsIllustration`): the seat and backrest in the seat grays, a harness and buckle in Ink, one seat
+  for each supernumerary up to three, side by side on one Plate. It has no cabin tiles, no empty split box and no
+  footer link, because a freighter has no cabins and no passenger list, and its border stays put on hover. The jump
+  seat is drawn for 60px; its harness does not read at tile size, so it never stands in for a cabin seat.
 - **Room:** it sits at the end of the lead row, inside it, 60px tall and at least 16px clear of the rows above and below. It
-  appears only from 20rem of card content width (a container query on the card, `@container/crew`). The text beside it
-  gets a fixed reserve (`pe-26`) and wraps, up to three lines, rather than being cut short.
+  appears only from 20rem of card content width (a container query on the card, `@container/crew`,
+  `@container/passengers`). The text beside it gets a fixed reserve as wide as the scene (`pe-26` for the crew, `pe-30`
+  for the travellers) and wraps, up to three lines, rather than being cut short.
 
 ### Side Panels
 A card's full list opens in a side panel (`BriefingDocumentDrawer`), the same panel that holds the briefing's long
@@ -479,14 +514,15 @@ documents, such as the nav log.
   leaves. Back closes it at once. With reduced motion it only fades, in over 200ms and out over 150ms. Focus moves to the
   panel as it opens and returns to the opener, or the element standing in for it on a shared link, once it closes.
 - **Width:** a `content` panel is as wide as what it holds, and at least 26rem.
-- **Tint:** a panel opened from a tinted card takes the Panel wash.
+- **Tint:** a panel opened from a tinted card takes the Panel wash: the crew list and the passenger information list.
 - **Anatomy:** a summary first, as Tiles on tint holding a `StatBlock` each ("Crew 4 + 16", "Souls on board 355"); then
   sections headed in Label type, ruled apart by a Hairline; then rows of 40px faces, each with the name and a role line
   ("First officer · Relief pilot"). A long list of equals, such as the flight attendants, packs into two columns of 28px
   faces from 22rem.
 
 ### Rollout
-Moved to tinted cards: the Crew card, on the Preflight briefing, the Operations loadsheet and flight history. Every other
+Moved to tinted cards: the Crew card, on the Preflight briefing, the Operations loadsheet and flight history; the
+Passengers card, on the Preflight briefing. Every other
 card moves as it is reworked and stays flat until then. Add each card here when it moves.
 
 ### Inputs / Fields

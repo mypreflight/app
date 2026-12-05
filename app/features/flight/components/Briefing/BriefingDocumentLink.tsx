@@ -47,7 +47,7 @@ export function BriefingDocumentLink({ entry, size, icon }: Props) {
       as={Link}
       to={entry.href}
       state={OPENED_FROM_BRIEFING}
-      id={`briefing-document-${entry.document}`}
+      data-briefing-document={entry.document}
       color="alternative"
       size={size}
     >

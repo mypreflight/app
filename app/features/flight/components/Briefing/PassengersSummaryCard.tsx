@@ -1,87 +1,223 @@
-import { Button } from "flowbite-react";
-import React, { useMemo } from "react";
-import { LuUsers } from "react-icons/lu";
+import React, { useMemo, useState } from "react";
+import { LuChevronRight, LuCircleEqual } from "react-icons/lu";
 import { Link } from "react-router";
+import { twMerge } from "tailwind-merge";
+import type { CabinClass } from "~/features/cabin-layout/model/cabinLayout.model";
+import { CABIN_ORDER } from "~/features/cabin-layout/model/seatAppearance.model";
 import { OPENED_FROM_BRIEFING } from "~/features/flight/components/Briefing/BriefingDocumentLink";
 import {
+  CabinSeatIllustration,
+  PassengersIllustration,
+  TechnicalSeatsIllustration,
+} from "~/features/flight/components/Briefing/PassengersIllustration";
+import {
+  TINTED_CARD,
+  TINTED_FIGURE,
+  TINTED_FOOTER,
+  TINTED_MUTED,
+  TINTED_OPENER,
+  TINTED_TILE,
+  TINTED_TITLE,
+} from "~/features/flight/components/Briefing/tintedCard";
+import { type LoadsheetVariant, VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import {
   cabinCounts,
-  requestCounts,
-  requestedServices,
+  loadChanges,
+  passengerLoad,
+  supernumeraryLoad,
 } from "~/features/flight/model/calculation/passengerInformation.calculation";
-import type { ManifestPassenger, SpecialServiceRequest } from "~/features/flight/model/flight.model";
+import {
+  FlightServiceType,
+  type Loadsheet,
+  type Loadsheets,
+  type ManifestPassenger,
+} from "~/features/flight/model/flight.model";
+import { occupantsLabel } from "~/features/flight/model/mapper/occupants.mapper";
+import type { CabinShare } from "~/features/flight/model/passengerInformation.model";
 import { toHuman } from "~/i18n/translate";
-import { StatBlock } from "~/shared/ui/Display/StatBlock";
-import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 
-type Props = {
-  passengers: ManifestPassenger[];
-  pilHref: (request: SpecialServiceRequest | null) => string;
-  cabinHref: string;
+const UNCHANGED = "No change from the preliminary loadsheet";
+
+const CHANGE_SIZES = {
+  lead: { text: "text-sm", icon: "size-4" },
+  tile: { text: "text-xs", icon: "size-3.5" },
 };
 
-export function PassengersSummaryCard({ passengers, pilHref, cabinHref }: Props) {
-  const services = useMemo(() => requestedServices(passengers), [passengers]);
-  const counts = useMemo(() => requestCounts(services), [services]);
-  const cabins = useMemo(() => cabinCounts(passengers), [passengers]);
+const LEAD_SCENE = "pointer-events-none absolute end-0 bottom-0 hidden h-15 @[20rem]/passengers:block";
+
+type Choice = { finalId: string; variant: LoadsheetVariant };
+
+const CAPTIONS: Record<LoadsheetVariant, string> = {
+  preliminary: "on the preliminary loadsheet",
+  final: "on the final loadsheet",
+};
+
+const STILL = "hover:border-gray-200 dark:hover:border-gray-800";
+
+type Props = {
+  serviceType: FlightServiceType;
+  loadsheets: Loadsheets;
+  passengers: ManifestPassenger[];
+  href: string;
+};
+
+export function PassengersSummaryCard({ serviceType, loadsheets, passengers, href }: Props) {
+  const [choice, setChoice] = useState<Choice | null>(null);
+  const { preliminary, final } = loadsheets;
+  const hasPreliminary = preliminary !== null;
+  const hasFinal = final !== null;
+  const variant: LoadsheetVariant =
+    final === null ? "preliminary" : choice?.finalId === final.id ? choice.variant : "final";
+  const loadsheet = variant === "final" ? final : preliminary;
+
+  const cargo = serviceType === FlightServiceType.Cargo;
+
+  const load = useMemo(() => {
+    const read = (sheet: Loadsheet | null, latest: boolean) =>
+      cargo ? supernumeraryLoad(sheet) : passengerLoad(sheet, latest, passengers);
+
+    if (variant === "preliminary") {
+      return read(preliminary, !hasFinal);
+    }
+
+    const current = read(final, true);
+
+    return preliminary === null ? current : loadChanges(current, read(preliminary, false));
+  }, [cargo, variant, preliminary, final, hasFinal, passengers]);
+
+  const cabinsAboard = useMemo(() => cabinCounts(passengers).map(({ cabin }) => cabin), [passengers]);
+
+  const choose = (next: LoadsheetVariant) => {
+    if (final !== null) {
+      setChoice({ finalId: final.id, variant: next });
+    }
+  };
+
+  if (cargo && loadsheet === null) {
+    return null;
+  }
 
   return (
-    <Container
-      padding="condensed"
-      header={
-        <CardHeader
-          title="Passengers"
-          actions={
-            <span className="text-xs text-gray-500 dark:text-gray-400">
-              <span className="font-mono tabular-nums">{passengers.length}</span> on the manifest
-            </span>
-          }
-        />
-      }
-    >
-      <div className="grid grid-cols-4 gap-3">
-        {cabins.map(({ cabin, count }) => (
-          <StatBlock key={cabin} label={toHuman.cabinLayout.cabinClass(cabin)} value={count} />
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-sm font-bold text-gray-900 dark:text-white">Special requests</h3>
-          <span className="text-xs text-gray-500 dark:text-gray-400">
-            <span className="font-mono tabular-nums">{services.length}</span> passengers
-          </span>
-        </div>
-        {counts.length === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">None on this flight.</p>
-        ) : (
-          <ul className="flex flex-wrap gap-1.5">
-            {counts.map(({ request, count }) => (
-              <li key={request}>
-                <Link
-                  to={pilHref(request)}
-                  state={OPENED_FROM_BRIEFING}
-                  title={toHuman.flight.specialServiceRequest(request)}
-                  className="inline-flex h-7 items-center gap-1.5 rounded-md border border-gray-200 bg-gray-50 px-2 text-xs text-gray-600 transition-colors hover:border-indigo-200 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:h-11 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/10"
-                >
-                  <span className="font-mono font-bold text-gray-900 dark:text-white">{request}</span>
-                  <span className="font-mono tabular-nums">{count}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+    <Container padding="spacious" className={twMerge("@container/passengers", TINTED_CARD, cargo && STILL)}>
+      <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 className={TINTED_TITLE}>{occupantsLabel(serviceType)}</h2>
+        {(hasPreliminary || hasFinal) && (
+          <div className="relative z-10">
+            <VariantSwitch value={variant} onChange={choose} hasPreliminary={hasPreliminary} hasFinal={hasFinal} />
+          </div>
         )}
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <Button as={Link} to={pilHref(null)} state={OPENED_FROM_BRIEFING} color="alternative" size="xs">
-          <LuUsers className="me-1.5 size-3.5" aria-hidden={true} />
-          Open PIL
-        </Button>
-        <Button as={Link} to={cabinHref} state={OPENED_FROM_BRIEFING} color="light" size="xs">
-          Cabin and manifest
-        </Button>
+      <div className="relative @[20rem]/passengers:flex @[20rem]/passengers:min-h-17 @[20rem]/passengers:items-center @[20rem]/passengers:pe-30">
+        <p className="flex flex-col gap-1.5">
+          <span className="flex items-baseline gap-2">
+            <span className={twMerge(TINTED_FIGURE, "text-3xl/none")}>{load.passengers}</span>
+            {load.change !== null && <Change value={load.change} size="lead" />}
+          </span>
+          <span className={TINTED_MUTED}>{loadsheet === null ? "on the manifest" : CAPTIONS[variant]}</span>
+        </p>
+        {load.passengers > 0 &&
+          (cargo ? (
+            <TechnicalSeatsIllustration seats={load.passengers} className={LEAD_SCENE} />
+          ) : (
+            <PassengersIllustration travellers={load.passengers} className={LEAD_SCENE} />
+          ))}
       </div>
+
+      {!cargo &&
+        (load.cabins.length > 0 ? (
+          <ul aria-label="Passengers by cabin" className="grid grid-cols-2 gap-3">
+            {load.cabins.map((cabin) => (
+              <CabinTile key={cabin.cabin} cabin={cabin} />
+            ))}
+          </ul>
+        ) : (
+          load.passengers > 0 && <NoCabinSplit cabins={cabinsAboard.length > 0 ? cabinsAboard : CABIN_ORDER} />
+        ))}
+
+      {!cargo && (
+        <div className={TINTED_FOOTER}>
+          <Link
+            to={href}
+            state={OPENED_FROM_BRIEFING}
+            data-briefing-document={BriefingDocument.Pil}
+            className={TINTED_OPENER}
+          >
+            Passenger list
+            <LuChevronRight aria-hidden={true} className="size-3.5" />
+          </Link>
+        </div>
+      )}
     </Container>
+  );
+}
+
+function CabinTile({ cabin }: { cabin: CabinShare }) {
+  return (
+    <li
+      className={twMerge(
+        TINTED_TILE,
+        "grid grid-cols-[minmax(0,1fr)_auto] gap-x-1.5 gap-y-1 px-3 py-2.5 odd:last:col-span-2",
+      )}
+    >
+      <span className={TINTED_MUTED}>{toHuman.cabinLayout.cabinClass(cabin.cabin)}</span>
+      <span className="row-start-2 flex min-w-0 flex-wrap items-baseline gap-x-2 self-end">
+        <span className="flex items-baseline gap-1">
+          <span className={twMerge(TINTED_FIGURE, "text-base")}>{cabin.count}</span>
+          {cabin.change !== null && <Change value={cabin.change} size="tile" />}
+        </span>
+        <span className="font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">{`${cabin.share}%`}</span>
+      </span>
+      <CabinSeatIllustration cabin={cabin.cabin} className="col-start-2 row-span-2 row-start-1 h-8.5 w-auto self-end" />
+    </li>
+  );
+}
+
+function NoCabinSplit({ cabins }: { cabins: CabinClass[] }) {
+  return (
+    <div
+      className={twMerge(
+        "flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-gray-300 bg-white/40 px-4 py-5 text-center dark:border-gray-700 dark:bg-gray-900/30",
+        cabins.length > 2 && "min-h-36",
+      )}
+    >
+      <span className="flex items-end justify-center gap-4 opacity-60">
+        {cabins.map((cabin) => (
+          <CabinSeatIllustration key={cabin} cabin={cabin} className="h-8.5 w-auto" />
+        ))}
+      </span>
+      <p className={TINTED_MUTED}>No cabin split on this loadsheet.</p>
+    </div>
+  );
+}
+
+function Change({ value, size }: { value: number; size: keyof typeof CHANGE_SIZES }) {
+  const { text, icon } = CHANGE_SIZES[size];
+
+  if (value === 0) {
+    return (
+      <span title={UNCHANGED} className="inline-flex self-center text-gray-300 dark:text-gray-600">
+        <LuCircleEqual aria-hidden={true} className={icon} />
+        <span className="sr-only">{UNCHANGED}</span>
+      </span>
+    );
+  }
+
+  const more = value > 0;
+  const amount = Math.abs(value);
+
+  return (
+    <span
+      className={twMerge(
+        "font-mono font-semibold tabular-nums",
+        text,
+        more ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400",
+      )}
+    >
+      <span aria-hidden={true}>{`${more ? "+" : "−"}${amount}`}</span>
+      <span className="sr-only">{`${amount} ${more ? "more" : "fewer"} than the preliminary loadsheet`}</span>
+    </span>
   );
 }
