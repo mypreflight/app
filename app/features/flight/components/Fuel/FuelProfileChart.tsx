@@ -16,7 +16,9 @@ const BOTTOM = 174;
 const TONNE = 1000;
 const HOUR = 3600;
 const GRID_STEP_TONNES = 10;
-const MIN_HOUR_GAP = 44;
+const MIN_TICK_GAP = 44;
+const CHARACTER_WIDTH = 6.7;
+const TICK_STEPS = [15 * 60, 30 * 60, HOUR, 2 * HOUR, 3 * HOUR];
 const TOOLTIP_WIDTH = 176;
 const SECTOR_LABEL_WIDTH = 72;
 const HALO = "stroke-white dark:stroke-gray-900";
@@ -37,9 +39,10 @@ type Props = {
   nowSeconds?: number | null;
   projection?: ChartProjection | null;
   title?: string;
+  note?: React.ReactNode;
 };
 
-type PlotProps = Required<Omit<Props, "title">>;
+type PlotProps = Required<Omit<Props, "title" | "note">>;
 
 function path(points: { x: number; y: number }[]): string {
   return points
@@ -94,7 +97,7 @@ function LegendLine({
   );
 }
 
-export function FuelProfileChart({ points, sector, marks, nowSeconds = null, projection = null, title }: Props) {
+export function FuelProfileChart({ points, sector, marks, nowSeconds = null, projection = null, title, note }: Props) {
   const last = points.at(-1);
 
   if (points.length < 2 || last === undefined || last.elapsedSeconds <= 0) {
@@ -128,6 +131,7 @@ export function FuelProfileChart({ points, sector, marks, nowSeconds = null, pro
         </div>
       </div>
       <ProfilePlot points={points} sector={sector} marks={marks} nowSeconds={nowSeconds} projection={projection} />
+      {note !== undefined && <p className="text-xs text-gray-600 dark:text-gray-400">{note}</p>}
     </div>
   );
 }
@@ -152,11 +156,23 @@ function ProfilePlot({ points, sector, marks, nowSeconds, projection }: PlotProp
     point.reportedOnBoard === null ? [] : [{ x: x(point.elapsedSeconds), y: y(point.reportedOnBoard) }],
   );
   const gridTonnes = Array.from({ length: Math.floor(top / GRID_STEP_TONNES) + 1 }, (_, i) => i * GRID_STEP_TONNES);
-  const hourWidth = (right - LEFT) / (total / HOUR);
-  const hourStep = Math.max(1, Math.ceil(MIN_HOUR_GAP / hourWidth));
-  const hours = Array.from({ length: Math.floor(total / HOUR / hourStep) + 1 }, (_, i) => i * hourStep);
+  const tickStep =
+    TICK_STEPS.find((step) => total / step >= 2 && ((right - LEFT) * step) / total >= MIN_TICK_GAP) ??
+    TICK_STEPS[TICK_STEPS.length - 1];
+  const ticks = Array.from({ length: Math.floor(total / tickStep) + 1 }, (_, i) => i * tickStep);
   const end = { x: x(total), y: y(last.plannedOnBoard) };
-  const endBelow = end.y + 18 < BOTTOM - 4;
+  const endText = `${formatTonnesFromKilograms(last.plannedOnBoard)}t at ${fixName(last.ident)}`;
+  const endLabelStart = ((end.x - endText.length * CHARACTER_WIDTH - LEFT) / (right - LEFT)) * total;
+  const underLabel = points.filter((point, index) => {
+    const next = points[index + 1];
+
+    return point.elapsedSeconds >= endLabelStart || (next !== undefined && next.elapsedSeconds > endLabelStart);
+  });
+  const highestUnderLabel = Math.max(
+    ...underLabel.map((point) => Math.max(point.plannedOnBoard, point.reportedOnBoard ?? 0)),
+    projection?.fromKg ?? 0,
+  );
+  const endLabelY = end.y + 18 < BOTTOM - 4 ? end.y + 18 : Math.max(TOP + 40, y(highestUnderLabel) - 8);
   const nowX = nowSeconds === null ? null : x(nowSeconds);
   const nowOnRight = nowX !== null && nowX > right - 40;
   const sectorLabelAtEnd =
@@ -216,15 +232,9 @@ function ProfilePlot({ points, sector, marks, nowSeconds, projection }: PlotProp
             </text>
           </g>
         ))}
-        {hours.map((hour) => (
-          <text
-            key={hour}
-            x={x(hour * HOUR)}
-            y={HEIGHT - 8}
-            textAnchor="middle"
-            className="fill-gray-500 dark:fill-gray-400"
-          >
-            {hour}h
+        {ticks.map((tick) => (
+          <text key={tick} x={x(tick)} y={HEIGHT - 8} textAnchor="middle" className="fill-gray-500 dark:fill-gray-400">
+            {tickStep < HOUR ? formatElapsed(tick) : `${tick / HOUR}h`}
           </text>
         ))}
         {marks.map((mark) => (
@@ -318,13 +328,8 @@ function ProfilePlot({ points, sector, marks, nowSeconds, projection }: PlotProp
             Now
           </Label>
         )}
-        <Label
-          x={end.x - 2}
-          y={endBelow ? end.y + 18 : end.y - 10}
-          anchor="end"
-          className="fill-gray-900 font-semibold dark:fill-white"
-        >
-          {formatTonnesFromKilograms(last.plannedOnBoard)}t at {fixName(last.ident)}
+        <Label x={end.x - 2} y={endLabelY} anchor="end" className="fill-gray-900 font-semibold dark:fill-white">
+          {endText}
         </Label>
         {active !== null && (
           <g pointerEvents="none">

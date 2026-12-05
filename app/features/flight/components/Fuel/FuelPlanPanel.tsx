@@ -46,6 +46,7 @@ import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
 
 const MINUTE_MS = 60_000;
 const TONNE = 1000;
+const SAME_FUEL_KG = 10;
 const TOP_OF_CLIMB = "TOC";
 const TOP_OF_DESCENT = "TOD";
 
@@ -119,9 +120,13 @@ export function FuelPlanPanel({ flight, loadsheets, initial }: Props) {
   const sector = plan?.sector ?? null;
   const plannedDestinationKg = fixes.at(-1)?.fuel.plannedOnBoard ?? null;
   const fuel = loadsheet.fuel;
+  const profile = fuelProfile(fixes);
+  const planTakeoffKg = profile.at(0)?.plannedOnBoard ?? null;
+  const loadedOverPlanKg =
+    fuel === null || planTakeoffKg === null ? 0 : Math.round(plannedTakeoffFuel(fuel) * TONNE - planTakeoffKg);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 [contain:inline-size]">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <VariantSwitch
           size="sm"
@@ -157,7 +162,7 @@ export function FuelPlanPanel({ flight, loadsheets, initial }: Props) {
 
       {plan !== null && (
         <FuelProfileChart
-          points={fuelProfile(fixes)}
+          points={profile}
           sector={sector === null ? null : [sector.entry.elapsedSeconds, sector.exit.elapsedSeconds]}
           marks={chartMarks(plan)}
           nowSeconds={elapsedNow}
@@ -170,6 +175,11 @@ export function FuelPlanPanel({ flight, loadsheets, initial }: Props) {
                   toSeconds: check.destination.elapsedSeconds,
                   toKg: check.projectedLandingKg,
                 }
+          }
+          note={
+            Math.abs(loadedOverPlanKg) < SAME_FUEL_KG || planTakeoffKg === null ? undefined : (
+              <PlanFuelNote planTakeoffKg={planTakeoffKg} loadedOverPlanKg={loadedOverPlanKg} variant={variant} />
+            )
           }
         />
       )}
@@ -201,6 +211,25 @@ export function FuelPlanPanel({ flight, loadsheets, initial }: Props) {
 
       {fuel !== null && <Co2Footnote fuel={fuel} />}
     </div>
+  );
+}
+
+function PlanFuelNote({
+  planTakeoffKg,
+  loadedOverPlanKg,
+  variant,
+}: {
+  planTakeoffKg: number;
+  loadedOverPlanKg: number;
+  variant: LoadsheetVariant;
+}) {
+  return (
+    <>
+      The route figures come from the flight plan, planned with{" "}
+      <span className="font-mono">{formatTons(planTakeoffKg / TONNE)}t</span> at takeoff; the {variant} loadsheet
+      carries <span className="font-mono">{formatTons(Math.abs(loadedOverPlanKg) / TONNE)}t</span>{" "}
+      {loadedOverPlanKg > 0 ? "more" : "less"}.
+    </>
   );
 }
 

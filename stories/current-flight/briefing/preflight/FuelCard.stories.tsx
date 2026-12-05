@@ -12,6 +12,8 @@ import {
 } from "~/features/flight/model/flight.model";
 import { RouteBriefingContext } from "~/features/route/hooks/useRouteBriefing";
 import { natFlight, natLoadsheets, natRouteState } from "../../../fixtures/briefing";
+import { flightFixture } from "../../../fixtures/flights";
+import { routeBriefingState, shortHaulBriefing } from "../../../fixtures/routes";
 import { atWidth } from "../../../support/frames";
 
 const MINUTE = 60_000;
@@ -51,6 +53,22 @@ const final: FlightLoadsheet = {
   fuel: finalFuel,
   issuedAt: new Date(Date.now() - 20 * MINUTE),
 };
+
+const shortHaul = flightFixture({ route: "short", status: FlightStatus.BoardingFinished });
+
+const shortHaulFuel: FuelBreakdown = {
+  ...planFuel,
+  block: 5.76,
+  taxi: 0.2,
+  trip: 2.9,
+  contingencyAmount: 0.15,
+  alternate: 1,
+  reserve: 1.1,
+  extra: 0.41,
+  averageFuelFlow: 3.63,
+};
+
+const shortHaulLoadsheet: FlightLoadsheet = { ...seeded, blockFuel: 5.76, fuel: shortHaulFuel };
 
 const cruising = natFlight(FlightStatus.InCruise);
 
@@ -247,6 +265,7 @@ export const OceanicFuelPlan: Story = {
     await expect(within(panel).getByRole("table", { name: "What if" })).toBeInTheDocument();
     await expect(within(panel).getByText("2,000 ft lower")).toBeInTheDocument();
     await expect(within(panel).getByText(/of CO₂/)).toBeInTheDocument();
+    await expect(within(panel).getByText(/the final loadsheet carries/)).toBeInTheDocument();
   },
 };
 
@@ -311,6 +330,39 @@ export const InFlightFuelCheck: Story = {
     await expect(within(check).getByText("52N050W")).toBeInTheDocument();
     await expect(within(panel).getByRole("table", { name: "Fuel reports" })).toBeInTheDocument();
     await expect(within(panel).getByText("Fuel breakdown")).toBeVisible();
+  },
+};
+
+export const ShortHaulFuelPlan: Story = {
+  args: {
+    flight: { ...flight, timesheet: shortHaul.timesheet, destinationAirport: shortHaul.destinationAirport },
+    loadsheets: { preliminary: shortHaulLoadsheet, final: null },
+  },
+  decorators: [
+    (Story) => (
+      <RouteBriefingContext.Provider value={routeBriefingState(shortHaulBriefing)}>
+        <Story />
+      </RouteBriefingContext.Provider>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A 48-minute domestic flight with no ETOPS and no imported fuel details: the chart's time axis steps in quarter hours, and only the sections with data appear.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Fuel plan" }));
+
+    const panel = await canvas.findByRole("dialog", { name: "Fuel plan" });
+    await expect(within(panel).getByText("0:30")).toBeInTheDocument();
+    await expect(within(panel).getByRole("table", { name: "Fuel per flight phase" })).toBeInTheDocument();
+    await expect(within(panel).queryByRole("region", { name: "ETP sector fuel plan" })).not.toBeInTheDocument();
+    await expect(within(panel).queryByRole("table", { name: "What if" })).not.toBeInTheDocument();
   },
 };
 
