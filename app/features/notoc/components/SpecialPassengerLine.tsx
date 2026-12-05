@@ -1,6 +1,6 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import type { SpecialPassengerGroup } from "~/features/notoc/lib/specialPassengerGroups";
+import type { SpecialPassengerGroup } from "~/features/notoc/model/specialPassengerGroups.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

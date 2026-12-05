@@ -6,7 +6,7 @@ import type {
   EmergencySquawk,
   EmergencyThreatLevel,
   EmergencyUrgency,
-} from "~/features/emergency/model";
+} from "~/features/emergency/model/emergency.model";
 
 export type ApiCoordinates = {
   latitude: number;

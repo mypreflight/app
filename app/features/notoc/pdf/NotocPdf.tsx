@@ -7,18 +7,17 @@ import extendedBold from "@fontsource/arimo/files/arimo-latin-ext-700-normal.wof
 import { Document, Font, Page, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import React from "react";
 import logoSource from "~/assets/logo.svg?raw";
-import { designatorOf } from "~/features/cargo-hold/lib/designator";
-import type { LoadingPosition } from "~/features/cargo-hold/model";
-import { netQuantityOf, responseCodeOf } from "~/features/cargo-manifest/lib/cargoWording";
+import type { LoadingPosition } from "~/features/cargo-hold/model/cargoHold.model";
+import { designatorOf } from "~/features/cargo-hold/model/mapper/designator.mapper";
+import { netQuantityOf, responseCodeOf } from "~/features/cargo-manifest/model/mapper/cargoWording.mapper";
+import { groupSpecialPassengers } from "~/features/notoc/model/calculation/specialPassengerGroups.calculation";
 import {
-  DRY_ICE,
   formDate,
   kilograms,
   supplementaryLinesOf,
   transportIndexOf,
   unNumberOf,
-} from "~/features/notoc/lib/notocFormat";
-import { groupSpecialPassengers } from "~/features/notoc/lib/specialPassengerGroups";
+} from "~/features/notoc/model/mapper/notocForm.mapper";
 import type {
   FlightNotoc,
   NotocColdChain,
@@ -27,7 +26,8 @@ import type {
   NotocHeader,
   NotocSpecialLoad,
   NotocSpecialPassenger,
-} from "~/features/notoc/model";
+} from "~/features/notoc/model/notoc.model";
+import { DRY_ICE } from "~/features/notoc/model/notocForm.model";
 import { toHuman } from "~/i18n/translate";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";

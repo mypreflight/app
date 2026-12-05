@@ -1,12 +1,12 @@
 import React from "react";
 import { FaArrowRight, FaCircleInfo, FaTriangleExclamation } from "react-icons/fa6";
 import { Link } from "react-router";
-import { FlightStatus } from "~/features/flight";
 import { NoticePanel } from "~/features/flight/components/Dashboard/Tracking/Progress/NoticePanel";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { useCurrentTrackingView } from "~/features/flight/hooks/useTrackingView";
-import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
-import { trackFlightPath } from "~/features/flight/lib/trackingView";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { FlightStatus } from "~/features/flight/model/flight.model";
+import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
 
 const WARNING_STATUSES = [
   FlightStatus.TaxiingIn,

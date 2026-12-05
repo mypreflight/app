@@ -1,13 +1,18 @@
 import React, { type ReactNode } from "react";
 import type { Flight } from "~/features/flight";
-import { resolveBlockTime } from "~/features/flight/lib/blockEvents";
+import { resolveBlockTime } from "~/features/flight/model/calculation/blockEvents.calculation";
 import { FiledRoute } from "~/features/route/components/FiledRoute/FiledRoute";
 import { RouteTiming } from "~/features/route/components/RouteTiming";
 import { useFiledRouteTokens } from "~/features/route/hooks/useFiledRouteTokens";
-import { ABSENT, formatDistance, formatElapsed, formatTonnesFromKilograms } from "~/features/route/lib/routeFigures";
-import type { RouteSummary } from "~/features/route/lib/routeInsights";
-import { summariseTiming } from "~/features/route/lib/routeTiming";
-import type { PlannedRoute } from "~/features/route/model";
+import { summariseTiming } from "~/features/route/model/calculation/routeTiming.calculation";
+import {
+  formatDistance,
+  formatElapsed,
+  formatTonnesFromKilograms,
+} from "~/features/route/model/mapper/routeFigures.mapper";
+import type { PlannedRoute } from "~/features/route/model/route.model";
+import { ABSENT } from "~/features/route/model/routeFigures.model";
+import type { RouteSummary } from "~/features/route/model/routeInsights.model";
 import type { AssignedRunways } from "~/features/runway/hooks/useAssignedRunways";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";

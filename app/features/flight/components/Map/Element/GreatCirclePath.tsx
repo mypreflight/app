@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Polyline } from "react-leaflet";
 import type { Airport } from "~/features/airport";
-import { airportRoute } from "~/features/flight/lib/flightMapBounds";
+import { airportRoute } from "~/features/flight/model/calculation/flightMapBounds.calculation";
 import { ROUTE_LINE_SMOOTH_FACTOR } from "~/shared/lib/greatCircle";
 import { shiftPath, WORLD_COPIES } from "~/shared/lib/worldCopies";
 

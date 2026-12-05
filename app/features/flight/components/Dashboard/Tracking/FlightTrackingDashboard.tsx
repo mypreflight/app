@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { ShellSlot, ShellSlotPortal } from "~/app-state/useShellSlots";
-import { FlightStatus } from "~/features/flight";
 import { FlightBriefing } from "~/features/flight/components/Briefing/FlightBriefing";
 import { FlightRecords } from "~/features/flight/components/Briefing/FlightRecords";
 import { DelayNotice } from "~/features/flight/components/Dashboard/Tracking/DelayNotice";
@@ -14,8 +13,10 @@ import { FlightPhaseCard } from "~/features/flight/components/Dashboard/Tracking
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { useTrackedFlightAdsb } from "~/features/flight/hooks/useTrackedFlightAdsb";
 import { useIsSwitchingTrackingView, useTrackingView } from "~/features/flight/hooks/useTrackingView";
-import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
-import { TrackingView, trackingMapIntent } from "~/features/flight/lib/trackingView";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { trackingMapIntent } from "~/features/flight/model/calculation/trackingView.calculation";
+import { FlightStatus } from "~/features/flight/model/flight.model";
+import { TrackingView } from "~/features/flight/model/trackingView.model";
 import { RouteBriefingProvider } from "~/features/route/hooks/useRouteBriefing";
 import { useCoveredHeight } from "~/shared/hooks/useCoveredHeight";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";

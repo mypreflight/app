@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
-import { dateAtFraction, fractionOf, type Rail } from "~/features/stats/lib/rail";
-import type { Span } from "~/features/stats/lib/span";
+import { dateAtFraction, fractionOf } from "~/features/stats/model/calculation/rail.calculation";
+import type { Rail } from "~/features/stats/model/rail.model";
+import type { Span } from "~/features/stats/model/span.model";
 import { formatDuration } from "~/shared/lib/time";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 

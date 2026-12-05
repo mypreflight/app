@@ -1,7 +1,7 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React, { useState } from "react";
-import type { FilledSchedule, Flight } from "~/features/flight";
 import { CheckInScheduleForm } from "~/features/flight/components/Forms/CheckInScheduleForm";
+import type { FilledSchedule, Flight } from "~/features/flight/model/flight.model";
 import { updateScheduleSchema } from "~/features/flight/schema";
 import { Form } from "~/shared/ui/Form/Form";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";

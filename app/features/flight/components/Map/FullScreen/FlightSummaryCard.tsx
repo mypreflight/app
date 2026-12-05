@@ -1,10 +1,16 @@
 import { type ReactNode, useState } from "react";
-import type { Flight, FlightPathElement } from "~/features/flight";
 import { FlightProgressBar } from "~/features/flight/components/Dashboard/Main/Box/FlightProgressBar";
 import { FlightIdentity } from "~/features/flight/components/FlightIdentity";
 import { FlightDetailsDrawer } from "~/features/flight/components/Map/FullScreen/FlightDetailsDrawer";
-import { nextAction, nextActionCaption, resolveBlockEvents, resolveBlockTime } from "~/features/flight/lib/blockEvents";
-import { computeFlightProgress, type FlightProgress } from "~/features/flight/lib/flightProgress";
+import {
+  nextAction,
+  resolveBlockEvents,
+  resolveBlockTime,
+} from "~/features/flight/model/calculation/blockEvents.calculation";
+import { computeFlightProgress } from "~/features/flight/model/calculation/flightProgress.calculation";
+import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
+import type { FlightProgress } from "~/features/flight/model/flightProgress.model";
+import { nextActionCaption } from "~/features/flight/model/mapper/blockEvents.mapper";
 import { toHuman } from "~/i18n/translate";
 import { dateToLocalTime } from "~/shared/ui/Date/FormattedLocalTime";
 import { AirportEndpoint } from "~/shared/ui/Display/AirportEndpoint";

@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router";
-import type { Operator } from "~/features/operator";
 import { OperatorFin } from "~/features/operator/components/OperatorFin";
+import type { Operator } from "~/features/operator/model/operator.model";
 
 type Props = {
   operator: Operator;

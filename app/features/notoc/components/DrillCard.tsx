@@ -1,6 +1,6 @@
 import React from "react";
-import { responseCodeOf } from "~/features/cargo-manifest/lib/cargoWording";
-import type { NotocDrill } from "~/features/notoc/model";
+import { responseCodeOf } from "~/features/cargo-manifest/model/mapper/cargoWording.mapper";
+import type { NotocDrill } from "~/features/notoc/model/notoc.model";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 
 type Props = {

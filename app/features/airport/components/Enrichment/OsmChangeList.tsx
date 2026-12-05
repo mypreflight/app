@@ -1,7 +1,7 @@
 import React from "react";
 import { OsmChangeRow } from "~/features/airport/components/Enrichment/OsmChangeRow";
-import { groupProposalByResource, writesRecords } from "~/features/airport/lib/osmProposal";
-import type { OsmProposedChange } from "~/features/airport/model";
+import type { OsmProposedChange } from "~/features/airport/model/airport.model";
+import { groupProposalByResource, writesRecords } from "~/features/airport/model/calculation/osmProposal.calculation";
 import { toHuman } from "~/i18n/translate";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";

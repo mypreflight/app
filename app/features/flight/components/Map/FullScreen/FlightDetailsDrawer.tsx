@@ -1,8 +1,9 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { FaArrowRight } from "react-icons/fa";
-import type { Flight, Loadsheets } from "~/features/flight";
-import { combinedProvenance, resolveBlockTime, type TimeProvenance } from "~/features/flight/lib/blockEvents";
-import { NO_LOADSHEETS } from "~/features/flight/lib/loadsheets";
+import type { TimeProvenance } from "~/features/flight/model/blockEvents.model";
+import { combinedProvenance, resolveBlockTime } from "~/features/flight/model/calculation/blockEvents.calculation";
+import type { Flight, Loadsheets } from "~/features/flight/model/flight.model";
+import { NO_LOADSHEETS } from "~/features/flight/model/loadsheets.model";
 import { usePublicApi } from "~/shared/api/usePublicApi";
 import { dateToLocalTime } from "~/shared/ui/Date/FormattedLocalTime";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { type ActivityIndex, createActivityIndex } from "~/features/stats/lib/activityIndex";
-import { addUtcDays, startOfUtcDay, toIsoDate } from "~/features/stats/lib/span";
-import type { ActivityDay } from "~/features/stats/model";
+import type { ActivityIndex } from "~/features/stats/model/activityIndex.model";
+import { createActivityIndex } from "~/features/stats/model/calculation/activityIndex.calculation";
+import { addUtcDays, startOfUtcDay } from "~/features/stats/model/calculation/span.calculation";
+import { toIsoDate } from "~/features/stats/model/mapper/span.mapper";
+import type { ActivityDay } from "~/features/stats/model/stats.model";
 import { useApi } from "~/shared/api/useApi";
 
 export type RecentActivity = {

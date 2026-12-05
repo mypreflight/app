@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { SignedInDevicesPanel } from "~/features/auth/components/SignedInDevicesPanel";
-import { AuthClient, type AuthSession } from "~/features/auth/model";
+import { AuthClient, type AuthSession } from "~/features/auth/model/auth.model";
 import { atWidth, CARD_WIDTHS } from "../support/frames";
 
 type DevicesArgs = {

@@ -1,5 +1,5 @@
 import { useOutletContext } from "react-router";
-import type { Aircraft, AircraftReposition, FlightHistoryEntry } from "~/features/aircraft";
+import type { Aircraft, AircraftReposition, FlightHistoryEntry } from "~/features/aircraft/model/aircraft.model";
 import type { Operator } from "~/features/operator";
 
 export type AircraftDetailsContext = {

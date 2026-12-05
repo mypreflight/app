@@ -1,4 +1,4 @@
-import { ChangeRequestResource, ChangeRequestStatus } from "~/features/change-request/model";
+import { ChangeRequestResource, ChangeRequestStatus } from "~/features/change-request/model/changeRequest.model";
 
 export function translateChangeRequestResource(resource: ChangeRequestResource): string {
   switch (resource) {

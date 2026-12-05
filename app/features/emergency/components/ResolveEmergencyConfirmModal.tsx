@@ -1,7 +1,7 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React, { useState } from "react";
 import { useToast } from "~/app-state/useToast";
-import type { Emergency } from "~/features/emergency";
+import type { Emergency } from "~/features/emergency/model/emergency.model";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { apiErrorMessage } from "~/shared/lib/handleFormikApiError";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";

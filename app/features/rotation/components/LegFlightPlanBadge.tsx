@@ -1,6 +1,6 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import type { RotationLeg } from "~/features/rotation";
+import type { RotationLeg } from "~/features/rotation/model/rotation.model";
 
 type LegPlanState = "flown" | "current" | "ready" | "missing";
 

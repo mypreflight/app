@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { type FlightNotoc, NotocStage } from "~/features/notoc/model";
+import { type FlightNotoc, NotocStage } from "~/features/notoc/model/notoc.model";
 import { useApi } from "~/shared/api/useApi";
 
 export type NotocGap = "not-issued" | "forbidden" | "failed";

@@ -1,8 +1,8 @@
 import React from "react";
-import type { Operator } from "~/features/operator";
 import { OperatorSpecStrip } from "~/features/operator/components/Header/OperatorSpecStrip";
 import { OperatorFinPlate } from "~/features/operator/components/OperatorFinPlate";
 import { VerifiedOperatorBadge } from "~/features/operator/components/VerifiedOperatorBadge";
+import type { Operator } from "~/features/operator/model/operator.model";
 
 type Props = {
   operator: Operator;

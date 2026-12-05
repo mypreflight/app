@@ -1,4 +1,4 @@
-import { Emergency } from "~/features/emergency/model";
+import { Emergency } from "~/features/emergency/model/emergency.model";
 import type {
   ApiEmergencyResponse,
   DeclareEmergencyRequest,

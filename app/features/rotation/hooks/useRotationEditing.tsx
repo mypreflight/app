@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useToast } from "~/app-state/useToast";
-import type { Rotation } from "~/features/rotation";
 import { type LegFormData, legFormDataToAddRequest, legFormDataToUpdateRequest } from "~/features/rotation/form";
+import type { Rotation } from "~/features/rotation/model/rotation.model";
 import type { CreateRotationRequest, EditRotationRequest } from "~/features/rotation/request";
 import { useApi } from "~/shared/api/useApi";
 

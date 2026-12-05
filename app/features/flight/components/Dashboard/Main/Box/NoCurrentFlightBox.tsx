@@ -1,9 +1,9 @@
 import React from "react";
 import { LuPlaneTakeoff } from "react-icons/lu";
 import { useAirportLayout } from "~/features/airport/hooks/useAirportLayout";
-import type { Flight } from "~/features/flight";
 import { GroundStopBox } from "~/features/flight/components/Dashboard/Main/Box/GroundStopBox";
 import type { GroundStop } from "~/features/flight/hooks/useGroundStop";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 import { EmptyState } from "~/shared/ui/Layout/EmptyState";

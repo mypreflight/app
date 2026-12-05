@@ -9,13 +9,18 @@ import { PostcardCountryGroup } from "~/features/postcard/components/PostcardCou
 import { PostcardToolbar } from "~/features/postcard/components/PostcardToolbar";
 import { RedrawPostcardModal } from "~/features/postcard/components/RedrawPostcardModal";
 import { usePostcardCatalogue } from "~/features/postcard/hooks/usePostcardCatalogue";
-import { filterPostcards, isFiltering, UNSETTLED } from "~/features/postcard/lib/filterPostcards";
-import { continentKey, groupPostcards, summariseContinents } from "~/features/postcard/lib/groupPostcards";
+import { filterPostcards, isFiltering } from "~/features/postcard/model/calculation/filterPostcards.calculation";
+import {
+  continentKey,
+  groupPostcards,
+  summariseContinents,
+} from "~/features/postcard/model/calculation/groupPostcards.calculation";
+import { UNSETTLED } from "~/features/postcard/model/filterPostcards.model";
 import {
   type DrawMissingResult as DrawMissingOutcome,
   type PlacedPostcard,
   PostcardStatus,
-} from "~/features/postcard/model";
+} from "~/features/postcard/model/postcard.model";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";

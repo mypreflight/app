@@ -1,5 +1,5 @@
 import React from "react";
-import type { NotocHeader } from "~/features/notoc/model";
+import type { NotocHeader } from "~/features/notoc/model/notoc.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 

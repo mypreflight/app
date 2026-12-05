@@ -3,15 +3,12 @@ import { Formik, Form as FormikForm, type FormikHelpers } from "formik";
 import { useState } from "react";
 import { FaCircleExclamation } from "react-icons/fa6";
 import { useAuth } from "~/app-state/useAuth";
-import {
-  type ChangeSimbriefIdFormData,
-  changeSimbriefIdSchema,
-  initChangeSimbriefIdData,
-  type SimbriefAccount,
-} from "~/features/user";
 import { SimbriefAccountPreview } from "~/features/user/components/SimbriefAccountPreview";
-import { describeSimbriefIdChangeFailure } from "~/features/user/lib/describeSimbriefIdChangeFailure";
-import { describeSimbriefVerificationFailure } from "~/features/user/lib/describeSimbriefVerificationFailure";
+import { type ChangeSimbriefIdFormData, initChangeSimbriefIdData } from "~/features/user/form";
+import { describeSimbriefIdChangeFailure } from "~/features/user/model/mapper/simbriefIdChangeFailure.mapper";
+import { describeSimbriefVerificationFailure } from "~/features/user/model/mapper/simbriefVerificationFailure.mapper";
+import type { SimbriefAccount } from "~/features/user/model/user.model";
+import { changeSimbriefIdSchema } from "~/features/user/schema";
 import { useApi } from "~/shared/api/useApi";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ManagedInputBlock } from "~/shared/ui/Form/Managed/ManagedInputBlock";

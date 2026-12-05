@@ -1,7 +1,7 @@
 import React, { type ReactNode } from "react";
-import type { Flight } from "~/features/flight";
 import { blockTimeLabelOf, FlightBlockTimeCell } from "~/features/flight/components/List/Cell/FlightBlockTimeCell";
 import { FlightStatusCell, statusLabelOf } from "~/features/flight/components/List/Cell/FlightStatusCell";
+import type { Flight } from "~/features/flight/model/flight.model";
 import type { RecordListLayout } from "~/shared/ui/List/recordListLayout";
 
 export type FlightListTrailingColumn = {

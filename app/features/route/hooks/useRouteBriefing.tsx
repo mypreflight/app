@@ -1,16 +1,12 @@
 import React, { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import type { Airport } from "~/features/airport/model";
+import type { Airport } from "~/features/airport/model/airport.model";
 import type { Flight, Loadsheets } from "~/features/flight";
-import { resolveBlockTime } from "~/features/flight/lib/blockEvents";
-import { takeoffFuelKg } from "~/features/flight/lib/loadsheets";
-import type { RouteEndpoints } from "~/features/route/lib/filedRoute";
-import {
-  buildFixInsights,
-  type FixInsight,
-  type RouteSummary,
-  summariseRoute,
-} from "~/features/route/lib/routeInsights";
-import type { EtopsBriefing, FixFuelReading, ReportFixFuel } from "~/features/route/model";
+import { resolveBlockTime } from "~/features/flight/model/calculation/blockEvents.calculation";
+import { takeoffFuelKg } from "~/features/flight/model/calculation/loadsheets.calculation";
+import { buildFixInsights, summariseRoute } from "~/features/route/model/calculation/routeInsights.calculation";
+import type { RouteEndpoints } from "~/features/route/model/filedRoute.model";
+import type { EtopsBriefing, FixFuelReading, ReportFixFuel } from "~/features/route/model/route.model";
+import type { FixInsight, RouteSummary } from "~/features/route/model/routeInsights.model";
 import { type AssignedRunways, useAssignedRunways } from "~/features/runway/hooks/useAssignedRunways";
 import { isNotFound } from "~/shared/api/api.service";
 import { useApi } from "~/shared/api/useApi";

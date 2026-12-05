@@ -3,7 +3,7 @@ import { LuImageOff, LuLoaderCircle } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import { ArtPlaceholder } from "~/features/postcard/components/ArtPlaceholder";
 import { PostcardImage } from "~/features/postcard/components/PostcardImage";
-import { type PlacedPostcard, PostcardStatus } from "~/features/postcard/model";
+import { type PlacedPostcard, PostcardStatus } from "~/features/postcard/model/postcard.model";
 
 const DRAWN_RATIO = 1152 / 1536;
 

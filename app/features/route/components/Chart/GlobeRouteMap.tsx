@@ -10,14 +10,10 @@ import {
   selectableFixOrdinal,
 } from "~/features/route/components/Chart/routeGlobeMarkers";
 import type { RouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
-import {
-  FIX_TARGET_LAYER,
-  globeEtopsRingsOverlay,
-  globeRouteFrame,
-  globeRouteOverlay,
-  globeRouteScene,
-} from "~/features/route/lib/globeRouteOverlay";
-import type { EtopsBriefing } from "~/features/route/model";
+import { globeRouteFrame, globeRouteScene } from "~/features/route/model/calculation/globeRouteOverlay.calculation";
+import { FIX_TARGET_LAYER } from "~/features/route/model/globeRouteOverlay.model";
+import { globeEtopsRingsOverlay, globeRouteOverlay } from "~/features/route/model/mapper/globeRouteOverlay.mapper";
+import type { EtopsBriefing } from "~/features/route/model/route.model";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import { mergeOverlays } from "~/shared/lib/globeStyle";
 import type { MapCameraView } from "~/shared/lib/mapCameraView";

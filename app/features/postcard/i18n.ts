@@ -1,4 +1,4 @@
-import { PostcardStatus } from "~/features/postcard/model";
+import { PostcardStatus } from "~/features/postcard/model/postcard.model";
 
 export function translatePostcardStatus(status: PostcardStatus): string {
   switch (status) {

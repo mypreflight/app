@@ -1,5 +1,10 @@
-import type { Aircraft, AircraftReposition, FlightHistoryEntry, UserAircraftEntry } from "~/features/aircraft";
-import type { CabinLayoutSuggestionList } from "~/features/cabin-layout/model";
+import type {
+  Aircraft,
+  AircraftReposition,
+  FlightHistoryEntry,
+  UserAircraftEntry,
+} from "~/features/aircraft/model/aircraft.model";
+import type { CabinLayoutSuggestionList } from "~/features/cabin-layout/model/cabinLayout.model";
 import type { CreateAircraftRequest, CreateRepositionRequest, EditAircraftRequest } from "~/features/operator/request";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
 

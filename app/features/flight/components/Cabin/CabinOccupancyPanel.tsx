@@ -1,13 +1,14 @@
 import React, { useMemo } from "react";
 import { FaChair, FaTriangleExclamation } from "react-icons/fa6";
 import { SeatMap } from "~/features/cabin-layout/components/SeatMap/SeatMap";
-import type { CabinOrientation } from "~/features/cabin-layout/lib/cabinFrame";
-import type { SeatAddress } from "~/features/cabin-layout/lib/seatIndex";
-import type { CabinSeatMap } from "~/features/cabin-layout/model";
+import type { CabinOrientation } from "~/features/cabin-layout/model/cabinFrame.model";
+import type { CabinSeatMap } from "~/features/cabin-layout/model/cabinLayout.model";
+import type { SeatAddress } from "~/features/cabin-layout/model/seatIndex.model";
 import { occupancyMode } from "~/features/flight/components/Cabin/occupancyMode";
 import { NoticePanel } from "~/features/flight/components/Dashboard/Tracking/Progress/NoticePanel";
-import { type LayoutMismatch, passengersOffDrawing } from "~/features/flight/lib/manifest";
-import type { FlightManifest, SpecialServiceRequest } from "~/features/flight/model";
+import { passengersOffDrawing } from "~/features/flight/model/calculation/manifest.calculation";
+import type { FlightManifest, SpecialServiceRequest } from "~/features/flight/model/flight.model";
+import type { LayoutMismatch } from "~/features/flight/model/manifest.model";
 import { DataField } from "~/shared/ui/Display/DataField";
 
 type Props = {

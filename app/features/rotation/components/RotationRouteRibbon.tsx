@@ -2,10 +2,10 @@ import React, { useEffect, useState } from "react";
 import { FaPlaneUp } from "react-icons/fa6";
 import type { Airport } from "~/features/airport";
 import { AirportShape } from "~/features/airport/components/Airport/AirportShape";
-import type { CityRef } from "~/features/city/model";
-import type { CountryRef } from "~/features/country/model";
-import type { Rotation, RotationLeg } from "~/features/rotation";
-import { RotationStatus } from "~/features/rotation";
+import type { CityRef } from "~/features/city/model/city.model";
+import type { CountryRef } from "~/features/country/model/country.model";
+import type { Rotation, RotationLeg } from "~/features/rotation/model/rotation.model";
+import { RotationStatus } from "~/features/rotation/model/rotation.model";
 import type { LegAirportResponse } from "~/features/rotation/request";
 import { OptionAvatarFrame } from "~/shared/ui/Form/AdvancedSelect/OptionAvatarFrame";
 

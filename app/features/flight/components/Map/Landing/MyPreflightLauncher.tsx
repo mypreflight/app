@@ -1,6 +1,6 @@
-import type { Flight } from "~/features/flight";
 import { LiveFlightList } from "~/features/flight/components/Map/Landing/LiveFlightList";
 import { PrivateFlightLookupForm } from "~/features/flight/components/Map/Landing/PrivateFlightLookupForm";
+import type { Flight } from "~/features/flight/model/flight.model";
 
 type Props = {
   flights: Flight[];

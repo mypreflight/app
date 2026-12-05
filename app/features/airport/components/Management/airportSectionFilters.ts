@@ -1,6 +1,6 @@
 import type { AirportManagementData } from "~/features/airport/components/Management/airportManagementContext";
 import type { AirportSection } from "~/features/airport/components/Management/airportSections";
-import { standName } from "~/features/parking-position/lib/standName";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import type { Terminal } from "~/features/terminal";
 import { matchesFilter, normalizeFilter } from "~/shared/lib/textFilter";
 

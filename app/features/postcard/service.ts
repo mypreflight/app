@@ -3,7 +3,7 @@ import type {
   MyPostcardCollection,
   PostcardCatalogue,
   RedrawOutcome,
-} from "~/features/postcard/model";
+} from "~/features/postcard/model/postcard.model";
 import { AbstractAuthorizedApiService, type ErrorResponse } from "~/shared/api/api.service";
 
 const ALREADY_DRAWING = 409;

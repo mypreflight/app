@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import { type Flight, type FlightPathElement, FlightStatus } from "~/features/flight";
 import { ProfileReadout } from "~/features/flight/components/Profile/ProfileReadout";
 import { VerticalProfile } from "~/features/flight/components/Profile/VerticalProfile";
-import type { ProfileWindow } from "~/features/flight/lib/verticalProfile";
+import type { ProfileWindow } from "~/features/flight/model/verticalProfile.model";
 import { flightFixture, flownTrack, recordedTrack } from "../fixtures/flights";
 import { atWidth, CARD_WIDTHS, onCard } from "../support/frames";
 

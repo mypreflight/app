@@ -1,6 +1,6 @@
 import React from "react";
-import type { Flight } from "~/features/flight";
-import { listOffBlockTimeOf } from "~/features/flight/lib/flightListTimes";
+import { listOffBlockTimeOf } from "~/features/flight/model/calculation/flightListTimes.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 

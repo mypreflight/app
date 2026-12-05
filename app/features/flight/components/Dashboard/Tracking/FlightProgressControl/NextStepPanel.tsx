@@ -2,7 +2,6 @@ import React, { type ReactElement, useId, useState } from "react";
 import { LuArrowRight, LuCheck, LuChevronDown, LuTriangleAlert } from "react-icons/lu";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
-import { type Flight, FlightStatus } from "~/features/flight";
 import { CheckInButton } from "~/features/flight/components/Dashboard/Tracking/FlightProgressControl/Button/CheckInButton";
 import { CloseFlightButton } from "~/features/flight/components/Dashboard/Tracking/FlightProgressControl/Button/CloseFlightButton";
 import { FinishBoardingButton } from "~/features/flight/components/Dashboard/Tracking/FlightProgressControl/Button/FinishBoardingButton";
@@ -13,17 +12,16 @@ import type {
 } from "~/features/flight/components/Dashboard/Tracking/FlightProgressControl/progressButton";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { useCurrentTrackingView } from "~/features/flight/hooks/useTrackingView";
-import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
-import {
-  type AutomationCondition,
-  type AutomationState,
-  flightAutomation,
-  manualReportLabel,
-} from "~/features/flight/lib/flightAutomation";
-import { type ClosureBlock, closureBlock } from "~/features/flight/lib/flightClosure";
-import { gsxHandling } from "~/features/flight/lib/gsxHandling";
-import { trackFlightPath } from "~/features/flight/lib/trackingView";
-import { gsxSettingsPath } from "~/features/user/lib/gsxSettings";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { flightAutomation } from "~/features/flight/model/calculation/flightAutomation.calculation";
+import { closureBlock } from "~/features/flight/model/calculation/flightClosure.calculation";
+import { gsxHandling } from "~/features/flight/model/calculation/gsxHandling.calculation";
+import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
+import type { AutomationCondition, AutomationState } from "~/features/flight/model/flightAutomation.model";
+import type { ClosureBlock } from "~/features/flight/model/flightClosure.model";
+import { manualReportLabel } from "~/features/flight/model/mapper/flightAutomation.mapper";
+import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
+import { gsxSettingsPath } from "~/features/user/model/gsxSettings.model";
 import { toHuman } from "~/i18n/translate";
 
 type TrackedFlight = ReturnType<typeof useTrackedFlight>;

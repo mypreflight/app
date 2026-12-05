@@ -1,4 +1,4 @@
 export * from "./form";
-export * from "./model";
+export * from "./model/travel.model";
 export * from "./schema";
 export * from "./service";

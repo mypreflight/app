@@ -1,6 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { ABSENT } from "~/features/route/lib/routeFigures";
+import { ABSENT } from "~/features/route/model/routeFigures.model";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 
 export const FIXED_FIGURE = "font-mono text-sm font-medium tabular-nums text-gray-800 dark:text-gray-100";

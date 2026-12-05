@@ -1,6 +1,6 @@
 import React from "react";
-import type { Airport } from "~/features/airport";
 import { AirportQualityIcon } from "~/features/airport/components/Airport/AirportQualityIcon";
+import type { Airport } from "~/features/airport/model/airport.model";
 import { dateToTimezoneTime } from "~/shared/ui/Date/FormattedTimezoneTime";
 import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
 

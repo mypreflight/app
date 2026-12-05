@@ -1,9 +1,9 @@
 import React from "react";
-import type { FlightServiceType, Loadsheet } from "~/features/flight";
 import { LoadsheetLoad } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetLoad";
 import type { LoadsheetVariant } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
-import { occupantsLabel } from "~/features/flight/lib/occupants";
-import { NotocStage } from "~/features/notoc/model";
+import type { FlightServiceType, Loadsheet } from "~/features/flight/model/flight.model";
+import { occupantsLabel } from "~/features/flight/model/mapper/occupants.mapper";
+import { NotocStage } from "~/features/notoc/model/notoc.model";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {

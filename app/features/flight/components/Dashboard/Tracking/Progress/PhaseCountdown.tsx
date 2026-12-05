@@ -2,7 +2,7 @@ import React from "react";
 import { twMerge } from "tailwind-merge";
 import { useCountdown } from "~/features/flight/components/Dashboard/Tracking/Progress/useCountdown";
 import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracking/TimeCertaintyMark";
-import type { TimeProvenance } from "~/features/flight/lib/blockEvents";
+import type { TimeProvenance } from "~/features/flight/model/blockEvents.model";
 import { formatTimeInterval } from "~/shared/lib/time";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";

@@ -1,7 +1,6 @@
 import type { LatLngTuple } from "leaflet";
 import ReactDOMServer from "react-dom/server";
 import type { Airport } from "~/features/airport";
-import type { FlightPathElement } from "~/features/flight";
 import { AirportHaloLabel } from "~/features/flight/components/Map/Element/AirportHaloLabel";
 import {
   AIRPORT_LABELS_ZOOM_THRESHOLD,
@@ -12,13 +11,14 @@ import {
   TERMINAL_LABEL_ZOOM_THRESHOLD,
 } from "~/features/flight/components/Map/Element/zoomThresholds";
 import {
-  type GlobeAirportScene,
   globeZoom,
   runwayGeometry,
   terminalRing,
-} from "~/features/flight/lib/globeAirportOverlay";
-import { calculateLastBearing } from "~/features/flight/lib/smooth";
-import { standName } from "~/features/parking-position/lib/standName";
+} from "~/features/flight/model/calculation/globeAirportOverlay.calculation";
+import { calculateLastBearing } from "~/features/flight/model/calculation/smooth.calculation";
+import type { FlightPathElement } from "~/features/flight/model/flight.model";
+import type { GlobeAirportScene } from "~/features/flight/model/globeAirportOverlay.model";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import type { Position } from "~/shared/models/geo";
 import type { GlobeMarker } from "~/shared/ui/Globe/GlobeMap";
 

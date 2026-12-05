@@ -3,12 +3,12 @@ import { Formik, Form as FormikForm, type FormikHelpers } from "formik";
 import React from "react";
 import { useToast } from "~/app-state/useToast";
 import {
-  type DelayReport,
   initRejectDelayReportData,
   type RejectDelayReportFormData,
   rejectDelayReportFormDataToRequest,
-} from "~/features/delay";
+} from "~/features/delay/form";
 import { translateDelayReasonCode } from "~/features/delay/i18n";
+import type { DelayReport } from "~/features/delay/model/delay.model";
 import { rejectDelayReportSchema } from "~/features/delay/schema";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";

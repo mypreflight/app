@@ -3,12 +3,16 @@ import { FaRoute } from "react-icons/fa6";
 import { BriefingColumn, BriefingColumns } from "~/features/flight/components/Briefing/BriefingColumns";
 import { FixFuelReportsCard } from "~/features/flight/components/Briefing/FixFuelReportsCard";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { enRouteFixes, hasOceanicTrack, oceanicFixes } from "~/features/flight/lib/briefingPhase";
+import {
+  enRouteFixes,
+  hasOceanicTrack,
+  oceanicFixes,
+} from "~/features/flight/model/calculation/briefingPhase.calculation";
 import { EtopsPanel } from "~/features/route/components/Etops/EtopsPanel";
 import { FiledRouteCard } from "~/features/route/components/FiledRouteCard";
 import { OceanicCrossingPanel } from "~/features/route/components/OceanicCrossingPanel";
 import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
-import { hasEtopsContent } from "~/features/route/lib/routeInsights";
+import { hasEtopsContent } from "~/features/route/model/calculation/routeInsights.calculation";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
 
 type Props = {

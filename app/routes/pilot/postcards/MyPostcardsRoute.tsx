@@ -4,8 +4,8 @@ import { PostcardCollectionGrid } from "~/features/postcard/components/Collectio
 import { PostcardCountryFilter } from "~/features/postcard/components/Collection/PostcardCountryFilter";
 import { PostcardModal } from "~/features/postcard/components/Collection/PostcardModal";
 import { usePostcards } from "~/features/postcard/hooks/usePostcards";
-import { inCountry } from "~/features/postcard/lib/collection";
-import type { CollectedPostcard } from "~/features/postcard/model";
+import { inCountry } from "~/features/postcard/model/calculation/collection.calculation";
+import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { ContainerEmptyState } from "~/shared/ui/Layout/ContainerEmptyState";

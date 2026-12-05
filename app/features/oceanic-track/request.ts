@@ -1,4 +1,4 @@
-import type { OceanicTrack } from "~/features/oceanic-track/model";
+import type { OceanicTrack } from "~/features/oceanic-track/model/oceanicTrack.model";
 
 export type GetOceanicTrackResponse = Omit<OceanicTrack, "validFrom" | "validTo"> & {
   validFrom: string;

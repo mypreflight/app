@@ -4,12 +4,10 @@ import { HiInformationCircle } from "react-icons/hi";
 import type { Airport } from "~/features/airport";
 import { StandPickerMap } from "~/features/flight/components/Modal/StandPickerMap";
 import { gateLocationOptions, NoiseSensitivity, type ParkingPosition } from "~/features/parking-position";
-import {
-  groupParkingPositionsByTerminal,
-  type TerminalParkingPositionGroup,
-} from "~/features/parking-position/lib/parkingPositionGroups";
-import { standFactGroups } from "~/features/parking-position/lib/standFacts";
-import { standName } from "~/features/parking-position/lib/standName";
+import { groupParkingPositionsByTerminal } from "~/features/parking-position/model/calculation/parkingPositionGroups.calculation";
+import { standFactGroups } from "~/features/parking-position/model/calculation/standFacts.calculation";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
+import type { TerminalParkingPositionGroup } from "~/features/parking-position/model/parkingPositionGroups.model";
 import type { Runway } from "~/features/runway";
 import type { Terminal } from "~/features/terminal";
 import { useApi } from "~/shared/api/useApi";

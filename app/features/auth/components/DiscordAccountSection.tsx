@@ -8,9 +8,9 @@ import { DiscordConnectionCard } from "~/features/auth/components/DiscordConnect
 import { DiscordIntegrationModal } from "~/features/auth/components/DiscordIntegrationModal";
 import { DiscordSettingsModal } from "~/features/auth/components/DiscordSettingsModal";
 import { useDiscordMessages } from "~/features/auth/hooks/useDiscordMessages";
-import { startDiscordFlow } from "~/features/auth/lib/discordAuthorization";
-import type { DiscordMembershipState } from "~/features/auth/lib/discordFeatures";
-import { readDiscordHandoff } from "~/features/auth/lib/discordHandoff";
+import { startDiscordFlow } from "~/features/auth/infra/discordFlow";
+import type { DiscordMembershipState } from "~/features/auth/model/discordFeature.model";
+import { readDiscordHandoff } from "~/features/auth/model/mapper/discordHandoff.mapper";
 import type { DiscordIdentity, DiscordJoinOutcome } from "~/features/user";
 import { useApi } from "~/shared/api/useApi";
 import { useAppEnvironment } from "~/shared/hooks/useAppEnvironment";

@@ -1,5 +1,5 @@
 import { useOutletContext } from "react-router";
-import type { Airport } from "~/features/airport";
+import type { Airport } from "~/features/airport/model/airport.model";
 import type { Gate } from "~/features/gate";
 import type { Notam } from "~/features/notam";
 import type { ParkingPosition } from "~/features/parking-position";

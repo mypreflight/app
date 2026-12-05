@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { SimbriefImportChecklist } from "~/features/flight/components/Modal/SimbriefImportChecklist";
-import { simbriefImportSteps } from "~/features/flight/lib/simbriefImportSteps";
+import { simbriefImportSteps } from "~/features/flight/model/calculation/simbriefImportSteps.calculation";
 import type { SimbriefFlight } from "~/features/user";
 import { atWidth, CARD_WIDTHS } from "../support/frames";
 

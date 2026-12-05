@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router";
 import { CabinLayoutListTable } from "~/features/cabin-layout/components/Catalogue/CabinLayoutListTable";
 import { CatalogueRefreshResult } from "~/features/cabin-layout/components/Catalogue/CatalogueRefreshResult";
 import { CatalogueToolbar } from "~/features/cabin-layout/components/Catalogue/CatalogueToolbar";
-import type { CabinLayoutList, CabinLayoutSyncResult } from "~/features/cabin-layout/model";
+import type { CabinLayoutList, CabinLayoutSyncResult } from "~/features/cabin-layout/model/cabinLayout.model";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";

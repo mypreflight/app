@@ -1,8 +1,8 @@
 import React from "react";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
-import type { Airport } from "~/features/airport";
 import { AirportShape } from "~/features/airport/components/Airport/AirportShape";
+import type { Airport } from "~/features/airport/model/airport.model";
 import type { AirportOnFlightType } from "~/features/flight";
 import { toHuman } from "~/i18n/translate";
 import { OptionAvatarFrame } from "~/shared/ui/Form/AdvancedSelect/OptionAvatarFrame";

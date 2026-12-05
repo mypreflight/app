@@ -7,7 +7,7 @@ import {
   UldBase,
   UldContour,
   UldType,
-} from "~/features/cargo-hold/model";
+} from "~/features/cargo-hold/model/cargoHold.model";
 
 const holdDeckLabels: Record<HoldDeckName, string> = {
   [HoldDeckName.Main]: "Main deck",

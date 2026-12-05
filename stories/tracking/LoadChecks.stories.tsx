@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, within } from "storybook/test";
-import { HoldDeckName } from "~/features/cargo-hold/model";
+import { HoldDeckName } from "~/features/cargo-hold/model/cargoHold.model";
 import { LoadAdvisories } from "~/features/cargo-manifest/components/LoadAdvisories";
 import { HOLD_CONFIGURATION_UNREADABLE, NO_CURATED_HOLD_DATA } from "~/features/cargo-manifest/hooks/useFlightCargo";
-import { loadAdvisories } from "~/features/cargo-manifest/lib/advisories";
+import { loadAdvisories } from "~/features/cargo-manifest/model/calculation/advisories.calculation";
 import {
   type CargoShipmentEntry,
   CargoUnitKind,
@@ -15,7 +15,7 @@ import {
   ShipmentStatus,
   SpecialHandlingCode,
   TransferRole,
-} from "~/features/cargo-manifest/model";
+} from "~/features/cargo-manifest/model/cargoManifest.model";
 import { FlightServiceType } from "~/features/flight";
 
 function shipment(

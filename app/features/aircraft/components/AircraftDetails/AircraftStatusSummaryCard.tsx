@@ -1,8 +1,8 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import type { Aircraft } from "~/features/aircraft";
 import { AircraftAirportRow } from "~/features/aircraft/components/AircraftDetails/AircraftAirportRow";
 import { aircraftStateColors } from "~/features/aircraft/i18n";
+import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
 import type { Airport } from "~/features/airport";
 import { toHuman } from "~/i18n/translate";
 import { formatDate } from "~/shared/lib/time";

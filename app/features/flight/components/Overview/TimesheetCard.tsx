@@ -1,6 +1,6 @@
 import React from "react";
 import { HiInformationCircle } from "react-icons/hi";
-import type { Schedule } from "~/features/flight";
+import type { Schedule } from "~/features/flight/model/flight.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";

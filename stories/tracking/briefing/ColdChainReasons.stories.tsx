@@ -1,8 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, within } from "storybook/test";
-import { coldChainExplanationOf } from "~/features/cargo-manifest/lib/cargoWording";
-import { type ColdChain, ColdChainReasonKind, ColdChainSolution } from "~/features/cargo-manifest/model";
+import {
+  type ColdChain,
+  ColdChainReasonKind,
+  ColdChainSolution,
+} from "~/features/cargo-manifest/model/cargoManifest.model";
+import { coldChainExplanationOf } from "~/features/cargo-manifest/model/mapper/cargoWording.mapper";
 
 type Case = {
   assessment: Pick<ColdChain, "reason" | "solution" | "enduranceHours" | "exposureHours" | "marginHours">;

@@ -1,4 +1,4 @@
-import { GateCategory } from "~/features/gate/model";
+import { GateCategory } from "~/features/gate/model/gate.model";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 export type CreateGateFormData = {

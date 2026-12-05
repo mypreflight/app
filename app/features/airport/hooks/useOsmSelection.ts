@@ -1,6 +1,10 @@
 import { useCallback, useState } from "react";
-import { changesWithStatus, deselectChanges, selectChanges } from "~/features/airport/lib/osmProposal";
-import type { OsmChangeStatus, OsmProposedChange } from "~/features/airport/model";
+import type { OsmChangeStatus, OsmProposedChange } from "~/features/airport/model/airport.model";
+import {
+  changesWithStatus,
+  deselectChanges,
+  selectChanges,
+} from "~/features/airport/model/calculation/osmProposal.calculation";
 
 const NO_KEYS: ReadonlySet<string> = new Set();
 

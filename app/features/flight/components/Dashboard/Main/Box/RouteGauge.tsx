@@ -1,9 +1,11 @@
 import React from "react";
 import { FaPlane } from "react-icons/fa";
 import { twMerge } from "tailwind-merge";
-import type { Flight, FlightPathElement } from "~/features/flight";
-import { type BlockTimeSummary, blockTimeSummary, type TimeProvenance } from "~/features/flight/lib/blockEvents";
-import { computeFlightProgress, type FlightProgress } from "~/features/flight/lib/flightProgress";
+import type { BlockTimeSummary, TimeProvenance } from "~/features/flight/model/blockEvents.model";
+import { blockTimeSummary } from "~/features/flight/model/calculation/blockEvents.calculation";
+import { computeFlightProgress } from "~/features/flight/model/calculation/flightProgress.calculation";
+import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
+import type { FlightProgress } from "~/features/flight/model/flightProgress.model";
 import { formatDuration } from "~/shared/lib/time";
 import { Quantity } from "~/shared/ui/Display/Quantity";
 

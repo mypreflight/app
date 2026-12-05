@@ -1,7 +1,7 @@
 import { useThemeMode } from "flowbite-react";
-import { oceanicTrackColor } from "~/features/oceanic-track/lib/oceanicTrackOverlay";
+import { oceanicTrackColor } from "~/features/oceanic-track/model/mapper/oceanicTrackOverlay.mapper";
 import { translateOceanicDirection } from "~/features/route/i18n";
-import { OceanicDirection } from "~/features/route/model";
+import { OceanicDirection } from "~/features/route/model/route.model";
 
 const DIRECTIONS = [OceanicDirection.West, OceanicDirection.East];
 

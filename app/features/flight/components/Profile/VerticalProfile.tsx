@@ -1,12 +1,8 @@
 import React, { type KeyboardEvent, type PointerEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
-import type { FlightPathElement, Timesheet } from "~/features/flight";
 import {
   altitudeTicks,
   nearestSample,
-  type PlannedPoint,
-  type ProfileSample,
-  type ProfileWindow,
   panProfile,
   placeProfileWindow,
   profileDomain,
@@ -15,7 +11,9 @@ import {
   revealInProfile,
   timeTicks,
   zoomProfile,
-} from "~/features/flight/lib/verticalProfile";
+} from "~/features/flight/model/calculation/verticalProfile.calculation";
+import type { FlightPathElement, Timesheet } from "~/features/flight/model/flight.model";
+import type { PlannedPoint, ProfileSample, ProfileWindow } from "~/features/flight/model/verticalProfile.model";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 import { altitudeParts, altitudeText } from "~/shared/lib/altitude";
 import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";

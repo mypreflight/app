@@ -1,12 +1,12 @@
 import { Button } from "flowbite-react";
 import React, { useState } from "react";
 import { HiInformationCircle, HiPencil } from "react-icons/hi";
-import type { FlightServiceType, Loadsheet, Timesheet } from "~/features/flight";
 import { CrewColumn } from "~/features/flight/components/FuelAndLoadsheet/CrewColumn";
 import { FuelPlan } from "~/features/flight/components/FuelAndLoadsheet/FuelPlan";
 import { FuelReports } from "~/features/flight/components/FuelAndLoadsheet/FuelReports";
 import { LoadsheetFigures } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetFigures";
 import { type LoadsheetVariant, VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
+import type { FlightServiceType, Loadsheet, Timesheet } from "~/features/flight/model/flight.model";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { CardToolbar } from "~/shared/ui/Layout/CardToolbar";
 import { Container } from "~/shared/ui/Layout/Container";

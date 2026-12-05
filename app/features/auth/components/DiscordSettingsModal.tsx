@@ -3,7 +3,7 @@ import { useState } from "react";
 import { DiscordFeatureRow } from "~/features/auth/components/DiscordFeatureRow";
 import { DiscordMessagesDrawer } from "~/features/auth/components/DiscordMessagesDrawer";
 import type { DiscordMessages } from "~/features/auth/hooks/useDiscordMessages";
-import { joinServerFeature } from "~/features/auth/lib/discordFeatures";
+import { joinServerFeature } from "~/features/auth/model/discordFeature.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 

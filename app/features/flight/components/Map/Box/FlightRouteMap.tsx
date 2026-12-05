@@ -3,7 +3,6 @@ import { useMemo } from "react";
 import { MapContainer } from "react-leaflet";
 import { useMapSettings } from "~/app-state/useMapSettings";
 import type { Diversion } from "~/features/diversion";
-import type { Flight, FlightPathElement } from "~/features/flight";
 import { DimmablePane } from "~/features/flight/components/Map/Element/DimmablePane";
 import { DiversionRoute } from "~/features/flight/components/Map/Element/DiversionRoute";
 import { FlightPath } from "~/features/flight/components/Map/Element/FlightPath";
@@ -18,7 +17,8 @@ import { MapViewMemory } from "~/features/flight/components/Map/Element/MapViewM
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
 import { TrackingAirportLayoutLayer } from "~/features/flight/components/Map/Element/TrackingAirportLayoutLayer";
 import { TrackingRunwaysLayer } from "~/features/flight/components/Map/Element/TrackingRunwaysLayer";
-import { flightMapPositions } from "~/features/flight/lib/flightMapBounds";
+import { flightMapPositions } from "~/features/flight/model/calculation/flightMapBounds.calculation";
+import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
 import { PlannedEtopsRingsLayer, PlannedRouteLayer } from "~/features/route/components/Chart/RouteOverlay";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import { useApi } from "~/shared/api/useApi";

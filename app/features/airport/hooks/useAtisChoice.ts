@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useAuth } from "~/app-state/useAuth";
-import { type AirportWeatherReport, type AtisSource, resolveAtisSource } from "~/features/airport";
 import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather";
-import { type AtisEnd, atisReports, atisSources, preferredAtisSource } from "~/features/airport/lib/atis";
+import type { AirportWeatherReport, AtisSource } from "~/features/airport/model/airport.model";
+import type { AtisEnd } from "~/features/airport/model/atis.model";
+import { atisReports, atisSources, preferredAtisSource } from "~/features/airport/model/calculation/atis.calculation";
+import { resolveAtisSource } from "~/features/airport/model/mapper/airport.mapper";
 
 export type AtisChoice = {
   sources: AtisSource[];

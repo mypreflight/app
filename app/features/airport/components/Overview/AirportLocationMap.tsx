@@ -2,7 +2,7 @@ import L from "leaflet";
 import { useEffect, useMemo, useRef } from "react";
 import { MapContainer, useMap } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
-import type { Airport } from "~/features/airport";
+import type { Airport } from "~/features/airport/model/airport.model";
 import { MapTopBar } from "~/features/flight/components/Map/Box/Overlay/MapTopBar";
 import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
 import { GateMarkers } from "~/features/flight/components/Map/Element/GateMarkers";
@@ -16,7 +16,7 @@ import { TerminalPolygons } from "~/features/flight/components/Map/Element/Termi
 import type { Gate } from "~/features/gate";
 import type { ParkingPosition } from "~/features/parking-position";
 import type { Runway } from "~/features/runway";
-import { computeRunwayLines } from "~/features/runway/lib/runwayPairs";
+import { computeRunwayLines } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import type { Terminal } from "~/features/terminal";
 import { useMapMaximize } from "~/shared/hooks/useMapMaximize";
 import { TransparentContainer } from "~/shared/ui/Layout/TransparentContainer";

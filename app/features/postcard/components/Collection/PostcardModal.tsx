@@ -1,7 +1,7 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React from "react";
 import { PostcardPresentation } from "~/features/postcard/components/Ceremony/PostcardPresentation";
-import type { CollectedPostcard } from "~/features/postcard/model";
+import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 

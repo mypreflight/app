@@ -1,8 +1,8 @@
 import { Select } from "flowbite-react";
 import React from "react";
 import { LuX } from "react-icons/lu";
-import type { PostcardFilters } from "~/features/postcard/lib/filterPostcards";
-import type { PlacedPostcard } from "~/features/postcard/model";
+import type { PostcardFilters } from "~/features/postcard/model/filterPostcards.model";
+import type { PlacedPostcard } from "~/features/postcard/model/postcard.model";
 import { FilterInput } from "~/shared/ui/Filter/FilterInput";
 
 type Props = {

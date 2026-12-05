@@ -2,7 +2,13 @@ import { Button, Tooltip } from "flowbite-react";
 import React from "react";
 import { LuArrowRight, LuExternalLink, LuEye, LuLink, LuPackage, LuTrash2, LuUsers } from "react-icons/lu";
 import { useToast } from "~/app-state/useToast";
-import { type Flight, FlightServiceType, FlightSource, FlightStatus, Tracking } from "~/features/flight";
+import {
+  type Flight,
+  FlightServiceType,
+  FlightSource,
+  FlightStatus,
+  Tracking,
+} from "~/features/flight/model/flight.model";
 import { toHuman } from "~/i18n/translate";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";

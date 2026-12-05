@@ -1,4 +1,4 @@
-import { RotationStatus } from "~/features/rotation/model";
+import { RotationStatus } from "~/features/rotation/model/rotation.model";
 
 export function translateRotationStatus(status: RotationStatus): string {
   const labels = {

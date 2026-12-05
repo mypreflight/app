@@ -1,6 +1,6 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import { CompartmentLoading, type HoldCompartment } from "~/features/cargo-hold/model";
+import { CompartmentLoading, type HoldCompartment } from "~/features/cargo-hold/model/cargoHold.model";
 import { toHuman } from "~/i18n/translate";
 import { SpecRow } from "~/shared/ui/Display/SpecRow";
 

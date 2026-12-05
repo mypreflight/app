@@ -1,5 +1,5 @@
 import React, { createContext, type ReactNode, useCallback, useContext, useEffect, useReducer } from "react";
-import { mergeTrack } from "~/features/adsb/lib/mergeTrack";
+import { mergeTrack } from "~/features/adsb/model/calculation/mergeTrack.calculation";
 import type { FlightPathElement } from "~/features/flight";
 import { usePublicApi } from "~/shared/api/usePublicApi";
 

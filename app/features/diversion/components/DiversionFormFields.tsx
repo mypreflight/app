@@ -3,7 +3,7 @@ import { useField } from "formik";
 import React, { useEffect, useMemo, useState } from "react";
 import type { Airport } from "~/features/airport";
 import { airportSelectOptions } from "~/features/airport/components/Airport/airportSelectOptions";
-import { diversionReasonOptions, diversionSeverityOptions } from "~/features/diversion";
+import { diversionReasonOptions, diversionSeverityOptions } from "~/features/diversion/form";
 import { type AirportOnFlight, AirportOnFlightType } from "~/features/flight";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { useApi } from "~/shared/api/useApi";

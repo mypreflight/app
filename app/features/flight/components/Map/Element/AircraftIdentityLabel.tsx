@@ -1,4 +1,4 @@
-import type { Flight } from "~/features/flight";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { operatorFinUrl } from "~/features/operator/components/OperatorFin";
 
 type Props = {

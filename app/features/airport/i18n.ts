@@ -7,7 +7,7 @@ import {
   OsmResource,
   WeatherInformationType,
   WeatherSource,
-} from "~/features/airport";
+} from "~/features/airport/model/airport.model";
 
 export function translateContinent(continent: Continent): string {
   switch (continent) {

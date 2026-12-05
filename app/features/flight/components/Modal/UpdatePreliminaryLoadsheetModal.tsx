@@ -1,8 +1,8 @@
 import React from "react";
-import type { Flight, Loadsheet } from "~/features/flight";
 import { LoadsheetFormModal } from "~/features/flight/components/Modal/LoadsheetFormModal";
 import { useCabinCapacity } from "~/features/flight/hooks/useCabinCapacity";
-import { EMPTY_LOADSHEET } from "~/features/flight/lib/loadsheets";
+import type { Flight, Loadsheet } from "~/features/flight/model/flight.model";
+import { EMPTY_LOADSHEET } from "~/features/flight/model/loadsheets.model";
 
 type Props = {
   flight: Flight;

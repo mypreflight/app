@@ -3,7 +3,7 @@ import React from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { DeviceActivationCard } from "~/features/auth/components/DeviceActivationCard";
 import type { DeviceActivationState, DeviceDecision } from "~/features/auth/hooks/useDeviceActivation";
-import { AuthClient, type DeviceSignIn } from "~/features/auth/model";
+import { AuthClient, type DeviceSignIn } from "~/features/auth/model/auth.model";
 import { atWidth, CARD_WIDTHS } from "../support/frames";
 
 type ActivationArgs = {

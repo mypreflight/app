@@ -1,4 +1,4 @@
-import { NotamSeverity } from "~/features/notam/model";
+import { NotamSeverity } from "~/features/notam/model/notam.model";
 
 export function translateNotamSeverity(severity: NotamSeverity): string {
   switch (severity) {

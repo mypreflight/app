@@ -12,17 +12,20 @@ import {
   BRIEFING_PHASES,
   BriefingDocument,
   BriefingPhase,
+  NO_PASSENGERS,
+} from "~/features/flight/model/briefingPhase.model";
+import {
   briefingPhaseState,
   currentBriefingPhase,
   flownTrack,
   hasOceanicTrack,
-  NO_PASSENGERS,
   topOfDescentAt,
-} from "~/features/flight/lib/briefingPhase";
-import { TrackingView, trackFlightPath } from "~/features/flight/lib/trackingView";
-import { type Flight, FlightServiceType, FlightSource } from "~/features/flight/model";
+} from "~/features/flight/model/calculation/briefingPhase.calculation";
+import { type Flight, FlightServiceType, FlightSource } from "~/features/flight/model/flight.model";
+import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
+import { TrackingView } from "~/features/flight/model/trackingView.model";
 import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
-import type { OceanicCrossing } from "~/features/route/model";
+import type { OceanicCrossing } from "~/features/route/model/route.model";
 import { useNow } from "~/shared/hooks/useNow";
 import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 

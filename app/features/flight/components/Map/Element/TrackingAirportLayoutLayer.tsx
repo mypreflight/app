@@ -12,7 +12,11 @@ import {
   AIRPORT_STRUCTURE_ZOOM_THRESHOLD,
   TERMINAL_LABEL_ZOOM_THRESHOLD,
 } from "~/features/flight/components/Map/Element/zoomThresholds";
-import { pickGates, pickParkingPositions, pickTerminals } from "~/features/flight/lib/airportLayoutFilters";
+import {
+  pickGates,
+  pickParkingPositions,
+  pickTerminals,
+} from "~/features/flight/model/calculation/airportLayoutFilters.calculation";
 import type { Gate } from "~/features/gate";
 import type { ParkingPosition } from "~/features/parking-position";
 import type { Terminal } from "~/features/terminal";

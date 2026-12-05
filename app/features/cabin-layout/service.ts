@@ -5,7 +5,7 @@ import type {
   CabinLayoutRefreshResult,
   CabinLayoutSyncResult,
   CabinSeatMap,
-} from "~/features/cabin-layout/model";
+} from "~/features/cabin-layout/model/cabinLayout.model";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
 
 function listQuery(filters: CabinLayoutFilters): string {

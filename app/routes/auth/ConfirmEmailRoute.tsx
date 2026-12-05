@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FaCircleCheck, FaCircleExclamation, FaCircleInfo } from "react-icons/fa6";
 import { Link, useSearchParams } from "react-router";
 import { useAuth } from "~/app-state/useAuth";
-import { describeEmailChangeConfirmationFailure } from "~/features/user/lib/describeEmailChangeConfirmationFailure";
+import { describeEmailChangeConfirmationFailure } from "~/features/user/model/mapper/emailChangeConfirmationFailure.mapper";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { Logo } from "~/shared/ui/Layout/Logo";

@@ -4,8 +4,11 @@ import {
   FIELD_GRID,
   VALUE_GRID,
 } from "~/features/change-request/components/Review/ChangeRequestFieldRow";
-import { changeRequestFieldSpec, orderChangedFields } from "~/features/change-request/lib/changeRequestFields";
-import type { ChangeRequestDetail } from "~/features/change-request/model";
+import {
+  changeRequestFieldSpec,
+  orderChangedFields,
+} from "~/features/change-request/model/calculation/changeRequestFields.calculation";
+import type { ChangeRequestDetail } from "~/features/change-request/model/changeRequest.model";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 
 type Props = {

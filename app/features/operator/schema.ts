@@ -1,6 +1,7 @@
 import { number, type ObjectSchema, object, string } from "yup";
 import { Continent } from "~/features/airport";
-import { type CreateOperatorFormData, OperatorServiceType, OperatorType } from "~/features/operator";
+import type { CreateOperatorFormData } from "~/features/operator/form";
+import { OperatorServiceType, OperatorType } from "~/features/operator/model/operator.model";
 
 const optionalUrl = string()
   .ensure()

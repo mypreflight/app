@@ -2,8 +2,8 @@ import { Pagination } from "flowbite-react";
 import React, { useState } from "react";
 import { GroupHeaderButton } from "~/features/postcard/components/GroupHeaderButton";
 import { PostcardCard } from "~/features/postcard/components/PostcardCard";
-import type { CountryGroup } from "~/features/postcard/lib/groupPostcards";
-import type { PlacedPostcard } from "~/features/postcard/model";
+import type { CountryGroup } from "~/features/postcard/model/groupPostcards.model";
+import type { PlacedPostcard } from "~/features/postcard/model/postcard.model";
 import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
 
 const CARDS_PER_PAGE = 24;

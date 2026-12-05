@@ -1,7 +1,7 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import { kilograms, placementOf, supplementaryLinesOf } from "~/features/notoc/lib/notocFormat";
-import type { NotocColdChain, NotocSpecialLoad } from "~/features/notoc/model";
+import { kilograms, placementOf, supplementaryLinesOf } from "~/features/notoc/model/mapper/notocForm.mapper";
+import type { NotocColdChain, NotocSpecialLoad } from "~/features/notoc/model/notoc.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

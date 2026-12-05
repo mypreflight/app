@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDataRefresh } from "~/app-state/useDataRefresh";
-import type { ChangeRequest } from "~/features/change-request/model";
+import type { ChangeRequest } from "~/features/change-request/model/changeRequest.model";
 import { useApi } from "~/shared/api/useApi";
 
 export type ChangeRequestQueueState = {

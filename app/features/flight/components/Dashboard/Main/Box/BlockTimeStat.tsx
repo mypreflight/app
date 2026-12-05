@@ -1,6 +1,7 @@
 import React from "react";
 import { DelayBadge } from "~/features/flight/components/Dashboard/Main/Box/DelayBadge";
-import { type BlockEvent, blockEventLabel } from "~/features/flight/lib/blockEvents";
+import type { BlockEvent } from "~/features/flight/model/blockEvents.model";
+import { blockEventLabel } from "~/features/flight/model/mapper/blockEvents.mapper";
 import { isSameUtcDay } from "~/shared/lib/date";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";

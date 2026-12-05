@@ -2,9 +2,9 @@ import React from "react";
 import { HiChevronRight } from "react-icons/hi";
 import { LuHistory } from "react-icons/lu";
 import { Link } from "react-router";
-import type { Flight } from "~/features/flight";
 import { FlightTopBarIdentity } from "~/features/flight/components/Dashboard/Tracking/Header/FlightTopBar";
 import { FlightStatusBadge } from "~/features/flight/components/Flight/FlightStatusBadge";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { ViewSwitch, type ViewSwitchOption } from "~/shared/ui/Tabs/ViewSwitch";
 

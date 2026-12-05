@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { FlightOfp } from "~/features/flight";
+import type { FlightOfp } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 
 interface Return {

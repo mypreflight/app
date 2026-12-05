@@ -2,7 +2,7 @@ import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import { DiscordAccountHeader } from "~/features/auth/components/DiscordAccountHeader";
 import { DiscordMessagesDrawer } from "~/features/auth/components/DiscordMessagesDrawer";
 import type { DiscordMessages } from "~/features/auth/hooks/useDiscordMessages";
-import type { DiscordMembershipState } from "~/features/auth/lib/discordFeatures";
+import type { DiscordMembershipState } from "~/features/auth/model/discordFeature.model";
 import type { DiscordIdentity } from "~/features/user";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 

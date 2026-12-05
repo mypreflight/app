@@ -1,6 +1,6 @@
 import { useFormikContext } from "formik";
 import React from "react";
-import type { FlatCloseFlightFormData } from "~/features/flight/form-types";
+import type { FlatCloseFlightFormData } from "~/features/flight/form";
 import { ManagedFloatingInputBlock } from "~/shared/ui/Form/Managed/ManagedFloatingInputBlock";
 
 function formatTons(value: number): string {

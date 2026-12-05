@@ -1,9 +1,9 @@
 import { Badge } from "flowbite-react";
 import React from "react";
 import { FaTriangleExclamation } from "react-icons/fa6";
-import type { Flight } from "~/features/flight";
 import { FlightStatusBadge } from "~/features/flight/components/Flight/FlightStatusBadge";
 import { translateStatus } from "~/features/flight/i18n";
+import type { Flight } from "~/features/flight/model/flight.model";
 
 type Props = {
   flight: Flight;

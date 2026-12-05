@@ -1,6 +1,6 @@
 import React from "react";
-import type { Continent } from "~/features/airport";
-import type { AirportContinentSummary } from "~/features/airport/lib/summariseAirports";
+import type { Continent } from "~/features/airport/model/airport.model";
+import type { AirportContinentSummary } from "~/features/airport/model/summariseAirports.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

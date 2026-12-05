@@ -1,5 +1,5 @@
 import React from "react";
-import type { Rotation } from "~/features/rotation";
+import type { Rotation } from "~/features/rotation/model/rotation.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { MetaRow } from "~/shared/ui/Display/MetaRow";

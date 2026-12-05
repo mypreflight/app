@@ -1,7 +1,7 @@
 import L from "leaflet";
 import { Marker } from "react-leaflet";
 import type { ParkingPosition } from "~/features/parking-position";
-import { standName } from "~/features/parking-position/lib/standName";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import { escapeHtml } from "~/shared/lib/escapeHtml";
 
 type Props = {

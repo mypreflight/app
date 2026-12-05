@@ -1,8 +1,8 @@
 import { Select } from "flowbite-react";
 import React from "react";
 import { LuX } from "react-icons/lu";
-import { countriesHeld } from "~/features/postcard/lib/collection";
-import type { CollectedPostcard } from "~/features/postcard/model";
+import { countriesHeld } from "~/features/postcard/model/calculation/collection.calculation";
+import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 
 type Props = {
   postcards: CollectedPostcard[];

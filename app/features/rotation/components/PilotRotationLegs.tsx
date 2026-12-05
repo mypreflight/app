@@ -1,7 +1,7 @@
 import React from "react";
-import type { Rotation, RotationLeg } from "~/features/rotation";
 import { LegFlightPlanBadge, legPlanState } from "~/features/rotation/components/LegFlightPlanBadge";
 import { RotationLegItem } from "~/features/rotation/components/RotationLegItem";
+import type { Rotation, RotationLeg } from "~/features/rotation/model/rotation.model";
 import { durationMinutes } from "~/shared/lib/time";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";

@@ -1,7 +1,7 @@
 import React from "react";
 import { HazardLine } from "~/features/notoc/components/HazardLine";
-import { placementOf, quantityOf, unNumberOf } from "~/features/notoc/lib/notocFormat";
-import type { NotocDangerousGoods } from "~/features/notoc/model";
+import { placementOf, quantityOf, unNumberOf } from "~/features/notoc/model/mapper/notocForm.mapper";
+import type { NotocDangerousGoods } from "~/features/notoc/model/notoc.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

@@ -1,6 +1,11 @@
-import type { WeatherSource } from "~/features/airport/model";
+import type { WeatherSource } from "~/features/airport/model/airport.model";
 import type { DiscordAuthorizationRequest } from "~/features/auth";
-import type { DiscordJoinOutcome, DiscordServerMembershipStatus, SimbriefAccount, User } from "~/features/user";
+import type {
+  DiscordJoinOutcome,
+  DiscordServerMembershipStatus,
+  SimbriefAccount,
+  User,
+} from "~/features/user/model/user.model";
 
 export type GetUserResponse = User;
 export type ListUsersResponse = User[];

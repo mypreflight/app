@@ -1,8 +1,8 @@
 import { Badge, Button } from "flowbite-react";
 import React, { useState } from "react";
-import { responseCodeOf } from "~/features/cargo-manifest/lib/cargoWording";
+import { responseCodeOf } from "~/features/cargo-manifest/model/mapper/cargoWording.mapper";
 import { DrillModal } from "~/features/notoc/components/DrillModal";
-import type { NotocDrill } from "~/features/notoc/model";
+import type { NotocDrill } from "~/features/notoc/model/notoc.model";
 
 type Props = {
   classOrDivision: string;

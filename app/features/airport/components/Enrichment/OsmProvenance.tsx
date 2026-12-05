@@ -2,7 +2,7 @@ import { Button } from "flowbite-react";
 import React from "react";
 import { HiRefresh } from "react-icons/hi";
 import { OsmReadProgress } from "~/features/airport/components/Enrichment/OsmReadProgress";
-import type { AirportOsmProposal } from "~/features/airport/model";
+import type { AirportOsmProposal } from "~/features/airport/model/airport.model";
 import { LastLoadedAt } from "~/shared/ui/Date/LastLoadedAt";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 

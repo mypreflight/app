@@ -8,10 +8,10 @@ import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLa
 import { MapViewMemory } from "~/features/flight/components/Map/Element/MapViewMemory";
 import { MapWheelZoom } from "~/features/flight/components/Map/Element/MapWheelZoom";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
-import { flightMapPositions } from "~/features/flight/lib/flightMapBounds";
+import { flightMapPositions } from "~/features/flight/model/calculation/flightMapBounds.calculation";
 import { PlannedRouteLayer } from "~/features/route/components/Chart/RouteOverlay";
 import type { RouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
-import type { EtopsBriefing } from "~/features/route/model";
+import type { EtopsBriefing } from "~/features/route/model/route.model";
 import { greatCirclePath } from "~/shared/lib/greatCircle";
 import type { MapCameraView } from "~/shared/lib/mapCameraView";
 import { alignLongitude } from "~/shared/lib/worldCopies";

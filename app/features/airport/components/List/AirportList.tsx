@@ -1,7 +1,7 @@
 import React from "react";
-import type { Airport } from "~/features/airport";
 import { AirportListRow } from "~/features/airport/components/List/AirportListRow";
 import { airportListLayout } from "~/features/airport/components/List/airportListLayout";
+import type { Airport } from "~/features/airport/model/airport.model";
 import { RecordList } from "~/shared/ui/List/RecordList";
 
 type Props = {

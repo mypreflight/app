@@ -1,4 +1,4 @@
-import { type Diversion, DiversionReason, DiversionSeverity } from "~/features/diversion/model";
+import { type Diversion, DiversionReason, DiversionSeverity } from "~/features/diversion/model/diversion.model";
 import type { ReportDiversionRequest } from "~/features/diversion/request";
 import type { ApiCoordinates } from "~/features/emergency/request";
 

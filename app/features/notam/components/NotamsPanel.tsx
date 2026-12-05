@@ -1,8 +1,8 @@
 import React from "react";
 import { LuInfo } from "react-icons/lu";
-import type { Notam } from "~/features/notam";
 import { NotamList } from "~/features/notam/components/NotamList";
 import { NotamListEmptyState, NotamListUnavailableState } from "~/features/notam/components/NotamListEmptyState";
+import type { Notam } from "~/features/notam/model/notam.model";
 import { NoFilterMatchesState } from "~/shared/ui/Filter/NoFilterMatchesState";
 
 type Props = {

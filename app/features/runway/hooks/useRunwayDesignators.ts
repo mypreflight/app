@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Runway } from "~/features/runway/model";
+import type { Runway } from "~/features/runway/model/runway.model";
 import { useApi } from "~/shared/api/useApi";
 
 export function useRunwayDesignators(airportId: string | null): Map<string, string> | null {

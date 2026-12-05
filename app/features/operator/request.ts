@@ -1,4 +1,4 @@
-import type { Operator } from "~/features/operator";
+import type { Operator } from "~/features/operator/model/operator.model";
 
 export type CreateOperatorRequest = Omit<Operator, "id" | "fleetTypes" | "fleetSize">;
 export type EditOperatorRequest = CreateOperatorRequest;

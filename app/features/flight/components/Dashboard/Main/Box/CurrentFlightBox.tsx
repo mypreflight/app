@@ -3,7 +3,6 @@ import React from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { Link } from "react-router";
 import { AdsbProvider } from "~/features/adsb/hooks/useAdsbData";
-import type { Flight } from "~/features/flight";
 import { DelayBadge } from "~/features/flight/components/Dashboard/Main/Box/DelayBadge";
 import { RouteGauge } from "~/features/flight/components/Dashboard/Main/Box/RouteGauge";
 import { LifecycleTrack } from "~/features/flight/components/Dashboard/Tracking/Progress/LifecycleTrack";
@@ -11,15 +10,15 @@ import { useCountdown } from "~/features/flight/components/Dashboard/Tracking/Pr
 import { FlightIdentity } from "~/features/flight/components/FlightIdentity";
 import { CompactFlightMap } from "~/features/flight/components/Map/Box/CompactFlightMap";
 import { useLiveFlightPath } from "~/features/flight/hooks/useLiveFlightPath";
+import type { BlockEvent } from "~/features/flight/model/blockEvents.model";
 import {
-  type BlockEvent,
-  blockEventLabel,
   blockReference,
   nextAction,
-  nextActionCaption,
   resolveBlockEvents,
-} from "~/features/flight/lib/blockEvents";
-import { lifecycleSteps } from "~/features/flight/lib/lifecycle";
+} from "~/features/flight/model/calculation/blockEvents.calculation";
+import { lifecycleSteps } from "~/features/flight/model/calculation/lifecycle.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
+import { blockEventLabel, nextActionCaption } from "~/features/flight/model/mapper/blockEvents.mapper";
 import { toHuman } from "~/i18n/translate";
 import { isSameUtcDay } from "~/shared/lib/date";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";

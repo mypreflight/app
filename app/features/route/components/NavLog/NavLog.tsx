@@ -3,21 +3,22 @@ import { twMerge } from "tailwind-merge";
 import { BelowMinimumIcon } from "~/features/route/components/FuelReport/BelowMinimumIcon";
 import { FixFuelReportModal } from "~/features/route/components/FuelReport/FixFuelReportModal";
 import { FixDetail } from "~/features/route/components/NavLog/FixDetail";
-import type { RouteEndpoints } from "~/features/route/lib/filedRoute";
-import { isTopOfClimbOrDescent } from "~/features/route/lib/fixName";
-import { fuelReportTone } from "~/features/route/lib/fuelReportStanding";
-import { navLogFixNames } from "~/features/route/lib/navLogNames";
+import { isTopOfClimbOrDescent } from "~/features/route/model/calculation/fixName.calculation";
+import { actualBurnKg } from "~/features/route/model/calculation/routeInsights.calculation";
+import { timeOverFix } from "~/features/route/model/calculation/routeTiming.calculation";
+import type { RouteEndpoints } from "~/features/route/model/filedRoute.model";
+import { fuelReportTone } from "~/features/route/model/mapper/fuelReportStanding.mapper";
+import { navLogFixNames } from "~/features/route/model/mapper/navLogNames.mapper";
 import {
-  ABSENT,
   formatAltitude,
   formatDistance,
   formatElapsed,
   formatTonnesFromKilograms,
   formatWind,
-} from "~/features/route/lib/routeFigures";
-import { actualBurnKg, type FixInsight } from "~/features/route/lib/routeInsights";
-import { timeOverFix } from "~/features/route/lib/routeTiming";
-import type { ReportFixFuel } from "~/features/route/model";
+} from "~/features/route/model/mapper/routeFigures.mapper";
+import type { ReportFixFuel } from "~/features/route/model/route.model";
+import { ABSENT } from "~/features/route/model/routeFigures.model";
+import type { FixInsight } from "~/features/route/model/routeInsights.model";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 

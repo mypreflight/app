@@ -1,21 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, userEvent, within } from "storybook/test";
-import { HoldDeckName, PositionSide } from "~/features/cargo-hold/model";
+import { HoldDeckName, PositionSide } from "~/features/cargo-hold/model/cargoHold.model";
 import {
   DrillLetter,
   HazardClass,
   PackingGroup,
   QuantityUnit,
   SpecialHandlingCode,
-} from "~/features/cargo-manifest/model";
-import { SpecialServiceRequest } from "~/features/flight/model";
+} from "~/features/cargo-manifest/model/cargoManifest.model";
+import { SpecialServiceRequest } from "~/features/flight/model/flight.model";
 import { DangerousGoodsLine } from "~/features/notoc/components/DangerousGoodsLine";
 import { DryIceLine } from "~/features/notoc/components/DryIceLine";
 import { NotocCertification } from "~/features/notoc/components/NotocCertification";
 import { SpecialLoadLine } from "~/features/notoc/components/SpecialLoadLine";
 import { SpecialPassengerLine } from "~/features/notoc/components/SpecialPassengerLine";
-import { groupSpecialPassengers } from "~/features/notoc/lib/specialPassengerGroups";
+import { groupSpecialPassengers } from "~/features/notoc/model/calculation/specialPassengerGroups.calculation";
 import {
   HandlingRemark,
   HoldCondition,
@@ -25,7 +25,7 @@ import {
   type NotocSpecialLoad,
   type NotocSpecialPassenger,
   RadioactiveCategory,
-} from "~/features/notoc/model";
+} from "~/features/notoc/model/notoc.model";
 
 const drill = {
   responseCode: { drillNumber: 3 as const, drillLetters: [DrillLetter.OtherRiskLowOrNone] },

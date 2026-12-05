@@ -1,8 +1,7 @@
 import React from "react";
 import { HiInformationCircle } from "react-icons/hi2";
-import type { FuelBreakdown } from "~/features/flight";
 import { BuildUpLine, BuildUpSplitLine, formatTons } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
-import type { Timesheet } from "~/features/flight/model";
+import type { FuelBreakdown, Timesheet } from "~/features/flight/model/flight.model";
 import { durationMinutes, formatCompactDuration } from "~/shared/lib/time";
 
 const NO_ESTIMATE = "-";

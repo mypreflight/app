@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { FlightServiceType, FlightStatus } from "~/features/flight";
 import { LifecycleTrack } from "~/features/flight/components/Dashboard/Tracking/Progress/LifecycleTrack";
-import { lifecycleSteps } from "~/features/flight/lib/lifecycle";
+import { lifecycleSteps } from "~/features/flight/model/calculation/lifecycle.calculation";
 import { type FlightFixtureOptions, flightFixture } from "../fixtures/flights";
 import { onCard } from "../support/frames";
 

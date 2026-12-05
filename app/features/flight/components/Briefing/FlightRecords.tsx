@@ -7,9 +7,9 @@ import { FlightBriefingDocument } from "~/features/flight/components/Briefing/Fl
 import { useFlightDocuments } from "~/features/flight/hooks/useFlightDocuments";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
-import { isInDiversionWindow, isInEmergencyWindow } from "~/features/flight/lib/abnormalActions";
-import { BriefingDocument, NO_PASSENGERS } from "~/features/flight/lib/briefingPhase";
-import { FlightServiceType } from "~/features/flight/model";
+import { BriefingDocument, NO_PASSENGERS } from "~/features/flight/model/briefingPhase.model";
+import { FlightServiceType } from "~/features/flight/model/flight.model";
+import { isInDiversionWindow, isInEmergencyWindow } from "~/features/flight/model/policy/abnormalAction.policy";
 import { SHELL_BARS_QUERY, useMediaQuery } from "~/shared/hooks/useMediaQuery";
 
 type Props = {

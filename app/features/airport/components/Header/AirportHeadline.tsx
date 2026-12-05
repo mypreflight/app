@@ -2,9 +2,9 @@ import { Button } from "flowbite-react";
 import React from "react";
 import { HiCloudDownload, HiPencil } from "react-icons/hi";
 import { Link, useLocation } from "react-router";
-import type { Airport } from "~/features/airport";
 import { AirportQualityIcon } from "~/features/airport/components/Airport/AirportQualityIcon";
 import { airportEditPath, airportEnrichPath } from "~/features/airport/components/Management/airportSections";
+import type { Airport } from "~/features/airport/model/airport.model";
 import { getUtcOffset } from "~/shared/lib/formatGeo";
 
 type Props = {

@@ -1,6 +1,6 @@
 import React from "react";
 import { HiCloudDownload } from "react-icons/hi";
-import type { Airport } from "~/features/airport";
+import type { Airport } from "~/features/airport/model/airport.model";
 
 type Props = {
   airport: Airport;

@@ -1,7 +1,7 @@
 import { Button } from "flowbite-react";
 import { FaCircleCheck, FaCircleExclamation } from "react-icons/fa6";
 import { DiscordAvatar } from "~/features/auth/components/DiscordAvatar";
-import type { DiscordMembershipState } from "~/features/auth/lib/discordFeatures";
+import type { DiscordMembershipState } from "~/features/auth/model/discordFeature.model";
 import type { DiscordIdentity } from "~/features/user";
 
 type Props = {

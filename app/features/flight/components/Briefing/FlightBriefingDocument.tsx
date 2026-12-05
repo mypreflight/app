@@ -13,14 +13,15 @@ import { FlightEventsTimeline } from "~/features/flight/components/Overview/Flig
 import { FlightTimesheets } from "~/features/flight/components/Overview/FlightTimesheets";
 import { useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
-import { layoutMismatch } from "~/features/flight/lib/manifest";
-import type { Flight, SpecialServiceRequest } from "~/features/flight/model";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { layoutMismatch } from "~/features/flight/model/calculation/manifest.calculation";
+import type { Flight, SpecialServiceRequest } from "~/features/flight/model/flight.model";
 import { NotocConfirmationStep } from "~/features/notoc/components/NotocConfirmationStep";
 import { NavLog } from "~/features/route/components/NavLog/NavLog";
 import { RouteEndCard } from "~/features/route/components/NavLog/RouteEndCard";
 import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
-import { filedProcedure, parseFiledRoute, RouteProcedure } from "~/features/route/lib/filedRoute";
+import { RouteProcedure } from "~/features/route/model/filedRoute.model";
+import { filedProcedure, parseFiledRoute } from "~/features/route/model/mapper/filedRoute.mapper";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
 import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 

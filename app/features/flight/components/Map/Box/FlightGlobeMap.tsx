@@ -5,9 +5,8 @@ import ReactDOMServer from "react-dom/server";
 import { type MapSettings, useMapSettings } from "~/app-state/useMapSettings";
 import type { Airport } from "~/features/airport";
 import { useFirPolarLines } from "~/features/airspace/hooks/useFirPolarLines";
-import { firBoundaryOverlay } from "~/features/airspace/lib/firBoundaryOverlay";
+import { firBoundaryOverlay } from "~/features/airspace/model/mapper/firBoundaryOverlay.mapper";
 import type { Diversion } from "~/features/diversion";
-import type { Flight, FlightPathElement } from "~/features/flight";
 import { AIRPORT_ZOOM } from "~/features/flight/components/Map/Element/MapEventsHandler";
 import {
   aircraftGlobeMarker,
@@ -25,12 +24,20 @@ import {
   pickParkingPositions,
   pickRunways,
   pickTerminals,
-} from "~/features/flight/lib/airportLayoutFilters";
-import { type GlobeAirportScene, globeAirportOverlay, globeZoom } from "~/features/flight/lib/globeAirportOverlay";
-import { directRouteOverlay, diversionOverlay, flightPathOverlay } from "~/features/flight/lib/globeTrackingOverlay";
+} from "~/features/flight/model/calculation/airportLayoutFilters.calculation";
+import { globeZoom } from "~/features/flight/model/calculation/globeAirportOverlay.calculation";
+import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
+import type { GlobeAirportScene } from "~/features/flight/model/globeAirportOverlay.model";
+import { globeAirportOverlay } from "~/features/flight/model/mapper/globeAirportOverlay.mapper";
+import {
+  directRouteOverlay,
+  diversionOverlay,
+  flightPathOverlay,
+} from "~/features/flight/model/mapper/globeTrackingOverlay.mapper";
 import { useOceanicTrackDisplays } from "~/features/oceanic-track/hooks/useOceanicTrackDisplays";
 import { useOceanicTracks } from "~/features/oceanic-track/hooks/useOceanicTracks";
-import { oceanicTrackOverlay, showsOceanicTracks } from "~/features/oceanic-track/lib/oceanicTrackOverlay";
+import { showsOceanicTracks } from "~/features/oceanic-track/model/calculation/oceanicTrackOverlay.calculation";
+import { oceanicTrackOverlay } from "~/features/oceanic-track/model/mapper/oceanicTrackOverlay.mapper";
 import {
   fixGlobeMarkers,
   hoveredFixKey,
@@ -38,13 +45,9 @@ import {
   selectableFixOrdinal,
 } from "~/features/route/components/Chart/routeGlobeMarkers";
 import type { RouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
-import {
-  FIX_TARGET_LAYER,
-  globeEtopsRingsOverlay,
-  globeRouteFrame,
-  globeRouteOverlay,
-  globeRouteScene,
-} from "~/features/route/lib/globeRouteOverlay";
+import { globeRouteFrame, globeRouteScene } from "~/features/route/model/calculation/globeRouteOverlay.calculation";
+import { FIX_TARGET_LAYER } from "~/features/route/model/globeRouteOverlay.model";
+import { globeEtopsRingsOverlay, globeRouteOverlay } from "~/features/route/model/mapper/globeRouteOverlay.mapper";
 import { emphasisOf, hasEtopsRings, hasFiledWaypoints } from "~/shared/lib/flightData";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import { type GlobeOverlay, mergeOverlays } from "~/shared/lib/globeStyle";

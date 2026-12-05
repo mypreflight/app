@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { City } from "~/features/city/model";
+import type { City } from "~/features/city/model/city.model";
 import { useCountries } from "~/features/country";
-import { placePostcards } from "~/features/postcard/lib/place";
-import { type PlacedPostcard, type PostcardCatalogue, PostcardStatus } from "~/features/postcard/model";
+import { placePostcards } from "~/features/postcard/model/calculation/place.calculation";
+import { type PlacedPostcard, type PostcardCatalogue, PostcardStatus } from "~/features/postcard/model/postcard.model";
 import { useApi } from "~/shared/api/useApi";
 
 const POLL_INTERVAL_MS = 5000;

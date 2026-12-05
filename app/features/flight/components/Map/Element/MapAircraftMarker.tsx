@@ -1,9 +1,9 @@
 import L from "leaflet";
 import { type ReactNode, useMemo, useState } from "react";
 import { Marker, Tooltip, useMap, useMapEvents } from "react-leaflet";
-import type { FlightPathElement } from "~/features/flight";
 import { RUNWAY_ZOOM_THRESHOLD } from "~/features/flight/components/Map/Element/zoomThresholds";
-import { calculateLastBearing } from "~/features/flight/lib/smooth";
+import { calculateLastBearing } from "~/features/flight/model/calculation/smooth.calculation";
+import type { FlightPathElement } from "~/features/flight/model/flight.model";
 import { shiftPoint, WORLD_COPIES } from "~/shared/lib/worldCopies";
 import type { Position } from "~/shared/models/geo";
 

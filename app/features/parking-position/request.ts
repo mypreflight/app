@@ -1,4 +1,4 @@
-import type { ParkingPosition } from "~/features/parking-position";
+import type { ParkingPosition } from "~/features/parking-position/model/parkingPosition.model";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 export type CreateParkingPositionRequest = Omit<ParkingPosition, "id" | "airportId" | "coordinates"> & {

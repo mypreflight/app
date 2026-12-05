@@ -1,6 +1,7 @@
-import { allWeatherSources, type WeatherSource } from "~/features/airport";
 import { SourceSwitch } from "~/features/airport/components/Library/SourceSwitch";
 import { WeatherSourceLabel } from "~/features/airport/components/Library/WeatherSourceLabel";
+import type { WeatherSource } from "~/features/airport/model/airport.model";
+import { allWeatherSources } from "~/features/airport/model/calculation/airport.calculation";
 
 type Props = {
   selected: WeatherSource;

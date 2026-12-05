@@ -5,7 +5,8 @@ import { FlightHistoryHeader } from "~/features/flight/components/Dashboard/Hist
 import { HistoryMapBox } from "~/features/flight/components/Dashboard/History/Map/HistoryMapBox";
 import { FlightRecordCard } from "~/features/flight/components/Dashboard/History/Record/FlightRecordCard";
 import { HistoryFlightContext } from "~/features/flight/hooks/useHistoryFlight";
-import { HistoryView, historyFlightPath } from "~/features/flight/lib/historyView";
+import { HistoryView } from "~/features/flight/model/historyView.model";
+import { historyFlightPath } from "~/features/flight/model/mapper/historyView.mapper";
 import { RouteBriefingContext, type RouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
 import { useCoveredHeight } from "~/shared/hooks/useCoveredHeight";
 import { flightFixture, flownTrack } from "../fixtures/flights";

@@ -4,7 +4,7 @@ import { expect, userEvent, within } from "storybook/test";
 import type { Flight, FlightPathElement } from "~/features/flight";
 import { FlightProfilePanel } from "~/features/flight/components/Profile/FlightProfilePanel";
 import { ProfileReadout } from "~/features/flight/components/Profile/ProfileReadout";
-import { plannedProfile } from "~/features/flight/lib/verticalProfile";
+import { plannedProfile } from "~/features/flight/model/calculation/verticalProfile.calculation";
 import { natBriefing, natFlight, takeoffOf } from "../fixtures/briefing";
 import { syntheticTrack } from "../fixtures/flights";
 import { atWidth, CARD_WIDTHS } from "../support/frames";

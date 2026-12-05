@@ -1,7 +1,7 @@
 import React from "react";
 import { useAuth } from "~/app-state/useAuth";
 import { ShellSlot, ShellSlotPortal } from "~/app-state/useShellSlots";
-import type { User } from "~/features/user/model";
+import type { User } from "~/features/user/model/user.model";
 import { TransparentContainer } from "~/shared/ui/Layout/TransparentContainer";
 
 function greetingForHour(hour: number): string {

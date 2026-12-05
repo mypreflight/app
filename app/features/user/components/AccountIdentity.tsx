@@ -1,5 +1,5 @@
-import { roleToLabel } from "~/features/user/lib/roleToLabel";
-import type { User } from "~/features/user/model";
+import { roleToLabel } from "~/features/user/model/mapper/role.mapper";
+import type { User } from "~/features/user/model/user.model";
 import { getInitials } from "~/shared/lib/getInitials";
 
 type Props = {

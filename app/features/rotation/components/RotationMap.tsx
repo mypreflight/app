@@ -13,8 +13,9 @@ import { MapViewMemory } from "~/features/flight/components/Map/Element/MapViewM
 import { MapWheelZoom } from "~/features/flight/components/Map/Element/MapWheelZoom";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
 import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
-import type { Rotation } from "~/features/rotation";
-import { buildLegPaths, type Segment } from "~/features/rotation/lib";
+import { buildLegPaths } from "~/features/rotation/model/calculation/legPath.calculation";
+import type { Segment } from "~/features/rotation/model/legPath.model";
+import type { Rotation } from "~/features/rotation/model/rotation.model";
 import { useMapMaximize } from "~/shared/hooks/useMapMaximize";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import { ROUTE_LINE_SMOOTH_FACTOR } from "~/shared/lib/greatCircle";

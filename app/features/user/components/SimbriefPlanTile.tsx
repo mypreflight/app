@@ -1,7 +1,7 @@
 import React from "react";
 import { FaPlaneDeparture } from "react-icons/fa6";
 import { AircraftImage } from "~/features/aircraft/components/Aircraft/AircraftImage";
-import type { SimbriefAirport, SimbriefFlight } from "~/features/user";
+import type { SimbriefAirport, SimbriefFlight } from "~/features/user/model/user.model";
 import { toDateOrNull } from "~/shared/lib/date";
 import { formatDuration } from "~/shared/lib/time";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";

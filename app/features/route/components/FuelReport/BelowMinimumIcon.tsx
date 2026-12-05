@@ -1,7 +1,7 @@
 import React from "react";
 import { FaTriangleExclamation } from "react-icons/fa6";
-import { fuelReportStanding } from "~/features/route/lib/fuelReportStanding";
-import type { PlannedRouteFix } from "~/features/route/model";
+import { fuelReportStanding } from "~/features/route/model/calculation/fuelReportStanding.calculation";
+import type { PlannedRouteFix } from "~/features/route/model/route.model";
 
 const LABEL = "Below minimum fuel";
 

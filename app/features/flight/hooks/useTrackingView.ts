@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams, useViewTransitionState } from "react-router";
-import { type BriefingPhase, DOCUMENT_PARAM } from "~/features/flight/lib/briefingPhase";
-import {
-  automaticTrackingView,
-  resolveTrackingLocation,
-  type TrackingLocation,
-  TrackingView,
-  trackFlightPath,
-} from "~/features/flight/lib/trackingView";
-import { type Flight, FlightStatus } from "~/features/flight/model";
+import { type BriefingPhase, DOCUMENT_PARAM } from "~/features/flight/model/briefingPhase.model";
+import { automaticTrackingView } from "~/features/flight/model/calculation/trackingView.calculation";
+import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
+import { resolveTrackingLocation, trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
+import { type TrackingLocation, TrackingView } from "~/features/flight/model/trackingView.model";
 
 type AutomaticView = {
   flightId: string;

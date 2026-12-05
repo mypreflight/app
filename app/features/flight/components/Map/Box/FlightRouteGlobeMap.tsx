@@ -1,7 +1,7 @@
 import type { Diversion } from "~/features/diversion";
-import type { Flight, FlightPathElement } from "~/features/flight";
 import { FlightGlobeMap } from "~/features/flight/components/Map/Box/FlightGlobeMap";
 import { useAuthorizedLayoutServices } from "~/features/flight/hooks/useAirportLayoutData";
+import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import type { MapCameraView } from "~/shared/lib/mapCameraView";

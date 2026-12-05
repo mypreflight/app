@@ -2,7 +2,7 @@ import React, { type ReactNode } from "react";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 import { PhaseStateBadge } from "~/features/flight/components/Briefing/PhaseStateBadge";
-import type { BriefingPhase, PhaseState } from "~/features/flight/lib/briefingPhase";
+import type { BriefingPhase, PhaseState } from "~/features/flight/model/briefingPhase.model";
 
 export type BriefingPhaseTab = {
   phase: BriefingPhase;

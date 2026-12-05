@@ -6,16 +6,15 @@ import { ChangeRequestQueueSkeleton } from "~/features/change-request/components
 import {
   competingRequests,
   countByKind,
-  QueueTab,
-  type QueueView,
   requestsInTab,
   requestsInView,
-} from "~/features/change-request/lib/changeRequestQueue";
+} from "~/features/change-request/model/calculation/changeRequestQueue.calculation";
 import {
   CHANGE_REQUEST_RESOURCES,
   type ChangeRequest,
   type ChangeRequestResource,
-} from "~/features/change-request/model";
+} from "~/features/change-request/model/changeRequest.model";
+import { QueueTab, type QueueView } from "~/features/change-request/model/changeRequestQueue.model";
 import { toHuman } from "~/i18n/translate";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
 import { FilterChoice } from "~/shared/ui/Filter/FilterChoice";

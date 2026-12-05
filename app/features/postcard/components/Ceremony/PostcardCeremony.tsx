@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { CeremonyProgress } from "~/features/postcard/components/Ceremony/CeremonyProgress";
 import { Confetti } from "~/features/postcard/components/Ceremony/Confetti";
 import { PostcardPresentation } from "~/features/postcard/components/Ceremony/PostcardPresentation";
-import type { CollectedPostcard } from "~/features/postcard/model";
+import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 

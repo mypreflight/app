@@ -1,10 +1,11 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
 import { HoldPositionTile } from "~/features/cargo-hold/components/HoldDiagram/HoldPositionTile";
-import { designatorOf } from "~/features/cargo-hold/lib/designator";
-import { type DeckPlacement, envelopeClipPath, envelopePoints } from "~/features/cargo-hold/lib/holdFrame";
-import type { HoldReading, PositionAppearance } from "~/features/cargo-hold/lib/holdReading";
-import { CompartmentLoading, type HoldPosition } from "~/features/cargo-hold/model";
+import { envelopeClipPath, envelopePoints } from "~/features/cargo-hold/model/calculation/holdFrame.calculation";
+import { CompartmentLoading, type HoldPosition } from "~/features/cargo-hold/model/cargoHold.model";
+import type { DeckPlacement } from "~/features/cargo-hold/model/holdFrame.model";
+import type { HoldReading, PositionAppearance } from "~/features/cargo-hold/model/holdReading.model";
+import { designatorOf } from "~/features/cargo-hold/model/mapper/designator.mapper";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

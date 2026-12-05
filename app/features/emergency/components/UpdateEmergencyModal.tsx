@@ -2,13 +2,9 @@ import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import { Formik, Form as FormikForm, type FormikHelpers } from "formik";
 import React from "react";
 import { useToast } from "~/app-state/useToast";
-import {
-  type DeclareEmergencyFormData,
-  type Emergency,
-  emergencyToFormData,
-  updateFormDataToRequest,
-} from "~/features/emergency";
 import { EmergencyFormFields } from "~/features/emergency/components/EmergencyFormFields";
+import { type DeclareEmergencyFormData, emergencyToFormData, updateFormDataToRequest } from "~/features/emergency/form";
+import type { Emergency } from "~/features/emergency/model/emergency.model";
 import { declareEmergencySchema } from "~/features/emergency/schema";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";

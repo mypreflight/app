@@ -14,8 +14,8 @@ import { ChangeRequestOutcome } from "~/features/change-request/components/Revie
 import { ChangeRequestReviewSkeleton } from "~/features/change-request/components/Review/ChangeRequestReviewSkeleton";
 import { useDataChangeReview } from "~/features/change-request/components/Review/dataChangeReviewContext";
 import { useChangeRequestReview } from "~/features/change-request/hooks/useChangeRequestReview";
-import { competingRequests } from "~/features/change-request/lib/changeRequestQueue";
-import { type ChangeRequestDetail, ChangeRequestStatus } from "~/features/change-request/model";
+import { competingRequests } from "~/features/change-request/model/calculation/changeRequestQueue.calculation";
+import { type ChangeRequestDetail, ChangeRequestStatus } from "~/features/change-request/model/changeRequest.model";
 import { UserRole } from "~/features/user";
 import { toHuman } from "~/i18n/translate";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";

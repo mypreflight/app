@@ -3,12 +3,9 @@ import { Formik, Form as FormikForm, type FormikHelpers } from "formik";
 import React from "react";
 import { useToast } from "~/app-state/useToast";
 import { CloseFlightForm } from "~/features/flight/components/Forms/CloseFlightForm";
-import {
-  closeFlightFormDataToActualFuelBurned,
-  type FlatCloseFlightFormData,
-  initCloseFlightData,
-} from "~/features/flight/form-types";
+import { type FlatCloseFlightFormData, initCloseFlightData } from "~/features/flight/form";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
+import { closeFlightFormDataToActualFuelBurned } from "~/features/flight/model/mapper/flatForm.mapper";
 import { closeFlightSchema } from "~/features/flight/schema";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";

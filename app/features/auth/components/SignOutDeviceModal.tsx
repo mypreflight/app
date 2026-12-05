@@ -1,8 +1,8 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React, { useState } from "react";
 import { FaCircleExclamation } from "react-icons/fa6";
-import { describeSignOutConsequence, describeSignOutFailure } from "~/features/auth/lib/authSessions";
-import type { AuthSession } from "~/features/auth/model";
+import type { AuthSession } from "~/features/auth/model/auth.model";
+import { describeSignOutConsequence, describeSignOutFailure } from "~/features/auth/model/mapper/authSessions.mapper";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 

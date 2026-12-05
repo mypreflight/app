@@ -3,22 +3,17 @@ import { twMerge } from "tailwind-merge";
 import { Seat } from "~/features/cabin-layout/components/SeatMap/Seat";
 import { SeatFacts } from "~/features/cabin-layout/components/SeatMap/SeatFacts";
 import { SeatTooltip } from "~/features/cabin-layout/components/SeatMap/SeatTooltip";
-import {
-  type CabinFrame,
-  type CabinOrientation,
-  type CabinSection,
-  cabinFrame,
-  fuselagePath,
-} from "~/features/cabin-layout/lib/cabinFrame";
+import type { CabinFrame, CabinOrientation, CabinSection } from "~/features/cabin-layout/model/cabinFrame.model";
+import type { CabinClass, CabinSeat, CabinSeatMapDeck } from "~/features/cabin-layout/model/cabinLayout.model";
+import { cabinFrame, fuselagePath } from "~/features/cabin-layout/model/calculation/cabinFrame.calculation";
+import { seatCondition } from "~/features/cabin-layout/model/calculation/seatAppearance.calculation";
+import { orderedSeats } from "~/features/cabin-layout/model/calculation/seatOrder.calculation";
 import {
   CABIN_SHORT_LABELS,
   CONDITION_LABELS,
   type SeatAppearance,
   type SeatMode,
-  seatCondition,
-} from "~/features/cabin-layout/lib/seatAppearance";
-import { orderedSeats } from "~/features/cabin-layout/lib/seatOrder";
-import type { CabinClass, CabinSeat, CabinSeatMapDeck } from "~/features/cabin-layout/model";
+} from "~/features/cabin-layout/model/seatAppearance.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

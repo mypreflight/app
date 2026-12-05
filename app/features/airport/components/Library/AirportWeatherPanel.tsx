@@ -1,14 +1,13 @@
 import React, { useState } from "react";
 import { LuCloudOff } from "react-icons/lu";
 import { useAuth } from "~/app-state/useAuth";
-import {
-  type AirportWeatherReport,
-  allWeatherInformationTypes,
-  resolveWeatherSource,
-  WeatherInformationType,
-} from "~/features/airport";
 import { WeatherSourceSwitch } from "~/features/airport/components/Library/WeatherSourceSwitch";
 import { translateWeatherInformationType, translateWeatherSource } from "~/features/airport/i18n";
+import { type AirportWeatherReport, WeatherInformationType } from "~/features/airport/model/airport.model";
+import {
+  allWeatherInformationTypes,
+  resolveWeatherSource,
+} from "~/features/airport/model/calculation/airport.calculation";
 import { formatDate } from "~/shared/lib/time";
 
 type Props = {

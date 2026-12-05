@@ -1,5 +1,5 @@
 import type { FlightDataDisplay } from "~/app-state/useMapSettings";
-import type { EtopsBriefing } from "~/features/route/model";
+import type { EtopsBriefing } from "~/features/route/model/route.model";
 
 export const DIMMED_OPACITY = 0.5;
 

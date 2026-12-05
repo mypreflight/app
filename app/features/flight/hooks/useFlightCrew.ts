@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { CrewMember } from "~/features/flight";
+import type { CrewMember } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 
 type Response = {

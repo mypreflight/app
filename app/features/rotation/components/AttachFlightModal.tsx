@@ -1,7 +1,7 @@
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from "flowbite-react";
 import React, { useEffect, useState } from "react";
 import { type Flight, FlightPhase, FlightStatus } from "~/features/flight";
-import type { RotationLeg } from "~/features/rotation";
+import type { RotationLeg } from "~/features/rotation/model/rotation.model";
 import { useApi } from "~/shared/api/useApi";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 

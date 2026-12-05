@@ -1,6 +1,6 @@
 import { GsxSettingsPanel } from "~/features/user/components/GsxSettingsPanel";
 import { useGsxSettings } from "~/features/user/hooks/useGsxSettings";
-import { gsxSectionId } from "~/features/user/lib/gsxSettings";
+import { gsxSectionId } from "~/features/user/model/gsxSettings.model";
 
 export function GsxSection() {
   const gsx = useGsxSettings();

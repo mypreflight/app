@@ -4,7 +4,7 @@ import type {
   GoogleSignInRequest,
   SignInRequest,
   SignInResponse,
-} from "~/features/auth";
+} from "~/features/auth/model/auth.model";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
 
 function deviceSignInPath(userCode: string): string {

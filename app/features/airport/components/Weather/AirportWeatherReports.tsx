@@ -2,13 +2,14 @@ import React, { type ReactNode, useState } from "react";
 import type { IconType } from "react-icons";
 import { LuCloudOff, LuTriangleAlert } from "react-icons/lu";
 import { useAuth } from "~/app-state/useAuth";
-import { type AirportWeatherReport, resolveWeatherSource, WeatherInformationType } from "~/features/airport";
 import { AtisSourceSwitch } from "~/features/airport/components/Library/AtisSourceSwitch";
 import { WeatherSourceSwitch } from "~/features/airport/components/Library/WeatherSourceSwitch";
 import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { type AtisChoice, useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
 import { translateWeatherInformationType, translateWeatherSource } from "~/features/airport/i18n";
-import { tafLines } from "~/features/airport/lib/tafLines";
+import { type AirportWeatherReport, WeatherInformationType } from "~/features/airport/model/airport.model";
+import { resolveWeatherSource } from "~/features/airport/model/calculation/airport.calculation";
+import { tafLines } from "~/features/airport/model/mapper/tafLines.mapper";
 import { dateToZuluStamp } from "~/shared/ui/Date/zuluStamp";
 import { PanelSection } from "~/shared/ui/Layout/PanelSection";
 

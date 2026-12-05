@@ -1,5 +1,5 @@
 import React from "react";
-import type { AircraftAirport } from "~/features/aircraft";
+import type { AircraftAirport } from "~/features/aircraft/model/aircraft.model";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 import { ContainerEmptyState } from "~/shared/ui/Layout/ContainerEmptyState";

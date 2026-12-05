@@ -1,6 +1,6 @@
 import { useThemeMode } from "flowbite-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { loadGoogleIdentity } from "~/features/auth/lib/loadGoogleIdentity";
+import { loadGoogleIdentity } from "~/features/auth/infra/googleIdentity";
 import { getGoogleClientId } from "~/shared/lib/getGoogleClientId";
 
 const MIN_BUTTON_WIDTH = 200;

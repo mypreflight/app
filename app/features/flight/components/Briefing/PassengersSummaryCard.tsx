@@ -3,8 +3,12 @@ import React, { useMemo } from "react";
 import { LuUsers } from "react-icons/lu";
 import { Link } from "react-router";
 import { OPENED_FROM_BRIEFING } from "~/features/flight/components/Briefing/BriefingDocumentLink";
-import { cabinCounts, requestCounts, requestedServices } from "~/features/flight/lib/passengerInformation";
-import type { ManifestPassenger, SpecialServiceRequest } from "~/features/flight/model";
+import {
+  cabinCounts,
+  requestCounts,
+  requestedServices,
+} from "~/features/flight/model/calculation/passengerInformation.calculation";
+import type { ManifestPassenger, SpecialServiceRequest } from "~/features/flight/model/flight.model";
 import { toHuman } from "~/i18n/translate";
 import { StatBlock } from "~/shared/ui/Display/StatBlock";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";

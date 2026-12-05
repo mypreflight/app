@@ -1,6 +1,6 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import { PostcardStatus } from "~/features/postcard/model";
+import { PostcardStatus } from "~/features/postcard/model/postcard.model";
 import { toHuman } from "~/i18n/translate";
 
 const TONE: Record<PostcardStatus, string> = {

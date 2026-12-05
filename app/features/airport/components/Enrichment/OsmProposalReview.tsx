@@ -4,8 +4,8 @@ import { OsmChangeList } from "~/features/airport/components/Enrichment/OsmChang
 import { OsmProvenance } from "~/features/airport/components/Enrichment/OsmProvenance";
 import { OsmStatusChips } from "~/features/airport/components/Enrichment/OsmStatusChips";
 import type { OsmSelection } from "~/features/airport/hooks/useOsmSelection";
-import { writesRecords } from "~/features/airport/lib/osmProposal";
-import type { AirportOsmProposal } from "~/features/airport/model";
+import type { AirportOsmProposal } from "~/features/airport/model/airport.model";
+import { writesRecords } from "~/features/airport/model/calculation/osmProposal.calculation";
 import { ContainerEmptyState } from "~/shared/ui/Layout/ContainerEmptyState";
 
 type Props = {

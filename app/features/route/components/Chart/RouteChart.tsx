@@ -7,7 +7,7 @@ import { MapProjectionSwitch } from "~/features/flight/components/Map/Element/Ma
 import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
 import { FlatRouteMap } from "~/features/route/components/Chart/FlatRouteMap";
 import type { RouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
-import type { EtopsBriefing } from "~/features/route/model";
+import type { EtopsBriefing } from "~/features/route/model/route.model";
 import { useMapMaximize } from "~/shared/hooks/useMapMaximize";
 import type { MapCameraView } from "~/shared/lib/mapCameraView";
 import { MapAttribution } from "~/shared/ui/Map/MapAttribution";

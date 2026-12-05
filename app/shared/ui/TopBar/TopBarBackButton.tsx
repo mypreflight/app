@@ -2,7 +2,7 @@ import { LuChevronLeft } from "react-icons/lu";
 import { useLocation, useNavigate } from "react-router";
 import { useAuth } from "~/app-state/useAuth";
 import { UserRole } from "~/features/user";
-import { landingPathForRole } from "~/features/user/lib/landingPath";
+import { landingPathForRole } from "~/features/user/model/mapper/landingPath.mapper";
 
 const mainPaths: Record<UserRole, string[]> = {
   [UserRole.Operations]: ["/flights", "/current-flights", "/delays", "/me"],

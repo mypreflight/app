@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { BriefingRecordsStrip } from "~/features/flight/components/Briefing/BriefingRecordsStrip";
-import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
 
 const meta = {
   title: "Tracking/Briefing/Records strip",

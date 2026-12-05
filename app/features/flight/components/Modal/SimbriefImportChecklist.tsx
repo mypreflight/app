@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { FaCheck, FaXmark } from "react-icons/fa6";
 import { twMerge } from "tailwind-merge";
 import type { SimbriefImportProgress } from "~/features/flight/hooks/useSimbriefImportProgress";
-import type { SimbriefImportStep } from "~/features/flight/lib/simbriefImportSteps";
+import type { SimbriefImportStep } from "~/features/flight/model/simbriefImportSteps.model";
 import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
 import { IconSwap } from "~/shared/ui/Display/IconSwap";
 

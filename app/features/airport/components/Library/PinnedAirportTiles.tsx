@@ -1,7 +1,7 @@
 import React from "react";
 import { LuPin, LuPinOff } from "react-icons/lu";
 import { AirportTile } from "~/features/airport/components/Library/AirportTile";
-import { usePinnedAirports } from "~/features/airport/lib/usePinnedAirports";
+import { usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
 
 export function PinnedAirportTiles() {
   const { pinned, unpin } = usePinnedAirports();

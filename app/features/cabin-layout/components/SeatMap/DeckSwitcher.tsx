@@ -1,6 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { CabinSeatMapDeck, Deck } from "~/features/cabin-layout/model";
+import type { CabinSeatMapDeck, Deck } from "~/features/cabin-layout/model/cabinLayout.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

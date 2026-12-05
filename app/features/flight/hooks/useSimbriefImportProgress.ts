@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { SimbriefImportStep } from "~/features/flight/lib/simbriefImportSteps";
+import type { SimbriefImportStep } from "~/features/flight/model/simbriefImportSteps.model";
 import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
 
 export type SimbriefImportProgress =

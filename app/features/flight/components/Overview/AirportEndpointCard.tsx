@@ -1,7 +1,7 @@
 import React from "react";
 import { FaArrowRight } from "react-icons/fa";
 import type { Airport } from "~/features/airport";
-import type { FilledSchedule } from "~/features/flight";
+import type { FilledSchedule } from "~/features/flight/model/flight.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";

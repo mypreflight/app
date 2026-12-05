@@ -1,7 +1,7 @@
 import React from "react";
 import { FaPlaneArrival, FaPlaneDeparture } from "react-icons/fa6";
 import { twMerge } from "tailwind-merge";
-import { ABSENT } from "~/features/route/lib/routeFigures";
+import { ABSENT } from "~/features/route/model/routeFigures.model";
 
 type Props = {
   end: "departure" | "arrival";

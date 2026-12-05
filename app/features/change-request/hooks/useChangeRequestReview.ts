@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Airport } from "~/features/airport";
-import type { ChangeRequestDetail } from "~/features/change-request/model";
+import type { ChangeRequestDetail } from "~/features/change-request/model/changeRequest.model";
 import { isNotFound } from "~/shared/api/api.service";
 import { useApi } from "~/shared/api/useApi";
 

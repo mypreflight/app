@@ -1,8 +1,8 @@
 import React from "react";
 import { LuPackageCheck } from "react-icons/lu";
 import { useAuth } from "~/app-state/useAuth";
-import { designatorOf } from "~/features/cargo-hold/lib/designator";
-import type { Flight } from "~/features/flight/model";
+import { designatorOf } from "~/features/cargo-hold/model/mapper/designator.mapper";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { DangerousGoodsLine } from "~/features/notoc/components/DangerousGoodsLine";
 import { DryIceLine } from "~/features/notoc/components/DryIceLine";
 import { NotocCertification } from "~/features/notoc/components/NotocCertification";
@@ -20,10 +20,14 @@ import { NotocUnavailableState } from "~/features/notoc/components/NotocUnavaila
 import { SpecialLoadLine } from "~/features/notoc/components/SpecialLoadLine";
 import { SpecialPassengerLine } from "~/features/notoc/components/SpecialPassengerLine";
 import { useFlightNotoc } from "~/features/notoc/hooks/useFlightNotoc";
-import { notocFileName } from "~/features/notoc/lib/notocHeader";
-import { dangerousGoodsTally, specialHandlingCodesOf, specialPassengerTally } from "~/features/notoc/lib/notocSummary";
-import { groupSpecialPassengers } from "~/features/notoc/lib/specialPassengerGroups";
-import type { FlightNotoc } from "~/features/notoc/model";
+import {
+  dangerousGoodsTally,
+  specialHandlingCodesOf,
+  specialPassengerTally,
+} from "~/features/notoc/model/calculation/notocSummary.calculation";
+import { groupSpecialPassengers } from "~/features/notoc/model/calculation/specialPassengerGroups.calculation";
+import { notocFileName } from "~/features/notoc/model/mapper/notocForm.mapper";
+import type { FlightNotoc } from "~/features/notoc/model/notoc.model";
 import { toHuman } from "~/i18n/translate";
 import { FormSectionLabel } from "~/shared/ui/Form/FormSectionLabel";
 import { EmptyState } from "~/shared/ui/Layout/EmptyState";

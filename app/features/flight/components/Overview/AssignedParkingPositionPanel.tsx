@@ -12,7 +12,7 @@ import {
   parkingSpotTypeOptions,
   stairsOptions,
 } from "~/features/parking-position";
-import { standName } from "~/features/parking-position/lib/standName";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import type { Terminal } from "~/features/terminal";
 import { formatCoordinates } from "~/shared/lib/formatGeo";
 

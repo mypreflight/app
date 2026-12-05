@@ -1,14 +1,11 @@
 import { Badge } from "flowbite-react";
 import React, { useId, useState } from "react";
 import { LuArrowRight, LuChevronDown } from "react-icons/lu";
-import {
-  decodeQcode,
-  formatRawNotam,
-  type Notam,
-  NotamSeverity,
-  notamSeverity,
-  toNotamSegments,
-} from "~/features/notam";
+import { notamSeverity } from "~/features/notam/model/calculation/notamQcode.calculation";
+import { toNotamSegments } from "~/features/notam/model/mapper/notamEmphasis.mapper";
+import { decodeQcode } from "~/features/notam/model/mapper/notamQcode.mapper";
+import { formatRawNotam } from "~/features/notam/model/mapper/notamRaw.mapper";
+import { type Notam, NotamSeverity } from "~/features/notam/model/notam.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";

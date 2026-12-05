@@ -1,8 +1,9 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import { coldChainExplanationOf } from "~/features/cargo-manifest/lib/cargoWording";
-import { type ColdChainEntry, temperatureBand } from "~/features/cargo-manifest/lib/coldChain";
-import { ColdChainRisk } from "~/features/cargo-manifest/model";
+import { ColdChainRisk } from "~/features/cargo-manifest/model/cargoManifest.model";
+import type { ColdChainEntry } from "~/features/cargo-manifest/model/coldChain.model";
+import { coldChainExplanationOf } from "~/features/cargo-manifest/model/mapper/cargoWording.mapper";
+import { temperatureBand } from "~/features/cargo-manifest/model/mapper/coldChain.mapper";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

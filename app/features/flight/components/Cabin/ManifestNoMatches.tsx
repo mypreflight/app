@@ -1,10 +1,10 @@
 import { Button } from "flowbite-react";
 import React from "react";
 import { FaMagnifyingGlass } from "react-icons/fa6";
-import type { CabinClass } from "~/features/cabin-layout/model";
+import type { CabinClass } from "~/features/cabin-layout/model/cabinLayout.model";
 import { NoticePanel } from "~/features/flight/components/Dashboard/Tracking/Progress/NoticePanel";
-import { matchesQuery } from "~/features/flight/lib/manifest";
-import type { ManifestPassenger, PassengerStatus } from "~/features/flight/model";
+import { matchesQuery } from "~/features/flight/model/calculation/manifest.calculation";
+import type { ManifestPassenger, PassengerStatus } from "~/features/flight/model/flight.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

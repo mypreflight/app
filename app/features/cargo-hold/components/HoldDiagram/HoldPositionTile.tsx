@@ -1,6 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { PositionAppearance } from "~/features/cargo-hold/lib/holdReading";
+import type { PositionAppearance } from "~/features/cargo-hold/model/holdReading.model";
 
 type Props = {
   designator: string;

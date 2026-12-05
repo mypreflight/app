@@ -1,4 +1,4 @@
-import type { Gate } from "~/features/gate";
+import type { Gate } from "~/features/gate/model/gate.model";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 export type CreateGateRequest = Omit<Gate, "id" | "airportId" | "coordinates"> & {

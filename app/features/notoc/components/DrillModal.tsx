@@ -1,7 +1,7 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React from "react";
 import { DrillCard } from "~/features/notoc/components/DrillCard";
-import type { NotocDrill } from "~/features/notoc/model";
+import type { NotocDrill } from "~/features/notoc/model/notoc.model";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {

@@ -1,6 +1,6 @@
 import { type ObjectSchema, object, string } from "yup";
-import { GateCategory } from "~/features/gate";
 import type { CreateGateFormData } from "~/features/gate/form";
+import { GateCategory } from "~/features/gate/model/gate.model";
 import { coordinatesSchema } from "~/shared/validator/coordinates.schema";
 
 export const createGateSchema: ObjectSchema<CreateGateFormData> = object().shape({

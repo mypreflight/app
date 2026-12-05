@@ -1,14 +1,14 @@
 import React from "react";
 import { LuCheck } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
-import { type FlightServiceType, FlightStatus } from "~/features/flight";
 import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracking/TimeCertaintyMark";
+import { type FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
 import {
   type LifecycleSpan,
   LifecycleStage,
   type LifecycleStep,
   type LifecycleValue,
-} from "~/features/flight/lib/lifecycle";
+} from "~/features/flight/model/lifecycle.model";
 import { toHuman } from "~/i18n/translate";
 import { useDateProgress } from "~/shared/hooks/useDateProgress";
 import { formatDuration } from "~/shared/lib/time";

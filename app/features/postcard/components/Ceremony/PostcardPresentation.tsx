@@ -1,6 +1,6 @@
 import React from "react";
 import { PostcardImage } from "~/features/postcard/components/PostcardImage";
-import type { CollectedPostcard } from "~/features/postcard/model";
+import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 

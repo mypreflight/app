@@ -1,7 +1,7 @@
 import React from "react";
 import { DeltaBadge } from "~/features/stats/components/Activity/DeltaBadge";
 import { useTweenedNumber } from "~/features/stats/hooks/useTweenedNumber";
-import type { Delta } from "~/features/stats/lib/delta";
+import type { Delta } from "~/features/stats/model/delta.model";
 import { formatDuration } from "~/shared/lib/time";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 

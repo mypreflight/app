@@ -8,8 +8,12 @@ import { AtisSourceSwitch } from "~/features/airport/components/Library/AtisSour
 import { type AirportWeather, useAirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { type AtisChoice, useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
 import { translateWeatherSource } from "~/features/airport/i18n";
-import { type AtisEnd, atisLetter, runwayUse } from "~/features/airport/lib/atis";
-import { metarWind, type Wind, windComponents } from "~/features/airport/lib/wind";
+import type { AtisEnd } from "~/features/airport/model/atis.model";
+import { runwayUse } from "~/features/airport/model/calculation/atis.calculation";
+import { windComponents } from "~/features/airport/model/calculation/wind.calculation";
+import { atisLetter } from "~/features/airport/model/mapper/atis.mapper";
+import { metarWind } from "~/features/airport/model/mapper/wind.mapper";
+import type { Wind } from "~/features/airport/model/wind.model";
 import { RunwayPickerMap } from "~/features/flight/components/Modal/RunwayPickerMap";
 import { type Runway, surfaceTypeOptions } from "~/features/runway";
 import { AtisUseChip, WindChip } from "~/features/runway/components/RunwayChips";

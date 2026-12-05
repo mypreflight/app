@@ -1,4 +1,4 @@
-import { LightingType, SurfaceType } from "~/features/runway/model";
+import { LightingType, SurfaceType } from "~/features/runway/model/runway.model";
 
 export type CreateRunwayFormData = {
   designator: string;

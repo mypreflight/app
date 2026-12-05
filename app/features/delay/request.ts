@@ -1,4 +1,4 @@
-import type { DelayReasonCode, DelayReportStatus } from "~/features/delay/model";
+import type { DelayReasonCode, DelayReportStatus } from "~/features/delay/model/delay.model";
 
 export type ApiDelayParticipant = {
   id: string;

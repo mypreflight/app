@@ -1,7 +1,7 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { HoldReading } from "~/features/cargo-hold/lib/holdReading";
-import type { HoldPosition } from "~/features/cargo-hold/model";
+import type { HoldPosition } from "~/features/cargo-hold/model/cargoHold.model";
+import type { HoldReading } from "~/features/cargo-hold/model/holdReading.model";
 
 type Props = {
   positions: HoldPosition[];

@@ -1,8 +1,8 @@
 import { Select } from "flowbite-react";
 import React from "react";
 import { LuX } from "react-icons/lu";
-import type { Airport } from "~/features/airport";
-import type { AirportFilters } from "~/features/airport/lib/filterAirports";
+import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportFilters } from "~/features/airport/model/filterAirports.model";
 import { FilterInput } from "~/shared/ui/Filter/FilterInput";
 
 type Props = {

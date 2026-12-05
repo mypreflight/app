@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOnCurrentFlightChange } from "~/features/flight/hooks/useOnCurrentFlightChange";
-import { type Rotation, RotationStatus } from "~/features/rotation";
+import { type Rotation, RotationStatus } from "~/features/rotation/model/rotation.model";
 import { useApi } from "~/shared/api/useApi";
 
 type AssignedRotations = {

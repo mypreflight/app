@@ -1,6 +1,7 @@
 import { TabItem, Tabs } from "flowbite-react";
 import React from "react";
-import { HistoryTab, needsSimbrief } from "~/features/flight/lib/historyView";
+import { needsSimbrief } from "~/features/flight/model/calculation/historyView.calculation";
+import { HistoryTab } from "~/features/flight/model/historyView.model";
 
 export const HISTORY_TABS: { tab: HistoryTab; title: string }[] = [
   { tab: HistoryTab.Route, title: "Route" },

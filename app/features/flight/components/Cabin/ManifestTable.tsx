@@ -1,10 +1,10 @@
 import { Badge, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow } from "flowbite-react";
 import React, { useMemo, useState } from "react";
-import { CABIN_ORDER } from "~/features/cabin-layout/lib/seatAppearance";
-import type { CabinClass } from "~/features/cabin-layout/model";
+import type { CabinClass } from "~/features/cabin-layout/model/cabinLayout.model";
+import { CABIN_ORDER } from "~/features/cabin-layout/model/seatAppearance.model";
 import { ManifestNoMatches } from "~/features/flight/components/Cabin/ManifestNoMatches";
-import { matchesQuery } from "~/features/flight/lib/manifest";
-import { type ManifestPassenger, PassengerStatus } from "~/features/flight/model";
+import { matchesQuery } from "~/features/flight/model/calculation/manifest.calculation";
+import { type ManifestPassenger, PassengerStatus } from "~/features/flight/model/flight.model";
 import { toHuman } from "~/i18n/translate";
 import { FilterChoice } from "~/shared/ui/Filter/FilterChoice";
 import { FilterInput } from "~/shared/ui/Filter/FilterInput";

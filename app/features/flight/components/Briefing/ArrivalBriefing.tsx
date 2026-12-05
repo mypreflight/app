@@ -5,8 +5,8 @@ import { BriefingColumn, BriefingColumns } from "~/features/flight/components/Br
 import { GroundHandlingCard } from "~/features/flight/components/Briefing/GroundHandlingCard";
 import { LandingFiguresCard } from "~/features/flight/components/Briefing/LandingFiguresCard";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { topOfDescentAt } from "~/features/flight/lib/briefingPhase";
-import { GroundHandlingService } from "~/features/flight/model";
+import { topOfDescentAt } from "~/features/flight/model/calculation/briefingPhase.calculation";
+import { GroundHandlingService } from "~/features/flight/model/flight.model";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 
 const TONNE = 1000;

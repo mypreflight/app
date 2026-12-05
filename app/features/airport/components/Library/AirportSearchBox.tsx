@@ -3,10 +3,10 @@ import React, { useMemo, useState } from "react";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 import { LuPin } from "react-icons/lu";
 import { Link } from "react-router";
-import type { Airport } from "~/features/airport";
 import { AirportShape } from "~/features/airport/components/Airport/AirportShape";
-import { searchAirports } from "~/features/airport/lib/searchAirports";
-import { usePinnedAirports } from "~/features/airport/lib/usePinnedAirports";
+import { usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
+import type { Airport } from "~/features/airport/model/airport.model";
+import { searchAirports } from "~/features/airport/model/calculation/searchAirports.calculation";
 import { OptionAvatarFrame } from "~/shared/ui/Form/AdvancedSelect/OptionAvatarFrame";
 
 type Props = {

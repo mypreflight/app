@@ -1,3 +1,3 @@
 export * from "./hooks/useCountries";
-export * from "./model";
+export * from "./model/country.model";
 export * from "./service";

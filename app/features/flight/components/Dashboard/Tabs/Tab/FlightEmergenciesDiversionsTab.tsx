@@ -9,7 +9,7 @@ import { EmergencyEmptyState } from "~/features/emergency/components/EmergencyEm
 import { ResolvedEmergenciesHistory } from "~/features/emergency/components/ResolvedEmergenciesHistory";
 import { FlightAlternateAirportsCard } from "~/features/flight/components/Airports/FlightAlternateAirportsCard";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { isInDiversionWindow, isInEmergencyWindow } from "~/features/flight/lib/abnormalActions";
+import { isInDiversionWindow, isInEmergencyWindow } from "~/features/flight/model/policy/abnormalAction.policy";
 import { LoadFailedState } from "~/shared/ui/Display/LoadFailedState";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";

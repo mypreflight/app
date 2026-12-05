@@ -1,9 +1,13 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React, { useState } from "react";
 import { FaCircleInfo } from "react-icons/fa6";
-import type { FilledSchedule, Flight } from "~/features/flight";
 import { BlockTimeRows } from "~/features/flight/components/Forms/BlockTimeRows";
-import { changedBlockTimes, currentBlockTimes, reportableEvents } from "~/features/flight/lib/predictedTimes";
+import {
+  changedBlockTimes,
+  currentBlockTimes,
+  reportableEvents,
+} from "~/features/flight/model/calculation/predictedTimes.calculation";
+import type { FilledSchedule, Flight } from "~/features/flight/model/flight.model";
 import { updateScheduleSchema } from "~/features/flight/schema";
 import { Form } from "~/shared/ui/Form/Form";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";

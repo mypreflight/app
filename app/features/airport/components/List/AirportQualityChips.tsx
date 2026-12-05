@@ -1,11 +1,11 @@
 import React from "react";
-import type { DataQuality } from "~/features/airport";
 import {
   DATA_QUALITY_CHIP_LABEL,
   DATA_QUALITY_ICON,
   DATA_QUALITY_TONE,
 } from "~/features/airport/components/Airport/dataQuality";
-import type { QualitySummary } from "~/features/airport/lib/summariseAirports";
+import type { DataQuality } from "~/features/airport/model/airport.model";
+import type { QualitySummary } from "~/features/airport/model/summariseAirports.model";
 
 type Props = {
   summaries: QualitySummary[];

@@ -4,10 +4,16 @@ import { CabinDiagram } from "~/features/cabin-layout/components/SeatMap/CabinDi
 import { DeckSwitcher } from "~/features/cabin-layout/components/SeatMap/DeckSwitcher";
 import { SeatLegend } from "~/features/cabin-layout/components/SeatMap/SeatLegend";
 import { SeatTable } from "~/features/cabin-layout/components/SeatMap/SeatTable";
-import { type CabinOrientation, minimumScale, widestAcross, widestFrame } from "~/features/cabin-layout/lib/cabinFrame";
-import { cabinClassMode, ratingMode, type SeatMode } from "~/features/cabin-layout/lib/seatAppearance";
-import type { SeatAddress } from "~/features/cabin-layout/lib/seatIndex";
-import type { CabinClass, CabinSeatMap, Deck } from "~/features/cabin-layout/model";
+import type { CabinOrientation } from "~/features/cabin-layout/model/cabinFrame.model";
+import type { CabinClass, CabinSeatMap, Deck } from "~/features/cabin-layout/model/cabinLayout.model";
+import {
+  minimumScale,
+  widestAcross,
+  widestFrame,
+} from "~/features/cabin-layout/model/calculation/cabinFrame.calculation";
+import { cabinClassMode, ratingMode } from "~/features/cabin-layout/model/mapper/seatAppearance.mapper";
+import type { SeatMode } from "~/features/cabin-layout/model/seatAppearance.model";
+import type { SeatAddress } from "~/features/cabin-layout/model/seatIndex.model";
 import { toHuman } from "~/i18n/translate";
 import { BlurReveal } from "~/shared/ui/Display/BlurReveal";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";

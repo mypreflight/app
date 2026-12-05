@@ -5,13 +5,10 @@ import { CrosscheckConfirmation } from "~/features/flight/components/Forms/Cross
 import { LoadsheetFuelStep } from "~/features/flight/components/Forms/LoadsheetFuelStep";
 import { LoadsheetLoadStep } from "~/features/flight/components/Forms/LoadsheetLoadStep";
 import { FUEL_STEP_FIELDS, LOAD_STEP_FIELDS } from "~/features/flight/components/Forms/loadsheetFields";
-import {
-  type FlatLoadsheetFormData,
-  flatLoadsheetToLoadsheet,
-  loadsheetToFlatLoadsheet,
-} from "~/features/flight/form-types";
+import type { FlatLoadsheetFormData } from "~/features/flight/form";
 import type { CabinCapacity } from "~/features/flight/hooks/useCabinCapacity";
-import type { FlightServiceType, Loadsheet, Timesheet } from "~/features/flight/model";
+import type { FlightServiceType, Loadsheet, Timesheet } from "~/features/flight/model/flight.model";
+import { flatLoadsheetToLoadsheet, loadsheetToFlatLoadsheet } from "~/features/flight/model/mapper/flatForm.mapper";
 import { updatePreliminaryLoadsheetSchema } from "~/features/flight/schema";
 import { Form } from "~/shared/ui/Form/Form";
 import { FormDensityProvider } from "~/shared/ui/Form/formDensity";

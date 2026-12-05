@@ -1,4 +1,4 @@
-import type { ChangeRequestResource, ChangeRequestStatus } from "~/features/change-request/model";
+import type { ChangeRequestResource, ChangeRequestStatus } from "~/features/change-request/model/changeRequest.model";
 
 export type ApiChangeRequestParticipant = {
   id: string;

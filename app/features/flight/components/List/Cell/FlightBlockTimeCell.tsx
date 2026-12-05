@@ -1,6 +1,10 @@
 import React from "react";
-import type { Flight } from "~/features/flight";
-import { actualScheduleOf, airMinutesOf, blockMinutesOf } from "~/features/flight/lib/flightListTimes";
+import {
+  actualScheduleOf,
+  airMinutesOf,
+  blockMinutesOf,
+} from "~/features/flight/model/calculation/flightListTimes.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { formatClockDuration } from "~/shared/lib/time";
 
 type Props = {

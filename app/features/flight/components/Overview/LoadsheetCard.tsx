@@ -1,6 +1,6 @@
 import React from "react";
 import { HiExclamationTriangle, HiInformationCircle } from "react-icons/hi2";
-import type { Loadsheet } from "~/features/flight";
+import type { Loadsheet } from "~/features/flight/model/flight.model";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";

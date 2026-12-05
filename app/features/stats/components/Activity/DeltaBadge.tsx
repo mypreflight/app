@@ -1,6 +1,6 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import type { Delta } from "~/features/stats/lib/delta";
+import type { Delta } from "~/features/stats/model/delta.model";
 
 type Props = {
   delta: Delta;

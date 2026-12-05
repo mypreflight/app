@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import ReactDOMServer from "react-dom/server";
 import type { Airport } from "~/features/airport";
 import { airportGlobeMarkers } from "~/features/flight/components/Map/Globe/globeMarkers";
-import type { LegPath } from "~/features/rotation/lib";
+import type { LegPath } from "~/features/rotation/model/legPath.model";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import { type GlobeOverlay, lineSource } from "~/shared/lib/globeStyle";
 import type { MapCameraView } from "~/shared/lib/mapCameraView";

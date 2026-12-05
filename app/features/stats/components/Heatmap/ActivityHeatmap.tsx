@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { HeatmapTooltip } from "~/features/stats/components/Heatmap/HeatmapTooltip";
 import { HEAT_LEVELS } from "~/features/stats/components/Heatmap/levels";
 import { tileClasses } from "~/features/stats/components/Heatmap/tile";
-import type { Heatmap, HeatmapDay } from "~/features/stats/lib/heatmap";
-import { toIsoDate } from "~/features/stats/lib/span";
+import type { Heatmap, HeatmapDay } from "~/features/stats/model/heatmap.model";
+import { toIsoDate } from "~/features/stats/model/mapper/span.mapper";
 
 type Props = {
   heatmap: Heatmap;

@@ -1,8 +1,9 @@
 import React from "react";
 import { TooltipRow } from "~/features/cabin-layout/components/SeatMap/TooltipRow";
-import { CONDITION_LABELS, seatCondition } from "~/features/cabin-layout/lib/seatAppearance";
-import type { CabinSeat } from "~/features/cabin-layout/model";
-import type { ManifestPassenger } from "~/features/flight/model";
+import type { CabinSeat } from "~/features/cabin-layout/model/cabinLayout.model";
+import { seatCondition } from "~/features/cabin-layout/model/calculation/seatAppearance.calculation";
+import { CONDITION_LABELS } from "~/features/cabin-layout/model/seatAppearance.model";
+import type { ManifestPassenger } from "~/features/flight/model/flight.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

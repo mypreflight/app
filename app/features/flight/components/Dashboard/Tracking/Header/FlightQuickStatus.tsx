@@ -4,7 +4,8 @@ import { FaRotateRight } from "react-icons/fa6";
 import { twMerge } from "tailwind-merge";
 import { useAdsbData } from "~/features/adsb/hooks/useAdsbData";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { AdsbSignal, AocStatus, adsbSignal, aocStatus } from "~/features/flight/lib/quickStatus";
+import { adsbSignal, aocStatus } from "~/features/flight/model/calculation/quickStatus.calculation";
+import { AdsbSignal, AocStatus } from "~/features/flight/model/quickStatus.model";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Reading = {

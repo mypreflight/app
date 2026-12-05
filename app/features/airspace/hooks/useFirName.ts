@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { type FirNames, loadFirNames } from "~/features/airspace/lib/firNames";
+import { loadFirNames } from "~/features/airspace/infra/firData";
+import type { FirNames } from "~/features/airspace/model/firNames.model";
 
 export function useFirName(code: string | null): string | null {
   const [names, setNames] = useState<FirNames | null>(null);

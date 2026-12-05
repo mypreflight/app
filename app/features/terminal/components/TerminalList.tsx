@@ -1,7 +1,7 @@
 import { Badge } from "flowbite-react";
 import React from "react";
 import { LuPencil, LuTrash2 } from "react-icons/lu";
-import type { Terminal } from "~/features/terminal";
+import type { Terminal } from "~/features/terminal/model/terminal.model";
 import { RowActionButton, RowActionLink } from "~/shared/ui/Button/RowAction";
 import { FactRow } from "~/shared/ui/Fact/FactRow";
 

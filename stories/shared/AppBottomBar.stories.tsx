@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, fn, within } from "storybook/test";
 import { BriefingRecordsStrip } from "~/features/flight/components/Briefing/BriefingRecordsStrip";
-import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
 import { AppBottomBar } from "~/shared/ui/Shell/AppBottomBar";
 
 const meta = {

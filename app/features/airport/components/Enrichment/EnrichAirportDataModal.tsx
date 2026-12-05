@@ -7,9 +7,14 @@ import { OsmProposalReview } from "~/features/airport/components/Enrichment/OsmP
 import { OsmPullPrompt } from "~/features/airport/components/Enrichment/OsmPullPrompt";
 import { OsmPushReport } from "~/features/airport/components/Enrichment/OsmPushReport";
 import { useOsmSelection } from "~/features/airport/hooks/useOsmSelection";
-import { describeOsmPullFailure, describeOsmPushFailure } from "~/features/airport/lib/osmFailures";
-import type { Airport, AirportOsmProposal, AirportOsmPushResult, OsmProposedChange } from "~/features/airport/model";
-import { OsmChangeStatus } from "~/features/airport/model";
+import type {
+  Airport,
+  AirportOsmProposal,
+  AirportOsmPushResult,
+  OsmProposedChange,
+} from "~/features/airport/model/airport.model";
+import { OsmChangeStatus } from "~/features/airport/model/airport.model";
+import { describeOsmPullFailure, describeOsmPushFailure } from "~/features/airport/model/mapper/osmFailure.mapper";
 import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";

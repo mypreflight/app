@@ -4,7 +4,7 @@ import { FaCircleExclamation, FaCircleInfo } from "react-icons/fa6";
 import { useAuth } from "~/app-state/useAuth";
 import { DisconnectAccountModal } from "~/features/auth/components/DisconnectAccountModal";
 import { useGoogleIdentity } from "~/features/auth/hooks/useGoogleIdentity";
-import { describeGoogleLinkFailure } from "~/features/auth/lib/describeGoogleFailure";
+import { describeGoogleLinkFailure } from "~/features/auth/model/mapper/googleFailure.mapper";
 import { useApi } from "~/shared/api/useApi";
 import { RecordNote } from "~/shared/ui/Record/RecordNote";
 import { RecordRow } from "~/shared/ui/Record/RecordRow";

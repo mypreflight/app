@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { LandingFiguresCard } from "~/features/flight/components/Briefing/LandingFiguresCard";
-import { oceanicFixes } from "~/features/flight/lib/briefingPhase";
+import { oceanicFixes } from "~/features/flight/model/calculation/briefingPhase.calculation";
 import { natBriefing, natBriefingWithReports, natLoadsheets } from "../../fixtures/briefing";
 import { atWidth } from "../../support/frames";
 

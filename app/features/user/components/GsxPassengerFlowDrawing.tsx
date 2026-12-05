@@ -1,15 +1,14 @@
+import { arrowheadAt, pointAlong } from "~/features/user/model/calculation/gsxPassengerFlow.calculation";
 import {
-  arrowheadAt,
   FIRST_ROW_X,
   type PassengerLoop,
   passengerLoops,
-  pointAlong,
   ROW_COUNT,
   ROW_PITCH,
   restingPlans,
   SEAT_LENGTH,
-} from "~/features/user/lib/gsxPassengerFlow";
-import type { GsxPassengerFlow } from "~/features/user/lib/gsxSettings";
+} from "~/features/user/model/gsxPassengerFlow.model";
+import type { GsxPassengerFlow } from "~/features/user/model/gsxSettings.model";
 import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
 
 type Props = {

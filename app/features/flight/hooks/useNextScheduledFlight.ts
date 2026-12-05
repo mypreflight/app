@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { type Flight, FlightStatus } from "~/features/flight";
+import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
 import type { Rotation } from "~/features/rotation";
 import { useApi } from "~/shared/api/useApi";
 

@@ -7,7 +7,7 @@ import {
   MessageManageLine,
   MessageValue,
 } from "~/features/auth/components/DiscordMessageFrame";
-import type { DiscordMessageId } from "~/features/auth/lib/discordFeatures";
+import type { DiscordMessageId } from "~/features/auth/model/discordFeature.model";
 
 const flight = {
   number: "LO 281",

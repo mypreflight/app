@@ -1,8 +1,8 @@
 import { Pagination, Spinner, Table, TableBody, TableHead, TableHeadCell, TableRow } from "flowbite-react";
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import type { UserAircraftEntry } from "~/features/aircraft";
 import { UserAircraftHistoryElement } from "~/features/aircraft/components/Table/UserAircraftHistoryElement";
+import type { UserAircraftEntry } from "~/features/aircraft/model/aircraft.model";
 import { useApi } from "~/shared/api/useApi";
 
 const PAGE_SIZE = 12;

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { FlightPathElement } from "~/features/flight";
+import type { FlightPathElement } from "~/features/flight/model/flight.model";
 import { formatDegrees } from "~/shared/lib/geo";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";

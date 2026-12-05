@@ -1,8 +1,8 @@
 import { Badge, Button } from "flowbite-react";
 import React, { type ReactNode } from "react";
 import { gateLocationOptions, NoiseSensitivity, type ParkingPosition } from "~/features/parking-position";
-import { standFactGroups } from "~/features/parking-position/lib/standFacts";
-import { standName } from "~/features/parking-position/lib/standName";
+import { standFactGroups } from "~/features/parking-position/model/calculation/standFacts.calculation";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import { LightingType, lightingTypeOptions, type Runway, SurfaceType, surfaceTypeOptions } from "~/features/runway";
 import type { Terminal } from "~/features/terminal";
 import { formatPositionDdm } from "~/shared/lib/formatGeo";

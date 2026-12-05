@@ -7,7 +7,7 @@ import {
   RUNWAY_APPROACH_ZOOM_THRESHOLD,
   RUNWAY_ZOOM_THRESHOLD,
 } from "~/features/flight/components/Map/Element/zoomThresholds";
-import { pickRunways } from "~/features/flight/lib/airportLayoutFilters";
+import { pickRunways } from "~/features/flight/model/calculation/airportLayoutFilters.calculation";
 import type { Runway } from "~/features/runway";
 
 type RunwaySource = {

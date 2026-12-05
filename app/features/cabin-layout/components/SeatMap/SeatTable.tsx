@@ -1,8 +1,9 @@
 import { Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow } from "flowbite-react";
 import React, { useMemo } from "react";
-import { CONDITION_LABELS, seatCondition } from "~/features/cabin-layout/lib/seatAppearance";
-import { orderedSeats } from "~/features/cabin-layout/lib/seatOrder";
-import type { CabinSeat, CabinSeatMapDeck } from "~/features/cabin-layout/model";
+import type { CabinSeat, CabinSeatMapDeck } from "~/features/cabin-layout/model/cabinLayout.model";
+import { seatCondition } from "~/features/cabin-layout/model/calculation/seatAppearance.calculation";
+import { orderedSeats } from "~/features/cabin-layout/model/calculation/seatOrder.calculation";
+import { CONDITION_LABELS } from "~/features/cabin-layout/model/seatAppearance.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

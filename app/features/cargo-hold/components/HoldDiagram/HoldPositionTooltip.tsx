@@ -1,10 +1,10 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { TooltipRow } from "~/features/cabin-layout/components/SeatMap/TooltipRow";
-import { designatorOf } from "~/features/cargo-hold/lib/designator";
-import type { PositionAppearance } from "~/features/cargo-hold/lib/holdReading";
-import { acceptedTypes } from "~/features/cargo-hold/lib/positionFit";
-import type { HoldPosition } from "~/features/cargo-hold/model";
+import type { HoldPosition } from "~/features/cargo-hold/model/cargoHold.model";
+import type { PositionAppearance } from "~/features/cargo-hold/model/holdReading.model";
+import { designatorOf } from "~/features/cargo-hold/model/mapper/designator.mapper";
+import { acceptedTypes } from "~/features/cargo-hold/model/policy/positionFit.policy";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

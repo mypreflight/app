@@ -3,7 +3,8 @@ import { LuCircleCheck, LuInbox, LuTriangleAlert } from "react-icons/lu";
 import { useNavigate } from "react-router";
 import { ChangeRequestReviewSkeleton } from "~/features/change-request/components/Review/ChangeRequestReviewSkeleton";
 import { useDataChangeReview } from "~/features/change-request/components/Review/dataChangeReviewContext";
-import { QueueTab, requestsInView } from "~/features/change-request/lib/changeRequestQueue";
+import { requestsInView } from "~/features/change-request/model/calculation/changeRequestQueue.calculation";
+import { QueueTab } from "~/features/change-request/model/changeRequestQueue.model";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
 
 const SPLIT_VIEW_QUERY = "(min-width: 48rem)";

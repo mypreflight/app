@@ -4,7 +4,7 @@ import { FaCircleExclamation, FaCircleInfo } from "react-icons/fa6";
 import { useAuth } from "~/app-state/useAuth";
 import { ChangeEmailModal } from "~/features/user/components/ChangeEmailModal";
 import { PendingEmailChange } from "~/features/user/components/PendingEmailChange";
-import { pendingEmail } from "~/features/user/lib/accountEmails";
+import { pendingEmail } from "~/features/user/model/calculation/accountEmails.calculation";
 import { RecordRow } from "~/shared/ui/Record/RecordRow";
 import { RecordValue } from "~/shared/ui/Record/RecordValue";
 

@@ -1,3 +1,4 @@
+import { latestLoadsheets } from "~/features/flight/model/calculation/loadsheets.calculation";
 import {
   type CrewMember,
   type FilledSchedule,
@@ -15,8 +16,8 @@ import {
   type PassengerStatus,
   type Schedule,
   type Tracking,
-} from "~/features/flight";
-import { latestLoadsheets, parseFlightLoadsheet } from "~/features/flight/lib/loadsheets";
+} from "~/features/flight/model/flight.model";
+import { parseFlightLoadsheet } from "~/features/flight/model/mapper/loadsheets.mapper";
 import type {
   ApiFlightLoadsheetResponse,
   ApiFlightResponse,
@@ -24,7 +25,7 @@ import type {
   CreateFlightRequest,
   ReportFixFuelRequest,
 } from "~/features/flight/request";
-import type { EtopsBriefing, FixFuelReading, PlannedRoute } from "~/features/route/model";
+import type { EtopsBriefing, FixFuelReading, PlannedRoute } from "~/features/route/model/route.model";
 import { AbstractApiService, AbstractAuthorizedApiService } from "~/shared/api/api.service";
 
 type FlightListFilters = {

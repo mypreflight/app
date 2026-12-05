@@ -4,14 +4,13 @@ import { Link } from "react-router";
 import { HoldDiagram } from "~/features/cargo-hold/components/HoldDiagram/HoldDiagram";
 import { HoldUnavailableState } from "~/features/cargo-hold/components/HoldDiagram/HoldUnavailableState";
 import {
-  type AircraftHoldLayout,
   compartmentsOf,
   defaultVariantOf,
-  type HoldVariant,
   positionCountOf,
   variantById,
   volumeOf,
-} from "~/features/cargo-hold/model";
+} from "~/features/cargo-hold/model/calculation/cargoHold.calculation";
+import type { AircraftHoldLayout, HoldVariant } from "~/features/cargo-hold/model/cargoHold.model";
 import { useApi } from "~/shared/api/useApi";
 import { DataField } from "~/shared/ui/Display/DataField";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";

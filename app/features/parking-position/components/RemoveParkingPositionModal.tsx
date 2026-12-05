@@ -1,8 +1,8 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React from "react";
 import { HiOutlineTrash } from "react-icons/hi";
-import type { ParkingPosition } from "~/features/parking-position";
-import { standName } from "~/features/parking-position/lib/standName";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
+import type { ParkingPosition } from "~/features/parking-position/model/parkingPosition.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 

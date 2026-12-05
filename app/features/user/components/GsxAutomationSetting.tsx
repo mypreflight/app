@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { GsxPassengerFlowDrawing } from "~/features/user/components/GsxPassengerFlowDrawing";
 import { GsxSwitch } from "~/features/user/components/GsxSwitch";
-import type { GsxPassengerFlow } from "~/features/user/lib/gsxSettings";
+import type { GsxPassengerFlow } from "~/features/user/model/gsxSettings.model";
 
 type Props = {
   flow: GsxPassengerFlow;

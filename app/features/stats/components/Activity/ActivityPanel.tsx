@@ -11,25 +11,23 @@ import { SpanSegments } from "~/features/stats/components/Activity/SpanSegments"
 import { SpanStepper } from "~/features/stats/components/Activity/SpanStepper";
 import { StatsPanel } from "~/features/stats/components/Activity/StatsPanel";
 import type { Stats } from "~/features/stats/hooks/useStats";
-import { bucketsFor, granularityFor } from "~/features/stats/lib/buckets";
-import { compareToPrevious } from "~/features/stats/lib/delta";
-import { typesFirstFlownIn } from "~/features/stats/lib/firstVisits";
-import type { MetricKey, MetricReading } from "~/features/stats/lib/metrics";
-import { buildRail } from "~/features/stats/lib/rail";
+import { bucketsFor, granularityFor } from "~/features/stats/model/calculation/buckets.calculation";
+import { compareToPrevious } from "~/features/stats/model/calculation/delta.calculation";
+import { typesFirstFlownIn } from "~/features/stats/model/calculation/firstVisits.calculation";
+import { buildRail } from "~/features/stats/model/calculation/rail.calculation";
 import {
   addUtcDays,
   customSpan,
   dayDifference,
   earliestOffset,
-  fromIsoDate,
   offsetContaining,
   presetSpan,
-  type Span,
-  type SpanKind,
   secondaryBaseline,
-  toIsoDate,
-} from "~/features/stats/lib/span";
-import type { PeriodComparison } from "~/features/stats/model";
+} from "~/features/stats/model/calculation/span.calculation";
+import { fromIsoDate, toIsoDate } from "~/features/stats/model/mapper/span.mapper";
+import type { MetricKey, MetricReading } from "~/features/stats/model/metrics.model";
+import type { Span, SpanKind } from "~/features/stats/model/span.model";
+import type { PeriodComparison } from "~/features/stats/model/stats.model";
 import { CardDescription } from "~/shared/ui/Layout/CardDescription";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";

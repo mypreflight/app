@@ -1,7 +1,7 @@
 import type { LatLngTuple } from "leaflet";
 import { type Flight, type FlightPathElement, LoadsheetKind, type Loadsheets } from "~/features/flight";
 import type { HistoryFlightContextType } from "~/features/flight/hooks/useHistoryFlight";
-import type { EtopsBriefing } from "~/features/route/model";
+import type { EtopsBriefing } from "~/features/route/model/route.model";
 
 export function loadsheetsWithTrip(trip: number, block: number): Loadsheets {
   return {

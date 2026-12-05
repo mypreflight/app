@@ -1,12 +1,12 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
+import type { CabinSeat, Deck } from "~/features/cabin-layout/model/cabinLayout.model";
+import { seatCondition } from "~/features/cabin-layout/model/calculation/seatAppearance.calculation";
 import {
   CONDITION_LABELS,
   type SeatCondition,
   type SeatMode,
-  seatCondition,
-} from "~/features/cabin-layout/lib/seatAppearance";
-import type { CabinSeat, Deck } from "~/features/cabin-layout/model";
+} from "~/features/cabin-layout/model/seatAppearance.model";
 
 type Props = {
   seats: CabinSeat[];

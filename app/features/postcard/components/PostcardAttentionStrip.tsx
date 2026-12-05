@@ -1,7 +1,7 @@
 import React from "react";
 import type { IconType } from "react-icons";
 import { LuCircleAlert, LuCircleDashed, LuLoaderCircle } from "react-icons/lu";
-import { type PlacedPostcard, PostcardStatus } from "~/features/postcard/model";
+import { type PlacedPostcard, PostcardStatus } from "~/features/postcard/model/postcard.model";
 
 type Props = {
   postcards: PlacedPostcard[];

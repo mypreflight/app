@@ -6,18 +6,18 @@ import { useFirName } from "~/features/airspace/hooks/useFirName";
 import { FIX_GRID, FixFigure } from "~/features/route/components/Chart/FixFigure";
 import { WindLevels, windRows } from "~/features/route/components/Chart/WindLevels";
 import { FixFuelReport } from "~/features/route/components/FuelReport/FixFuelReport";
-import { fixName } from "~/features/route/lib/fixName";
+import { fixName } from "~/features/route/model/mapper/fixName.mapper";
 import {
-  ABSENT,
   formatBearing,
   formatCelsius,
   formatDistance,
   formatElapsed,
   formatTonnesFromKilograms,
   formatWind,
-} from "~/features/route/lib/routeFigures";
-import type { FixInsight } from "~/features/route/lib/routeInsights";
-import type { ReportFixFuel } from "~/features/route/model";
+} from "~/features/route/model/mapper/routeFigures.mapper";
+import type { ReportFixFuel } from "~/features/route/model/route.model";
+import { ABSENT } from "~/features/route/model/routeFigures.model";
+import type { FixInsight } from "~/features/route/model/routeInsights.model";
 import type { AltitudeScale } from "~/shared/lib/altitude";
 import { formatCoordinates } from "~/shared/lib/formatGeo";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";

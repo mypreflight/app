@@ -5,7 +5,7 @@ import { useToast } from "~/app-state/useToast";
 import { FlightStatus, type Loadsheet } from "~/features/flight";
 import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoadsheet/FuelAndLoadsheetPanel";
 import { UpdatePreliminaryLoadsheetModal } from "~/features/flight/components/Modal/UpdatePreliminaryLoadsheetModal";
-import { describeLoadsheetRefusal } from "~/features/flight/lib/loadsheetRefusal";
+import { describeLoadsheetRefusal } from "~/features/flight/model/mapper/loadsheetRefusal.mapper";
 import { FlightService } from "~/features/flight/service";
 import { RouteBriefingProvider } from "~/features/route/hooks/useRouteBriefing";
 import { useApi } from "~/shared/api/useApi";

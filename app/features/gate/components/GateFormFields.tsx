@@ -1,8 +1,9 @@
 import { useFormikContext } from "formik";
 import React from "react";
-import { type CreateGateFormData, gateCategoryOptions } from "~/features/gate";
+import type { CreateGateFormData } from "~/features/gate/form";
+import { gateCategoryOptions } from "~/features/gate/model/gate.model";
 import type { ParkingPosition } from "~/features/parking-position";
-import { standName } from "~/features/parking-position/lib/standName";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import type { Terminal } from "~/features/terminal";
 import type { Coordinates } from "~/shared/models/coordinates";
 import { FormFieldGroup } from "~/shared/ui/Form/FormFieldGroup";

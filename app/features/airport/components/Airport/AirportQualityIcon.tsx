@@ -1,7 +1,7 @@
 import { Tooltip } from "flowbite-react";
 import React from "react";
 import { DATA_QUALITY_ICON, DATA_QUALITY_TONE } from "~/features/airport/components/Airport/dataQuality";
-import type { DataQuality } from "~/features/airport/model";
+import type { DataQuality } from "~/features/airport/model/airport.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

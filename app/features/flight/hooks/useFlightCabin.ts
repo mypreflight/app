@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
-import type { CabinSeatMap } from "~/features/cabin-layout/model";
-import { type Flight, type FlightManifest, FlightServiceType, type PassengerStatus } from "~/features/flight";
+import type { CabinSeatMap } from "~/features/cabin-layout/model/cabinLayout.model";
+import {
+  type Flight,
+  type FlightManifest,
+  FlightServiceType,
+  type PassengerStatus,
+} from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 
 export type ManifestGap = "cargo" | "no-layout" | "no-loadsheet" | "forbidden" | "failed";

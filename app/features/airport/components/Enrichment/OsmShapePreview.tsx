@@ -1,5 +1,5 @@
 import React from "react";
-import { projectOutlines } from "~/features/airport/lib/osmGeometry";
+import { projectOutlines } from "~/features/airport/model/calculation/osmGeometry.calculation";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 type Props = {

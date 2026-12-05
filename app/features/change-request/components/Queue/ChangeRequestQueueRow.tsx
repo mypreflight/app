@@ -3,10 +3,10 @@ import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 import { ChangeRequestKindIcon } from "~/features/change-request/components/ChangeRequestKindIcon";
 import { ChangeRequestStatusBadge } from "~/features/change-request/components/ChangeRequestStatusBadge";
-import { summarizeChangedFields } from "~/features/change-request/lib/changeRequestFields";
-import { changeRequestHeadline } from "~/features/change-request/lib/changeRequestHeadline";
-import { formatWaitingTime } from "~/features/change-request/lib/changeRequestQueue";
-import type { ChangeRequest } from "~/features/change-request/model";
+import type { ChangeRequest } from "~/features/change-request/model/changeRequest.model";
+import { summarizeChangedFields } from "~/features/change-request/model/mapper/changeRequestFields.mapper";
+import { changeRequestHeadline } from "~/features/change-request/model/mapper/changeRequestHeadline.mapper";
+import { formatWaitingTime } from "~/features/change-request/model/mapper/changeRequestQueue.mapper";
 
 type Props = {
   request: ChangeRequest;

@@ -1,6 +1,6 @@
 import { number, type ObjectSchema, object, string } from "yup";
-import { Continent, DataQuality } from "~/features/airport";
 import type { CreateAirportFormData } from "~/features/airport/form";
+import { Continent, DataQuality } from "~/features/airport/model/airport.model";
 import { polygonSchema } from "~/shared/validator/coordinates.schema";
 
 const timezoneSchema = string().test("is-valid-timezone", "Invalid timezone", (value) => {

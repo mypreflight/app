@@ -1,4 +1,4 @@
-import type { Aircraft } from "~/features/aircraft/model";
+import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
 import {
   type AircraftFormValues,
   type AircraftIdentityFormValues,

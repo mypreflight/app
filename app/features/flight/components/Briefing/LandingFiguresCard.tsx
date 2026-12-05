@@ -1,8 +1,12 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { fixName } from "~/features/route/lib/fixName";
-import { ABSENT, formatSignedTonnesFromKilograms, formatTonnesFromKilograms } from "~/features/route/lib/routeFigures";
-import type { PlannedRouteFix } from "~/features/route/model";
+import { fixName } from "~/features/route/model/mapper/fixName.mapper";
+import {
+  formatSignedTonnesFromKilograms,
+  formatTonnesFromKilograms,
+} from "~/features/route/model/mapper/routeFigures.mapper";
+import type { PlannedRouteFix } from "~/features/route/model/route.model";
+import { ABSENT } from "~/features/route/model/routeFigures.model";
 import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";

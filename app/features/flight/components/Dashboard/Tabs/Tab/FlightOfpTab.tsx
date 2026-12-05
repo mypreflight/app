@@ -3,7 +3,7 @@ import { BriefingDocumentSummary } from "~/features/flight/components/Briefing/B
 import { BriefingDocumentText } from "~/features/flight/components/Briefing/BriefingDocumentText";
 import { useFlightOfp } from "~/features/flight/hooks/useFlightOfp";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { ofpIssue } from "~/features/flight/lib/simbriefIssue";
+import { ofpIssue } from "~/features/flight/model/calculation/simbriefIssue.calculation";
 import { Container } from "~/shared/ui/Layout/Container";
 import { RawHtml } from "~/shared/ui/RawHtml";
 

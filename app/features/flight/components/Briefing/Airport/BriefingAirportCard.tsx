@@ -5,9 +5,12 @@ import { type AirportWeatherReport, resolveWeatherSource } from "~/features/airp
 import { AirportWeatherReports } from "~/features/airport/components/Weather/AirportWeatherReports";
 import { useAirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
-import { type AtisEnd, atisLetter, runwaysInUse, runwayUse } from "~/features/airport/lib/atis";
-import { metarWind, type Wind, windComponents } from "~/features/airport/lib/wind";
-import { type Flight, FlightStatus } from "~/features/flight";
+import type { AtisEnd } from "~/features/airport/model/atis.model";
+import { runwaysInUse, runwayUse } from "~/features/airport/model/calculation/atis.calculation";
+import { windComponents } from "~/features/airport/model/calculation/wind.calculation";
+import { atisLetter } from "~/features/airport/model/mapper/atis.mapper";
+import { metarWind } from "~/features/airport/model/mapper/wind.mapper";
+import type { Wind } from "~/features/airport/model/wind.model";
 import {
   AssignButton,
   RunwaySection,
@@ -18,6 +21,7 @@ import { SelectParkingPositionModal } from "~/features/flight/components/Modal/S
 import { SelectRunwayModal } from "~/features/flight/components/Modal/SelectRunwayModal";
 import { type EndpointAssignments, useEndpointAssignments } from "~/features/flight/hooks/useEndpointAssignments";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
+import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
 import type { Runway } from "~/features/runway";
 import { AtisElsewhereChip, AtisUseChip, WindChip } from "~/features/runway/components/RunwayChips";
 import { useRunwayDesignators } from "~/features/runway/hooks/useRunwayDesignators";

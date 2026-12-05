@@ -1,15 +1,13 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { Flight, Loadsheets } from "~/features/flight";
+import { blockEventRecords, fuelRecord } from "~/features/flight/model/calculation/flightRecord.calculation";
+import type { Flight, Loadsheets } from "~/features/flight/model/flight.model";
+import type { BlockEventRecord, FuelRecord } from "~/features/flight/model/flightRecord.model";
 import {
-  type BlockEventRecord,
-  blockEventRecords,
   describeDeviation,
-  type FuelRecord,
   formatSignedTonnes,
   formatTonnes,
-  fuelRecord,
-} from "~/features/flight/lib/flightRecord";
+} from "~/features/flight/model/mapper/flightRecord.mapper";
 import { durationMinutes, formatDuration } from "~/shared/lib/time";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";

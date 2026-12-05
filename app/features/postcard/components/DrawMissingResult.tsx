@@ -1,5 +1,5 @@
 import React from "react";
-import type { DrawMissingResult as DrawMissingOutcome } from "~/features/postcard/model";
+import type { DrawMissingResult as DrawMissingOutcome } from "~/features/postcard/model/postcard.model";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 

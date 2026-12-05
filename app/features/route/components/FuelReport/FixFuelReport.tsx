@@ -4,10 +4,14 @@ import { twMerge } from "tailwind-merge";
 import { FIX_GRID, FixFigure } from "~/features/route/components/Chart/FixFigure";
 import { BelowMinimumIcon } from "~/features/route/components/FuelReport/BelowMinimumIcon";
 import { FixFuelReportModal } from "~/features/route/components/FuelReport/FixFuelReportModal";
-import { fixName } from "~/features/route/lib/fixName";
-import { fuelReportTone } from "~/features/route/lib/fuelReportStanding";
-import { ABSENT, formatSignedTonnesFromKilograms, formatTonnesFromKilograms } from "~/features/route/lib/routeFigures";
-import type { PlannedRouteFix, ReportFixFuel } from "~/features/route/model";
+import { fixName } from "~/features/route/model/mapper/fixName.mapper";
+import { fuelReportTone } from "~/features/route/model/mapper/fuelReportStanding.mapper";
+import {
+  formatSignedTonnesFromKilograms,
+  formatTonnesFromKilograms,
+} from "~/features/route/model/mapper/routeFigures.mapper";
+import type { PlannedRouteFix, ReportFixFuel } from "~/features/route/model/route.model";
+import { ABSENT } from "~/features/route/model/routeFigures.model";
 import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 
 type Props = {

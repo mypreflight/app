@@ -3,11 +3,15 @@ import React from "react";
 import { useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
 import type { Airport } from "~/features/airport";
-import type { CreateParkingPositionFormData, ParkingPosition } from "~/features/parking-position";
 import { ParkingPositionFormFields } from "~/features/parking-position/components/ParkingPositionFormFields";
-import { standName } from "~/features/parking-position/lib/standName";
+import type { CreateParkingPositionFormData } from "~/features/parking-position/form";
+import {
+  parkingPositionFormDataToRequest,
+  parkingPositionToFormData,
+} from "~/features/parking-position/model/mapper/parkingPositionForm.mapper";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
+import type { ParkingPosition } from "~/features/parking-position/model/parkingPosition.model";
 import { createParkingPositionSchema } from "~/features/parking-position/schema";
-import { parkingPositionFormDataToRequest, parkingPositionToFormData } from "~/features/parking-position/transformer";
 import type { Terminal } from "~/features/terminal";
 import { useApi } from "~/shared/api/useApi";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";

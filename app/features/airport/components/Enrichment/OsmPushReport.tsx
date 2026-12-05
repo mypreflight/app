@@ -6,7 +6,7 @@ import {
   type OsmProposedChange,
   type OsmPushedChange,
   OsmPushOutcome,
-} from "~/features/airport/model";
+} from "~/features/airport/model/airport.model";
 import { toHuman } from "~/i18n/translate";
 import { StatBlock } from "~/shared/ui/Display/StatBlock";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";

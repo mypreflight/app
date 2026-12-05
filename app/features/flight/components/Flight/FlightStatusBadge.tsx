@@ -1,7 +1,7 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import { type FlightServiceType, FlightStatus } from "~/features/flight";
 import { translateStatus } from "~/features/flight/i18n";
+import { type FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
 
 type BadgeColor = "success" | "info" | "indigo" | "gray";
 

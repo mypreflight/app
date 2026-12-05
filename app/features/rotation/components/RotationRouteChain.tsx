@@ -1,5 +1,5 @@
 import React from "react";
-import type { RouteStop } from "~/features/rotation";
+import type { RouteStop } from "~/features/rotation/model/rotation.model";
 
 type Props = {
   stops: RouteStop[];

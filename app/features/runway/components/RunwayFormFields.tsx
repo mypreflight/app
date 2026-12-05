@@ -1,6 +1,6 @@
 import React from "react";
-import { lightingTypeOptions, surfaceTypeOptions } from "~/features/runway";
 import { RunwayLocationPicker } from "~/features/runway/components/RunwayLocationPicker";
+import { lightingTypeOptions, surfaceTypeOptions } from "~/features/runway/model/runway.model";
 import type { Coordinates } from "~/shared/models/coordinates";
 import { FormFieldGroup } from "~/shared/ui/Form/FormFieldGroup";
 import { ManagedFloatingInputBlock } from "~/shared/ui/Form/Managed/ManagedFloatingInputBlock";

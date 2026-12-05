@@ -1,8 +1,8 @@
 import React from "react";
 import { FaTowerObservation } from "react-icons/fa6";
 import { AirportShape } from "~/features/airport/components/Airport/AirportShape";
-import type { Airport } from "~/features/airport/model";
-import { formatDayDate } from "~/features/stats/lib/heatmap";
+import type { Airport } from "~/features/airport/model/airport.model";
+import { formatDayDate } from "~/features/stats/model/mapper/heatmap.mapper";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { OptionAvatarFrame } from "~/shared/ui/Form/AdvancedSelect/OptionAvatarFrame";
 

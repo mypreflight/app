@@ -4,9 +4,13 @@ import { FaChevronDown } from "react-icons/fa6";
 import { twMerge } from "tailwind-merge";
 import { AircraftImage } from "~/features/aircraft/components/Aircraft/AircraftImage";
 import type { Airframe } from "~/features/airframe";
-import { formatCruiseSpeed, formatPerformanceCode, formatWeightCategory } from "~/features/airframe/lib/formatAirframe";
-import { formatDayDate } from "~/features/stats/lib/heatmap";
-import type { AircraftTypeStat } from "~/features/stats/model";
+import {
+  formatCruiseSpeed,
+  formatPerformanceCode,
+  formatWeightCategory,
+} from "~/features/airframe/model/mapper/airframe.mapper";
+import { formatDayDate } from "~/features/stats/model/mapper/heatmap.mapper";
+import type { AircraftTypeStat } from "~/features/stats/model/stats.model";
 import { formatDuration } from "~/shared/lib/time";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";

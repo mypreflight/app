@@ -1,17 +1,19 @@
 import {
-  type DangerousGoodsClass,
   dangerousGoodsOptions,
-  type EmergencyCategory,
-  type EmergencyIntention,
-  type EmergencySquawk,
-  type EmergencyThreatLevel,
-  type EmergencyUrgency,
   emergencyCategoryOptions,
   emergencyIntentionOptions,
   emergencySquawkOptions,
   emergencyThreatLevelOptions,
   emergencyUrgencyOptions,
-} from "~/features/emergency";
+} from "~/features/emergency/form";
+import type {
+  DangerousGoodsClass,
+  EmergencyCategory,
+  EmergencyIntention,
+  EmergencySquawk,
+  EmergencyThreatLevel,
+  EmergencyUrgency,
+} from "~/features/emergency/model/emergency.model";
 import { buildEnumLookup } from "~/shared/lib/buildEnumLookup";
 
 export const urgencyLabel = buildEnumLookup<EmergencyUrgency>(emergencyUrgencyOptions);

@@ -1,5 +1,5 @@
 import React from "react";
-import type { StandFact } from "~/features/parking-position/lib/standFacts";
+import type { StandFact } from "~/features/parking-position/model/standFacts.model";
 
 type Props = {
   facts: StandFact[];

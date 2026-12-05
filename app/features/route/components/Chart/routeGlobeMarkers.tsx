@@ -1,7 +1,7 @@
 import ReactDOMServer from "react-dom/server";
 import { twMerge } from "tailwind-merge";
-import type { GlobeRouteScene } from "~/features/route/lib/globeRouteOverlay";
-import { fixLabelClassName } from "~/features/route/lib/routeFixMarks";
+import type { GlobeRouteScene } from "~/features/route/model/globeRouteOverlay.model";
+import { fixLabelClassName } from "~/features/route/model/mapper/routeFixMarks.mapper";
 import type { GlobeMarker } from "~/shared/ui/Globe/GlobeMap";
 
 export function fixGlobeMarkers(

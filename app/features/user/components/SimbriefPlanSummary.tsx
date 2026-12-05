@@ -1,4 +1,4 @@
-import type { SimbriefAircraft, SimbriefFlight } from "~/features/user";
+import type { SimbriefAircraft, SimbriefFlight } from "~/features/user/model/user.model";
 import { toDateOrNull } from "~/shared/lib/date";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";

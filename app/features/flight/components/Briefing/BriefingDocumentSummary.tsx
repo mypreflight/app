@@ -1,6 +1,6 @@
 import React from "react";
 import { SimbriefPdfButton } from "~/features/flight/components/Briefing/SimbriefPdfButton";
-import type { SimbriefIssue } from "~/features/flight/lib/simbriefIssue";
+import type { SimbriefIssue } from "~/features/flight/model/simbriefIssue.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FormSectionLabel } from "~/shared/ui/Form/FormSectionLabel";

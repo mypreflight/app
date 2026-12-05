@@ -11,8 +11,8 @@ import {
   manifestTally,
   newerSeatMapRevision,
   orderedPassengers,
-} from "~/features/flight/lib/manifest";
-import type { Flight, Loadsheets } from "~/features/flight/model";
+} from "~/features/flight/model/calculation/manifest.calculation";
+import type { Flight, Loadsheets } from "~/features/flight/model/flight.model";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { type Flight, FlightServiceType, type Loadsheet } from "~/features/flight";
 import { LoadsheetFormModal } from "~/features/flight/components/Modal/LoadsheetFormModal";
-import { type FlatLoadsheetFormData, loadsheetToFlatLoadsheet } from "~/features/flight/form-types";
+import type { FlatLoadsheetFormData } from "~/features/flight/form";
 import { useCabinCapacity } from "~/features/flight/hooks/useCabinCapacity";
-import { EMPTY_LOADSHEET } from "~/features/flight/lib/loadsheets";
+import { type Flight, FlightServiceType, type Loadsheet } from "~/features/flight/model/flight.model";
+import { EMPTY_LOADSHEET } from "~/features/flight/model/loadsheets.model";
+import { loadsheetToFlatLoadsheet } from "~/features/flight/model/mapper/flatForm.mapper";
 import { NotocConfirmationStep } from "~/features/notoc/components/NotocConfirmationStep";
 import { useApi } from "~/shared/api/useApi";
 

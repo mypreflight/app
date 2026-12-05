@@ -2,7 +2,7 @@ import type { Decorator } from "@storybook/react-vite";
 import React from "react";
 import { FlightStatus, GroundHandlingService } from "~/features/flight";
 import { TrackedFlightContext } from "~/features/flight/hooks/useTrackedFlight";
-import { serviceDuring } from "~/features/flight/lib/groundHandling";
+import { serviceDuring } from "~/features/flight/model/calculation/groundHandling.calculation";
 import { RouteBriefingContext } from "~/features/route/hooks/useRouteBriefing";
 import { natFlight, natRouteState, natTrackedFlight } from "../fixtures/briefing";
 import { type GroundHandlingScenario, groundHandlingsFixture } from "../fixtures/groundHandling";

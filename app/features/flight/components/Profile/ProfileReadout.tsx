@@ -1,7 +1,7 @@
 import React, { type ReactNode, useMemo } from "react";
-import type { FlightPathElement } from "~/features/flight";
 import { LiveTelemetry } from "~/features/flight/components/Map/Box/Overlay/LiveTelemetry";
-import { profileExtremes, profileSamples } from "~/features/flight/lib/verticalProfile";
+import { profileExtremes, profileSamples } from "~/features/flight/model/calculation/verticalProfile.calculation";
+import type { FlightPathElement } from "~/features/flight/model/flight.model";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";

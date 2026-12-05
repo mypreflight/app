@@ -9,7 +9,7 @@ import {
   type FlightHistoryStage as FlightHistoryStageValue,
   type HistoryListStatus,
 } from "~/features/flight/hooks/useFlightHistoryStage";
-import { historyTrack } from "~/features/flight/lib/historyOverview";
+import { historyTrack } from "~/features/flight/model/calculation/historyOverview.calculation";
 import { flightFixture, flownTrack } from "../fixtures/flights";
 
 function closedFlight(route: "short" | "longHaul" | "polar", id: string, flightNumber: string): Flight {

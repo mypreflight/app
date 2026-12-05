@@ -1,6 +1,6 @@
 import React, { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import type { DiscordAuthorizationRequest } from "~/features/auth";
-import type { User } from "~/features/user/model";
+import type { User } from "~/features/user/model/user.model";
 import { useApi } from "~/shared/api/useApi";
 import { clearTokens, readAccessToken, readRefreshToken, saveTokens } from "~/shared/lib/tokenStorage";
 

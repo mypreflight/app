@@ -1,5 +1,5 @@
 import { LuTriangleAlert } from "react-icons/lu";
-import { FlightStatus } from "~/features/flight";
+import { FlightStatus } from "~/features/flight/model/flight.model";
 
 const beforeOffBlockStatuses = [
   FlightStatus.Created,
