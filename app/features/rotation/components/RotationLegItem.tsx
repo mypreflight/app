@@ -6,7 +6,7 @@ import { formatBlockTime, type RotationLeg } from "~/features/rotation";
 import { LegFlightNumber } from "~/features/rotation/components/LegFlightNumber";
 import { toHuman } from "~/i18n/translate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Turnaround = {
   minutes: number;
@@ -40,7 +40,7 @@ const legActionClass =
 function ScheduleItem({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-baseline gap-1.5">
-      <FieldLabel className="inline-block">{label}</FieldLabel>
+      <FigureLabel>{label}</FigureLabel>
       <span className="font-mono text-sm font-medium tabular-nums text-gray-700 dark:text-gray-300">{value}</span>
     </div>
   );

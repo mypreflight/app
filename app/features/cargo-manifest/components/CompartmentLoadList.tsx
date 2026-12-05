@@ -4,6 +4,7 @@ import { twMerge } from "tailwind-merge";
 import { compartmentsOf, type HoldCompartment, type HoldVariant } from "~/features/cargo-hold/model";
 import type { CompartmentLoad, FlightCargoManifest } from "~/features/cargo-manifest/model";
 import { toHuman } from "~/i18n/translate";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { ProgressBar } from "~/shared/ui/Display/ProgressBar";
 import { SpecRow } from "~/shared/ui/Display/SpecRow";
 
@@ -26,7 +27,7 @@ function Gauge({ label, used, limit, unit }: { label: string; used: number; limi
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{label}</span>
+        <span className={FIGURE_LABEL}>{label}</span>
         <span className="font-mono text-xs tabular-nums text-gray-600 dark:text-gray-300">
           {used.toLocaleString()}
           {limit !== undefined && ` of ${limit.toLocaleString()}`} {unit}

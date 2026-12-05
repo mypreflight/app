@@ -6,6 +6,7 @@ import { type Flight, FlightServiceType, FlightSource, FlightStatus, Tracking } 
 import { toHuman } from "~/i18n/translate";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { Container } from "~/shared/ui/Layout/Container";
 
 type Props = {
@@ -161,7 +162,7 @@ export function FlightHeader({
 function Stat({ label, value, mono = false }: { label: string; value: React.ReactNode; mono?: boolean }) {
   return (
     <div>
-      <dt className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">{label}</dt>
+      <dt className={FIGURE_LABEL}>{label}</dt>
       <dd className={`mt-1 text-sm font-medium text-gray-800 dark:text-gray-100 ${mono ? "font-mono" : ""}`}>
         {value}
       </dd>

@@ -1,6 +1,7 @@
 import React from "react";
 import type { DelayReport, DelayRequest } from "~/features/delay";
 import { DelayReportRow } from "~/features/delay/components/DelayReportRow";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   delayRequest: DelayRequest;
@@ -42,7 +43,7 @@ export function DelaySummary({ delayRequest, onRemove, onAccept, onReject }: Pro
 function Stat({ label, value, emphasize = false }: { label: string; value: string; emphasize?: boolean }) {
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-800/40">
-      <p className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">{label}</p>
+      <p className={FIGURE_LABEL}>{label}</p>
       <p
         className={`mt-1 font-mono text-lg font-semibold ${
           emphasize ? "text-amber-700 dark:text-amber-500" : "text-gray-900 dark:text-white"

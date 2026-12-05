@@ -8,7 +8,7 @@ import { formatCruiseSpeed, formatPerformanceCode, formatWeightCategory } from "
 import { formatDayDate } from "~/features/stats/lib/heatmap";
 import type { AircraftTypeStat } from "~/features/stats/model";
 import { formatDuration } from "~/shared/lib/time";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
 type Props = {
@@ -19,7 +19,7 @@ type Props = {
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <FieldLabel>{label}</FieldLabel>
+      <FigureLabel>{label}</FigureLabel>
       <span className="font-mono text-sm font-bold tabular-nums text-gray-900 dark:text-white">{value}</span>
     </div>
   );
@@ -28,7 +28,7 @@ function Figure({ label, value }: { label: string; value: string }) {
 function SpecRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-t border-gray-100 py-1.5 dark:border-gray-800">
-      <FieldLabel>{label}</FieldLabel>
+      <FigureLabel>{label}</FigureLabel>
       <span className="font-mono text-xs tabular-nums text-gray-700 dark:text-gray-200">{value}</span>
     </div>
   );

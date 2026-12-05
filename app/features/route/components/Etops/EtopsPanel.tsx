@@ -8,6 +8,7 @@ import type { EtopsAirport, EtopsPlan, EtopsPoint } from "~/features/route/model
 import { formatDate } from "~/shared/lib/time";
 import { AirportIdentity } from "~/shared/ui/Display/AirportIdentity";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 import { MetaRow } from "~/shared/ui/Display/MetaRow";
 import { StatBlock } from "~/shared/ui/Display/StatBlock";
@@ -66,7 +67,7 @@ function PointRow({ point, airports }: { point: EtopsPoint; airports: Map<string
       </div>
       {diversionIds.length > 0 && (
         <div className="flex items-baseline gap-2">
-          <FieldLabel className="shrink-0">Diverts to</FieldLabel>
+          <FigureLabel className="shrink-0">Diverts to</FigureLabel>
           <AirportCodeList ids={diversionIds} airports={airports} />
         </div>
       )}

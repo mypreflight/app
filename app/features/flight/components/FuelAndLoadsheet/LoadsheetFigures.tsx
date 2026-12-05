@@ -4,6 +4,7 @@ import { LoadsheetLoad } from "~/features/flight/components/FuelAndLoadsheet/Loa
 import type { LoadsheetVariant } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import { occupantsLabel } from "~/features/flight/lib/occupants";
 import { NotocStage } from "~/features/notoc/model";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   flightId: string;
@@ -15,9 +16,7 @@ type Props = {
 function Figure({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
     <div className="flex flex-col">
-      <dt className="whitespace-nowrap text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-        {label}
-      </dt>
+      <dt className={`whitespace-nowrap ${FIGURE_LABEL}`}>{label}</dt>
       <dd className="font-mono text-sm font-bold tabular-nums text-gray-900 dark:text-white">
         {value}
         {unit && <span className="ms-0.5 text-xs font-normal text-gray-500 dark:text-gray-400">{unit}</span>}

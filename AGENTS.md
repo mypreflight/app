@@ -226,10 +226,14 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   smaller and muted (`ALTITUDE_MARK`), with no space before `ft`; `scale="feet"` forces feet for heights such as MORA,
   ceilings and elevations. The filed route's level chips carry the prefix the same way (`RouteFigure.prefix`). Text
   that cannot be styled (`formatAltitude`, `formatFeet`, tooltips, `aria-valuetext`) writes `FL330` and `11,000 ft`.
-- **Figure labels:** one panel uses one label style throughout. Figure panels (the fix card, the nav log's unfolded
-  row, the fuel reports list) label each figure in sentence case, `text-xs` and muted (`FIXED_LABEL`, as `FixFigure`
-  renders it), with the unit beside the figure rather than in the label, and call a figure by the same name everywhere
-  (MFOB, ISA dev, AFOB, ΔEFOB). `StatBlock` and other `FieldLabel` users still put the uppercase label above figures.
+- **Figure labels:** every label that names a figure or value, above it, beside it in a key/value row or after a count,
+  is sentence case, `text-xs` and muted: `FigureLabel` or `FIGURE_LABEL` from `shared/ui/Display/FigureLabel.tsx`.
+  `StatBlock`, `DataField`, `MetaRow`, `SpecRow`, `FactRow` and `FixFigure` (`FIXED_LABEL` adds `whitespace-nowrap`)
+  all use it. The unit sits beside the figure rather than in the label, a figure has the same name everywhere (MFOB,
+  ISA dev, AFOB, ΔEFOB), and the string is written in the case it reads in, since no CSS uppercases it. `FieldLabel`,
+  bold uppercase, is only for section, card and group headings, and table column keys stay uppercase too. The NOTOC
+  form keeps its uppercase labels, as on the paper form, and so do the phase track's step names, panel headers such as
+  Runway and Parking stand, badges and chips.
 - **Nav log:** `NavLog` lists the fixes in one run with no stage headings; the `(TOC)` and `(TOD)` rows are shaded gray
   instead (`isTopOfClimbOrDescent` in `fixName.ts`). No fix is selected until the pilot picks one (`selectedOrdinal`
   starts `null`). Clicking anywhere on a row expands it; the fix name stays the row's button for the keyboard, and the

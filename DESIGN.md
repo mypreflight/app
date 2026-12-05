@@ -62,6 +62,11 @@ typography:
     fontWeight: 700
     lineHeight: 1.5
     letterSpacing: "0.08em"
+  figure-label:
+    fontFamily: "Noto Sans, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.33
   data:
     fontFamily: "Roboto Mono, monospace"
     fontSize: "1rem"
@@ -229,7 +234,9 @@ in columns. Headings are bold rather than semibold; hierarchy comes from size an
 - **Title** (700, 1rem, 1.5): card and group titles, such as a rotation name.
 - **Body** (400, 0.875rem, 1.43): default interface text; cap prose at 65–75ch, though dense tables may run wider.
 - **Caption** (400, 0.75rem, 1.33): city lines, next-action captions and helper text, in Muted.
-- **Label** (700, 0.75rem, uppercase, 0.08em): field labels, column keys and card header titles.
+- **Label** (700, 0.75rem, uppercase, 0.08em): section, card and group headings, table column keys and badges.
+- **Figure Label** (400, 0.75rem, sentence case, Muted): the name of a figure or value, whether it sits above it,
+  beside it in a key/value row or after a count (`FigureLabel` and `FIGURE_LABEL` in `shared/ui/Display`).
 - **Data** (Roboto Mono 700, 1rem, tabular): stat values, block times and every comparable figure. Registrations and
   secondary codes drop to 400 at caption size.
 - **Data Display** (Roboto Mono 700, 1.875rem, line-height 1): flight numbers and airport codes on flight cards.
@@ -246,8 +253,15 @@ a map label that grows with zoom starts and ends on a step.
 right-aligned in columns, with the unit in a smaller, lighter weight. Never set comparable figures in the proportional
 body font.
 
-**The Micro-Caps Rule.** Uppercase tracked labels are the system's connective tissue. The project's `tracking-wide` is
-0.06em and `tracking-wider` is 0.08em; never set caps tighter than 0.06em, and never use them for reading-length text.
+**The Micro-Caps Rule.** Uppercase tracked text is the system's connective tissue: it heads sections, cards and groups,
+keys table columns and fills badges. It never names a figure; that is the Figure Label's job. The project's
+`tracking-wide` is 0.06em and `tracking-wider` is 0.08em; never set caps tighter than 0.06em, and never use them for
+reading-length text.
+
+**The One-Label Rule.** Every label that names a figure or value uses the Figure Label, across the whole app, so one
+panel never mixes it with bold uppercase. Call a figure by the same name on every surface (MFOB, ISA dev, AFOB, ΔEFOB),
+put its unit beside the figure (`0.49 t`), not in the label, and write the label in the case it reads in: an
+abbreviation keeps its capitals (GS, V/S, ZFW), every other word is sentence case.
 
 **The Block-Time Rule.** A flight time names its event and its certainty. Label it with the block event — Off-block,
 Takeoff, Arrival, On-block — and prefix "Est." or "Sched." unless it is the actual time. Before off-block a card shows

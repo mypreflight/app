@@ -6,6 +6,7 @@ import { distanceInMetres } from "~/features/airport/lib/osmGeometry";
 import { classifyOsmValue, formatOsmFieldName } from "~/features/airport/lib/osmProposal";
 import { OsmChangeStatus, type OsmFieldChange, type OsmProposedChange } from "~/features/airport/model";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   change: OsmProposedChange;
@@ -44,7 +45,7 @@ function FieldBlock({ field, showCurrent }: { field: OsmFieldChange; showCurrent
 
   return (
     <div className={hasShape ? "sm:col-span-2" : undefined}>
-      <FieldLabel>{formatOsmFieldName(field.field)}</FieldLabel>
+      <FigureLabel>{formatOsmFieldName(field.field)}</FigureLabel>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
         {showCurrent && (
           <>

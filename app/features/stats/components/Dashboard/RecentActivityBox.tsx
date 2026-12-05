@@ -8,6 +8,7 @@ import { useUserStats } from "~/features/user/hooks/useUserStats";
 import { formatDuration, padZero } from "~/shared/lib/time";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { Quantity } from "~/shared/ui/Display/Quantity";
 import { CardFooterLink } from "~/shared/ui/Layout/CardFooterLink";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
@@ -77,7 +78,7 @@ function LifetimeTotals() {
 
   return (
     <div className="px-3 pb-3 pt-2.5">
-      <FieldLabel>Total block time</FieldLabel>
+      <FigureLabel>Total block time</FigureLabel>
       {loading ? (
         <div className="animate-pulse motion-reduce:animate-none" aria-hidden={true}>
           <span className="mt-1.5 block h-7 w-32 rounded bg-gray-100 dark:bg-gray-800" />

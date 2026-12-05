@@ -1,4 +1,5 @@
 import React, { type ReactNode } from "react";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   label: string;
@@ -9,7 +10,7 @@ type Props = {
 export function DataField({ label, value, mono = false }: Props) {
   return (
     <div className="border-b border-gray-100 dark:border-gray-800 pb-1.5">
-      <div className="text-xs uppercase text-gray-500 dark:text-gray-400 tracking-wider font-medium">{label}</div>
+      <FigureLabel>{label}</FigureLabel>
       <div className={`text-sm font-bold text-gray-900 dark:text-gray-100 ${mono ? "font-mono" : ""}`}>{value}</div>
     </div>
   );

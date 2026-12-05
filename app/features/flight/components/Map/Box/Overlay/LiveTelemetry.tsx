@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { FlightPathElement } from "~/features/flight";
 import { formatDegrees } from "~/shared/lib/geo";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
 type Props = {
@@ -43,7 +44,7 @@ export function LiveTelemetry({ point }: Props) {
 function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <span className="flex items-baseline gap-1 whitespace-nowrap">
-      <span className="text-xs font-bold uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">{label}</span>
+      <span className={FIGURE_LABEL}>{label}</span>
       <span className="font-mono text-xs font-semibold tabular-nums text-gray-800 dark:text-gray-100">{value}</span>
     </span>
   );

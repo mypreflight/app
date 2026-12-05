@@ -2,7 +2,7 @@ import React from "react";
 import { PostcardImage } from "~/features/postcard/components/PostcardImage";
 import type { CollectedPostcard } from "~/features/postcard/model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   postcard: CollectedPostcard;
@@ -23,7 +23,7 @@ export function PostcardPresentation({ postcard }: Props) {
 
       <dl className="mt-4 flex items-baseline justify-center gap-2 text-sm">
         <dt>
-          <FieldLabel>Awarded</FieldLabel>
+          <FigureLabel>Awarded</FigureLabel>
         </dt>
         <dd className="font-medium tabular-nums text-gray-700 dark:text-gray-200">
           <FormattedIcaoDate date={new Date(postcard.awardedAt)} />

@@ -5,6 +5,7 @@ import { ABSENT } from "~/features/route/lib/routeFigures";
 import { type OceanicCrossing, OceanicDirection, OceanicRouting, type OceanicTrack } from "~/features/route/model";
 import { formatDate } from "~/shared/lib/time";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { FormattedFlightLevels } from "~/shared/ui/Display/FormattedAltitude";
 import { MetaRow } from "~/shared/ui/Display/MetaRow";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
@@ -49,7 +50,7 @@ function TrackDetail({ track }: { track: OceanicTrack }) {
       />
       {track.route !== null && (
         <div className="mt-1 border-t border-gray-200 pt-2 dark:border-gray-800">
-          <FieldLabel>Track route</FieldLabel>
+          <FigureLabel>Track route</FigureLabel>
           <p className="mt-1 break-words font-mono text-sm text-gray-800 dark:text-gray-100">{track.route}</p>
         </div>
       )}

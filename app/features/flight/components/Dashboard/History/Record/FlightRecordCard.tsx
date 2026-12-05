@@ -13,7 +13,7 @@ import {
 import { durationMinutes, formatDuration } from "~/shared/lib/time";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { Container } from "~/shared/ui/Layout/Container";
 
 function deltaTone(delta: number): string {
@@ -41,7 +41,7 @@ function BlockEventFigure({ record, referenceDay }: { record: BlockEventRecord; 
   return (
     <div className="min-w-0">
       <dt>
-        <FieldLabel>{record.label}</FieldLabel>
+        <FigureLabel>{record.label}</FigureLabel>
       </dt>
       <dd className="mt-1">
         <span className="block whitespace-nowrap font-mono text-xl font-bold leading-none tabular-nums text-gray-900 dark:text-gray-100">
@@ -79,7 +79,7 @@ function BlockTimeFigure({ flight, className }: { flight: Flight; className?: st
 
   return (
     <div className={className}>
-      <FieldLabel>Block time</FieldLabel>
+      <FigureLabel>Block time</FigureLabel>
       <span className="mt-1 block whitespace-nowrap font-mono text-3xl font-bold leading-none tabular-nums text-gray-900 dark:text-gray-100">
         {durationBetween(actual?.offBlockTime, actual?.onBlockTime)}
       </span>
@@ -104,7 +104,7 @@ function BlockTimeFigure({ flight, className }: { flight: Flight; className?: st
 function FuelFigure({ fuel, className }: { fuel: FuelRecord; className?: string }) {
   return (
     <div className={className}>
-      <FieldLabel>Fuel burned</FieldLabel>
+      <FigureLabel>Fuel burned</FigureLabel>
       <span className="mt-1 block whitespace-nowrap font-mono text-3xl font-bold leading-none tabular-nums text-gray-900 dark:text-gray-100">
         {fuel.burned === null ? (
           "—"
