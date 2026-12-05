@@ -8,6 +8,12 @@ import { DiversionBanner } from "~/features/flight/components/Dashboard/Tracking
 import { FlightQuickStatus } from "~/features/flight/components/Dashboard/Tracking/Header/FlightQuickStatus";
 import { FlightTopBar } from "~/features/flight/components/Dashboard/Tracking/Header/FlightTopBar";
 import { FlightTrackingHeader } from "~/features/flight/components/Dashboard/Tracking/Header/FlightTrackingHeader";
+import {
+  IDLE_CHROME_TIMEOUT_MS,
+  idleChromeClass,
+  idleLift,
+  isIdleChromeEngaged,
+} from "~/features/flight/components/Dashboard/Tracking/idleChrome";
 import { MapBox } from "~/features/flight/components/Dashboard/Tracking/Map/MapBox";
 import { FlightPhaseCard } from "~/features/flight/components/Dashboard/Tracking/Progress/FlightPhaseCard";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
@@ -15,15 +21,18 @@ import { useTrackedFlightAdsb } from "~/features/flight/hooks/useTrackedFlightAd
 import { useIsSwitchingTrackingView, useTrackingView } from "~/features/flight/hooks/useTrackingView";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
 import { trackingMapIntent } from "~/features/flight/model/calculation/trackingView.calculation";
+import { FlightStatus } from "~/features/flight/model/flight.model";
 import { canReportFixFuel } from "~/features/flight/model/policy/flight.policy";
 import { TrackingView } from "~/features/flight/model/trackingView.model";
 import { RouteBriefingProvider } from "~/features/route/hooks/useRouteBriefing";
 import { useCoveredHeight } from "~/shared/hooks/useCoveredHeight";
+import { useIdle } from "~/shared/hooks/useIdle";
+import { SHELL_BARS_QUERY, useMediaQuery } from "~/shared/hooks/useMediaQuery";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 
 const MAP_OVERLAY =
   "md:pointer-events-none md:absolute md:inset-0 md:z-10 md:overflow-y-auto md:[scrollbar-gutter:stable]";
-const MAP_OVERLAY_COLUMN = "md:mx-auto md:max-w-7xl md:p-6 md:*:pointer-events-auto";
+const MAP_OVERLAY_COLUMN = "md:mx-auto md:max-w-7xl md:p-6";
 const MAP_LAYER = "md:absolute md:inset-0";
 const PARKED_MAP_LAYER = "invisible absolute inset-0";
 
@@ -40,6 +49,12 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
   const mapCover = useCoveredHeight<HTMLDivElement, HTMLDivElement>(isTracking);
   const isSwitchingView = useIsSwitchingTrackingView(flightId);
   const [isMapMounted, setIsMapMounted] = useState(false);
+  const hasShellBars = useMediaQuery(SHELL_BARS_QUERY);
+  const isIdle = useIdle(
+    IDLE_CHROME_TIMEOUT_MS,
+    isTracking && hasShellBars && !trackingView?.document,
+    isIdleChromeEngaged,
+  );
   useTrackedFlightAdsb();
 
   usePageTitle(flight ? `Tracking flight ${flight.flightNumber}` : "Tracking");
@@ -56,6 +71,8 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
     return <div>Loading…</div>;
   }
 
+  const areCardsHidden = isIdle && flight.status === FlightStatus.InCruise;
+
   return (
     <RouteBriefingProvider flight={flight} loadsheets={loadsheets} canReportFuel={canReportFixFuel(flight.status)}>
       <ShellSlotPortal slot={ShellSlot.TopBar}>
@@ -66,18 +83,29 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
       </ShellSlotPortal>
       <div data-full-bleed={isTracking || undefined} className={isTracking ? MAP_OVERLAY : undefined}>
         <div className={isTracking ? MAP_OVERLAY_COLUMN : undefined}>
-          <DelayNotice isDelayReportShown={trackingView.document === BriefingDocument.Delay} />
-          <div
-            ref={mapCover.coverRef}
-            className={twMerge("mb-4 flex flex-col gap-3", isSwitchingView && "[view-transition-name:tracking-cards]")}
-          >
-            <FlightTrackingHeader trackingView={trackingView} className="md:hidden" />
-            {diversion && (
-              <div className="max-md:hidden">
-                <DiversionBanner diversion={diversion} />
+          <div ref={mapCover.coverRef} className="mb-4" style={idleLift(mapCover.coveredHeight)}>
+            <div
+              data-idle-chrome=""
+              inert={areCardsHidden || undefined}
+              className={twMerge("md:pointer-events-auto", idleChromeClass("top", areCardsHidden))}
+            >
+              <DelayNotice isDelayReportShown={trackingView.document === BriefingDocument.Delay} />
+            </div>
+            <div className={twMerge("flex flex-col gap-3", isSwitchingView && "[view-transition-name:tracking-cards]")}>
+              <FlightTrackingHeader trackingView={trackingView} className="md:hidden" />
+              {diversion && (
+                <div className="relative z-10 rounded-xl bg-white max-md:hidden md:pointer-events-auto dark:bg-gray-900">
+                  <DiversionBanner diversion={diversion} />
+                </div>
+              )}
+              <div
+                data-idle-chrome=""
+                inert={areCardsHidden || undefined}
+                className={twMerge("md:pointer-events-auto", idleChromeClass("top", areCardsHidden))}
+              >
+                <FlightPhaseCard />
               </div>
-            )}
-            <FlightPhaseCard />
+            </div>
           </div>
         </div>
       </div>
@@ -89,6 +117,7 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
           className={isTracking ? MAP_LAYER : PARKED_MAP_LAYER}
           mapIntent={trackingMapIntent(flight.status)}
           topInset={mapCover.coveredHeight}
+          isIdle={isIdle}
         />
       )}
 

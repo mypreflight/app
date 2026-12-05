@@ -198,6 +198,17 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   panel's zoom out, zoom in and whole-flight buttons. The window lives in the panel as a time range
   (`ProfileWindow`, `null` for the whole flight) and the pure helpers in `verticalProfile.calculation.ts` clamp it to the flight and
   to five minutes at least; the altitude and speed scales stay fixed while zoomed.
+- **Idle Tracking view:** from 768px, after 15 seconds with no pointer movement, click, key, wheel or touch
+  (`useIdle`, `IDLE_CHROME_TIMEOUT_MS` in `idleChrome.ts`), the Tracking view clears the map. The vertical profile, or
+  the Map options and telemetry row before there is one, slides down out of the map in any phase. The flight phase
+  card and the delay notice slide up out of it only while the flight is in cruise. The diversion banner stays: it sits
+  above the phase card on an opaque backing at `z-10`, so the card passes behind it. Any activity brings them back. They leave in 250 ms (ease-in) and return in 220 ms (the entrance curve), fade instead
+  under reduced motion, and are `inert` while away. An open floating panel (the fix card, Map options) or keyboard
+  focus inside either card keeps them, and a document panel turns it off. The pointer resting on a card does not, and
+  going idle clears the profile's marked moment, so the aircraft goes back to its latest position. Each card moves an
+  inner wrapper, so the measured insets stay put and the map does not reframe. The top cards rise by the measured
+  covered height plus 8 px (`idleLift`, `--idle-lift`), because the phase card can sit below the banner and the delay
+  notice, where its own height would not clear the map.
 - **Projection:** a Mercator / Globe switch, in Map options where a map has them and in the map top bar otherwise, stored
   per map under `map-projection.<map>` by `useMapProjection`; the globe is the default. Switching keeps the view: both
   renderers report a `MapCameraView` (the centre of the area below the floating cards, in Leaflet's zoom scale) and the
