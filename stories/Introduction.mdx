@@ -9,6 +9,24 @@ one component: what it is for, its anatomy, the rules it follows, and one story 
 
 The visual system is described in `DESIGN.md` at the repository root. Stories show it applied; they don't redefine it.
 
+## Finding a component
+
+The sidebar follows the app, not the source tree. Each component sits where a pilot meets it on screen, and groups come
+in the order a pilot moves through them.
+
+- **Home:** the dashboard at `/`. The Current flight card (or On the ground, when there is no flight), the Next
+  scheduled flight card with its SimBrief import, and Recent flights.
+- **Current flight:** the flight page at `/track/:id`. Its top bar, the Tracking view, and the Briefing view with its
+  Preflight, En route and Arrival pages. Then the records in the bottom bar, and the documents that open in the side
+  panel, from the Nav log to the Activity log.
+- **History:** Flight history. The list of closed flights, and a closed flight with its map, profile and route.
+- **Account:** the sections of the account page, top to bottom.
+- **Sign-in:** pages outside the app, such as the Transponder sign-in at `/activate`.
+- **App shell:** the frame around every page. The bars, the account menu, the foot of the sidebar and the update notice.
+- **Shared:** small pieces that many screens use.
+
+A component that appears in several places sits in the first one a pilot reaches.
+
 ## Running it
 
 ```bash
@@ -23,7 +41,7 @@ npm run test:storybook   # every story as a test in headless Chromium
 ```
 
 Every story is a test: it passes when it renders without throwing and its `play` function, if it has one, passes.
-*Next step panel → Watching For Arrival Expanded* is an example: it clicks **See details** and expects the manual report
+*Current flight → Tracking → Next step panel → Watching For Arrival Expanded* is an example: it clicks **See details** and expects the manual report
 button to show. The **Tests** widget in the sidebar runs the same suite from the UI. CI runs it on every pull request.
 
 ## Theme
@@ -54,6 +72,9 @@ frames a story at the card widths that matter: phone (366px), laptop (420px) and
 ## Adding a story
 
 Stories live in `stories/`, grouped like the sidebar, not next to the component. The app keeps every module under `app/`
-free of default exports, and a story file needs one. Write the component's documentation in
+free of default exports, and a story file needs one. The folders follow the title:
+`Current flight/Briefing/Preflight/Airport card` is `stories/current-flight/briefing/preflight/BriefingAirportCard.stories.tsx`.
+Add the new title to `storySorts` in `.storybook/main.ts`, where it appears in the app. A title left out of that list
+sorts alphabetically after the listed ones. Write the component's documentation in
 `parameters.docs.description`, never as code comments, and give each story a description that says when the state
 occurs.
