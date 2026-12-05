@@ -79,7 +79,7 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
         <FlightTopBar flight={flight} diverted={diversion !== null} trackingView={trackingView} />
       </ShellSlotPortal>
       <ShellSlotPortal slot={ShellSlot.SidebarStatus}>
-        <FlightQuickStatus stacked={true} />
+        <FlightQuickStatus />
       </ShellSlotPortal>
       <div data-full-bleed={isTracking || undefined} className={isTracking ? MAP_OVERLAY : undefined}>
         <div className={isTracking ? MAP_OVERLAY_COLUMN : undefined}>

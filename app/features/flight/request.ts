@@ -13,6 +13,7 @@ import type {
   Pilot,
   Tracking,
 } from "~/features/flight/model/flight.model";
+import type { GsxConnection, SimulatorConnection } from "~/features/flight/model/transponderStatus.model";
 import type { Operator } from "~/features/operator";
 
 export type ApiGroundHandlingCountResponse = {
@@ -39,6 +40,13 @@ export type ApiGroundHandlingResponse = {
   bagsPercent: number | null;
   holds: ApiGroundHandlingHoldResponse[];
   estimatedCompletionAt: string | null;
+};
+
+export type ApiTransponderStatusResponse = {
+  flightId: string;
+  simulator: SimulatorConnection;
+  gsx: GsxConnection;
+  ageSeconds: number;
 };
 
 export type AlternateAirportRequest = {

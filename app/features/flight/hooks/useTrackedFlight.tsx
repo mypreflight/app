@@ -29,6 +29,7 @@ import type {
 } from "~/features/flight/model/flight.model";
 import { NO_GROUND_HANDLING } from "~/features/flight/model/groundHandling.model";
 import { NO_LOADSHEETS } from "~/features/flight/model/loadsheets.model";
+import type { TransponderStatus } from "~/features/flight/model/transponderStatus.model";
 import type { GsxSettingsResponse } from "~/features/user/request";
 import { useApi } from "~/shared/api/useApi";
 
@@ -47,6 +48,7 @@ type State = {
   delayRequest: DelayRequest | null;
   gsxSettings: GsxSettingsResponse | null;
   groundHandling: GroundHandlings;
+  transponderStatus: TransponderStatus | null;
   loading: boolean;
   connectionStatus: FlightConnectionStatus;
 };
@@ -62,6 +64,7 @@ const initialState: State = {
   delayRequest: null,
   gsxSettings: null,
   groundHandling: NO_GROUND_HANDLING,
+  transponderStatus: null,
   loading: false,
   connectionStatus: "connecting",
 };
@@ -77,6 +80,7 @@ type Action =
   | { type: "SET_TRACKED_FLIGHT_DELAY"; payload: DelayRequest | null }
   | { type: "SET_GSX_SETTINGS"; payload: GsxSettingsResponse | null }
   | { type: "MERGE_GROUND_HANDLING"; payload: GroundHandling }
+  | { type: "SET_TRANSPONDER_STATUS"; payload: TransponderStatus }
   | { type: "SET_LOADING"; payload: boolean }
   | { type: "SET_CONNECTION_STATUS"; payload: FlightConnectionStatus }
   | { type: "SET_FLIGHT_ID"; payload: string | null };
@@ -106,6 +110,8 @@ const reducer = (state: State, action: Action): State => {
       return action.payload.flightId === state.flightId
         ? { ...state, groundHandling: { ...state.groundHandling, [action.payload.service]: action.payload } }
         : state;
+    case "SET_TRANSPONDER_STATUS":
+      return action.payload.flightId === state.flightId ? { ...state, transponderStatus: action.payload } : state;
     case "SET_LOADING":
       return { ...state, loading: action.payload };
     case "SET_CONNECTION_STATUS":
@@ -113,7 +119,7 @@ const reducer = (state: State, action: Action): State => {
     case "SET_FLIGHT_ID":
       return action.payload === state.flightId
         ? state
-        : { ...state, flightId: action.payload, groundHandling: NO_GROUND_HANDLING };
+        : { ...state, flightId: action.payload, groundHandling: NO_GROUND_HANDLING, transponderStatus: null };
     default:
       return state;
   }
@@ -130,6 +136,7 @@ export type TrackedFlightContextType = {
   delayRequest: DelayRequest | null;
   gsxSettings: GsxSettingsResponse | null;
   groundHandling: GroundHandlings;
+  transponderStatus: TransponderStatus | null;
   loading: boolean;
   connectionStatus: FlightConnectionStatus;
   setFlightId: (flightId: string) => void;
@@ -168,6 +175,7 @@ export const TrackedFlightContext = createContext<TrackedFlightContextType>({
   delayRequest: null,
   gsxSettings: null,
   groundHandling: NO_GROUND_HANDLING,
+  transponderStatus: null,
   loading: false,
   connectionStatus: "connecting",
   setFlightId: () => {},
@@ -261,6 +269,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
         loadFlight({ silent: true });
       },
       onGroundHandling: (handling) => dispatch({ type: "MERGE_GROUND_HANDLING", payload: handling }),
+      onTransponderStatus: (status) => dispatch({ type: "SET_TRANSPONDER_STATUS", payload: status }),
       onStatus: (status) => dispatch({ type: "SET_CONNECTION_STATUS", payload: status }),
       onError: (error) => console.error("Flight events subscription failed", error),
     });
@@ -475,6 +484,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       delayRequest: state.delayRequest,
       gsxSettings: state.gsxSettings,
       groundHandling: state.groundHandling,
+      transponderStatus: state.transponderStatus,
       loading: state.loading,
       connectionStatus: state.connectionStatus,
       setFlightId,
@@ -512,6 +522,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       state.delayRequest,
       state.gsxSettings,
       state.groundHandling,
+      state.transponderStatus,
       state.loading,
       state.connectionStatus,
       setFlightId,
