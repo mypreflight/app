@@ -556,7 +556,9 @@ documents, such as the nav log.
   points), the points as white tiles with time over, position, EFOB and MFOB, then burn, time and distance across, and
   for each equal-time point its diversion airports, assumed condition, a split meter of critical fuel against EFOB and
   the margin; the Alternate airport fuel plan; and What if, signed differences in plain ink. A trip CO₂ footnote ends
-  the panel. A section with no data is left out, never shown empty.
+  the panel. A section with no data is left out, never shown empty. The route figures keep the flight plan's own EFOB;
+  when the shown loadsheet loads more or less than the plan's takeoff fuel, a line under the chart says by how much.
+  The panel contains its inline size, so it stays at the drawer's 26rem and long lines wrap instead of widening it.
 - **Anatomy:** a summary first, as Tiles on tint holding a `StatBlock` each ("Crew 4 + 16", "Souls on board 355"); then
   sections headed in Label type, ruled apart by a Hairline; then rows of 40px faces, each with the name and a role line
   ("First officer · Relief pilot"). A long list of equals, such as the flight attendants, packs into two columns of 28px
