@@ -151,7 +151,7 @@ visible subtotals, nothing decorative between the reader and the number. The doc
 authority comes from being correct and legible under density, not from chrome.
 
 The system is precise, calm and document-grade. One indigo carries action and the current selection; everything else is
-a disciplined, faintly cool gray scale that lets tabular data — fuel in tonnes, times in `Z`, IATA and ICAO codes — be
+a disciplined, faintly cool gray scale that lets tabular data — fuel in tonnes, times in `z`, IATA and ICAO codes — be
 the loudest thing on the screen. Panels are flat paper on a gray canvas, separated by hairlines and tonal steps. Only
 things that float above the page lift off it.
 

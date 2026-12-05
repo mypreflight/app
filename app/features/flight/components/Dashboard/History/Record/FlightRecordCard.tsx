@@ -30,7 +30,7 @@ function ClockTime({ date, referenceDay }: { date: Date; referenceDay: Date }) {
   return (
     <>
       {dateToIcaoTime(date)}
-      <span className="text-sm">Z</span>
+      <span className="ms-px text-sm font-normal text-gray-500 dark:text-gray-400">z</span>
       {!isSameUtcDay(date, referenceDay) && (
         <span className="ms-1.5 text-xs font-normal text-gray-500 dark:text-gray-400">{dateToIcaoDate(date)}</span>
       )}
@@ -50,7 +50,7 @@ function BlockEventFigure({ record, referenceDay }: { record: BlockEventRecord; 
         </span>
         <span className="mt-1.5 flex flex-wrap gap-x-1.5 text-xs text-gray-500 dark:text-gray-400">
           <span className="whitespace-nowrap">
-            Sched. <span className="font-mono tabular-nums">{dateToIcaoTime(record.scheduled)}Z</span>
+            Sched. <span className="font-mono tabular-nums">{dateToIcaoTime(record.scheduled)}z</span>
           </span>
           {record.deltaMinutes !== null && (
             <span

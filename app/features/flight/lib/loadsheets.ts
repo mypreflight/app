@@ -13,6 +13,12 @@ export const EMPTY_LOADSHEET: Loadsheet = {
   fuel: null,
 };
 
+const KILOGRAMS_PER_TONNE = 1000;
+
+export function takeoffFuelKg(loadsheet: Loadsheet): number {
+  return Math.round((loadsheet.blockFuel - (loadsheet.fuel?.taxi ?? 0)) * KILOGRAMS_PER_TONNE);
+}
+
 export function parseFlightLoadsheet(response: ApiFlightLoadsheetResponse): FlightLoadsheet {
   return { ...response, issuedAt: new Date(response.issuedAt) };
 }

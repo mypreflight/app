@@ -1,5 +1,5 @@
 import { Button } from "flowbite-react";
-import React, { useState } from "react";
+import React, { type ReactNode, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { BelowMinimumIcon } from "~/features/route/components/FuelReport/BelowMinimumIcon";
 import { FixFuelReportModal } from "~/features/route/components/FuelReport/FixFuelReportModal";
@@ -12,7 +12,7 @@ import {
   formatTonnesFromKilograms,
 } from "~/features/route/lib/routeFigures";
 import type { PlannedRouteFix, ReportFixFuel } from "~/features/route/model";
-import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 
@@ -27,12 +27,12 @@ type Props = {
 const CELL = "whitespace-nowrap px-3 py-2";
 const NUMBER = `${CELL} text-end font-mono tabular-nums`;
 
-function eta(fix: PlannedRouteFix, takeoffTime: Date | null): string {
+function eta(fix: PlannedRouteFix, takeoffTime: Date | null): ReactNode {
   if (takeoffTime === null) {
     return `+${formatElapsed(fix.elapsedSeconds)}`;
   }
 
-  return `${dateToIcaoTime(new Date(takeoffTime.getTime() + fix.elapsedSeconds * 1000))}Z`;
+  return <FormattedIcaoTime date={new Date(takeoffTime.getTime() + fix.elapsedSeconds * 1000)} />;
 }
 
 function difference(fix: PlannedRouteFix): string {

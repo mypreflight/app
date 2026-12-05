@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import React from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { NavLog } from "~/features/route/components/NavLog/NavLog";
 import type { RouteEndpoints } from "~/features/route/lib/filedRoute";
@@ -72,6 +73,28 @@ const BOSTON_TO_PHILADELPHIA: PlannedRouteFix[] = [
   routeFix(8, "KPHL", "DSC", 36, 71),
 ];
 
+const LONGEST_FIGURES: PlannedRouteFix[] = [
+  {
+    ...routeFix(0, "5430N03000W", "CRZ", 11_900, 628),
+    viaAirway: "OBOK3W",
+    distanceNm: 3_421,
+    fuel: { ...FIX.fuel, plannedOnBoard: 105_300, minimumOnBoard: 2_000 },
+    fuelReport: { actualOnBoard: 1_500, reportedAt: "2026-11-02T14:35:00.000Z" },
+    wind: { direction: 254, speed: 103, levels: [] },
+  },
+  {
+    ...routeFix(1, "5330N04000W", "CRZ", 12_900, 688),
+    viaAirway: "OBOK3W",
+    distanceNm: 3_421,
+    fuel: { ...FIX.fuel, plannedOnBoard: 104_300 },
+    wind: { direction: 254, speed: 103, levels: [] },
+  },
+];
+
+const UNREPORTED_LONGEST_FIGURES = LONGEST_FIGURES.map((fix) => ({ ...fix, fuelReport: null }));
+
+const WIDTHS_WHERE_COLUMNS_JOIN = [CARD_WIDTHS.phone, 450, 514, 578, 674, 770];
+
 const RUNWAYS_ASSIGNED: RouteEndpoints = {
   departure: { icao: "KBOS", runway: "22L" },
   destination: { icao: "KPHL", runway: "27R" },
@@ -89,6 +112,8 @@ const meta = {
   args: {
     insights: buildFixInsights([FIX]),
     endpoints: null,
+    expectedTakeoffTime: new Date("2026-11-02T13:00:00Z"),
+    loadedTakeoffFuelKg: null,
     selectedOrdinal: null,
     onSelect: fn(),
     canReportFuel: false,
@@ -99,7 +124,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The flight plan's fixes in flown order. Clicking a fix's name opens the rest of its figures below it.",
+          "The flight plan's fixes in flown order. Time over each fix (ETO) sits above the time from takeoff (ETE), counted from the planned takeoff until the aircraft is airborne and from the real one after. The actual fuel on board (AFOB) and burn (ABRN) sit above the plan's (EFOB, PBRN). Clicking a fix's name opens the rest of its figures below it.",
       },
     },
   },
@@ -111,13 +136,21 @@ type Story = StoryObj<typeof meta>;
 export const BeforeCruise: Story = {
   parameters: {
     docs: {
-      description: { story: "Before cruise, with nothing reported, there is no Actual column and no button." },
+      description: {
+        story:
+          "Before cruise, with nothing reported, AFOB and ABRN read as a muted dash over the plan's EFOB and PBRN, and the expanded row has no report button.",
+      },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const row = within(canvas.getByRole("button", { name: "CMK" }).closest("tr") as HTMLElement);
 
-    await expect(canvas.queryByRole("columnheader", { name: "Actual t" })).toBeNull();
+    await expect(row.getByText("13:30")).toBeVisible();
+    await expect(row.getByText("0:30")).toBeVisible();
+    await expect(row.getByText("8.05")).toBeVisible();
+    await expect(row.getByText("3.55")).toBeVisible();
+    await expect(row.getAllByText("—", { exact: false }).length).toBeGreaterThanOrEqual(2);
 
     await userEvent.click(canvas.getByRole("button", { name: "CMK" }));
 
@@ -129,16 +162,18 @@ export const ReportingInCruise: Story = {
   args: { canReportFuel: true },
   parameters: {
     docs: {
-      description: { story: "In cruise, a fix's expanded row has the button that opens the actual fuel modal." },
+      description: {
+        story:
+          "In cruise, every row's AFOB is a field: pointing at it outlines it like an input, and clicking it opens the actual fuel modal for that fix. The expanded row keeps its Report button too.",
+      },
     },
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByRole("columnheader", { name: "Actual t" })).toBeVisible();
+    await expect(canvas.getByRole("columnheader", { name: "AFOB t EFOB" })).toBeVisible();
 
-    await userEvent.click(canvas.getByRole("button", { name: "CMK" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Report actual fuel at CMK" }));
+    await userEvent.click(canvas.getByRole("button", { name: /^Report actual fuel at CMK:/ }));
 
     await waitFor(() => expect(within(document.body).getByRole("dialog")).toBeVisible());
 
@@ -160,24 +195,43 @@ export const ReportedAfterCruise: Story = {
     docs: {
       description: {
         story:
-          "After the flight, the figures saved during cruise read beside the plan: pale amber below it, and red with a warning icon below minimum fuel. A fix's expanded row also shows the time its figure was read.",
+          "After the flight, the figures saved during cruise read above the plan's: pale amber below it, and red with a warning icon below minimum fuel. Without a final loadsheet, ABRN counts from the plan's takeoff fuel (EFOB plus PBRN). A fix's expanded row also shows the time its figure was read.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const reported = within(canvas.getByRole("button", { name: "SAX" }).closest("tr") as HTMLElement);
 
-    await expect(canvas.getByRole("columnheader", { name: "Actual t" })).toBeVisible();
-    await expect(canvas.getByRole("cell", { name: "7.02" })).toHaveClass("text-amber-800");
+    await expect(reported.getByText("7.02")).toHaveClass("text-amber-800");
+    await expect(reported.getByText("7.15")).toBeVisible();
+    await expect(reported.getByText("3.68")).toBeVisible();
 
     const warning = canvas.getByRole("img", { name: "Below minimum fuel" });
 
-    await expect(warning.closest("td")).toHaveClass("text-red-700");
-    await expect(warning.closest("td")).toHaveTextContent("1.50");
+    await expect(warning.parentElement).toHaveClass("text-red-700");
+    await expect(warning.parentElement).toHaveTextContent("1.50");
 
     await userEvent.click(canvas.getByRole("button", { name: "SAX" }));
 
     await expect(canvas.getByText("14:05")).toBeVisible();
+  },
+};
+
+export const AfterFinalLoadsheet: Story = {
+  args: { insights: buildFixInsights([FIX, REPORTED_FIX]), loadedTakeoffFuelKg: 11_000 },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Once boarding is finished, ABRN counts down from the final loadsheet's takeoff fuel (block fuel less taxi) instead of the plan's.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const reported = within(within(canvasElement).getByRole("button", { name: "SAX" }).closest("tr") as HTMLElement);
+
+    await expect(reported.getByText("3.98")).toBeVisible();
   },
 };
 
@@ -239,5 +293,41 @@ export const OnPhone: Story = {
 
     await expect(table.scrollWidth).toBeLessThanOrEqual(CARD_WIDTHS.phone);
     await expect(within(canvasElement).queryByRole("columnheader", { name: "Wind" })).toBeNull();
+  },
+};
+
+export const LongestFiguresAtEveryWidth: Story = {
+  decorators: [atWidth(800)],
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      {WIDTHS_WHERE_COLUMNS_JOIN.flatMap((width) => [
+        <div key={`${width}-reporting`} data-width={width} style={{ width }}>
+          <NavLog {...args} insights={buildFixInsights(LONGEST_FIGURES)} canReportFuel={true} />
+        </div>,
+        <div key={`${width}-planned`} data-width={width} style={{ width }}>
+          <NavLog {...args} insights={buildFixInsights(UNREPORTED_LONGEST_FIGURES)} canReportFuel={false} />
+        </div>,
+      ])}
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The longest figures a plan carries (an oceanic position with a step climb, a ten-hour time, a three-figure fuel load, a reported figure below minimum), with and without the Actual column, just above each width where a column joins. None of them scrolls sideways.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const overflowing = [...canvasElement.querySelectorAll<HTMLElement>("[data-width]")]
+      .map((frame) => ({
+        width: frame.dataset.width,
+        table: within(frame).getByRole("table"),
+        room: frame.clientWidth,
+      }))
+      .filter(({ table, room }) => table.scrollWidth > room)
+      .map(({ width, table }) => `${width}: ${table.scrollWidth}`);
+
+    await expect(overflowing).toEqual([]);
   },
 };

@@ -99,10 +99,10 @@ export const Listed: Story = {
   play: async ({ canvasElement }) => {
     await expect(rowsOf(canvasElement)).toEqual([
       ["Fix", "Time", "Actual", "Against EFOB"],
-      ["CMK", "14:05Z", "7.90t", "−0.15t"],
-      ["SAX", "14:20Z", "7.40t", "+0.25t"],
-      ["ARD", "14:35Z", "6.44t", "0.00t"],
-      ["(TOD)", "14:50Z", "6.10t", "—"],
+      ["CMK", "14:05z", "7.90t", "−0.15t"],
+      ["SAX", "14:20z", "7.40t", "+0.25t"],
+      ["ARD", "14:35z", "6.44t", "0.00t"],
+      ["(TOD)", "14:50z", "6.10t", "—"],
     ]);
   },
 };

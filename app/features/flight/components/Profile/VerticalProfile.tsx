@@ -53,7 +53,7 @@ function linePath(points: [number, number][]): string {
 }
 
 function describeSample(sample: ProfileSample): string {
-  const parts = [`${dateToIcaoTime(new Date(sample.time))}Z`];
+  const parts = [`${dateToIcaoTime(new Date(sample.time))}z`];
 
   if (sample.altitude !== null) {
     parts.push(`${Math.round(sample.altitude).toLocaleString("en-US")} ft`);

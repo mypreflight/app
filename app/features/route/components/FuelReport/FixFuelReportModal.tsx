@@ -92,7 +92,7 @@ export function FixFuelReportModal({ fix, takeoffTime, onReport, close }: Props)
                     label="Time"
                     inputMode="numeric"
                     autoComplete="off"
-                    unit="Z"
+                    unit="z"
                     required={false}
                     className="w-28 shrink-0 [&_input]:font-mono [&_input]:tabular-nums"
                   />

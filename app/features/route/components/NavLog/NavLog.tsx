@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { type ReactNode, useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { BelowMinimumIcon } from "~/features/route/components/FuelReport/BelowMinimumIcon";
+import { FixFuelReportModal } from "~/features/route/components/FuelReport/FixFuelReportModal";
 import { FixDetail } from "~/features/route/components/NavLog/FixDetail";
 import type { RouteEndpoints } from "~/features/route/lib/filedRoute";
-import { airportFixName, fixName } from "~/features/route/lib/fixName";
 import { fuelReportTone } from "~/features/route/lib/fuelReportStanding";
+import { navLogFixNames } from "~/features/route/lib/navLogNames";
 import {
   ABSENT,
   formatAltitude,
@@ -13,50 +14,59 @@ import {
   formatTonnesFromKilograms,
   formatWind,
 } from "~/features/route/lib/routeFigures";
-import type { FixInsight } from "~/features/route/lib/routeInsights";
+import { actualBurnKg, type FixInsight } from "~/features/route/lib/routeInsights";
 import { stageName } from "~/features/route/lib/routeStages";
+import { elapsedFrom } from "~/features/route/lib/routeTiming";
 import type { ReportFixFuel } from "~/features/route/model";
+import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 
 const FROM_MEDIUM = "hidden @md:table-cell";
 const FROM_LARGE = "hidden @lg:table-cell";
 const FROM_EXTRA_LARGE = "hidden @xl:table-cell";
 const FROM_WIDE = "hidden @2xl:table-cell";
+const FROM_WIDEST = "hidden @3xl:table-cell";
 
 type Column = {
   key: string;
   label: string;
+  below?: string;
   unit?: string;
+  title?: string;
   numeric: boolean;
+  fill?: boolean;
   visibility?: string;
 };
 
-const ACTUAL_FUEL_COLUMN: Column = {
-  key: "actualOnBoard",
-  label: "Actual",
-  unit: "t",
-  numeric: true,
-  visibility: FROM_LARGE,
-};
-
 const COLUMNS: Column[] = [
-  { key: "fix", label: "Fix", numeric: false },
-  { key: "airway", label: "Awy", numeric: false, visibility: FROM_MEDIUM },
+  { key: "fix", label: "Fix", numeric: false, fill: true },
+  { key: "airway", label: "Awy", numeric: false, visibility: FROM_LARGE },
   { key: "altitude", label: "Alt", numeric: true },
-  { key: "elapsed", label: "ETE", numeric: true },
-  { key: "distance", label: "Dist", unit: "nm", numeric: true, visibility: FROM_LARGE },
-  { key: "onBoard", label: "FOB", unit: "t", numeric: true },
-  { key: "margin", label: "Margin", unit: "t", numeric: true, visibility: FROM_WIDE },
-  { key: "wind", label: "Wind", numeric: true, visibility: FROM_EXTRA_LARGE },
+  { key: "time", label: "ETO", below: "ETE", numeric: true },
+  { key: "distance", label: "Dist", unit: "nm", numeric: true, visibility: FROM_EXTRA_LARGE },
+  { key: "onBoard", label: "AFOB", below: "EFOB", unit: "t", numeric: true },
+  { key: "burn", label: "ABRN", below: "PBRN", unit: "t", numeric: true, visibility: FROM_MEDIUM },
+  {
+    key: "margin",
+    label: "ΔFOB",
+    unit: "t",
+    title: "Fuel on board above the minimum",
+    numeric: true,
+    visibility: FROM_WIDE,
+  },
+  { key: "wind", label: "Wind", numeric: true, visibility: FROM_WIDEST },
 ];
 
-const CELL = "whitespace-nowrap px-3 py-2 align-middle";
+const CELL = "whitespace-nowrap px-2 py-1.5 align-top leading-5";
 const FIGURE = `${CELL} text-right font-mono tabular-nums`;
-const QUIET_FIGURE = `${FIGURE} text-gray-500 dark:text-gray-400`;
-const PLANNED_FUEL = `${FIGURE} font-medium text-gray-900 dark:text-white`;
+const MAIN_FIGURE = "block font-medium text-gray-900 dark:text-white";
+const SECOND_FIGURE = "block text-xs leading-4 text-gray-500 dark:text-gray-400";
+const ABSENT_FIGURE = "text-gray-400 dark:text-gray-500";
 
 type Props = {
   insights: FixInsight[];
   endpoints: RouteEndpoints | null;
+  expectedTakeoffTime: Date | null;
+  loadedTakeoffFuelKg: number | null;
   selectedOrdinal: number | null;
   onSelect: (ordinal: number) => void;
   canReportFuel: boolean;
@@ -79,41 +89,19 @@ function stageRuns(insights: FixInsight[]): FixInsight[][] {
   }, []);
 }
 
-function columnsFor(showsActualFuel: boolean): Column[] {
-  if (!showsActualFuel) {
-    return COLUMNS;
-  }
-
-  const afterPlannedFuel = COLUMNS.findIndex((column) => column.key === "onBoard") + 1;
-
-  return [...COLUMNS.slice(0, afterPlannedFuel), ACTUAL_FUEL_COLUMN, ...COLUMNS.slice(afterPlannedFuel)];
-}
-
-function namesFor(insights: FixInsight[], endpoints: RouteEndpoints | null): Map<number, string> {
-  const names = new Map(insights.map(({ fix }) => [fix.ordinal, fixName(fix.ident)]));
-  const first = insights.at(0)?.fix;
-  const last = insights.at(-1)?.fix;
-
-  if (endpoints === null) {
-    return names;
-  }
-
-  if (first !== undefined && first.ident === endpoints.departure.icao) {
-    names.set(first.ordinal, airportFixName(first.ident, endpoints.departure.runway));
-  }
-
-  if (last !== undefined && last !== first && last.ident === endpoints.destination.icao) {
-    names.set(last.ordinal, airportFixName(last.ident, endpoints.destination.runway));
-  }
-
-  return names;
+function timeOver(expectedTakeoffTime: Date | null, elapsedSeconds: number): ReactNode {
+  return expectedTakeoffTime === null ? (
+    ABSENT
+  ) : (
+    <FormattedIcaoTime date={elapsedFrom(expectedTakeoffTime, elapsedSeconds)} />
+  );
 }
 
 function StepClimbMark({ toFeet }: { toFeet: number }) {
   const target = formatAltitude(toFeet);
 
   return (
-    <span className="ms-1.5 font-mono text-xs font-bold text-gray-500 dark:text-gray-400">
+    <span className="ms-1.5 inline-block font-mono text-xs font-bold text-gray-500 dark:text-gray-400">
       <span aria-hidden={true} title={`Step climb to ${target}`}>
         (S/C)
       </span>
@@ -126,28 +114,80 @@ function ColumnHeader({ column }: { column: Column }) {
   return (
     <th
       scope="col"
+      title={column.title}
       className={twMerge(
-        "whitespace-nowrap bg-gray-50 px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-gray-500 shadow-[inset_0_-1px_0_0_var(--color-gray-200)] dark:bg-gray-800 dark:text-gray-400 dark:shadow-[inset_0_-1px_0_0_var(--color-gray-700)]",
+        "whitespace-nowrap bg-gray-50 px-2 py-1.5 align-top text-xs font-bold uppercase leading-5 tracking-wider text-gray-500 shadow-[inset_0_-1px_0_0_var(--color-gray-200)] dark:bg-gray-800 dark:text-gray-400 dark:shadow-[inset_0_-1px_0_0_var(--color-gray-700)]",
         column.numeric ? "text-right" : "text-left",
+        column.fill && "w-full",
         column.visibility,
       )}
     >
-      {column.label}
-      {column.unit && (
-        <>
-          {" "}
-          <span className="font-medium normal-case tracking-normal text-gray-400 dark:text-gray-500">
-            {column.unit}
-          </span>
-        </>
+      <span className="block">
+        {column.label}
+        {column.unit && (
+          <>
+            {" "}
+            <span className="font-medium normal-case tracking-normal text-gray-400 dark:text-gray-500">
+              {column.unit}
+            </span>
+          </>
+        )}
+      </span>
+      {column.below && (
+        <span className="block font-medium leading-4 text-gray-400 dark:text-gray-500">{column.below}</span>
       )}
     </th>
+  );
+}
+
+type ActualFuelFieldProps = {
+  fix: FixInsight["fix"];
+  name: string;
+  canReport: boolean;
+  onOpen: () => void;
+};
+
+function ActualFuelField({ fix, name, canReport, onOpen }: ActualFuelFieldProps) {
+  const actualOnBoard = fix.fuelReport?.actualOnBoard ?? null;
+  const figure = (
+    <>
+      <BelowMinimumIcon fix={fix} />
+      {formatTonnesFromKilograms(actualOnBoard)}
+    </>
+  );
+
+  if (!canReport) {
+    return figure;
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="-mx-1.5 -my-[3px] block w-[calc(100%+0.75rem)] cursor-text rounded-md border border-transparent px-1.5 py-0.5 text-right transition-colors hover:border-gray-300 hover:bg-white focus:outline-none focus-visible:border-indigo-500 focus-visible:ring-1 focus-visible:ring-indigo-500 dark:hover:border-gray-600 dark:hover:bg-gray-700"
+    >
+      <span className="sr-only">
+        {actualOnBoard === null ? "Report" : "Update"} actual fuel at {name}:{" "}
+      </span>
+      {figure}
+    </button>
+  );
+}
+
+function TwoFigures({ main, second, mainClassName }: { main: ReactNode; second: ReactNode; mainClassName?: string }) {
+  return (
+    <>
+      <span className={twMerge(MAIN_FIGURE, mainClassName)}>{main}</span>
+      <span className={SECOND_FIGURE}>{second}</span>
+    </>
   );
 }
 
 export function NavLog({
   insights,
   endpoints,
+  expectedTakeoffTime,
+  loadedTakeoffFuelKg,
   selectedOrdinal,
   onSelect,
   canReportFuel,
@@ -155,10 +195,10 @@ export function NavLog({
   onReportFuel,
   headerClassName,
 }: Props) {
-  const showsActualFuel = canReportFuel || insights.some(({ fix }) => fix.fuelReport !== null);
-  const columns = columnsFor(showsActualFuel);
-  const names = namesFor(insights, endpoints);
+  const names = navLogFixNames(insights, endpoints);
   const [expandedOrdinal, setExpandedOrdinal] = useState<number | null>(null);
+  const [reportingOrdinal, setReportingOrdinal] = useState<number | null>(null);
+  const reportingFix = insights.find(({ fix }) => fix.ordinal === reportingOrdinal)?.fix ?? null;
   const rowRefs = useRef(new Map<number, HTMLTableRowElement>());
   const lastScrolledTo = useRef<number | null>(null);
   const hasMounted = useRef(false);
@@ -180,19 +220,15 @@ export function NavLog({
 
   return (
     <div className="@container">
-      <table
-        className={twMerge(
-          "w-full border-collapse text-left text-sm text-gray-700 dark:text-gray-300",
-          showsActualFuel && "[&_td]:px-2.5 [&_th]:px-2.5",
-        )}
-      >
+      <table className="w-full border-collapse text-left text-sm text-gray-700 dark:text-gray-300">
         <caption className="sr-only">
-          Planned route fixes in flown order, grouped by climb, cruise and descent, with altitude, elapsed time,
-          distance, fuel on board and forecast wind.
+          Planned route fixes in flown order, grouped by climb, cruise and descent, with altitude, time over and time en
+          route, distance, actual and planned fuel on board, actual and planned burn, fuel above the minimum and
+          forecast wind.
         </caption>
         <thead className={twMerge("sticky top-0 z-10", headerClassName)}>
           <tr>
-            {columns.map((column) => (
+            {COLUMNS.map((column) => (
               <ColumnHeader key={column.key} column={column} />
             ))}
           </tr>
@@ -203,9 +239,9 @@ export function NavLog({
             <tr>
               <th
                 scope="rowgroup"
-                colSpan={columns.length}
+                colSpan={COLUMNS.length}
                 className={twMerge(
-                  "border-b border-gray-200 bg-gray-50/70 px-3 py-1.5 text-left align-middle text-xs font-bold uppercase leading-5 tracking-wider text-gray-600 dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-300",
+                  "border-b border-gray-200 bg-gray-50/70 px-2 py-1 text-left align-middle text-xs font-bold uppercase leading-5 tracking-wider text-gray-600 dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-300",
                   runIndex > 0 && "border-t",
                 )}
               >
@@ -218,6 +254,8 @@ export function NavLog({
               const isSelected = selectedOrdinal === fix.ordinal;
               const isExpanded = expandedOrdinal === fix.ordinal;
               const detailId = `nav-log-fix-${fix.ordinal}`;
+              const actualOnBoard = fix.fuelReport?.actualOnBoard ?? null;
+              const actualBurn = actualBurnKg(fix, loadedTakeoffFuelKg);
 
               return (
                 <React.Fragment key={fix.ordinal}>
@@ -235,7 +273,13 @@ export function NavLog({
                       isSelected ? "bg-indigo-50 dark:bg-indigo-500/10" : "hover:bg-gray-50 dark:hover:bg-gray-800/60",
                     )}
                   >
-                    <td className={twMerge(CELL, isSelected && "shadow-[inset_3px_0_0_0_var(--color-indigo-500)]")}>
+                    <td
+                      className={twMerge(
+                        CELL,
+                        "whitespace-normal",
+                        isSelected && "shadow-[inset_3px_0_0_0_var(--color-indigo-500)]",
+                      )}
+                    >
                       <button
                         type="button"
                         aria-expanded={isExpanded}
@@ -251,25 +295,44 @@ export function NavLog({
                       </button>
                       {insight.stepClimbToFeet !== null && <StepClimbMark toFeet={insight.stepClimbToFeet} />}
                     </td>
-                    <td className={twMerge(CELL, "font-mono text-gray-500 dark:text-gray-400", FROM_MEDIUM)}>
+                    <td className={twMerge(CELL, "font-mono text-gray-500 dark:text-gray-400", FROM_LARGE)}>
                       {fix.viaAirway ?? ABSENT}
                     </td>
                     <td className={FIGURE}>{formatAltitude(fix.altitude)}</td>
-                    <td className={FIGURE}>{formatElapsed(fix.elapsedSeconds)}</td>
-                    <td className={twMerge(QUIET_FIGURE, FROM_LARGE)}>
+                    <td className={FIGURE}>
+                      <TwoFigures
+                        main={timeOver(expectedTakeoffTime, fix.elapsedSeconds)}
+                        second={formatElapsed(fix.elapsedSeconds)}
+                      />
+                    </td>
+                    <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", FROM_EXTRA_LARGE)}>
                       {formatDistance(insight.cumulativeDistanceNm)}
                     </td>
-                    <td className={PLANNED_FUEL}>{formatTonnesFromKilograms(fix.fuel.plannedOnBoard)}</td>
-                    {showsActualFuel && (
-                      <td className={twMerge(PLANNED_FUEL, FROM_LARGE, fuelReportTone(fix))}>
-                        <BelowMinimumIcon fix={fix} />
-                        {formatTonnesFromKilograms(fix.fuelReport?.actualOnBoard ?? null)}
-                      </td>
-                    )}
-                    <td className={twMerge(QUIET_FIGURE, FROM_WIDE)}>
+                    <td className={FIGURE}>
+                      <TwoFigures
+                        main={
+                          <ActualFuelField
+                            fix={fix}
+                            name={names.get(fix.ordinal) ?? fix.ident}
+                            canReport={canReportFuel}
+                            onOpen={() => setReportingOrdinal(fix.ordinal)}
+                          />
+                        }
+                        second={formatTonnesFromKilograms(fix.fuel.plannedOnBoard)}
+                        mainClassName={actualOnBoard === null ? ABSENT_FIGURE : fuelReportTone(fix)}
+                      />
+                    </td>
+                    <td className={twMerge(FIGURE, FROM_MEDIUM)}>
+                      <TwoFigures
+                        main={formatTonnesFromKilograms(actualBurn)}
+                        second={formatTonnesFromKilograms(fix.fuel.used)}
+                        mainClassName={actualBurn === null ? ABSENT_FIGURE : undefined}
+                      />
+                    </td>
+                    <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", FROM_WIDE)}>
                       {formatTonnesFromKilograms(insight.fuelMarginKg)}
                     </td>
-                    <td className={twMerge(QUIET_FIGURE, FROM_EXTRA_LARGE)}>
+                    <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", FROM_WIDEST)}>
                       {formatWind(fix.wind.direction, fix.wind.speed)}
                     </td>
                   </tr>
@@ -277,7 +340,7 @@ export function NavLog({
                   {isExpanded && (
                     <FixDetail
                       insight={insight}
-                      columnCount={columns.length}
+                      columnCount={COLUMNS.length}
                       detailId={detailId}
                       canReportFuel={canReportFuel}
                       takeoffTime={takeoffTime}
@@ -290,6 +353,15 @@ export function NavLog({
           </tbody>
         ))}
       </table>
+
+      {reportingFix !== null && (
+        <FixFuelReportModal
+          fix={reportingFix}
+          takeoffTime={takeoffTime}
+          onReport={onReportFuel}
+          close={() => setReportingOrdinal(null)}
+        />
+      )}
     </div>
   );
 }

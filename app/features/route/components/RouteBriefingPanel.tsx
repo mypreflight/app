@@ -9,6 +9,7 @@ import { NavLog } from "~/features/route/components/NavLog/NavLog";
 import { OceanicCrossingPanel } from "~/features/route/components/OceanicCrossingPanel";
 import { RoutePlanCard } from "~/features/route/components/RoutePlanCard";
 import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
+import { navLogFixNames } from "~/features/route/lib/navLogNames";
 import { hasEtopsContent } from "~/features/route/lib/routeInsights";
 import { OceanicRouting } from "~/features/route/model";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
@@ -50,6 +51,8 @@ export function RouteBriefingPanel({ flight, alternatesHref, airportHref, withCh
     select,
     canReportFuel,
     takeoffTime,
+    expectedTakeoffTime,
+    loadedTakeoffFuelKg,
     reportFixFuel,
   } = state;
 
@@ -128,7 +131,12 @@ export function RouteBriefingPanel({ flight, alternatesHref, airportHref, withCh
             footer={
               margin !== null && (
                 <div className="border-t border-gray-200 px-3.5 py-3 dark:border-gray-700">
-                  <FuelMarginNote margin={margin} onSelect={select} />
+                  <FuelMarginNote
+                    margin={margin}
+                    names={navLogFixNames(insights, endpoints)}
+                    expectedTakeoffTime={expectedTakeoffTime}
+                    onSelect={select}
+                  />
                 </div>
               )
             }
@@ -137,6 +145,8 @@ export function RouteBriefingPanel({ flight, alternatesHref, airportHref, withCh
               <NavLog
                 insights={insights}
                 endpoints={endpoints}
+                expectedTakeoffTime={expectedTakeoffTime}
+                loadedTakeoffFuelKg={loadedTakeoffFuelKg}
                 selectedOrdinal={selectedOrdinal}
                 onSelect={select}
                 canReportFuel={canReportFuel}

@@ -20,6 +20,7 @@ import { NotocConfirmationStep } from "~/features/notoc/components/NotocConfirma
 import { FuelMarginNote } from "~/features/route/components/NavLog/FuelMarginNote";
 import { NavLog } from "~/features/route/components/NavLog/NavLog";
 import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
+import { navLogFixNames } from "~/features/route/lib/navLogNames";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
 import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 
@@ -65,7 +66,7 @@ function documentView(
 ): DocumentView {
   switch (document) {
     case BriefingDocument.NavLog:
-      return { title: "Nav log", body: <NavLogDocument /> };
+      return { title: "Nav log", width: "split", body: <NavLogDocument /> };
     case BriefingDocument.Ofp:
       return { title: "OFP", body: <FlightOfpTab /> };
     case BriefingDocument.RunwayAnalysis:
@@ -94,8 +95,19 @@ function documentView(
 }
 
 function NavLogDocument() {
-  const { insights, endpoints, loading, selectedOrdinal, select, canReportFuel, takeoffTime, reportFixFuel, margin } =
-    useRouteBriefingState();
+  const {
+    insights,
+    endpoints,
+    loading,
+    selectedOrdinal,
+    select,
+    canReportFuel,
+    takeoffTime,
+    expectedTakeoffTime,
+    loadedTakeoffFuelKg,
+    reportFixFuel,
+    margin,
+  } = useRouteBriefingState();
 
   if (loading) {
     return <LoadingData />;
@@ -113,11 +125,20 @@ function NavLogDocument() {
 
   return (
     <div className="flex flex-col gap-3">
-      {margin !== null && <FuelMarginNote margin={margin} onSelect={select} />}
+      {margin !== null && (
+        <FuelMarginNote
+          margin={margin}
+          names={navLogFixNames(insights, endpoints)}
+          expectedTakeoffTime={expectedTakeoffTime}
+          onSelect={select}
+        />
+      )}
       <div className="overflow-clip rounded-xl border border-gray-200 dark:border-gray-700">
         <NavLog
           insights={insights}
           endpoints={endpoints}
+          expectedTakeoffTime={expectedTakeoffTime}
+          loadedTakeoffFuelKg={loadedTakeoffFuelKg}
           selectedOrdinal={selectedOrdinal}
           onSelect={select}
           canReportFuel={canReportFuel}

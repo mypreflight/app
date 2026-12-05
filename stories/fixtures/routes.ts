@@ -203,6 +203,8 @@ export function routeBriefingState(briefing: EtopsBriefing, airports = new Map<s
     margin: null,
     canReportFuel: false,
     takeoffTime: null,
+    expectedTakeoffTime: null,
+    loadedTakeoffFuelKg: null,
     reportFixFuel: async () => {},
     selectedOrdinal: null,
     select: fn(),

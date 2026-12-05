@@ -13,7 +13,7 @@ export type FlightTiming = {
   topOfDescent: TimingMilestone | null;
 };
 
-function elapsedFrom(takeoff: Date, seconds: number): Date {
+export function elapsedFrom(takeoff: Date, seconds: number): Date {
   return new Date(takeoff.getTime() + seconds * 1000);
 }
 

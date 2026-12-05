@@ -218,14 +218,27 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   entry, equal-time, critical and exit points are drawn exactly like fixes, as `(ETP IN)`, `(ETP)`, `(CP)` and
   `(ETP OUT)`, from the same `routeFixMarks` list. They have no nav log row, so clicking one selects nothing and shows
   no pointer.
+- **Times:** a UTC time reads `13:15z`, the `z` lowercase and muted like a unit. `FormattedIcaoTime` renders it, and
+  the input unit, `FixFigure` suffix and `Line` unit are `"z"`; text that cannot be styled (summaries, tooltips,
+  `dateToZuluStamp`) still writes the lowercase `z`.
 - **Nav log:** `NavLog` groups the fixes under Climb, Cruise and Descend bands (`stageName` in `routeStages.ts`;
   SimBrief sends `CLB`, `CRZ` and either `DES` or `DSC`). The first and last fix read as the airport with its assigned
   runway, `KBOS22L`, when they are the flight's departure and destination (`endpoints` in the route briefing state), and
   as the ICAO code alone while no runway is assigned; the maps and the fix card keep the plain code. A cruise fix where
   the plan starts a step climb carries `(S/C)` (`stepClimbToFeet` from `buildFixInsights`), the fix the filed route
-  puts the new level on (`MALOT/M082F370`). Columns hide on the table's own width (`@container`), never the viewport:
-  Fix, Alt, ETE and FOB always, then Awy, Dist and Actual, Wind, and Margin last. The briefing's side panel frames the
-  table and passes `headerClassName="-top-4"`, because a sticky header in a padded scroller sticks below the padding.
+  puts the new level on (`MALOT/M082F370`). Time, fuel and burn cells hold two lines, the larger one above: ETO over
+  ETE, AFOB over EFOB, ABRN over PBRN. ETO counts the ETE from `expectedTakeoffTime`, the takeoff `resolveBlockTime`
+  gives (actual once airborne, the planned time before). AFOB and ABRN read as a muted dash until a figure is saved.
+  ABRN is the takeoff fuel less AFOB: the final loadsheet's block fuel less taxi (`loadedTakeoffFuelKg`, so each
+  `RouteBriefingProvider` gets the flight's `loadsheets`), or the plan's EFOB plus PBRN before one exists. ΔFOB is EFOB
+  less MFOB. While reporting is open (`canReportFuel`), every row's AFOB is a field: it outlines like an input on hover
+  and opens `FixFuelReportModal` for that fix. Every column but Fix shrinks to its figures, and Fix (`fill`) takes the
+  spare width, so a short column such as Awy never stretches. Columns hide on the table's own width (`@container`),
+  never the viewport: Fix, Alt, ETO and AFOB always, then ABRN, Awy, Dist, ΔFOB, and Wind last;
+  `LongestFiguresAtEveryWidth` checks every step with the widest figures.
+  `FuelMarginNote` above the table shows the tightest ΔFOB as a figure and a bar splitting that fix's EFOB into MFOB
+  and ΔFOB. The briefing's side panel frames the table and passes `headerClassName="-top-4"`, because a sticky header
+  in a padded scroller sticks below the padding.
 - **Fix card:** on the Tracking view and flight history, clicking a fix's dot or name, flat or globe, opens
   `FixInfoCard` at the top right, below the floating cards. It stays open until it is closed or another fix is clicked.
   `MapBox` and `HistoryMapBox` only keep whether it is open; the fix shown is the briefing state's selected one, so the card and the highlighted dot always agree. The card
@@ -251,8 +264,8 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   refuses a time in the future or before the actual takeoff. The time shows beside the figure in `FixFuelReport` and
   in its own column of `FuelReports`. Saving again replaces the figure and the time. The gate is the flight's status, not the fix's
   stage, so climb and descent fixes count too. Only the Tracking dashboard passes `canReportFuel` to
-  `RouteBriefingProvider`. Saved figures show read-only everywhere else, and the nav log's Actual column appears only
-  while reporting is possible or once a figure exists. The Fuel card lists every report (`FuelReports`) through
+  `RouteBriefingProvider`. Saved figures show read-only everywhere else, and the nav log's AFOB reads as a dash until a
+  figure exists. The Fuel card lists every report (`FuelReports`) through
   `usePlannedRoute`, so the briefing's Preflight phase, history and the Operations loadsheet page all need `RouteBriefingProvider`
   around the panel, and the list ignores the card's Preliminary and Final switch. Every saved figure takes its colour
   from `fuelReportTone`: a pale amber below EFOB, a pale green above it, and red with `BelowMinimumIcon` below MFOB. The

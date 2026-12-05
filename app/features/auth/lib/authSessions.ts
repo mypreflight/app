@@ -11,7 +11,7 @@ export const sessionsLoadFailureMessage = "Signed-in devices could not be loaded
 function describeSignInTime(at: string): string {
   const date = new Date(at);
 
-  return `${dateToIcaoDate(date)} ${dateToIcaoTime(date)}Z`;
+  return `${dateToIcaoDate(date)} ${dateToIcaoTime(date)}z`;
 }
 
 export function describeSignOutConsequence(session: AuthSession): string {

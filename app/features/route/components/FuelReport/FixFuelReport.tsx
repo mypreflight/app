@@ -48,7 +48,7 @@ export function FixFuelReport({ fix, canReport, takeoffTime, onReport }: Props) 
             valueClassName={tone}
           />
         )}
-        <FixFigure label="Time" value={reportedAt} suffix="Z" />
+        <FixFigure label="Time" value={reportedAt} suffix="z" />
       </dl>
       {canEdit && (
         <>

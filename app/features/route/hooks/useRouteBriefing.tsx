@@ -1,6 +1,8 @@
 import React, { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Airport } from "~/features/airport/model";
-import type { Flight } from "~/features/flight";
+import type { Flight, Loadsheets } from "~/features/flight";
+import { resolveBlockTime } from "~/features/flight/lib/blockEvents";
+import { takeoffFuelKg } from "~/features/flight/lib/loadsheets";
 import type { RouteEndpoints } from "~/features/route/lib/filedRoute";
 import {
   buildFixInsights,
@@ -28,6 +30,8 @@ export type RouteBriefingState = Return & {
   endpoints: RouteEndpoints | null;
   canReportFuel: boolean;
   takeoffTime: Date | null;
+  expectedTakeoffTime: Date | null;
+  loadedTakeoffFuelKg: number | null;
   insights: FixInsight[];
   summary: RouteSummary | null;
   margin: FuelMarginSummary | null;
@@ -177,11 +181,12 @@ function routeEndpoints(flight: Flight | null, runways: AssignedRunways): RouteE
 
 type ProviderProps = {
   flight: Flight | null;
+  loadsheets?: Loadsheets;
   canReportFuel?: boolean;
   children: ReactNode;
 };
 
-export function RouteBriefingProvider({ flight, canReportFuel = false, children }: ProviderProps) {
+export function RouteBriefingProvider({ flight, loadsheets, canReportFuel = false, children }: ProviderProps) {
   const fetched = useRouteBriefing(flight?.id ?? null);
   const runways = useAssignedRunways(flight);
   const [chosenOrdinal, setChosenOrdinal] = useState<number | null>(null);
@@ -194,6 +199,8 @@ export function RouteBriefingProvider({ flight, canReportFuel = false, children 
     endpoints: routeEndpoints(flight, runways),
     canReportFuel,
     takeoffTime: flight?.timesheet.actual?.takeoffTime ?? null,
+    expectedTakeoffTime: flight === null ? null : resolveBlockTime("takeoffTime", flight.timesheet).time,
+    loadedTakeoffFuelKg: loadsheets?.final ? takeoffFuelKg(loadsheets.final) : null,
     selectedOrdinal: chosenOrdinal ?? emphasisedOrdinal(analysis.insights, analysis.margin),
     select: setChosenOrdinal,
   };

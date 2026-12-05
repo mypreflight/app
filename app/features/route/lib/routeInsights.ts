@@ -45,8 +45,22 @@ const DISPLAYED_KILOGRAM_PRECISION = 10;
 
 export type FuelMarginSummary = {
   tightest: FixInsight;
+  landing: FixInsight;
   isConstant: boolean;
 };
+
+function plannedTakeoffFuelKg(fix: PlannedRouteFix): number | null {
+  const { plannedOnBoard, used } = fix.fuel;
+
+  return plannedOnBoard === null || used === null ? null : plannedOnBoard + used;
+}
+
+export function actualBurnKg(fix: PlannedRouteFix, loadedTakeoffFuelKg: number | null): number | null {
+  const actualOnBoard = fix.fuelReport?.actualOnBoard ?? null;
+  const takeoffFuel = loadedTakeoffFuelKg ?? plannedTakeoffFuelKg(fix);
+
+  return actualOnBoard === null || takeoffFuel === null ? null : takeoffFuel - actualOnBoard;
+}
 
 export function summariseFuelMargin(insights: FixInsight[]): FuelMarginSummary | null {
   const measured = insights.filter(
@@ -64,6 +78,7 @@ export function summariseFuelMargin(insights: FixInsight[]): FuelMarginSummary |
 
   return {
     tightest,
+    landing: measured[measured.length - 1],
     isConstant: Math.max(...margins) - Math.min(...margins) < DISPLAYED_KILOGRAM_PRECISION,
   };
 }
