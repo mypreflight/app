@@ -221,6 +221,8 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
 - **Times:** a UTC time reads `13:15z`, the `z` lowercase and muted like a unit. `FormattedIcaoTime` renders it, and
   the input unit, `FixFigure` suffix and `Line` unit are `"z"`; text that cannot be styled (summaries, tooltips,
   `dateToZuluStamp`) still writes the lowercase `z`.
+- **Block times:** OUT is off-block, OFF takeoff, ON landing and IN on-block, in that order, on the timesheets, the
+  departure and arrival cards and rotation legs. The timesheet story checks the gaps between them.
 - **Altitudes:** from 18,000 ft up an altitude is a flight level, `FL330`, below it feet, `11,000ft`
   (`altitudeParts` in `app/shared/lib/altitude.ts`). `FormattedAltitude` renders the `FL` prefix and the `ft` unit
   smaller and muted (`ALTITUDE_MARK`), with no space before `ft`; `scale="feet"` forces feet for heights such as MORA,
@@ -274,10 +276,13 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   Meta, Flight fix, Fuel, and Wind and environment. The first three share one four-column grid (`FIX_GRID`) with each
   label above its value, so their columns line up through the card, and the wind levels read highest first. Fuel's
   heading names the flight plan as the source, and its Actual row below a full-width hairline uses the same columns, so
-  the actual reads directly below EFOB. Each section folds from its heading. Wind and environment starts folded, and
-  while folded its heading stays pinned to the card's bottom on windows too short to show the whole card. Below a 360 px
-  viewport `FIX_GRID` drops to two columns, because the four no longer fit.
-  Folds survive switching fixes and reset when the card closes. The NavLog's expanded row keeps its own field grid and
+  the actual reads directly below EFOB. Each section folds from its heading. Wind and environment starts open where the
+  planned level falls between the forecast's levels (`windRows` adds the plan row) and folded where it is one of them;
+  SimBrief forecasts fixed levels (FL340, FL390 and so on), so most fixes open it. While folded, its heading stays pinned
+  to the card's bottom on windows too short to show the whole card. Below a 360 px viewport `FIX_GRID` drops to two
+  columns, because the four no longer fit.
+  A fold made by hand survives switching fixes and resets when the card closes; until then a section follows its
+  default for each fix (`FixSection` keeps the choice as `boolean | null`). The NavLog's expanded row keeps its own field grid and
   order. The header's arrows step through the nav log's fixes, so ETOPS points are skipped, and each step centers on the
   new fix at the current zoom. The center button does the same at Leaflet zoom 8, or stays closer if already closer.
   Both stop auto-center the way dragging does, because a following camera would pull the map straight back. They aim at
@@ -303,6 +308,12 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   grow from the point nearest what opened them and retreat to it, like modals but quicker (220 ms in, 150 ms out), and
   only fade under reduced motion. The panel stays mounted until its opacity transition ends, so a test that closes one
   has to wait for it to leave the DOM.
+- **Oceanic crossing panel:** the levels the plan flies on its track (the altitudes of `oceanicFixes`) are marked in the
+  track's own Levels row and on its row of the track message, through `FormattedFlightLevels`' `planned`. A mark keeps
+  its row's levels in line with the rows around it and reads "360 plan" to screen readers. Levels the track doesn't
+  publish are never added.
+- **ETOPS diversion airports:** an airport that can't be loaded reads "Airport unavailable", muted, both in a point's
+  Diverts to chips and in the suitability list.
 - **ETOPS colour:** rings, ring titles and ETP names share one blue, apart from the grey fixes and the indigo route. Light
   mode uses `sky-500` rings with `sky-700` text. Dark mode uses a muted steel blue, `etops-night` (`#7cabcc`), for all
   three, because `sky-400` glared on the dark basemap. Rings take the colour from `etopsColor` in `chartColors.ts`.
