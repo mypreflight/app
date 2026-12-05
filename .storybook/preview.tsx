@@ -44,9 +44,6 @@ const preview: Preview = {
     layout: "padded",
     controls: { expanded: true, sort: "requiredFirst" },
     docs: { toc: true },
-    options: {
-      storySort: { order: ["Introduction", "Dashboard", "Tracking", "Maps", "Account", "Shared"] },
-    },
   },
   beforeEach: ({ parameters }) => serveAdsbTrack((parameters.adsbTrack as FlightPathElement[] | undefined) ?? []),
   decorators: [

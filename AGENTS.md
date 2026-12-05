@@ -141,9 +141,18 @@ Routes use React Router's compositional config API (`layout()`, `route()`, `inde
 
 ### Storybook
 
-Storybook 10 (`@storybook/react-vite`) documents components in isolation. Config is in `.storybook/`, stories in
-`stories/`, grouped the way the sidebar shows them (`dashboard/`, `tracking/`, `history/`, `maps/`, `account/`, `shared/`), with
-`stories/Introduction.mdx` as the landing page.
+Storybook 11 (`@storybook/react-vite`) documents components in isolation. Config is in `.storybook/`, stories in
+`stories/`, with `stories/Introduction.mdx` as the landing page.
+
+- **Sidebar:** it follows the app, not `app/`. Each component sits where a pilot meets it on screen: `Home` (the
+  dashboard), `Current flight` (the flight page: top bar, Tracking, Briefing with its Preflight, En route and Arrival
+  pages, Records, Documents), `History` (Flight history), `Account`, `Sign-in`, `App shell` (the bars, the sidebar's
+  foot, the update notice) and `Shared`. A component that appears in several places sits in the first one a pilot
+  reaches. Folders mirror the title in kebab case (`Current flight/Briefing/Preflight/Airport card` is
+  `stories/current-flight/briefing/preflight/BriefingAirportCard.stories.tsx`). `storySorts` in `.storybook/main.ts`
+  lists every group and component in the app's order: phases by the flight's lifecycle, documents in `BriefingDocument`
+  order, cards top to bottom. A new story goes into that list at its place. Storybook 11 ignores
+  `parameters.options.storySort` in `preview.tsx`, so the order lives in `main.ts`.
 
 - **Vite config:** Storybook reuses `vite.config.ts` and strips the React Router, prerender and PWA plugins in
   `viteFinal`, since those only work inside the app. Fonts come from `.storybook/preview-head.html`, the same Google
