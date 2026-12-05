@@ -9,7 +9,7 @@ import {
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 
 type Props = {
-  load: BriefingDocumentEntry[];
+  onBoard: BriefingDocumentEntry[];
   records: BriefingDocumentEntry[];
   canDeclareEmergency: boolean;
   canReportDiversion: boolean;
@@ -21,7 +21,7 @@ type Props = {
 const ACTIONS_WINDOW = "Available only between off-block and on-block.";
 
 export function BriefingRecordsStrip({
-  load,
+  onBoard,
   records,
   canDeclareEmergency,
   canReportDiversion,
@@ -31,10 +31,10 @@ export function BriefingRecordsStrip({
 }: Props) {
   return (
     <section
-      aria-label="Load, records and abnormal situations"
+      aria-label="On board, records and abnormal situations"
       className={twMerge("flex flex-wrap items-center gap-x-1.5 gap-y-2", className)}
     >
-      <Group label="Load" entries={load} />
+      <Group label="On board" entries={onBoard} />
       <span className="mx-2 h-5 w-px bg-gray-200 max-sm:hidden dark:bg-gray-800" aria-hidden={true} />
       <Group label="Records" entries={records} />
       <div className="ms-auto flex flex-wrap gap-1.5">

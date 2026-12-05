@@ -9,6 +9,7 @@ import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
 import { BriefingDocument, NO_PASSENGERS } from "~/features/flight/model/briefingPhase.model";
 import { FlightServiceType } from "~/features/flight/model/flight.model";
+import { occupantsLabel } from "~/features/flight/model/mapper/occupants.mapper";
 import { canReportDiversion } from "~/features/flight/model/policy/diversion.policy";
 import { canDeclareEmergency } from "~/features/flight/model/policy/emergency.policy";
 import { SHELL_BARS_QUERY, useMediaQuery } from "~/shared/hooks/useMediaQuery";
@@ -36,8 +37,9 @@ export function FlightRecords({ trackingView }: Props) {
 
   const records = (
     <BriefingRecordsStrip
-      load={[
-        entry(BriefingDocument.Cabin, "Cabin and manifest", passengers ? undefined : NO_PASSENGERS),
+      onBoard={[
+        entry(BriefingDocument.Crew, "Crew"),
+        entry(BriefingDocument.Pil, occupantsLabel(flight.serviceType), passengers ? undefined : NO_PASSENGERS),
         entry(BriefingDocument.Cargo, "Cargo"),
       ]}
       records={[

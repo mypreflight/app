@@ -13,14 +13,13 @@ import {
 } from "~/features/flight/model/crewRoster.model";
 import { FlightServiceType, type Pilot } from "~/features/flight/model/flight.model";
 import { crewRoleLabel } from "~/features/flight/model/mapper/flight.mapper";
+import { occupantsCount } from "~/features/flight/model/mapper/occupants.mapper";
 import { UserName } from "~/features/user/components/UserName";
 import { StatBlock } from "~/shared/ui/Display/StatBlock";
 import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 
 const ATTENDANT_ROLE = "fa";
 const TILE = "rounded-xl border border-gray-200/80 bg-white/80 px-3 py-2 dark:border-gray-800 dark:bg-gray-900/60";
-
-export const CREW_PANEL = "bg-linear-to-b from-white to-indigo-50/50 dark:from-gray-950 dark:to-indigo-950/30";
 
 type Props = {
   pilot: Pilot | null;
@@ -48,7 +47,7 @@ export function CrewList({ pilot, serviceType, crew, passengers }: Props) {
 
   return (
     <div className="flex w-full min-w-[min(100%,24rem)] flex-col gap-5">
-      <Headcount roster={roster} showCabin={showCabin} passengers={passengers} />
+      <Headcount roster={roster} showCabin={showCabin} serviceType={serviceType} passengers={passengers} />
       <CrewSection title="Flight deck">
         <ul className="flex flex-col">
           {pilot === null && <AwaitingCommander />}
@@ -83,10 +82,11 @@ export function CrewList({ pilot, serviceType, crew, passengers }: Props) {
 type HeadcountProps = {
   roster: CrewRoster;
   showCabin: boolean;
+  serviceType: FlightServiceType;
   passengers: number | null;
 };
 
-function Headcount({ roster, showCabin, passengers }: HeadcountProps) {
+function Headcount({ roster, showCabin, serviceType, passengers }: HeadcountProps) {
   const crew = roster.flightDeckCount + roster.cabinCount;
 
   return (
@@ -102,7 +102,7 @@ function Headcount({ roster, showCabin, passengers }: HeadcountProps) {
         <StatBlock
           label="Souls on board"
           value={passengers === null ? "—" : crew + passengers}
-          meta={passengers === null ? "No loadsheet yet" : `${passengers} passengers`}
+          meta={passengers === null ? "No loadsheet yet" : occupantsCount(serviceType, passengers)}
         />
       </div>
     </div>

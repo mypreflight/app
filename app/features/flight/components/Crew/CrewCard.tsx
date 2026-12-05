@@ -4,9 +4,19 @@ import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 import { BriefingDocumentDrawer } from "~/features/flight/components/Briefing/BriefingDocumentDrawer";
 import { OPENED_FROM_BRIEFING } from "~/features/flight/components/Briefing/BriefingDocumentLink";
+import {
+  TINTED_CARD,
+  TINTED_FIGURE,
+  TINTED_FOOTER,
+  TINTED_MUTED,
+  TINTED_OPENER,
+  TINTED_PANEL,
+  TINTED_TILE,
+  TINTED_TITLE,
+} from "~/features/flight/components/Briefing/tintedCard";
 import { CrewAvatar, type CrewAvatarTone, EmptyCrewAvatar } from "~/features/flight/components/Crew/CrewAvatar";
 import { CrewIllustration } from "~/features/flight/components/Crew/CrewIllustration";
-import { CREW_PANEL, CrewList } from "~/features/flight/components/Crew/CrewList";
+import { CrewList } from "~/features/flight/components/Crew/CrewList";
 import { useFlightCrew } from "~/features/flight/hooks/useFlightCrew";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
 import { crewRoster, rosterEntries } from "~/features/flight/model/calculation/crewRoster.calculation";
@@ -18,10 +28,6 @@ import { Container } from "~/shared/ui/Layout/Container";
 
 const FACES = 4;
 const PURSER_ROLE = "pu";
-const MUTED = "text-xs text-gray-600 dark:text-gray-400";
-const FIGURE = "font-mono font-bold tabular-nums text-gray-900 dark:text-white";
-const OPENER =
-  "ms-auto inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-bold uppercase tracking-wider text-indigo-700 after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-indigo-500 dark:text-indigo-300";
 
 type FlightCrew = Pick<Flight, "id" | "pilot" | "serviceType">;
 
@@ -53,7 +59,7 @@ export function FlightCrewCard({ flight, passengers, className }: FlightCrewCard
         opener={<CrewListButton onClick={() => setOpen(true)} />}
       />
       {open && (
-        <BriefingDocumentDrawer title="Crew" width="content" className={CREW_PANEL} onClose={() => setOpen(false)}>
+        <BriefingDocumentDrawer title="Crew" width="content" className={TINTED_PANEL} onClose={() => setOpen(false)}>
           <CrewList pilot={flight.pilot} serviceType={flight.serviceType} crew={crew} passengers={passengers} />
         </BriefingDocumentDrawer>
       )}
@@ -63,7 +69,12 @@ export function FlightCrewCard({ flight, passengers, className }: FlightCrewCard
 
 export function CrewListLink({ href }: { href: string }) {
   return (
-    <Link to={href} state={OPENED_FROM_BRIEFING} id={`briefing-document-${BriefingDocument.Crew}`} className={OPENER}>
+    <Link
+      to={href}
+      state={OPENED_FROM_BRIEFING}
+      data-briefing-document={BriefingDocument.Crew}
+      className={TINTED_OPENER}
+    >
       Crew list
       <LuChevronRight aria-hidden={true} className="size-3.5" />
     </Link>
@@ -72,7 +83,7 @@ export function CrewListLink({ href }: { href: string }) {
 
 export function CrewListButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={OPENER}>
+    <button type="button" onClick={onClick} className={TINTED_OPENER}>
       Crew list
       <LuChevronRight aria-hidden={true} className="size-3.5" />
     </button>
@@ -91,18 +102,12 @@ export function CrewCard({ pilot, serviceType, crew, opener, className }: Props)
   const roster = crew.status === "ready" ? crewRoster(pilot, crew.members) : null;
 
   return (
-    <Container
-      padding="spacious"
-      className={twMerge(
-        "@container/crew relative gap-4 bg-linear-160 from-white to-indigo-50/70 transition-colors hover:border-gray-300 dark:from-gray-900 dark:to-indigo-950/40 dark:hover:border-gray-700",
-        className,
-      )}
-    >
+    <Container padding="spacious" className={twMerge("@container/crew", TINTED_CARD, className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Crew</h2>
+        <h2 className={TINTED_TITLE}>Crew</h2>
         {roster !== null && (
-          <span className={MUTED}>
-            <span className={FIGURE}>{roster.flightDeckCount + roster.cabinCount}</span> on board
+          <span className={TINTED_MUTED}>
+            <span className={TINTED_FIGURE}>{roster.flightDeckCount + roster.cabinCount}</span> on board
           </span>
         )}
       </div>
@@ -173,9 +178,9 @@ function CrewFaces({ commander, flightDeck, flightDeckCount, cabin, purser, show
           )}
         </div>
       </div>
-      <div className="flex min-w-0 items-center justify-between gap-3 border-t border-gray-200 pt-3 dark:border-gray-800">
+      <div className={TINTED_FOOTER}>
         {purser !== null && (
-          <span className={twMerge(MUTED, "min-w-0 truncate")}>
+          <span className={twMerge(TINTED_MUTED, "min-w-0 truncate")}>
             {crewRoleLabel(PURSER_ROLE)}{" "}
             <span className="font-semibold text-gray-900 dark:text-white">{purser.name}</span>
           </span>
@@ -205,7 +210,7 @@ function Commander({ entry }: { entry: RosterEntry | null }) {
         <span className="line-clamp-3 text-base wrap-anywhere text-gray-900 dark:text-white">
           {entry === null ? "Not checked in" : <UserName user={entry} />}
         </span>
-        <span className={MUTED}>{entry === null ? captain : `${captain} · In command`}</span>
+        <span className={TINTED_MUTED}>{entry === null ? captain : `${captain} · In command`}</span>
       </div>
     </div>
   );
@@ -224,9 +229,9 @@ function FaceGroup({ label, count, entries, tone, empty }: FaceGroupProps) {
   const more = entries.length - shown.length;
 
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-gray-200/80 bg-white/80 p-3 dark:border-gray-800 dark:bg-gray-900/60">
+    <div className={twMerge(TINTED_TILE, "gap-2 p-3")}>
       {entries.length === 0 ? (
-        <span className={twMerge(MUTED, "flex h-7 items-center")}>{empty}</span>
+        <span className={twMerge(TINTED_MUTED, "flex h-7 items-center")}>{empty}</span>
       ) : (
         <span className="flex h-7 items-center">
           {shown.map((entry, index) => (
@@ -248,8 +253,8 @@ function FaceGroup({ label, count, entries, tone, empty }: FaceGroupProps) {
           )}
         </span>
       )}
-      <span className={MUTED}>
-        <span className={FIGURE}>{count}</span> {label}
+      <span className={TINTED_MUTED}>
+        <span className={TINTED_FIGURE}>{count}</span> {label}
       </span>
     </div>
   );

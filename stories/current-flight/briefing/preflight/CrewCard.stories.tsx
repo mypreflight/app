@@ -3,8 +3,9 @@ import React, { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { type AuthContextType, UseAuth } from "~/app-state/useAuth";
 import { BriefingDocumentDrawer } from "~/features/flight/components/Briefing/BriefingDocumentDrawer";
+import { TINTED_PANEL } from "~/features/flight/components/Briefing/tintedCard";
 import { CrewCard, CrewListButton } from "~/features/flight/components/Crew/CrewCard";
-import { CREW_PANEL, CrewList } from "~/features/flight/components/Crew/CrewList";
+import { CrewList } from "~/features/flight/components/Crew/CrewList";
 import type { FlightCrewState } from "~/features/flight/model/crewRoster.model";
 import { type CrewMember, FlightServiceType, type Pilot } from "~/features/flight/model/flight.model";
 import type { User } from "~/features/user/model/user.model";
@@ -103,7 +104,7 @@ function CrewCardWithList({ pilot, serviceType, crew, passengers }: HarnessProps
         opener={<CrewListButton onClick={() => setOpen(true)} />}
       />
       {open && (
-        <BriefingDocumentDrawer title="Crew" width="content" className={CREW_PANEL} onClose={() => setOpen(false)}>
+        <BriefingDocumentDrawer title="Crew" width="content" className={TINTED_PANEL} onClose={() => setOpen(false)}>
           <CrewList pilot={pilot} serviceType={serviceType} crew={crew} passengers={passengers} />
         </BriefingDocumentDrawer>
       )}
@@ -252,12 +253,13 @@ export const Cargo: Story = {
   args: {
     serviceType: FlightServiceType.Cargo,
     crew: { status: "ready", members: [member("fo", "James Carter")] },
-    passengers: 0,
+    passengers: 2,
   },
   parameters: {
     docs: {
       description: {
-        story: "A cargo flight carries no cabin, so the card leaves the cabin stack and the purser out.",
+        story:
+          "A cargo flight carries no cabin, so the card leaves the cabin stack and the purser out. The crew list counts the two supernumeraries on the loadsheet among the souls on board.",
       },
     },
   },
@@ -266,6 +268,11 @@ export const Cargo: Story = {
 
     await expect(canvas.queryByText(/\bcabin\b/)).not.toBeInTheDocument();
     await expect(canvas.queryByText(/Purser/)).not.toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Crew list" }));
+
+    const panel = await canvas.findByRole("dialog", { name: "Crew" });
+    await expect(within(panel).getByText("2 supernumeraries")).toBeInTheDocument();
   },
 };
 

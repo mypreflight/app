@@ -42,5 +42,5 @@ export const Document: Story = {
 };
 
 export const Wide: Story = {
-  args: { title: "Cabin and manifest", width: "wide" },
+  args: { title: "Cargo", width: "wide" },
 };

@@ -66,7 +66,7 @@ export function passengersBySeat(passengers: ManifestPassenger[]): Map<string, M
   return new Map(passengers.map((passenger) => [seatKey(passenger.deck, passenger.designator), passenger]));
 }
 
-function isBoarded(passenger: ManifestPassenger): boolean {
+export function isBoarded(passenger: ManifestPassenger): boolean {
   return passenger.status === PassengerStatus.Boarded;
 }
 

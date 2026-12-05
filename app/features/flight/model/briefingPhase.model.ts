@@ -12,7 +12,6 @@ export enum BriefingDocument {
   RunwayAnalysis = "runway-analysis",
   Notoc = "notoc",
   Pil = "pil",
-  Cabin = "cabin",
   Cargo = "cargo",
   Crew = "crew",
   Timesheet = "timesheet",
@@ -30,4 +29,4 @@ export type PhaseState = "done" | "now" | "next";
 
 export const DOCUMENT_PARAM = "document";
 
-export const NO_PASSENGERS = "Cargo flights carry no passengers.";
+export const NO_PASSENGERS = "Cargo flights have no passenger list.";

@@ -12,7 +12,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The bar below the outlet, from `md` up. It belongs to the page, which fills it through `ShellSlotPortal` with `ShellSlot.BottomBar`, and it takes no room while the page leaves it empty. The flight briefing puts its load documents, records and abnormal actions there.",
+          "The bar below the outlet, from `md` up. It belongs to the page, which fills it through `ShellSlotPortal` with `ShellSlot.BottomBar`, and it takes no room while the page leaves it empty. The flight briefing puts its on-board panels, records and abnormal actions there.",
       },
     },
   },
@@ -26,8 +26,9 @@ export const OnTheFlightBriefing: Story = {
   render: () => (
     <AppBottomBar>
       <BriefingRecordsStrip
-        load={[
-          { document: BriefingDocument.Cabin, label: "Cabin and manifest", href: "#cabin" },
+        onBoard={[
+          { document: BriefingDocument.Crew, label: "Crew", href: "#crew" },
+          { document: BriefingDocument.Pil, label: "Passengers", href: "#pil" },
           { document: BriefingDocument.Cargo, label: "Cargo", href: "#cargo" },
         ]}
         records={[

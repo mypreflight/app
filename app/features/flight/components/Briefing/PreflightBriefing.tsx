@@ -7,14 +7,29 @@ import { GroundHandlingCard } from "~/features/flight/components/Briefing/Ground
 import { PassengersSummaryCard } from "~/features/flight/components/Briefing/PassengersSummaryCard";
 import { BriefingCrewCard } from "~/features/flight/components/Crew/CrewCard";
 import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoadsheet/FuelAndLoadsheetPanel";
-import { useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
+import { type FlightCabin, useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
-import { GroundHandlingService, type SpecialServiceRequest } from "~/features/flight/model/flight.model";
+import {
+  type Flight,
+  FlightServiceType,
+  GroundHandlingService,
+  type Loadsheets,
+  type ManifestPassenger,
+  type SpecialServiceRequest,
+} from "~/features/flight/model/flight.model";
 
 type Props = {
   documentHref: (document: BriefingDocument, request?: SpecialServiceRequest | null) => string;
 };
+
+function aboard(flight: Flight, cabin: FlightCabin, loadsheets: Loadsheets): ManifestPassenger[] | null {
+  if (flight.serviceType === FlightServiceType.Cargo) {
+    return loadsheets.preliminary === null && loadsheets.final === null ? null : [];
+  }
+
+  return cabin.status === "ready" ? cabin.manifest.passengers : null;
+}
 
 export function PreflightBriefing({ documentHref }: Props) {
   const { flight, loadsheets, groundHandling } = useTrackedFlight();
@@ -27,16 +42,18 @@ export function PreflightBriefing({ documentHref }: Props) {
 
   const { destinationAirport } = flight;
   const boarding = groundHandling[GroundHandlingService.Boarding];
+  const passengers = aboard(flight, cabin, loadsheets);
 
   return (
     <BriefingColumns>
       <BriefingColumn wide>
         <BriefingAirportCard end="departure" />
-        {cabin.status === "ready" && (
+        {passengers !== null && (
           <PassengersSummaryCard
-            passengers={cabin.manifest.passengers}
-            pilHref={(request) => documentHref(BriefingDocument.Pil, request)}
-            cabinHref={documentHref(BriefingDocument.Cabin)}
+            serviceType={flight.serviceType}
+            loadsheets={loadsheets}
+            passengers={passengers}
+            href={documentHref(BriefingDocument.Pil)}
           />
         )}
         <BriefingCrewCard flight={flight} href={documentHref(BriefingDocument.Crew)} />

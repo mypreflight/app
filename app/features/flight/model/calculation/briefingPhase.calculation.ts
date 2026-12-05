@@ -17,7 +17,7 @@ const RETIRED_TABS: Record<string, BriefingLocation> = {
   overview: { phase: null, document: null },
   "fuel-and-crew": { phase: BriefingPhase.Preflight, document: null },
   route: { phase: BriefingPhase.EnRoute, document: null },
-  passengers: { phase: null, document: BriefingDocument.Cabin },
+  passengers: { phase: null, document: BriefingDocument.Pil },
   cargo: { phase: null, document: BriefingDocument.Cargo },
   progress: { phase: null, document: BriefingDocument.Timesheet },
   ofp: { phase: null, document: BriefingDocument.Ofp },
@@ -25,6 +25,8 @@ const RETIRED_TABS: Record<string, BriefingLocation> = {
   emergencies: { phase: null, document: BriefingDocument.Emergencies },
   delays: { phase: null, document: BriefingDocument.Delay },
 };
+
+const RETIRED_DOCUMENTS: ReadonlyMap<string, BriefingDocument> = new Map([["cabin", BriefingDocument.Pil]]);
 
 const AFTER_LANDING: ReadonlySet<FlightStatus> = new Set([
   FlightStatus.TaxiingIn,
@@ -43,7 +45,9 @@ export function findBriefingPhase(slug: string | undefined): BriefingPhase | nul
 }
 
 export function findBriefingDocument(value: string | null | undefined): BriefingDocument | null {
-  return Object.values(BriefingDocument).find((document) => document === value) ?? null;
+  const current = Object.values(BriefingDocument).find((document) => document === value);
+
+  return current ?? RETIRED_DOCUMENTS.get(value ?? "") ?? null;
 }
 
 export function retiredBriefingTab(slug: string | undefined): BriefingLocation | null {

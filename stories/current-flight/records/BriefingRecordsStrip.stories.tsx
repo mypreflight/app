@@ -7,8 +7,9 @@ const meta = {
   title: "Current flight/Records/Records strip",
   component: BriefingRecordsStrip,
   args: {
-    load: [
-      { document: BriefingDocument.Cabin, label: "Cabin and manifest", href: "#cabin" },
+    onBoard: [
+      { document: BriefingDocument.Crew, label: "Crew", href: "#crew" },
+      { document: BriefingDocument.Pil, label: "Passengers", href: "#pil" },
       { document: BriefingDocument.Cargo, label: "Cargo", href: "#cargo" },
     ],
     records: [
@@ -25,7 +26,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The flight page's bottom bar on both views from `md` up, and the end of the page below it: the load documents, the flight's records, and the two abnormal actions. Declare emergency and Report diversion open today's forms, and only between off-block and on-block.",
+          "The flight page's bottom bar on both views from `md` up, and the end of the page below it: the panels for who and what is on board, the flight's records, and the two abnormal actions. Declare emergency and Report diversion open today's forms, and only between off-block and on-block.",
       },
     },
   },

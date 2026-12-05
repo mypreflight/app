@@ -31,10 +31,10 @@ export const Available: Story = {};
 export const Unavailable: Story = {
   args: {
     entry: {
-      document: BriefingDocument.Cabin,
-      label: "Cabin and manifest",
+      document: BriefingDocument.Pil,
+      label: "Supernumeraries",
       href: null,
-      unavailableReason: "Cargo flights carry no passengers.",
+      unavailableReason: "Cargo flights have no passenger list.",
     },
   },
 };
