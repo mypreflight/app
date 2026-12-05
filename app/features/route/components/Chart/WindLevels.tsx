@@ -32,7 +32,7 @@ export function windRows(fix: PlannedRouteFix): WindRow[] {
 
 export function WindLevels({ rows }: { rows: WindRow[] }) {
   return (
-    <table className="w-full">
+    <table className="-mx-1.5 w-[calc(100%+0.75rem)]">
       <thead className="sr-only">
         <tr>
           <th scope="col">Level</th>
@@ -51,7 +51,7 @@ export function WindLevels({ rows }: { rows: WindRow[] }) {
               )}
             >
               <FormattedAltitude feet={row.altitude} />
-              {row.isPlanned && <span className="ms-1.5 font-sans text-[0.9em] font-normal">plan</span>}
+              {row.isPlanned && <span className="ms-1.5 inline-block font-sans font-normal">plan</span>}
             </th>
             <td className={twMerge(FIXED_FIGURE, "py-px text-right")}>{formatWind(row.direction, row.speed)}</td>
             <td className={twMerge(FIXED_FIGURE, "w-[9ch] rounded-e py-px pe-1.5 text-right")}>

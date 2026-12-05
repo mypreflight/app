@@ -276,7 +276,7 @@ export const UnfoldedWithWindLevels: Story = {
       ["FL180", "10,000ft", "0ft"],
     ]);
 
-    const planned = within(halves[0]).getByRole("rowheader", { name: "FL340plan" }).closest("tr") as HTMLElement;
+    const planned = within(halves[0]).getByRole("rowheader", { name: "FL340 plan" }).closest("tr") as HTMLElement;
     const rowHeight = (half: HTMLElement) =>
       (half.querySelector(":scope > tbody > tr") as HTMLElement).getBoundingClientRect().height;
 
@@ -343,6 +343,9 @@ export const SizedToItsFigures: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const table = canvas.getByRole("table");
+
+    await document.fonts.ready;
+
     const width = table.getBoundingClientRect().width;
 
     await expect(width).toBeLessThan(640);

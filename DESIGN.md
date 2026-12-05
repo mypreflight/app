@@ -261,7 +261,9 @@ reading-length text.
 **The One-Label Rule.** Every label that names a figure or value uses the Figure Label, across the whole app, so one
 panel never mixes it with bold uppercase. Call a figure by the same name on every surface (MFOB, ISA dev, AFOB, ΔEFOB),
 put its unit beside the figure (`0.49 t`), not in the label, and write the label in the case it reads in: an
-abbreviation keeps its capitals (GS, V/S, ZFW), every other word is sentence case.
+abbreviation keeps its capitals (GS, V/S, ZFW), every other word is sentence case. Three places keep capitals on
+purpose: the lifecycle track's phase names, which name a phase rather than the time under it; the Runway and Parking
+stand panel headers, which carry their value on the same band; and the NOTOC form, which copies the paper one.
 
 **The Block-Time Rule.** A flight time names its event and its certainty. Label it with the block event — Off-block,
 Takeoff, Arrival, On-block — and prefix "Est." or "Sched." unless it is the actual time. Before off-block a card shows
