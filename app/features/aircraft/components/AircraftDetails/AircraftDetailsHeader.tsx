@@ -1,8 +1,8 @@
 import React from "react";
-import type { Aircraft } from "~/features/aircraft";
 import { AircraftProfile } from "~/features/aircraft/components/Aircraft/AircraftProfile";
 import { UnconfirmedAircraftBadge } from "~/features/aircraft/components/Aircraft/UnconfirmedAircraftBadge";
 import { AircraftSpecStrip } from "~/features/aircraft/components/AircraftDetails/AircraftSpecStrip";
+import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
 
 type Props = {
   aircraft: Aircraft;

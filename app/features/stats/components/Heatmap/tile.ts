@@ -1,6 +1,6 @@
 import { twMerge } from "tailwind-merge";
 import { HEAT_LEVELS } from "~/features/stats/components/Heatmap/levels";
-import type { HeatmapDay } from "~/features/stats/lib/heatmap";
+import type { HeatmapDay } from "~/features/stats/model/heatmap.model";
 
 type Options = {
   size: string;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { describeMessageSettingSaveFailure } from "~/features/auth/lib/describeDiscordFailure";
-import type { GsxSetting } from "~/features/user/lib/gsxSettings";
+import { describeMessageSettingSaveFailure } from "~/features/auth/model/mapper/discordFailure.mapper";
+import type { GsxSetting } from "~/features/user/model/gsxSettings.model";
 import type { GsxSettingsResponse } from "~/features/user/request";
 import { useApi } from "~/shared/api/useApi";
 

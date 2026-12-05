@@ -1,11 +1,15 @@
 import { Badge } from "flowbite-react";
 import React from "react";
 import { LuCopy, LuPencil, LuTrash2 } from "react-icons/lu";
-import { gateLocationOptions, NoiseSensitivity, type ParkingPosition } from "~/features/parking-position";
 import { StandFactList } from "~/features/parking-position/components/StandFactList";
-import { groupParkingPositionsByTerminal } from "~/features/parking-position/lib/parkingPositionGroups";
-import { standFactGroups } from "~/features/parking-position/lib/standFacts";
-import { standName } from "~/features/parking-position/lib/standName";
+import { groupParkingPositionsByTerminal } from "~/features/parking-position/model/calculation/parkingPositionGroups.calculation";
+import { standFactGroups } from "~/features/parking-position/model/calculation/standFacts.calculation";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
+import {
+  gateLocationOptions,
+  NoiseSensitivity,
+  type ParkingPosition,
+} from "~/features/parking-position/model/parkingPosition.model";
 import type { Terminal } from "~/features/terminal";
 import { CollapsibleTerminalSection } from "~/features/terminal/components/CollapsibleTerminalSection";
 import { RowActionButton, RowActionLink } from "~/shared/ui/Button/RowAction";

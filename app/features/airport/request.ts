@@ -1,4 +1,4 @@
-import type { Airport } from "~/features/airport";
+import type { Airport } from "~/features/airport/model/airport.model";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 export type CreateAirportRequest = Omit<Airport, "id" | "shape" | "city" | "country"> & {

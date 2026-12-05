@@ -2,16 +2,15 @@ import { Tooltip } from "flowbite-react";
 import React, { type ReactNode, useMemo, useState } from "react";
 import { HiInformationCircle } from "react-icons/hi";
 import { LuUnfoldHorizontal, LuZoomIn, LuZoomOut } from "react-icons/lu";
-import type { FlightPathElement, Timesheet } from "~/features/flight";
 import { VerticalProfile } from "~/features/flight/components/Profile/VerticalProfile";
 import {
-  type PlannedPoint,
-  type ProfileWindow,
   profileDomain,
   profileSamples,
   profileWindow,
   zoomProfile,
-} from "~/features/flight/lib/verticalProfile";
+} from "~/features/flight/model/calculation/verticalProfile.calculation";
+import type { FlightPathElement, Timesheet } from "~/features/flight/model/flight.model";
+import type { PlannedPoint, ProfileWindow } from "~/features/flight/model/verticalProfile.model";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 
 const BUTTON_ZOOM_FACTOR = 2;

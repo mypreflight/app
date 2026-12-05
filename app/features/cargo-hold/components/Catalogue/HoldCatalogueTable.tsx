@@ -2,12 +2,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow } from 
 import React from "react";
 import { Link } from "react-router";
 import {
-  type AircraftHoldLayout,
   compartmentsOf,
   defaultVariantOf,
   positionCountOf,
   volumeOf,
-} from "~/features/cargo-hold/model";
+} from "~/features/cargo-hold/model/calculation/cargoHold.calculation";
+import type { AircraftHoldLayout } from "~/features/cargo-hold/model/cargoHold.model";
 import { toHuman } from "~/i18n/translate";
 import { LinkedTableRow } from "~/shared/ui/Table/LinkedTableRow";
 import { denseTableTheme } from "~/styles/theme";

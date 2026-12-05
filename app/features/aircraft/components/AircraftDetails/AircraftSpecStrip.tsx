@@ -1,7 +1,7 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { Aircraft } from "~/features/aircraft";
-import { formatCruiseSpeed, formatWeightCategory } from "~/features/airframe/lib/formatAirframe";
+import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
+import { formatCruiseSpeed, formatWeightCategory } from "~/features/airframe/model/mapper/airframe.mapper";
 import { DataField } from "~/shared/ui/Display/DataField";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 

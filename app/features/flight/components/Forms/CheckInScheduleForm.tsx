@@ -5,8 +5,8 @@ import { LuTriangleAlert } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracking/TimeCertaintyMark";
 import { asDate, BlockTimeRows, minutesBetween } from "~/features/flight/components/Forms/BlockTimeRows";
-import type { BlockEventKey } from "~/features/flight/lib/blockEvents";
-import type { FilledSchedule } from "~/features/flight/model";
+import type { BlockEventKey } from "~/features/flight/model/blockEvents.model";
+import type { FilledSchedule } from "~/features/flight/model/flight.model";
 import { formatCompactDuration, getTimeDifferenceInMinutes } from "~/shared/lib/time";
 
 const LATER_EVENTS: BlockEventKey[] = ["takeoffTime", "arrivalTime", "onBlockTime"];

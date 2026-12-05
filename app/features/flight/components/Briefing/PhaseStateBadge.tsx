@@ -1,7 +1,7 @@
 import React from "react";
 import { LuCheck } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
-import type { PhaseState } from "~/features/flight/lib/briefingPhase";
+import type { PhaseState } from "~/features/flight/model/briefingPhase.model";
 
 const BADGE = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wider";
 

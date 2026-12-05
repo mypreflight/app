@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { type Flight, FlightListOrder, FlightListSort, FlightPhase } from "~/features/flight";
+import { type Flight, FlightListOrder, FlightListSort, FlightPhase } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 
 const RECENT_FLIGHTS = 3;

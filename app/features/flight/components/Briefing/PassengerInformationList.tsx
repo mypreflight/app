@@ -11,25 +11,27 @@ import {
 } from "flowbite-react";
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
-import { CABIN_SHORT_LABELS } from "~/features/cabin-layout/lib/seatAppearance";
-import { type SeatAddress, seatKey } from "~/features/cabin-layout/lib/seatIndex";
-import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model";
+import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model/cabinLayout.model";
+import { seatKey } from "~/features/cabin-layout/model/calculation/seatIndex.calculation";
+import { CABIN_SHORT_LABELS } from "~/features/cabin-layout/model/seatAppearance.model";
+import type { SeatAddress } from "~/features/cabin-layout/model/seatIndex.model";
 import { CabinOccupancyPanel } from "~/features/flight/components/Cabin/CabinOccupancyPanel";
 import { SegmentedControl } from "~/features/flight/components/Map/Element/SegmentedControl";
-import { type LayoutMismatch, newerSeatMapRevision } from "~/features/flight/lib/manifest";
+import { newerSeatMapRevision } from "~/features/flight/model/calculation/manifest.calculation";
 import {
   bySeat,
   cabinCounts,
   findSpecialServiceRequest,
   requestCounts,
   requestedServices,
-} from "~/features/flight/lib/passengerInformation";
+} from "~/features/flight/model/calculation/passengerInformation.calculation";
 import {
   type FlightManifest,
   type ManifestPassenger,
   PassengerStatus,
   type SpecialServiceRequest,
-} from "~/features/flight/model";
+} from "~/features/flight/model/flight.model";
+import type { LayoutMismatch } from "~/features/flight/model/manifest.model";
 import { toHuman } from "~/i18n/translate";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 

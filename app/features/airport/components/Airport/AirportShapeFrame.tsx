@@ -1,7 +1,7 @@
 import React from "react";
 import { LuTowerControl } from "react-icons/lu";
 import { AirportShape } from "~/features/airport/components/Airport/AirportShape";
-import { hasOutline } from "~/features/airport/lib/outline";
+import { hasOutline } from "~/features/airport/model/calculation/outline.calculation";
 import type { Coordinates } from "~/shared/models/coordinates";
 import { OptionAvatarFrame } from "~/shared/ui/Form/AdvancedSelect/OptionAvatarFrame";
 

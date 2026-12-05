@@ -4,7 +4,7 @@ import { expect, within } from "storybook/test";
 import { FlightServiceType, FlightStatus, GroundHandlingService } from "~/features/flight";
 import { FlightPhaseCard } from "~/features/flight/components/Dashboard/Tracking/Progress/FlightPhaseCard";
 import { TrackedFlightContext } from "~/features/flight/hooks/useTrackedFlight";
-import { serviceDuring } from "~/features/flight/lib/groundHandling";
+import { serviceDuring } from "~/features/flight/model/calculation/groundHandling.calculation";
 import { flightFixture, trackedFlight } from "../fixtures/flights";
 import {
   GROUND_HANDLING_SCENARIOS,

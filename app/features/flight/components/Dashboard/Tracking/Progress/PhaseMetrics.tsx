@@ -1,10 +1,11 @@
 import React from "react";
-import { type Flight, FlightStatus, type GroundHandlings } from "~/features/flight";
 import { GroundHandlingEstimate } from "~/features/flight/components/Dashboard/Tracking/Progress/GroundHandlingEstimate";
 import { PhaseCountdown } from "~/features/flight/components/Dashboard/Tracking/Progress/PhaseCountdown";
 import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracking/TimeCertaintyMark";
-import { type BlockEventKey, resolveBlockTime } from "~/features/flight/lib/blockEvents";
-import { isBeforeOffBlock } from "~/features/flight/lib/flightPhase";
+import type { BlockEventKey } from "~/features/flight/model/blockEvents.model";
+import { resolveBlockTime } from "~/features/flight/model/calculation/blockEvents.calculation";
+import { isBeforeOffBlock } from "~/features/flight/model/calculation/flightPhase.calculation";
+import { type Flight, FlightStatus, type GroundHandlings } from "~/features/flight/model/flight.model";
 import { durationMinutes, formatDuration } from "~/shared/lib/time";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 

@@ -1,4 +1,4 @@
-import type { AircraftHoldLayout } from "~/features/cargo-hold/model";
+import type { AircraftHoldLayout } from "~/features/cargo-hold/model/cargoHold.model";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
 
 export class CargoHoldService extends AbstractAuthorizedApiService {

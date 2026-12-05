@@ -1,13 +1,14 @@
 import { Button } from "flowbite-react";
 import React, { useState } from "react";
 import { useToast } from "~/app-state/useToast";
-import { FlightServiceType, type Loadsheet } from "~/features/flight";
 import type { FlightProgressButtonProps } from "~/features/flight/components/Dashboard/Tracking/FlightProgressControl/progressButton";
 import { UpdateFinalLoadsheetModal } from "~/features/flight/components/Modal/UpdateFinalLoadsheetModal";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { describeLoadsheetRefusal } from "~/features/flight/lib/loadsheetRefusal";
-import { describeReconciliation, reconcileManifest } from "~/features/flight/lib/reconciliation";
-import type { FlightManifest } from "~/features/flight/model";
+import { reconcileManifest } from "~/features/flight/model/calculation/reconciliation.calculation";
+import type { FlightManifest } from "~/features/flight/model/flight.model";
+import { FlightServiceType, type Loadsheet } from "~/features/flight/model/flight.model";
+import { describeLoadsheetRefusal } from "~/features/flight/model/mapper/loadsheetRefusal.mapper";
+import { describeReconciliation } from "~/features/flight/model/mapper/reconciliation.mapper";
 import { useApi } from "~/shared/api/useApi";
 
 export function FinishBoardingButton({ tone }: FlightProgressButtonProps) {

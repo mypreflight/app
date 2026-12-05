@@ -1,7 +1,7 @@
 import React from "react";
-import type { LegLifecycle, Rotation, RotationLeg } from "~/features/rotation";
 import { LegFlightNumber } from "~/features/rotation/components/LegFlightNumber";
 import { LegFlightPlanBadge, legPlanState } from "~/features/rotation/components/LegFlightPlanBadge";
+import type { LegLifecycle, Rotation, RotationLeg } from "~/features/rotation/model/rotation.model";
 
 type Props = {
   rotation: Rotation;

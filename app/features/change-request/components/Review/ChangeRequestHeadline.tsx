@@ -1,7 +1,7 @@
 import React from "react";
 import type { Airport } from "~/features/airport";
-import { changeRequestHeadline } from "~/features/change-request/lib/changeRequestHeadline";
-import { type ChangeRequestDetail, ChangeRequestResource } from "~/features/change-request/model";
+import { type ChangeRequestDetail, ChangeRequestResource } from "~/features/change-request/model/changeRequest.model";
+import { changeRequestHeadline } from "~/features/change-request/model/mapper/changeRequestHeadline.mapper";
 import { UserName } from "~/features/user/components/UserName";
 import { DetailLinkButton } from "~/shared/ui/Button/DetailLinkButton";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";

@@ -1,14 +1,15 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { FaCircleExclamation, FaFileImport } from "react-icons/fa6";
-import type { Flight } from "~/features/flight";
 import { SimbriefImportChecklist } from "~/features/flight/components/Modal/SimbriefImportChecklist";
 import { useSimbriefImportProgress } from "~/features/flight/hooks/useSimbriefImportProgress";
+import { simbriefImportFailureStage } from "~/features/flight/model/calculation/simbriefImportFailure.calculation";
 import {
-  describeSimbriefImportFailure,
-  simbriefImportFailureStage,
-} from "~/features/flight/lib/describeSimbriefImportFailure";
-import { simbriefImportStepIndex, simbriefImportSteps } from "~/features/flight/lib/simbriefImportSteps";
+  simbriefImportStepIndex,
+  simbriefImportSteps,
+} from "~/features/flight/model/calculation/simbriefImportSteps.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
+import { describeSimbriefImportFailure } from "~/features/flight/model/mapper/simbriefImportFailure.mapper";
 import type { SimbriefAccount, SimbriefFlight } from "~/features/user";
 import { SimbriefPlanTile } from "~/features/user/components/SimbriefPlanTile";
 import { SimbriefPlanTileLoader } from "~/features/user/components/SimbriefPlanTileLoader";

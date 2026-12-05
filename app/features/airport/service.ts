@@ -4,7 +4,7 @@ import type {
   AirportWeatherReport,
   Continent,
   DataQuality,
-} from "~/features/airport";
+} from "~/features/airport/model/airport.model";
 import type { CreateAirportRequest, EditAirportRequest, GetAirportResponse } from "~/features/airport/request";
 import type { Notam } from "~/features/notam";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";

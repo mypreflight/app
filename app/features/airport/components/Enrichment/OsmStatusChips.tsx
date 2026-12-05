@@ -1,8 +1,9 @@
 import { Checkbox } from "flowbite-react";
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { changesWithStatus, WRITING_STATUSES } from "~/features/airport/lib/osmProposal";
-import { OsmChangeStatus, type OsmProposedChange } from "~/features/airport/model";
+import { OsmChangeStatus, type OsmProposedChange } from "~/features/airport/model/airport.model";
+import { changesWithStatus } from "~/features/airport/model/calculation/osmProposal.calculation";
+import { WRITING_STATUSES } from "~/features/airport/model/osmProposal.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

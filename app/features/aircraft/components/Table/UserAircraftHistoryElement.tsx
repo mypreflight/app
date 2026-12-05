@@ -1,9 +1,9 @@
 import { TableCell, TableRow } from "flowbite-react";
 import React from "react";
 import { Link } from "react-router";
-import type { UserAircraftEntry } from "~/features/aircraft";
 import { AircraftIcon } from "~/features/aircraft/components/Aircraft/AircraftIcon";
 import { AircraftRegistrationLink } from "~/features/aircraft/components/Aircraft/AircraftRegistrationLink";
+import type { UserAircraftEntry } from "~/features/aircraft/model/aircraft.model";
 import { AirportRoute } from "~/features/airport/components/Airport/AirportRoute";
 import { OperatorFin } from "~/features/operator/components/OperatorFin";
 import { OptionAvatarFrame } from "~/shared/ui/Form/AdvancedSelect/OptionAvatarFrame";

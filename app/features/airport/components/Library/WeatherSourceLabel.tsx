@@ -1,7 +1,7 @@
 import type { IconType } from "react-icons";
 import { LuBadgeCheck, LuSparkles } from "react-icons/lu";
-import { WeatherSource } from "~/features/airport";
 import { translateWeatherSource } from "~/features/airport/i18n";
+import { WeatherSource } from "~/features/airport/model/airport.model";
 
 const sourceIcons: Partial<Record<WeatherSource, IconType>> = {
   [WeatherSource.AviationWeatherGov]: LuBadgeCheck,

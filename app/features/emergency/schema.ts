@@ -7,7 +7,7 @@ import {
   EmergencySquawk,
   EmergencyThreatLevel,
   EmergencyUrgency,
-} from "~/features/emergency/model";
+} from "~/features/emergency/model/emergency.model";
 
 export const declareEmergencySchema: ObjectSchema<DeclareEmergencyFormData> = object({
   urgency: mixed<EmergencyUrgency>().oneOf(Object.values(EmergencyUrgency)).required("Urgency is required"),

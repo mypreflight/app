@@ -1,8 +1,8 @@
 import React from "react";
-import type { Flight } from "~/features/flight";
 import type { FlightListTrailingColumn } from "~/features/flight/components/List/FlightListColumns";
 import type { FlightListLinks } from "~/features/flight/components/List/FlightListLinks";
 import { FlightListRow } from "~/features/flight/components/List/FlightListRow";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { RecordList } from "~/shared/ui/List/RecordList";
 
 type Props = {

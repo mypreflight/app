@@ -1,5 +1,5 @@
 import React from "react";
-import type { CityRef } from "~/features/city/model";
+import type { CityRef } from "~/features/city/model/city.model";
 import { ContainerEmptyState } from "~/shared/ui/Layout/ContainerEmptyState";
 
 type Props = {

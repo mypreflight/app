@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { airframeSelectOptions } from "~/features/aircraft/components/Form/airframeSelectOptions";
 import { etopsThresholdSelectOptions } from "~/features/aircraft/components/Form/etopsThresholdSelectOptions";
 import { initAircraftFormValues } from "~/features/aircraft/form";
-import type { Aircraft } from "~/features/aircraft/model";
+import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
 import { type AircraftFormValues, aircraftSchema } from "~/features/aircraft/schema";
 import type { Airframe } from "~/features/airframe";
 import type { Airport } from "~/features/airport";

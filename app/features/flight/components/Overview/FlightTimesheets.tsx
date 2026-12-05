@@ -2,7 +2,7 @@ import React from "react";
 import { ReportPredictedTimesButton } from "~/features/flight/components/Overview/ReportPredictedTimesButton";
 import { TimesheetCard } from "~/features/flight/components/Overview/TimesheetCard";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { reportableEvents } from "~/features/flight/lib/predictedTimes";
+import { reportableEvents } from "~/features/flight/model/calculation/predictedTimes.calculation";
 
 export function FlightTimesheets() {
   const { flight } = useTrackedFlight();

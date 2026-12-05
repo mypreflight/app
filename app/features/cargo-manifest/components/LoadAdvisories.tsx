@@ -1,6 +1,6 @@
 import React from "react";
 import { LuCircleCheck, LuCircleSlash, LuTriangleAlert } from "react-icons/lu";
-import { type AdvisoryCheck, AdvisoryOutcome } from "~/features/cargo-manifest/lib/advisories";
+import { type AdvisoryCheck, AdvisoryOutcome } from "~/features/cargo-manifest/model/advisories.model";
 
 type Props = {
   checks: AdvisoryCheck[];

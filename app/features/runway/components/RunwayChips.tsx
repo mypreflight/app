@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import type { IconType } from "react-icons";
 import { LuArrowDown, LuArrowLeft, LuArrowRight, LuArrowUp } from "react-icons/lu";
-import type { AtisEnd, RunwayUse } from "~/features/airport/lib/atis";
-import type { Wind, WindComponents } from "~/features/airport/lib/wind";
+import type { AtisEnd, RunwayUse } from "~/features/airport/model/atis.model";
+import type { Wind, WindComponents } from "~/features/airport/model/wind.model";
 
 type Tone = "success" | "warning" | "neutral";
 

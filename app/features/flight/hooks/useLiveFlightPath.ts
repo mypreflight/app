@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { useAdsbData } from "~/features/adsb/hooks/useAdsbData";
-import { type Flight, type FlightPathElement, isInFlightStatus } from "~/features/flight";
+import { isInFlightStatus } from "~/features/flight/model/calculation/flight.calculation";
+import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
 
 const POLL_INTERVAL_MS = 5000;
 const NO_PATH: FlightPathElement[] = [];

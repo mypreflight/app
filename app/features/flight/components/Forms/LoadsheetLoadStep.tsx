@@ -5,10 +5,11 @@ import { CabinCapacityHint } from "~/features/flight/components/Forms/CabinCapac
 import { DerivedField } from "~/features/flight/components/Forms/DerivedField";
 import { LoadChangesSummary } from "~/features/flight/components/Forms/LoadChangesSummary";
 import { countInput, tonsInput } from "~/features/flight/components/Forms/loadsheetFields";
-import { type FlatLoadsheetFormData, flatLoadsheetToLoadsheet } from "~/features/flight/form-types";
+import type { FlatLoadsheetFormData } from "~/features/flight/form";
 import type { CabinCapacity } from "~/features/flight/hooks/useCabinCapacity";
-import { occupantsLabel } from "~/features/flight/lib/occupants";
-import { FlightServiceType } from "~/features/flight/model";
+import { FlightServiceType } from "~/features/flight/model/flight.model";
+import { flatLoadsheetToLoadsheet } from "~/features/flight/model/mapper/flatForm.mapper";
+import { occupantsLabel } from "~/features/flight/model/mapper/occupants.mapper";
 import { toHuman } from "~/i18n/translate";
 import { FormGrid } from "~/shared/ui/Form/FormGrid";
 import { FormSectionLabel } from "~/shared/ui/Form/FormSectionLabel";

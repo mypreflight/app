@@ -1,5 +1,5 @@
 import type { Aircraft } from "~/features/aircraft";
-import type { CabinClass } from "~/features/cabin-layout/model";
+import type { CabinClass } from "~/features/cabin-layout/model/cabinLayout.model";
 import type {
   AirportOnFlight,
   AirportOnFlightType,
@@ -12,7 +12,7 @@ import type {
   LoadsheetKind,
   Pilot,
   Tracking,
-} from "~/features/flight";
+} from "~/features/flight/model/flight.model";
 import type { Operator } from "~/features/operator";
 
 export type ApiGroundHandlingCountResponse = {

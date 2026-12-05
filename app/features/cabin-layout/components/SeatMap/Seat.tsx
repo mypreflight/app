@@ -1,7 +1,7 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { CabinOrientation } from "~/features/cabin-layout/lib/cabinFrame";
-import { type SeatAppearance, SeatCondition } from "~/features/cabin-layout/lib/seatAppearance";
+import type { CabinOrientation } from "~/features/cabin-layout/model/cabinFrame.model";
+import { type SeatAppearance, SeatCondition } from "~/features/cabin-layout/model/seatAppearance.model";
 
 type Props = {
   designator: string;

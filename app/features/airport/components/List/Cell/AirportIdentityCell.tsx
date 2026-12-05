@@ -1,6 +1,6 @@
 import React from "react";
-import type { Airport } from "~/features/airport";
 import { AirportShapeFrame } from "~/features/airport/components/Airport/AirportShapeFrame";
+import type { Airport } from "~/features/airport/model/airport.model";
 
 type Props = {
   airport: Airport;

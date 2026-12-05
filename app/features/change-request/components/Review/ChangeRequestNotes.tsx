@@ -1,8 +1,8 @@
 import React from "react";
 import { LuGitCompareArrows, LuTriangleAlert } from "react-icons/lu";
 import { Link } from "react-router";
-import { summarizeChangedFields } from "~/features/change-request/lib/changeRequestFields";
-import type { ChangeRequest } from "~/features/change-request/model";
+import type { ChangeRequest } from "~/features/change-request/model/changeRequest.model";
+import { summarizeChangedFields } from "~/features/change-request/model/mapper/changeRequestFields.mapper";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 
 type CompetingProps = {

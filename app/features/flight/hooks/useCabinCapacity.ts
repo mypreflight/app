@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { CABIN_ORDER } from "~/features/cabin-layout/lib/seatAppearance";
-import type { CabinClass, CabinSeatCounts } from "~/features/cabin-layout/model";
-import type { Flight } from "~/features/flight/model";
+import type { CabinClass, CabinSeatCounts } from "~/features/cabin-layout/model/cabinLayout.model";
+import { CABIN_ORDER } from "~/features/cabin-layout/model/seatAppearance.model";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 
 export type CabinCapacity = {

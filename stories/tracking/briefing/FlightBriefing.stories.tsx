@@ -4,7 +4,7 @@ import { expect, within } from "storybook/test";
 import { FlightStatus } from "~/features/flight";
 import { FlightBriefing } from "~/features/flight/components/Briefing/FlightBriefing";
 import { FlightRecords } from "~/features/flight/components/Briefing/FlightRecords";
-import { BriefingPhase } from "~/features/flight/lib/briefingPhase";
+import { BriefingPhase } from "~/features/flight/model/briefingPhase.model";
 import { briefingView, natApi, natFlight } from "../../fixtures/briefing";
 import { withApi } from "../../support/api";
 import { NAT_STATUSES, type NatArgs, onNatFlight } from "../../support/briefing";

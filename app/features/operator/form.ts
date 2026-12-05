@@ -1,5 +1,5 @@
-import { Continent } from "~/features/airport/model";
-import { Alliance, type Operator, OperatorServiceType, OperatorType } from "~/features/operator/model";
+import { Continent } from "~/features/airport/model/airport.model";
+import { Alliance, type Operator, OperatorServiceType, OperatorType } from "~/features/operator/model/operator.model";
 import type { CreateOperatorRequest } from "~/features/operator/request";
 
 export type CreateOperatorFormData = {

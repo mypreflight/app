@@ -1,4 +1,4 @@
-import { Continent, DataQuality } from "~/features/airport/model";
+import { Continent, DataQuality } from "~/features/airport/model/airport.model";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 export type CreateAirportFormData = {

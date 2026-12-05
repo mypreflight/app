@@ -2,8 +2,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow } from 
 import React from "react";
 import { HiChevronRight } from "react-icons/hi";
 import { Link } from "react-router";
-import type { Rotation } from "~/features/rotation";
 import { RotationStatusBadge } from "~/features/rotation/components/RotationStatusBadge";
+import type { Rotation } from "~/features/rotation/model/rotation.model";
 import { formatDate } from "~/shared/lib/time";
 import { LinkedTableRow } from "~/shared/ui/Table/LinkedTableRow";
 import { denseTableTheme } from "~/styles/theme";

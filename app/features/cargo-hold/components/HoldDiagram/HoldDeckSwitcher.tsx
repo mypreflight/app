@@ -1,6 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { CompartmentLoading, type HoldDeck, type HoldDeckName } from "~/features/cargo-hold/model";
+import { CompartmentLoading, type HoldDeck, type HoldDeckName } from "~/features/cargo-hold/model/cargoHold.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

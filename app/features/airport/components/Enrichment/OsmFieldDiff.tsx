@@ -2,9 +2,9 @@ import React from "react";
 import { HiArrowNarrowRight } from "react-icons/hi";
 import { OsmShapePreview } from "~/features/airport/components/Enrichment/OsmShapePreview";
 import { OsmValue } from "~/features/airport/components/Enrichment/OsmValue";
-import { distanceInMetres } from "~/features/airport/lib/osmGeometry";
-import { classifyOsmValue, formatOsmFieldName } from "~/features/airport/lib/osmProposal";
-import { OsmChangeStatus, type OsmFieldChange, type OsmProposedChange } from "~/features/airport/model";
+import { OsmChangeStatus, type OsmFieldChange, type OsmProposedChange } from "~/features/airport/model/airport.model";
+import { classifyOsmValue, formatOsmFieldName } from "~/features/airport/model/mapper/osmProposal.mapper";
+import { distanceInMetres } from "~/shared/lib/greatCircle";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 

@@ -1,4 +1,4 @@
-import { Rotation, type RotationStatus } from "~/features/rotation/model";
+import { Rotation, type RotationStatus } from "~/features/rotation/model/rotation.model";
 import type {
   AddLegRequest,
   ApiRotationResponse,

@@ -1,6 +1,6 @@
 import React from "react";
 import { NotocIssuedAt } from "~/features/notoc/components/NotocIssuedAt";
-import type { NotocHeader } from "~/features/notoc/model";
+import type { NotocHeader } from "~/features/notoc/model/notoc.model";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 
 type Acceptance = {

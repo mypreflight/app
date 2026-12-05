@@ -1,8 +1,8 @@
 import React from "react";
 import { DeltaBadge } from "~/features/stats/components/Activity/DeltaBadge";
 import { useTweenedNumber } from "~/features/stats/hooks/useTweenedNumber";
-import { compareToPrevious } from "~/features/stats/lib/delta";
-import { METRICS, type Metric, type MetricKey, type MetricReading } from "~/features/stats/lib/metrics";
+import { compareToPrevious } from "~/features/stats/model/calculation/delta.calculation";
+import { METRICS, type Metric, type MetricKey, type MetricReading } from "~/features/stats/model/metrics.model";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {

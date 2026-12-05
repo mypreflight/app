@@ -1,4 +1,4 @@
-import type { ActivityDay, AircraftTypeStat, PeriodStats, StatsSummary } from "~/features/stats/model";
+import type { ActivityDay, AircraftTypeStat, PeriodStats, StatsSummary } from "~/features/stats/model/stats.model";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
 
 type ActivityResponse = {

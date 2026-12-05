@@ -1,8 +1,8 @@
 import React from "react";
 import { PostcardArt } from "~/features/postcard/components/PostcardArt";
 import { PostcardStatusBadge } from "~/features/postcard/components/PostcardStatusBadge";
-import { elapsedSince } from "~/features/postcard/lib/elapsed";
-import { type PlacedPostcard, PostcardStatus } from "~/features/postcard/model";
+import { elapsedSince } from "~/features/postcard/model/mapper/elapsed.mapper";
+import { type PlacedPostcard, PostcardStatus } from "~/features/postcard/model/postcard.model";
 
 type Props = {
   postcard: PlacedPostcard;

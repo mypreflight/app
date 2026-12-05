@@ -1,16 +1,16 @@
 import { Badge } from "flowbite-react";
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { oceanicFixes } from "~/features/flight/lib/briefingPhase";
+import { oceanicFixes } from "~/features/flight/model/calculation/briefingPhase.calculation";
 import { translateOceanicDirection, translateOceanicRouting } from "~/features/route/i18n";
-import { ABSENT } from "~/features/route/lib/routeFigures";
 import {
   type OceanicCrossing,
   OceanicDirection,
   OceanicRouting,
   type OceanicTrack,
   type PlannedRouteFix,
-} from "~/features/route/model";
+} from "~/features/route/model/route.model";
+import { ABSENT } from "~/features/route/model/routeFigures.model";
 import { formatDate } from "~/shared/lib/time";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";

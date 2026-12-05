@@ -1,5 +1,5 @@
 import type { AuthSession, GoogleSignInRequest } from "~/features/auth";
-import type { UserStats } from "~/features/user";
+import type { UserStats } from "~/features/user/model/user.model";
 import type {
   ChangePasswordRequest,
   ConfirmEmailChangeRequest,

@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { FaChevronDown } from "react-icons/fa6";
 import { DiscordMessageSample } from "~/features/auth/components/DiscordMessageSample";
 import type { DiscordMessages } from "~/features/auth/hooks/useDiscordMessages";
-import { type DiscordMessageId, discordMessages, messagesFeature } from "~/features/auth/lib/discordFeatures";
+import { type DiscordMessageId, discordMessages, messagesFeature } from "~/features/auth/model/discordFeature.model";
 import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
 import { FormSectionLabel } from "~/shared/ui/Form/FormSectionLabel";
 

@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router";
 import { useAuth } from "~/app-state/useAuth";
 import { DeviceActivationCard } from "~/features/auth/components/DeviceActivationCard";
 import { useDeviceActivation } from "~/features/auth/hooks/useDeviceActivation";
-import { formatUserCode, normalizeUserCode } from "~/features/auth/lib/deviceUserCode";
+import { formatUserCode, normalizeUserCode } from "~/features/auth/model/mapper/deviceUserCode.mapper";
 import { UserRole } from "~/features/user";
 
 const userCodeParam = "code";

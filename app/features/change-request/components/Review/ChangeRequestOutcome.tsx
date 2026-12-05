@@ -1,6 +1,6 @@
 import React from "react";
 import { ChangeRequestStatusBadge } from "~/features/change-request/components/ChangeRequestStatusBadge";
-import { type ChangeRequestDetail, ChangeRequestStatus } from "~/features/change-request/model";
+import { type ChangeRequestDetail, ChangeRequestStatus } from "~/features/change-request/model/changeRequest.model";
 import { UserName } from "~/features/user/components/UserName";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";

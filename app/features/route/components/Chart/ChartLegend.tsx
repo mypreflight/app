@@ -1,6 +1,6 @@
 import { useThemeMode } from "flowbite-react";
 import type React from "react";
-import { etopsColor } from "~/features/route/lib/chartColors";
+import { etopsColor } from "~/features/route/model/mapper/chartColors.mapper";
 import { FLIGHT_COLOR, RUNWAY_COLOR } from "~/shared/lib/mapColors";
 
 type Props = {

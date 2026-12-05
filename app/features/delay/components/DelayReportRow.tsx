@@ -1,8 +1,9 @@
 import { Button } from "flowbite-react";
 import React from "react";
 import { FaCheck, FaTrash, FaXmark } from "react-icons/fa6";
-import { type DelayReport, DelayReportStatus } from "~/features/delay";
 import { translateDelayReasonCode } from "~/features/delay/i18n";
+import { type DelayReport, DelayReportStatus } from "~/features/delay/model/delay.model";
+import { canChangeDelayReport } from "~/features/delay/model/policy/delay.policy";
 
 const STATUS_STYLES: Record<DelayReportStatus, string> = {
   [DelayReportStatus.Pending]: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-400",
@@ -24,7 +25,7 @@ type Props = {
 };
 
 export function DelayReportRow({ report, onRemove, onAccept, onReject }: Props) {
-  const canReview = report.isPending && (onAccept || onReject);
+  const canReview = canChangeDelayReport(report) && (onAccept || onReject);
   return (
     <div className="flex items-start justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-800/40">
       <div className="flex flex-col gap-1">
@@ -48,7 +49,7 @@ export function DelayReportRow({ report, onRemove, onAccept, onReject }: Props) 
         )}
         <p className="text-xs text-gray-500 dark:text-gray-400">Filed by {report.reportedBy.name}</p>
       </div>
-      {onRemove && report.isPending && (
+      {onRemove && canChangeDelayReport(report) && (
         <Button size="xs" color="gray" outline onClick={() => onRemove(report)} title="Remove report">
           <FaTrash />
         </Button>

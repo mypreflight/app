@@ -1,4 +1,4 @@
-import type { FlightCargoManifest, ShipmentStatus } from "~/features/cargo-manifest/model";
+import type { FlightCargoManifest, ShipmentStatus } from "~/features/cargo-manifest/model/cargoManifest.model";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
 
 export class CargoManifestService extends AbstractAuthorizedApiService {

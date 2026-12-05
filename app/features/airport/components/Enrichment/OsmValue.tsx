@@ -1,6 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { classifyOsmValue, osmFieldUnit } from "~/features/airport/lib/osmProposal";
+import { classifyOsmValue, osmFieldUnit } from "~/features/airport/model/mapper/osmProposal.mapper";
 import { formatCoordinates } from "~/shared/lib/formatGeo";
 
 const TIGHT_UNITS = ["°"];

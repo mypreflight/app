@@ -1,6 +1,6 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import { ChangeRequestStatus } from "~/features/change-request/model";
+import { ChangeRequestStatus } from "~/features/change-request/model/changeRequest.model";
 import { toHuman } from "~/i18n/translate";
 
 const STATUS_TONE = {

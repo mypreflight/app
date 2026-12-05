@@ -1,14 +1,15 @@
 import React from "react";
 import {
-  GROUND_HANDLING_CLOCK_TICK_MS,
-  type GroundHandlingProgress,
   groundHandlingProgress,
-  groundHandlingTitle,
-  holdLabel,
   percentOf,
   showsPassengers,
-} from "~/features/flight/lib/groundHandling";
-import type { FlightServiceType, GroundHandling, GroundHandlingCount } from "~/features/flight/model";
+} from "~/features/flight/model/calculation/groundHandling.calculation";
+import type { FlightServiceType, GroundHandling, GroundHandlingCount } from "~/features/flight/model/flight.model";
+import {
+  GROUND_HANDLING_CLOCK_TICK_MS,
+  type GroundHandlingProgress,
+} from "~/features/flight/model/groundHandling.model";
+import { groundHandlingTitle, holdLabel } from "~/features/flight/model/mapper/groundHandling.mapper";
 import { useNow } from "~/shared/hooks/useNow";
 import { durationMinutes, formatCompactDuration } from "~/shared/lib/time";
 import { dateToIcaoTime, FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";

@@ -1,8 +1,8 @@
 import { useFormikContext } from "formik";
 import React from "react";
+import type { CreateParkingPositionFormData } from "~/features/parking-position/form";
 import {
   bridgeOptions,
-  type CreateParkingPositionFormData,
   DeicingCapability,
   deicingOptions,
   fuelingOptionsList,
@@ -14,7 +14,7 @@ import {
   parkingPositionTypeOptions,
   parkingSpotTypeOptions,
   stairsOptions,
-} from "~/features/parking-position";
+} from "~/features/parking-position/model/parkingPosition.model";
 import type { Terminal } from "~/features/terminal";
 import type { Coordinates } from "~/shared/models/coordinates";
 import { FormFieldGroup } from "~/shared/ui/Form/FormFieldGroup";

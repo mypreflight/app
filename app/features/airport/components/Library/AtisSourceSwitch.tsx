@@ -1,6 +1,6 @@
-import type { AtisSource } from "~/features/airport";
 import { AtisSourceLabel } from "~/features/airport/components/Library/AtisSourceLabel";
 import { SourceSwitch } from "~/features/airport/components/Library/SourceSwitch";
+import type { AtisSource } from "~/features/airport/model/airport.model";
 
 type Props = {
   sources: AtisSource[];

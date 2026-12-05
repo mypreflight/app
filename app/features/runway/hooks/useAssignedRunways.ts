@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Flight } from "~/features/flight";
-import type { Runway } from "~/features/runway/model";
+import type { Runway } from "~/features/runway/model/runway.model";
 import { useApi } from "~/shared/api/useApi";
 
 export type AssignedRunways = {

@@ -1,5 +1,5 @@
 import React from "react";
-import type { CollectedPostcard } from "~/features/postcard/model";
+import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 
 type Props = {
   queue: CollectedPostcard[];

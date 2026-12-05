@@ -1,8 +1,8 @@
 import { useCallback, useEffect } from "react";
 import { useAdsbData } from "~/features/adsb/hooks/useAdsbData";
-import { shouldPollForAdsbData } from "~/features/flight";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { hasLivePosition } from "~/features/flight/lib/flightAutomation";
+import { shouldPollForAdsbData } from "~/features/flight/model/calculation/flight.calculation";
+import { hasLivePosition } from "~/features/flight/model/calculation/flightAutomation.calculation";
 
 const POLL_INTERVAL_MS = 5000;
 

@@ -1,8 +1,8 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
 import { FIXED_FIGURE, FIXED_SUFFIX } from "~/features/route/components/Chart/FixFigure";
-import { formatCelsius, formatWind } from "~/features/route/lib/routeFigures";
-import type { PlannedRouteFix } from "~/features/route/model";
+import { formatCelsius, formatWind } from "~/features/route/model/mapper/routeFigures.mapper";
+import type { PlannedRouteFix } from "~/features/route/model/route.model";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
 export type WindRow = {

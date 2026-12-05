@@ -7,9 +7,10 @@ import {
   type RejectChangeRequestFormData,
   rejectChangeRequestFormDataToRequest,
 } from "~/features/change-request/form";
-import { deletedProposedReferences } from "~/features/change-request/lib/changeRequestFields";
-import { describeChangeRequestTarget } from "~/features/change-request/lib/changeRequestHeadline";
-import type { ChangeRequestDetail } from "~/features/change-request/model";
+import { deletedProposedReferences } from "~/features/change-request/model/calculation/changeRequestFields.calculation";
+import type { ChangeRequestDetail } from "~/features/change-request/model/changeRequest.model";
+import { describeChangeRequestTarget } from "~/features/change-request/model/mapper/changeRequestHeadline.mapper";
+import { canApplyChangeRequest } from "~/features/change-request/model/policy/changeRequest.policy";
 import { rejectChangeRequestSchema } from "~/features/change-request/schema";
 import { useApi } from "~/shared/api/useApi";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";
@@ -61,7 +62,7 @@ export function ChangeRequestDecisionBar({ detail, onDecided, onStale }: Props) 
   const restoresRejectFocus = useRef(false);
   const target = describeChangeRequestTarget(detail);
   const deletedReferences = deletedProposedReferences(detail.resource, detail.fields);
-  const canApply = !detail.isTargetGone && deletedReferences.length === 0;
+  const canApply = canApplyChangeRequest(detail, deletedReferences);
 
   useEffect(() => {
     if (isRejecting) {

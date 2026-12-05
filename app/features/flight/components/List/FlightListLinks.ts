@@ -1,4 +1,4 @@
-import type { Flight } from "~/features/flight";
+import type { Flight } from "~/features/flight/model/flight.model";
 
 export type FlightListLinks = {
   flight: (flight: Flight) => string;

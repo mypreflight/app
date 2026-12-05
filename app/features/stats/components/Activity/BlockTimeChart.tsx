@@ -1,6 +1,6 @@
 import React from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import type { Bucket } from "~/features/stats/lib/buckets";
+import type { Bucket } from "~/features/stats/model/buckets.model";
 import { formatDuration } from "~/shared/lib/time";
 
 type Props = {

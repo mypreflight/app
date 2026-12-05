@@ -2,9 +2,9 @@ import React, { memo } from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { HiChevronRight } from "react-icons/hi";
 import { Link } from "react-router";
-import type { Flight } from "~/features/flight";
-import { listOffBlockTimeOf } from "~/features/flight/lib/flightListTimes";
-import { historyFlightPath } from "~/features/flight/lib/historyView";
+import { listOffBlockTimeOf } from "~/features/flight/model/calculation/flightListTimes.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
+import { historyFlightPath } from "~/features/flight/model/mapper/historyView.mapper";
 import { OperatorFin } from "~/features/operator/components/OperatorFin";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 

@@ -1,5 +1,5 @@
 import React from "react";
-import type { CabinLayoutSyncResult } from "~/features/cabin-layout/model";
+import type { CabinLayoutSyncResult } from "~/features/cabin-layout/model/cabinLayout.model";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";

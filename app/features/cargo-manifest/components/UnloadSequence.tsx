@@ -1,8 +1,8 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import { designatorOf } from "~/features/cargo-hold/lib/designator";
-import type { UnloadSequence as Sequence } from "~/features/cargo-manifest/lib/unloadSequence";
-import { ContentClass } from "~/features/cargo-manifest/model";
+import { designatorOf } from "~/features/cargo-hold/model/mapper/designator.mapper";
+import { ContentClass } from "~/features/cargo-manifest/model/cargoManifest.model";
+import type { UnloadSequence as Sequence } from "~/features/cargo-manifest/model/unloadSequence.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

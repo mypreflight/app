@@ -6,7 +6,7 @@ import type { Aircraft } from "~/features/aircraft";
 import { CabinCoverageBadge } from "~/features/aircraft/components/Aircraft/CabinCoverageBadge";
 import { UnconfirmedAircraftBadge } from "~/features/aircraft/components/Aircraft/UnconfirmedAircraftBadge";
 import { aircraftStateColors } from "~/features/aircraft/i18n";
-import { formatCruiseSpeed, formatWeightCategory } from "~/features/airframe/lib/formatAirframe";
+import { formatCruiseSpeed, formatWeightCategory } from "~/features/airframe/model/mapper/airframe.mapper";
 import type { Airport } from "~/features/airport";
 import { AircraftListCard } from "~/features/operator/components/Table/AircraftListCard";
 import { toHuman } from "~/i18n/translate";

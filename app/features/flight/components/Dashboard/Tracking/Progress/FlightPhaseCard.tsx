@@ -1,11 +1,11 @@
 import React from "react";
-import { FlightStatus } from "~/features/flight";
 import { NextStepPanel } from "~/features/flight/components/Dashboard/Tracking/FlightProgressControl/NextStepPanel";
 import { LifecycleTrack } from "~/features/flight/components/Dashboard/Tracking/Progress/LifecycleTrack";
 import { PhaseMetrics } from "~/features/flight/components/Dashboard/Tracking/Progress/PhaseMetrics";
 import { useCountdown } from "~/features/flight/components/Dashboard/Tracking/Progress/useCountdown";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { lifecycleSteps, phaseStartedAt } from "~/features/flight/lib/lifecycle";
+import { lifecycleSteps, phaseStartedAt } from "~/features/flight/model/calculation/lifecycle.calculation";
+import { FlightStatus } from "~/features/flight/model/flight.model";
 import { toHuman } from "~/i18n/translate";
 import { formatCompactDuration } from "~/shared/lib/time";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";

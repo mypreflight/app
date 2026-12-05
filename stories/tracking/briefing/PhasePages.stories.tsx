@@ -4,7 +4,7 @@ import { FlightStatus } from "~/features/flight";
 import { ArrivalBriefing } from "~/features/flight/components/Briefing/ArrivalBriefing";
 import { EnRouteBriefing } from "~/features/flight/components/Briefing/EnRouteBriefing";
 import { PreflightBriefing } from "~/features/flight/components/Briefing/PreflightBriefing";
-import { BriefingPhase } from "~/features/flight/lib/briefingPhase";
+import { BriefingPhase } from "~/features/flight/model/briefingPhase.model";
 import { natApi } from "../../fixtures/briefing";
 import { GROUND_HANDLING_SCENARIOS } from "../../fixtures/groundHandling";
 import { withApi } from "../../support/api";

@@ -1,4 +1,4 @@
-import { AuthClient } from "~/features/auth/model";
+import { AuthClient } from "~/features/auth/model/auth.model";
 
 export function translateAuthClient(client: AuthClient): string {
   switch (client) {

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router";
-import type { Flight } from "~/features/flight";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";

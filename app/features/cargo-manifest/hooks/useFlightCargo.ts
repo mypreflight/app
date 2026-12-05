@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { HoldVariant } from "~/features/cargo-hold/model";
-import { variantById } from "~/features/cargo-hold/model";
-import type { FlightCargoManifest } from "~/features/cargo-manifest/model";
+import { variantById } from "~/features/cargo-hold/model/calculation/cargoHold.calculation";
+import type { HoldVariant } from "~/features/cargo-hold/model/cargoHold.model";
+import type { FlightCargoManifest } from "~/features/cargo-manifest/model/cargoManifest.model";
 import type { Flight } from "~/features/flight";
 import { useApi } from "~/shared/api/useApi";
 

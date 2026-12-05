@@ -1,7 +1,7 @@
 import { Button, Tooltip } from "flowbite-react";
 import React, { type ReactNode } from "react";
 import { Link } from "react-router";
-import type { BriefingDocument } from "~/features/flight/lib/briefingPhase";
+import type { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
 
 export type BriefingDocumentEntry = {
   document: BriefingDocument;

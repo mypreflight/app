@@ -1,4 +1,4 @@
-import { ChangeRequest, ChangeRequestDetail } from "~/features/change-request/model";
+import { ChangeRequest, ChangeRequestDetail } from "~/features/change-request/model/changeRequest.model";
 import type {
   ApiChangeRequestResponse,
   ApiChangeRequestWithFieldsResponse,

@@ -1,7 +1,7 @@
 import type { IconType } from "react-icons";
 import { LuBadgeCheck, LuSparkles } from "react-icons/lu";
-import { AtisSource } from "~/features/airport";
 import { translateAtisSource } from "~/features/airport/i18n";
+import { AtisSource } from "~/features/airport/model/airport.model";
 
 const sourceIcons: Record<AtisSource, IconType> = {
   [AtisSource.SayIntentions]: LuSparkles,

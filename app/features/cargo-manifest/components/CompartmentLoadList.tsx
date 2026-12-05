@@ -1,8 +1,9 @@
 import { Badge } from "flowbite-react";
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { compartmentsOf, type HoldCompartment, type HoldVariant } from "~/features/cargo-hold/model";
-import type { CompartmentLoad, FlightCargoManifest } from "~/features/cargo-manifest/model";
+import { compartmentsOf } from "~/features/cargo-hold/model/calculation/cargoHold.calculation";
+import type { HoldCompartment, HoldVariant } from "~/features/cargo-hold/model/cargoHold.model";
+import type { CompartmentLoad, FlightCargoManifest } from "~/features/cargo-manifest/model/cargoManifest.model";
 import { toHuman } from "~/i18n/translate";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { ProgressBar } from "~/shared/ui/Display/ProgressBar";

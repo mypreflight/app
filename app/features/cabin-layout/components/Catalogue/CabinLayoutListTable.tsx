@@ -1,7 +1,7 @@
 import { Badge, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow } from "flowbite-react";
 import React from "react";
 import { Link } from "react-router";
-import type { CabinLayout } from "~/features/cabin-layout/model";
+import type { CabinLayout } from "~/features/cabin-layout/model/cabinLayout.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { LinkedTableRow } from "~/shared/ui/Table/LinkedTableRow";
 import { denseTableTheme } from "~/styles/theme";

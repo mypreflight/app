@@ -1,7 +1,7 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { ChangeRequestFieldSpec } from "~/features/change-request/lib/changeRequestFields";
-import { pointOf, polygonOf } from "~/features/change-request/lib/changeRequestGeometry";
+import type { ChangeRequestFieldSpec } from "~/features/change-request/model/changeRequestFields.model";
+import { pointOf, polygonOf } from "~/features/change-request/model/mapper/changeRequestGeometry.mapper";
 import { formatCoordinates } from "~/shared/lib/formatGeo";
 import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
 

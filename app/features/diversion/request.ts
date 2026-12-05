@@ -1,5 +1,5 @@
 import type { Airport } from "~/features/airport";
-import type { DiversionReason, DiversionSeverity } from "~/features/diversion";
+import type { DiversionReason, DiversionSeverity } from "~/features/diversion/model/diversion.model";
 import type { ApiCoordinates } from "~/features/emergency/request";
 
 export type ApiDiversionResponse = {

@@ -2,8 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { type ComponentProps, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { FixInfoCard } from "~/features/route/components/Chart/FixInfoCard";
-import { buildFixInsights, type FixInsight } from "~/features/route/lib/routeInsights";
-import type { PlannedRouteFix } from "~/features/route/model";
+import { buildFixInsights } from "~/features/route/model/calculation/routeInsights.calculation";
+import type { PlannedRouteFix } from "~/features/route/model/route.model";
+import type { FixInsight } from "~/features/route/model/routeInsights.model";
 import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { atWidth } from "../support/frames";
 

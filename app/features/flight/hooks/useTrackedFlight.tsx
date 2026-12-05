@@ -15,20 +15,20 @@ import type { Diversion } from "~/features/diversion";
 import type { ReportDiversionRequest, UpdateDiversionRequest } from "~/features/diversion/request";
 import type { Emergency } from "~/features/emergency";
 import type { DeclareEmergencyRequest, UpdateEmergencyRequest } from "~/features/emergency/request";
-import {
-  type FilledSchedule,
-  type Flight,
-  type FlightEvent,
-  type GroundHandling,
-  type GroundHandlings,
-  isEmergencyEvent,
-  type Loadsheet,
-  type Loadsheets,
-} from "~/features/flight";
 import { type FlightConnectionStatus, subscribeToFlightEvents } from "~/features/flight/events.socket";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
-import { NO_GROUND_HANDLING } from "~/features/flight/lib/groundHandling";
-import { NO_LOADSHEETS } from "~/features/flight/lib/loadsheets";
+import { isEmergencyEvent } from "~/features/flight/model/calculation/flight.calculation";
+import type {
+  FilledSchedule,
+  Flight,
+  FlightEvent,
+  GroundHandling,
+  GroundHandlings,
+  Loadsheet,
+  Loadsheets,
+} from "~/features/flight/model/flight.model";
+import { NO_GROUND_HANDLING } from "~/features/flight/model/groundHandling.model";
+import { NO_LOADSHEETS } from "~/features/flight/model/loadsheets.model";
 import type { GsxSettingsResponse } from "~/features/user/request";
 import { useApi } from "~/shared/api/useApi";
 

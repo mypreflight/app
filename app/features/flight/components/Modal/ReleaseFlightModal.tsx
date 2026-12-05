@@ -1,6 +1,6 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React from "react";
-import type { Flight } from "~/features/flight";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { formatDate } from "~/shared/lib/time";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";

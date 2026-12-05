@@ -5,7 +5,7 @@ import { HiPlus } from "react-icons/hi";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "~/app-state/useAuth";
 import { useToast } from "~/app-state/useToast";
-import { describeSimbriefImportFailure } from "~/features/flight/lib/describeSimbriefImportFailure";
+import { describeSimbriefImportFailure } from "~/features/flight/model/mapper/simbriefImportFailure.mapper";
 import { useApi } from "~/shared/api/useApi";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";

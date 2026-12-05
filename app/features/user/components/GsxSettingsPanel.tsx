@@ -2,7 +2,7 @@ import { FaCircleExclamation } from "react-icons/fa6";
 import { GsxAutomationSetting } from "~/features/user/components/GsxAutomationSetting";
 import { GsxSwitch } from "~/features/user/components/GsxSwitch";
 import type { GsxSettingsControl } from "~/features/user/hooks/useGsxSettings";
-import { gsxAutomations, gsxIntegration, gsxLoadFailureMessage } from "~/features/user/lib/gsxSettings";
+import { gsxAutomations, gsxIntegration, gsxLoadFailureMessage } from "~/features/user/model/gsxSettings.model";
 import { RecordNote } from "~/shared/ui/Record/RecordNote";
 import { RecordRow } from "~/shared/ui/Record/RecordRow";
 

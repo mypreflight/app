@@ -1,10 +1,10 @@
 import { Badge } from "flowbite-react";
 import React, { useEffect, useState } from "react";
 import { LuPackageCheck, LuTriangleAlert } from "react-icons/lu";
-import { designatorOf } from "~/features/cargo-hold/lib/designator";
-import type { IndexedShipment } from "~/features/cargo-manifest/lib/shipmentIndex";
-import { shipmentIndex } from "~/features/cargo-manifest/lib/shipmentIndex";
-import { ShipmentStatus } from "~/features/cargo-manifest/model";
+import { designatorOf } from "~/features/cargo-hold/model/mapper/designator.mapper";
+import { shipmentIndex } from "~/features/cargo-manifest/model/calculation/shipmentIndex.calculation";
+import { ShipmentStatus } from "~/features/cargo-manifest/model/cargoManifest.model";
+import type { IndexedShipment } from "~/features/cargo-manifest/model/shipmentIndex.model";
 import { toHuman } from "~/i18n/translate";
 import { useApi } from "~/shared/api/useApi";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";

@@ -1,6 +1,6 @@
 import React from "react";
 import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
-import { TrackingView } from "~/features/flight/lib/trackingView";
+import { TrackingView } from "~/features/flight/model/trackingView.model";
 import { ViewSwitch, type ViewSwitchSize } from "~/shared/ui/Tabs/ViewSwitch";
 
 const VIEWS: { view: TrackingView; label: string }[] = [

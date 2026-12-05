@@ -1,6 +1,6 @@
 import type { IconType } from "react-icons";
 import { LuCircleCheck, LuCircleDashed, LuStar } from "react-icons/lu";
-import { DataQuality } from "~/features/airport/model";
+import { DataQuality } from "~/features/airport/model/airport.model";
 
 export const DATA_QUALITY_ICON: Record<DataQuality, IconType> = {
   [DataQuality.Low]: LuCircleDashed,

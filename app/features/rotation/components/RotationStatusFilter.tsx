@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router";
-import { RotationStatus } from "~/features/rotation";
+import { RotationStatus } from "~/features/rotation/model/rotation.model";
 import { toHuman } from "~/i18n/translate";
 
 export type RotationStatusFilterValue = RotationStatus | "all";

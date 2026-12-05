@@ -12,25 +12,28 @@ import {
   BRIEFING_PHASES,
   BriefingDocument,
   BriefingPhase,
+  NO_PASSENGERS,
+} from "~/features/flight/model/briefingPhase.model";
+import {
   briefingPhaseState,
   currentBriefingPhase,
   flownTrack,
   hasOceanicTrack,
-  NO_PASSENGERS,
   topOfDescentAt,
-} from "~/features/flight/lib/briefingPhase";
-import { TrackingView, trackFlightPath } from "~/features/flight/lib/trackingView";
-import { type Flight, FlightServiceType, FlightSource } from "~/features/flight/model";
+} from "~/features/flight/model/calculation/briefingPhase.calculation";
+import { type Flight, FlightServiceType, FlightSource } from "~/features/flight/model/flight.model";
+import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
+import { TrackingView } from "~/features/flight/model/trackingView.model";
 import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
-import type { OceanicCrossing } from "~/features/route/model";
+import type { OceanicCrossing } from "~/features/route/model/route.model";
 import { useNow } from "~/shared/hooks/useNow";
+import { MINUTE_MS } from "~/shared/lib/time";
 import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 
 type Props = {
   trackingView: TrackingViewState;
 };
 
-const MINUTE = 60_000;
 const SIMBRIEF_ONLY = "Available for flights planned with SimBrief.";
 
 function zulu(date: Date | null | undefined): string | null {
@@ -64,7 +67,7 @@ function crossingSummary(crossing: OceanicCrossing | null | undefined): string |
 export function FlightBriefing({ trackingView }: Props) {
   const { flight } = useTrackedFlight();
   const route = useRouteBriefingState();
-  const now = useNow(MINUTE);
+  const now = useNow(MINUTE_MS);
   const { documentHref, entry } = useFlightDocuments(trackingView);
 
   if (flight === null) {

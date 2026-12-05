@@ -1,6 +1,6 @@
 import type { FeatureCollection } from "geojson";
 import { useEffect, useState } from "react";
-import { loadFirPolarLines } from "~/features/airspace/lib/firBoundaryOverlay";
+import { loadFirPolarLines } from "~/features/airspace/infra/firData";
 
 export function useFirPolarLines(enabled: boolean): FeatureCollection | null {
   const [lines, setLines] = useState<FeatureCollection | null>(null);

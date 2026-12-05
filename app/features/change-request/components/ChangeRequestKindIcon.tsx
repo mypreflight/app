@@ -1,7 +1,7 @@
 import React from "react";
 import type { IconType } from "react-icons";
 import { LuBuilding2, LuDoorOpen, LuPlaneLanding, LuSquareParking, LuTowerControl } from "react-icons/lu";
-import { ChangeRequestResource } from "~/features/change-request/model";
+import { ChangeRequestResource } from "~/features/change-request/model/changeRequest.model";
 
 const KIND_ICONS: Record<ChangeRequestResource, IconType> = {
   [ChangeRequestResource.Airport]: LuTowerControl,

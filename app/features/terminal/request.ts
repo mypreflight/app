@@ -1,4 +1,4 @@
-import type { Terminal } from "~/features/terminal";
+import type { Terminal } from "~/features/terminal/model/terminal.model";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 export type CreateTerminalRequest = Omit<Terminal, "id" | "airportId" | "shape"> & {

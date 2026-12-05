@@ -1,8 +1,10 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import { Formik, Form as FormikForm, type FormikHelpers } from "formik";
 import { FaCircleExclamation } from "react-icons/fa6";
-import { type DisconnectAccountFormData, disconnectAccountSchema, initDisconnectAccountData } from "~/features/auth";
-import { describeUnlinkFailure, type UnlinkProvider } from "~/features/auth/lib/describeUnlinkFailure";
+import { type DisconnectAccountFormData, initDisconnectAccountData } from "~/features/auth/form";
+import { describeUnlinkFailure } from "~/features/auth/model/mapper/unlinkFailure.mapper";
+import type { UnlinkProvider } from "~/features/auth/model/unlinkFailure.model";
+import { disconnectAccountSchema } from "~/features/auth/schema";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ManagedInputBlock } from "~/shared/ui/Form/Managed/ManagedInputBlock";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";

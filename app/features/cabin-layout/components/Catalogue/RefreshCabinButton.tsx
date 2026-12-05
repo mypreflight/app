@@ -1,7 +1,7 @@
 import { Button, Spinner } from "flowbite-react";
 import React, { useState } from "react";
 import { useToast } from "~/app-state/useToast";
-import type { CabinLayoutRefreshResult } from "~/features/cabin-layout/model";
+import type { CabinLayoutRefreshResult } from "~/features/cabin-layout/model/cabinLayout.model";
 import { useApi } from "~/shared/api/useApi";
 
 type Props = {

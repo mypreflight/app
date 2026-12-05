@@ -1,8 +1,8 @@
 import { Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow } from "flowbite-react";
 import React from "react";
-import { designatorOf } from "~/features/cargo-hold/lib/designator";
-import { acceptedTypes } from "~/features/cargo-hold/lib/positionFit";
-import { CompartmentLoading, type HoldDeck } from "~/features/cargo-hold/model";
+import { CompartmentLoading, type HoldDeck } from "~/features/cargo-hold/model/cargoHold.model";
+import { designatorOf } from "~/features/cargo-hold/model/mapper/designator.mapper";
+import { acceptedTypes } from "~/features/cargo-hold/model/policy/positionFit.policy";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

@@ -1,5 +1,5 @@
 import React from "react";
-import type { ContinentSummary } from "~/features/postcard/lib/groupPostcards";
+import type { ContinentSummary } from "~/features/postcard/model/groupPostcards.model";
 
 type Props = {
   continents: ContinentSummary[];

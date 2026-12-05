@@ -1,4 +1,4 @@
-import { EtopsPointKind, OceanicDirection, OceanicRouting } from "~/features/route/model";
+import { EtopsPointKind, OceanicDirection, OceanicRouting } from "~/features/route/model/route.model";
 
 export function translateEtopsPointKind(kind: EtopsPointKind): string {
   const labels: Record<EtopsPointKind, string> = {

@@ -1,7 +1,7 @@
 import React from "react";
-import { designatorOf } from "~/features/cargo-hold/lib/designator";
-import type { LoadingPosition } from "~/features/cargo-hold/model";
-import type { NotocChanges, NotocReposition } from "~/features/notoc/model";
+import type { LoadingPosition } from "~/features/cargo-hold/model/cargoHold.model";
+import { designatorOf } from "~/features/cargo-hold/model/mapper/designator.mapper";
+import type { NotocChanges, NotocReposition } from "~/features/notoc/model/notoc.model";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 
 type Props = {

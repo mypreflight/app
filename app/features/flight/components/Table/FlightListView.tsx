@@ -1,11 +1,11 @@
 import React from "react";
 import { useSearchParams } from "react-router";
-import type { FlightPhase } from "~/features/flight";
 import { FlightList } from "~/features/flight/components/List/FlightList";
 import { type FlightListTrailingColumn, statusColumn } from "~/features/flight/components/List/FlightListColumns";
 import { operationsLinks } from "~/features/flight/components/List/FlightListLinks";
 import { FlightListEmptyState } from "~/features/flight/components/Table/FlightListEmptyState";
 import { useFlightList } from "~/features/flight/hooks/useFlightList";
+import type { FlightPhase } from "~/features/flight/model/flight.model";
 import { LoadFailedState } from "~/shared/ui/Display/LoadFailedState";
 
 type Props = {

@@ -2,7 +2,6 @@ import React, { type Ref, Suspense, useCallback, useMemo, useRef, useState } fro
 import { twMerge } from "tailwind-merge";
 import { type MapIntent, MapSettingsProvider } from "~/app-state/useMapSettings";
 import { useAdsbData } from "~/features/adsb/hooks/useAdsbData";
-import { type FlightPathElement, Tracking } from "~/features/flight";
 import { FlightRouteMap } from "~/features/flight/components/Map/Box/FlightRouteMap";
 import { LiveTelemetry } from "~/features/flight/components/Map/Box/Overlay/LiveTelemetry";
 import { MapFixCard } from "~/features/flight/components/Map/Box/Overlay/MapFixCard";
@@ -12,8 +11,10 @@ import { FlightProfilePanel } from "~/features/flight/components/Profile/FlightP
 import { ProfileReadout } from "~/features/flight/components/Profile/ProfileReadout";
 import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { resolveBlockTime } from "~/features/flight/lib/blockEvents";
-import { plannedProfile } from "~/features/flight/lib/verticalProfile";
+import { resolveBlockTime } from "~/features/flight/model/calculation/blockEvents.calculation";
+import { plannedProfile } from "~/features/flight/model/calculation/verticalProfile.calculation";
+import type { FlightPathElement } from "~/features/flight/model/flight.model";
+import { canShareFlight } from "~/features/flight/model/policy/flight.policy";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import { useCoveredHeight } from "~/shared/hooks/useCoveredHeight";
 import { hasEtopsRings, hasFiledWaypoints } from "~/shared/lib/flightData";
@@ -80,7 +81,7 @@ export function MapBox({ ref, className, mapIntent, topInset }: MapBoxProps) {
   }
 
   const lastPoint = flightPath[flightPath.length - 1];
-  const canShare = flight.tracking !== Tracking.Disabled;
+  const canShare = canShareFlight(flight);
   const mapOptions = (
     <MapOptionsControl
       size="sm"

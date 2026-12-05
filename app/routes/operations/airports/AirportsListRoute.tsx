@@ -10,13 +10,16 @@ import { AirportListToolbar } from "~/features/airport/components/List/AirportLi
 import { AirportQualityChips } from "~/features/airport/components/List/AirportQualityChips";
 import type { AirportListContext } from "~/features/airport/components/List/airportListContext";
 import {
-  type AirportFilters,
   filterAirports,
   isFiltering,
   isSearching,
   sortAirports,
-} from "~/features/airport/lib/filterAirports";
-import { summariseContinents, summariseQualities } from "~/features/airport/lib/summariseAirports";
+} from "~/features/airport/model/calculation/filterAirports.calculation";
+import {
+  summariseContinents,
+  summariseQualities,
+} from "~/features/airport/model/calculation/summariseAirports.calculation";
+import type { AirportFilters } from "~/features/airport/model/filterAirports.model";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";

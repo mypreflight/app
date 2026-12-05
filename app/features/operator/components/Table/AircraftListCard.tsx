@@ -6,7 +6,7 @@ import type { Aircraft } from "~/features/aircraft";
 import { AircraftIcon } from "~/features/aircraft/components/Aircraft/AircraftIcon";
 import { UnconfirmedAircraftBadge } from "~/features/aircraft/components/Aircraft/UnconfirmedAircraftBadge";
 import { aircraftStateColors } from "~/features/aircraft/i18n";
-import { formatWeightCategory } from "~/features/airframe/lib/formatAirframe";
+import { formatWeightCategory } from "~/features/airframe/model/mapper/airframe.mapper";
 import type { Airport } from "~/features/airport";
 import { toHuman } from "~/i18n/translate";
 import { DataField } from "~/shared/ui/Display/DataField";

@@ -1,4 +1,4 @@
-import type { Operator, OperatorServiceType } from "~/features/operator";
+import type { Operator, OperatorServiceType } from "~/features/operator/model/operator.model";
 import type { CreateOperatorRequest, EditOperatorRequest } from "~/features/operator/request";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
 

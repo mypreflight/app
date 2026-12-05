@@ -1,8 +1,8 @@
 import React from "react";
 import { LuPencil, LuTrash2 } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
-import { type Runway, surfaceTypeOptions } from "~/features/runway";
-import { groupRunwaysByPair } from "~/features/runway/lib/runwayPairs";
+import { groupRunwaysByPair } from "~/features/runway/model/calculation/runwayPairs.calculation";
+import { type Runway, surfaceTypeOptions } from "~/features/runway/model/runway.model";
 import { formatDegrees } from "~/shared/lib/geo";
 import { RowActionButton, RowActionLink } from "~/shared/ui/Button/RowAction";
 

@@ -6,8 +6,8 @@ import {
   RUNWAY_MARKINGS_ZOOM_THRESHOLD,
 } from "~/features/flight/components/Map/Element/zoomThresholds";
 import type { Runway } from "~/features/runway";
-import { computeRunwayPlate, uprightRotation } from "~/features/runway/lib/runwayMarkings";
-import { computeRunwayRibbons } from "~/features/runway/lib/runwayPairs";
+import { computeRunwayPlate, uprightRotation } from "~/features/runway/model/calculation/runwayMarkings.calculation";
+import { computeRunwayRibbons } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import { escapeHtml } from "~/shared/lib/escapeHtml";
 import { metersPerPixel, metersToDashArray } from "~/shared/lib/mapScale";
 

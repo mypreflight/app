@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { AirportWeatherReport } from "~/features/airport";
+import type { AirportWeatherReport } from "~/features/airport/model/airport.model";
 import { useApi } from "~/shared/api/useApi";
 
 export type AirportWeather =

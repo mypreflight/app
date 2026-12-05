@@ -10,9 +10,10 @@ import React, {
 } from "react";
 import { useNavigate } from "react-router";
 import { useDataRefresh } from "~/app-state/useDataRefresh";
-import { type Flight, type FlightPathElement, FlightPhase } from "~/features/flight";
-import { type HistoryTrack, historyTrack } from "~/features/flight/lib/historyOverview";
-import { historyFlightPath } from "~/features/flight/lib/historyView";
+import { historyTrack } from "~/features/flight/model/calculation/historyOverview.calculation";
+import { type Flight, type FlightPathElement, FlightPhase } from "~/features/flight/model/flight.model";
+import type { HistoryTrack } from "~/features/flight/model/historyOverview.model";
+import { historyFlightPath } from "~/features/flight/model/mapper/historyView.mapper";
 import { useApi } from "~/shared/api/useApi";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import type { GlobeCameraState, GlobeEntryCamera } from "~/shared/ui/Globe/GlobeMap";

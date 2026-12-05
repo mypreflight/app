@@ -1,4 +1,4 @@
-import { DelayReasonCode } from "~/features/delay/model";
+import { DelayReasonCode } from "~/features/delay/model/delay.model";
 import type { RejectDelayReportRequest, ReportDelayRequest } from "~/features/delay/request";
 
 export type FileDelayReportFormData = {

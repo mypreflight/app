@@ -1,16 +1,15 @@
 import { useThemeMode } from "flowbite-react";
 import { useMemo, useState } from "react";
-import type { Flight } from "~/features/flight";
 import { airportGlobeMarkers } from "~/features/flight/components/Map/Globe/globeMarkers";
 import {
-  HISTORY_HIT_LAYER,
-  type HistoryTrack,
   historyActiveSources,
   historyFlightPoints,
-  historyOverviewOverlay,
   historyOverviewPoints,
   historyOverviewSources,
-} from "~/features/flight/lib/historyOverview";
+} from "~/features/flight/model/calculation/historyOverview.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
+import { HISTORY_HIT_LAYER, type HistoryTrack } from "~/features/flight/model/historyOverview.model";
+import { historyOverviewOverlay } from "~/features/flight/model/mapper/historyOverview.mapper";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import {
   type GlobeCameraState,

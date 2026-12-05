@@ -2,8 +2,8 @@ import { Button, Spinner } from "flowbite-react";
 import React from "react";
 import { FaCircleExclamation } from "react-icons/fa6";
 import type { DeviceDecision } from "~/features/auth/hooks/useDeviceActivation";
-import { describeAuthClient } from "~/features/auth/lib/describeAuthClient";
-import type { DeviceSignIn } from "~/features/auth/model";
+import type { DeviceSignIn } from "~/features/auth/model/auth.model";
+import { describeAuthClient } from "~/features/auth/model/mapper/authClient.mapper";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {

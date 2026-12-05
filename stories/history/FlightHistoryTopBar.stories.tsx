@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { FlightStatus } from "~/features/flight";
 import { FlightHistoryTopBar } from "~/features/flight/components/Dashboard/History/Header/FlightHistoryTopBar";
-import { HistoryView, historyFlightPath } from "~/features/flight/lib/historyView";
+import { HistoryView } from "~/features/flight/model/historyView.model";
+import { historyFlightPath } from "~/features/flight/model/mapper/historyView.mapper";
 import { flightFixture, type RouteFixture } from "../fixtures/flights";
 import { atWidth } from "../support/frames";
 

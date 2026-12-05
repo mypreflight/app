@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { nextValidityChange, tracksInForce } from "~/features/oceanic-track/lib/tracksInForce";
-import type { OceanicTrack } from "~/features/oceanic-track/model";
+import {
+  nextValidityChange,
+  tracksInForce,
+} from "~/features/oceanic-track/model/calculation/tracksInForce.calculation";
+import type { OceanicTrack } from "~/features/oceanic-track/model/oceanicTrack.model";
 import type { PublicOceanicTrackService } from "~/features/oceanic-track/service";
 import { usePublicApi } from "~/shared/api/usePublicApi";
 

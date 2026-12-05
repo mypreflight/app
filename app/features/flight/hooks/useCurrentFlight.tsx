@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useAuth } from "~/app-state/useAuth";
-import { type Flight, FlightStatus } from "~/features/flight";
+import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 
 type CurrentFlightContextValue = {

@@ -1,18 +1,23 @@
 import type { LatLngTuple } from "leaflet";
 import { alignLongitude } from "~/shared/lib/worldCopies";
+import type { Coordinates } from "~/shared/models/coordinates";
 
 export type Vector = [number, number, number];
 
 export const ROUTE_LINE_SMOOTH_FACTOR = 0.5;
 
+export const EARTH_RADIUS_METRES = 6_371_000;
+
+export const EARTH_RADIUS_NM = 3440.065;
+
 const MAX_STEP_DEGREES = 0.5;
 const COINCIDENT_RADIANS = 1e-9;
 
-function toRadians(degrees: number): number {
+export function toRadians(degrees: number): number {
   return (degrees * Math.PI) / 180;
 }
 
-function toDegrees(radians: number): number {
+export function toDegrees(radians: number): number {
   return (radians * 180) / Math.PI;
 }
 
@@ -101,6 +106,43 @@ export function destinationPoint(
     );
 
   return [toDegrees(pointLat), toDegrees(pointLon)];
+}
+
+export function pointAtDistance([latitude, longitude]: LatLngTuple, bearing: number, metres: number): [number, number] {
+  const [pointLatitude, pointLongitude] = destinationPoint(
+    [latitude, longitude],
+    bearing,
+    metres / EARTH_RADIUS_METRES,
+  );
+
+  return [pointLatitude, pointLongitude];
+}
+
+export function initialBearing(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const phi1 = toRadians(lat1);
+  const phi2 = toRadians(lat2);
+  const deltaLambda = toRadians(lng2 - lng1);
+  const y = Math.sin(deltaLambda) * Math.cos(phi2);
+  const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
+  return (toDegrees(Math.atan2(y, x)) + 360) % 360;
+}
+
+function centralAngle(from: Coordinates, to: Coordinates): number {
+  const halfChord =
+    Math.sin(toRadians(to.latitude - from.latitude) / 2) ** 2 +
+    Math.cos(toRadians(from.latitude)) *
+      Math.cos(toRadians(to.latitude)) *
+      Math.sin(toRadians(to.longitude - from.longitude) / 2) ** 2;
+
+  return 2 * Math.asin(Math.min(1, Math.sqrt(halfChord)));
+}
+
+export function distanceInMetres(from: Coordinates, to: Coordinates): number {
+  return EARTH_RADIUS_METRES * centralAngle(from, to);
+}
+
+export function distanceInNauticalMiles(from: Coordinates, to: Coordinates): number {
+  return EARTH_RADIUS_NM * centralAngle(from, to);
 }
 
 export function geodesicCircle(centre: LatLngTuple, angularRadius: number): LatLngTuple[] {

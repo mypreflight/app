@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model";
+import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model/cabinLayout.model";
 import { PassengerInformationList } from "~/features/flight/components/Briefing/PassengerInformationList";
-import { type ManifestPassenger, PassengerStatus, SpecialServiceRequest } from "~/features/flight/model";
+import { type ManifestPassenger, PassengerStatus, SpecialServiceRequest } from "~/features/flight/model/flight.model";
 import tripleSevenSeatMap from "../../fixtures/boston-philadelphia-777-seat-map.json";
 import { natManifest, natSeatMap } from "../../fixtures/briefing";
 import { atWidth, onCard } from "../../support/frames";

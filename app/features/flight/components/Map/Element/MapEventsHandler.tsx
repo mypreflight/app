@@ -2,8 +2,8 @@ import { type FitBoundsOptions, type LatLngBounds, point } from "leaflet";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useMap } from "react-leaflet";
 import { type MapSettings, useMapSettings } from "~/app-state/useMapSettings";
-import type { FlightPathElement } from "~/features/flight";
 import { useMapWheelZoom } from "~/features/flight/hooks/useMapWheelZoom";
+import type { FlightPathElement } from "~/features/flight/model/flight.model";
 import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
 import type { Position } from "~/shared/models/geo";
 

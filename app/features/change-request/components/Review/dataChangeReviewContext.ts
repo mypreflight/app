@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { useOutletContext } from "react-router";
-import type { QueueView } from "~/features/change-request/lib/changeRequestQueue";
-import type { ChangeRequest, ChangeRequestDetail } from "~/features/change-request/model";
+import type { ChangeRequest, ChangeRequestDetail } from "~/features/change-request/model/changeRequest.model";
+import type { QueueView } from "~/features/change-request/model/changeRequestQueue.model";
 
 export type DataChangeReviewContext = {
   requests: ChangeRequest[];

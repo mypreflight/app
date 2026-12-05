@@ -1,5 +1,5 @@
 import { Outlet } from "react-router";
-import { CHANGE_REQUEST_REVIEWERS } from "~/features/change-request/model";
+import { CHANGE_REQUEST_REVIEWERS } from "~/features/change-request/model/changeRequest.model";
 import { AuthGuard } from "~/routes/auth/AuthGuard";
 
 export default function ReviewLayout() {

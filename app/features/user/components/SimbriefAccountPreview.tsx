@@ -1,6 +1,6 @@
 import { FaCircleCheck } from "react-icons/fa6";
-import type { SimbriefAccount } from "~/features/user";
 import { SimbriefPlanSummary } from "~/features/user/components/SimbriefPlanSummary";
+import type { SimbriefAccount } from "~/features/user/model/user.model";
 
 type Props = {
   account: SimbriefAccount;

@@ -1,9 +1,9 @@
 import React from "react";
-import type { Airport } from "~/features/airport";
 import { airportListLayout } from "~/features/airport/components/List/airportListLayout";
 import { AirportEnrichmentCell } from "~/features/airport/components/List/Cell/AirportEnrichmentCell";
 import { AirportIdentityCell } from "~/features/airport/components/List/Cell/AirportIdentityCell";
 import { AirportLocationCell } from "~/features/airport/components/List/Cell/AirportLocationCell";
+import type { Airport } from "~/features/airport/model/airport.model";
 import { toHuman } from "~/i18n/translate";
 import { RecordListRow } from "~/shared/ui/List/RecordListRow";
 

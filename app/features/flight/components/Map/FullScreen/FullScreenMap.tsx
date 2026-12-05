@@ -2,7 +2,6 @@ import { type FitBoundsOptions, latLngBounds } from "leaflet";
 import { useCallback, useRef } from "react";
 import { MapContainer } from "react-leaflet";
 import { useMapSettings } from "~/app-state/useMapSettings";
-import type { Flight, FlightPathElement } from "~/features/flight";
 import { LazyFlightGlobeMap } from "~/features/flight/components/Map/Box/LazyFlightGlobeMap";
 import { MapOptionsControl } from "~/features/flight/components/Map/Box/Overlay/MapOptionsControl";
 import { AircraftIdentityLabel } from "~/features/flight/components/Map/Element/AircraftIdentityLabel";
@@ -19,7 +18,8 @@ import { TrackingRunwaysLayer } from "~/features/flight/components/Map/Element/T
 import { FlightSummaryCard } from "~/features/flight/components/Map/FullScreen/FlightSummaryCard";
 import { usePublicLayoutServices } from "~/features/flight/hooks/useAirportLayoutData";
 import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
-import { flightMapPositions } from "~/features/flight/lib/flightMapBounds";
+import { flightMapPositions } from "~/features/flight/model/calculation/flightMapBounds.calculation";
+import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
 import { usePublicApi } from "~/shared/api/usePublicApi";
 import { emphasisOf } from "~/shared/lib/flightData";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";

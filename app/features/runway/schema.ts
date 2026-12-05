@@ -1,6 +1,6 @@
 import { number, type ObjectSchema, object, string } from "yup";
-import { LightingType, SurfaceType } from "~/features/runway";
 import type { CreateRunwayFormData } from "~/features/runway/form";
+import { LightingType, SurfaceType } from "~/features/runway/model/runway.model";
 import { optionalIntegerString, requiredIntegerString } from "~/shared/validator/integerString.schema";
 
 export const createRunwaySchema: ObjectSchema<CreateRunwayFormData> = object().shape({

@@ -2,7 +2,7 @@ import { Modal, ModalBody, ModalHeader, Radio } from "flowbite-react";
 import { useState } from "react";
 import { FaCircleExclamation } from "react-icons/fa6";
 import { useAuth } from "~/app-state/useAuth";
-import { SOURCE_PREFERENCES, type SourcePreference } from "~/features/user/lib/sourcePreferences";
+import { SOURCE_PREFERENCES, type SourcePreference } from "~/features/user/model/sourcePreferences.model";
 import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";

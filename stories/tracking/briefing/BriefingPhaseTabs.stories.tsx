@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, within } from "storybook/test";
 import { BriefingPhaseTabs } from "~/features/flight/components/Briefing/BriefingPhaseTabs";
-import { BRIEFING_PHASES, BriefingPhase, briefingPhaseState } from "~/features/flight/lib/briefingPhase";
+import { BRIEFING_PHASES, BriefingPhase } from "~/features/flight/model/briefingPhase.model";
+import { briefingPhaseState } from "~/features/flight/model/calculation/briefingPhase.calculation";
 
 type TabsArgs = {
   current: BriefingPhase;

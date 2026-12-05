@@ -2,9 +2,9 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { NavLog } from "~/features/route/components/NavLog/NavLog";
-import type { RouteEndpoints } from "~/features/route/lib/filedRoute";
-import { buildFixInsights } from "~/features/route/lib/routeInsights";
-import type { PlannedRouteFix } from "~/features/route/model";
+import { buildFixInsights } from "~/features/route/model/calculation/routeInsights.calculation";
+import type { RouteEndpoints } from "~/features/route/model/filedRoute.model";
+import type { PlannedRouteFix } from "~/features/route/model/route.model";
 import { atWidth, CARD_WIDTHS } from "../support/frames";
 
 const FIX: PlannedRouteFix = {

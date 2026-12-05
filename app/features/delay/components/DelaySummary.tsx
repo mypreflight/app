@@ -1,6 +1,6 @@
 import React from "react";
-import type { DelayReport, DelayRequest } from "~/features/delay";
 import { DelayReportRow } from "~/features/delay/components/DelayReportRow";
+import type { DelayReport, DelayRequest } from "~/features/delay/model/delay.model";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {

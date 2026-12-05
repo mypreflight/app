@@ -2,7 +2,7 @@ import { Button } from "flowbite-react";
 import React, { useEffect, useRef, useState } from "react";
 import { FaCircleExclamation } from "react-icons/fa6";
 import { CredentialField } from "~/features/auth/components/CredentialField";
-import { formatUserCode, normalizeUserCode } from "~/features/auth/lib/deviceUserCode";
+import { formatUserCode, normalizeUserCode } from "~/features/auth/model/mapper/deviceUserCode.mapper";
 
 type Props = {
   onSubmit: (userCode: string) => void;

@@ -1,11 +1,12 @@
 import type { FormikHelpers } from "formik";
 import React from "react";
 import { useToast } from "~/app-state/useToast";
-import { type Airport, type CreateAirportFormData, initCreateAirportData } from "~/features/airport";
 import { AirportFormFields } from "~/features/airport/components/Forms/AirportFormFields";
 import { SkyLinkAutofillPanel } from "~/features/airport/components/Forms/SkyLinkAutofillPanel";
+import { type CreateAirportFormData, initCreateAirportData } from "~/features/airport/form";
+import type { Airport } from "~/features/airport/model/airport.model";
+import { formDataToApiFormat } from "~/features/airport/model/mapper/airportForm.mapper";
 import { createAirportSchema } from "~/features/airport/schema";
-import { formDataToApiFormat } from "~/features/airport/transformer";
 import { useApi } from "~/shared/api/useApi";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";
 import { FormModal } from "~/shared/ui/Form/FormModal";

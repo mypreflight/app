@@ -1,8 +1,8 @@
 import React from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { Link } from "react-router";
-import type { Flight } from "~/features/flight";
 import type { FlightListLinks } from "~/features/flight/components/List/FlightListLinks";
+import type { Flight } from "~/features/flight/model/flight.model";
 
 type Props = {
   flight: Flight;

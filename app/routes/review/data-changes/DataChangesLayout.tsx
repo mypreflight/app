@@ -6,15 +6,14 @@ import { useChangeRequestQueue } from "~/features/change-request/hooks/useChange
 import { useRefreshPendingChangeRequests } from "~/features/change-request/hooks/usePendingChangeRequests";
 import {
   nextRequestAfter,
-  QueueTab,
-  type QueueView,
   requestsInView,
-} from "~/features/change-request/lib/changeRequestQueue";
+} from "~/features/change-request/model/calculation/changeRequestQueue.calculation";
 import {
   CHANGE_REQUEST_RESOURCES,
   type ChangeRequestDetail,
   type ChangeRequestResource,
-} from "~/features/change-request/model";
+} from "~/features/change-request/model/changeRequest.model";
+import { QueueTab, type QueueView } from "~/features/change-request/model/changeRequestQueue.model";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { SectionHeader } from "~/shared/ui/Section/SectionHeader";
 

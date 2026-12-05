@@ -4,7 +4,6 @@ import { MapContainer } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
 import { MapSettingsProvider } from "~/app-state/useMapSettings";
 import { AdsbProvider, useAdsbData } from "~/features/adsb/hooks/useAdsbData";
-import { type Flight, isInFlightStatus } from "~/features/flight";
 import { LazyFlightGlobeMap } from "~/features/flight/components/Map/Box/LazyFlightGlobeMap";
 import { AdsbStatusIndicator } from "~/features/flight/components/Map/Box/Overlay/AdsbStatusIndicator";
 import { LiveTelemetry } from "~/features/flight/components/Map/Box/Overlay/LiveTelemetry";
@@ -23,7 +22,9 @@ import { TrackingAirportLayoutLayer } from "~/features/flight/components/Map/Ele
 import { TrackingRunwaysLayer } from "~/features/flight/components/Map/Element/TrackingRunwaysLayer";
 import { useAuthorizedLayoutServices } from "~/features/flight/hooks/useAirportLayoutData";
 import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
-import { flightMapPositions } from "~/features/flight/lib/flightMapBounds";
+import { isInFlightStatus } from "~/features/flight/model/calculation/flight.calculation";
+import { flightMapPositions } from "~/features/flight/model/calculation/flightMapBounds.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 import { useMapMaximize } from "~/shared/hooks/useMapMaximize";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";

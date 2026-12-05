@@ -1,8 +1,8 @@
 import React from "react";
 import { ColdChainRow } from "~/features/notoc/components/ColdChainRow";
 import { useFlightNotoc } from "~/features/notoc/hooks/useFlightNotoc";
-import { kilograms } from "~/features/notoc/lib/notocFormat";
-import type { NotocLoadSummary, NotocStage } from "~/features/notoc/model";
+import { kilograms } from "~/features/notoc/model/mapper/notocForm.mapper";
+import type { NotocLoadSummary, NotocStage } from "~/features/notoc/model/notoc.model";
 import { toHuman } from "~/i18n/translate";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 

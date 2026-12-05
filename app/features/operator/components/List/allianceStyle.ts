@@ -1,4 +1,4 @@
-import { Alliance } from "~/features/operator";
+import { Alliance } from "~/features/operator/model/operator.model";
 
 const ALLIANCE_DOT: Record<Alliance, string> = {
   [Alliance.StarAlliance]: "bg-amber-500",

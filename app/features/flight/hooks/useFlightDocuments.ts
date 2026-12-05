@@ -3,10 +3,10 @@ import { useLocation, useNavigate } from "react-router";
 import type { BriefingDocumentEntry } from "~/features/flight/components/Briefing/BriefingDocumentLink";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
-import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
-import { findSpecialServiceRequest } from "~/features/flight/lib/passengerInformation";
-import { trackFlightPath } from "~/features/flight/lib/trackingView";
-import type { SpecialServiceRequest } from "~/features/flight/model";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { findSpecialServiceRequest } from "~/features/flight/model/calculation/passengerInformation.calculation";
+import type { SpecialServiceRequest } from "~/features/flight/model/flight.model";
+import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
 
 const REQUEST_PARAM = "request";
 

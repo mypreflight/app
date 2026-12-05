@@ -1,0 +1,6 @@
+import { FlightStatus } from "~/features/flight/model/flight.model";
+import { isWithin } from "~/features/flight/model/policy/lifecycle.policy";
+
+export function canReschedule(status: FlightStatus): boolean {
+  return isWithin(status, { from: FlightStatus.Created, until: FlightStatus.Ready });
+}

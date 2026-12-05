@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { EtopsPanel } from "~/features/route/components/Etops/EtopsPanel";
-import type { EtopsPlan } from "~/features/route/model";
+import type { EtopsPlan } from "~/features/route/model/route.model";
 import { natBriefing } from "../../fixtures/briefing";
 import { atWidth } from "../../support/frames";
 

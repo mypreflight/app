@@ -1,6 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { Operator } from "~/features/operator";
+import type { Operator } from "~/features/operator/model/operator.model";
 import { toHuman } from "~/i18n/translate";
 import { DataField } from "~/shared/ui/Display/DataField";
 

@@ -1,7 +1,8 @@
 import React from "react";
 import { HazardLine } from "~/features/notoc/components/HazardLine";
-import { DRY_ICE, dryIceQuantityOf, placementOf } from "~/features/notoc/lib/notocFormat";
-import type { NotocDryIce } from "~/features/notoc/model";
+import { dryIceQuantityOf, placementOf } from "~/features/notoc/model/mapper/notocForm.mapper";
+import type { NotocDryIce } from "~/features/notoc/model/notoc.model";
+import { DRY_ICE } from "~/features/notoc/model/notocForm.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

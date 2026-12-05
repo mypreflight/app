@@ -1,8 +1,12 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import { coldChainExplanationOf, netQuantityOf, responseCodeOf } from "~/features/cargo-manifest/lib/cargoWording";
-import type { IndexedShipment } from "~/features/cargo-manifest/lib/shipmentIndex";
-import { continuesBeyond } from "~/features/cargo-manifest/model";
+import { continuesBeyond } from "~/features/cargo-manifest/model/calculation/cargoManifest.calculation";
+import {
+  coldChainExplanationOf,
+  netQuantityOf,
+  responseCodeOf,
+} from "~/features/cargo-manifest/model/mapper/cargoWording.mapper";
+import type { IndexedShipment } from "~/features/cargo-manifest/model/shipmentIndex.model";
 import { toHuman } from "~/i18n/translate";
 import { SpecRow } from "~/shared/ui/Display/SpecRow";
 

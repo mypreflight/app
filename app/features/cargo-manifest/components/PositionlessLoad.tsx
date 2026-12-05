@@ -1,6 +1,7 @@
 import React from "react";
-import type { CargoUnitEntry } from "~/features/cargo-manifest/model";
-import { ContentClass, unitTotalKg } from "~/features/cargo-manifest/model";
+import { unitTotalKg } from "~/features/cargo-manifest/model/calculation/cargoManifest.calculation";
+import type { CargoUnitEntry } from "~/features/cargo-manifest/model/cargoManifest.model";
+import { ContentClass } from "~/features/cargo-manifest/model/cargoManifest.model";
 import { toHuman } from "~/i18n/translate";
 import { SpecRow } from "~/shared/ui/Display/SpecRow";
 

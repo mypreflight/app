@@ -1,6 +1,6 @@
 import { io, type Socket } from "socket.io-client";
-import type { FlightEvent, GroundHandling } from "~/features/flight";
-import { parseGroundHandling } from "~/features/flight/lib/groundHandling";
+import type { FlightEvent, GroundHandling } from "~/features/flight/model/flight.model";
+import { parseGroundHandling } from "~/features/flight/model/mapper/groundHandling.mapper";
 import type { ApiGroundHandlingResponse } from "~/features/flight/request";
 import { getMyPreflightApiHost } from "~/shared/lib/getMyPreflightApiHost";
 import { refreshAccessToken } from "~/shared/lib/refreshAccessToken";

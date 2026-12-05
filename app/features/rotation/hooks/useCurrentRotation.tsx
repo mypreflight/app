@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { type Rotation, RotationStatus } from "~/features/rotation";
 import { useAssignedRotations } from "~/features/rotation/hooks/useAssignedRotations";
+import { type Rotation, RotationStatus } from "~/features/rotation/model/rotation.model";
 
 type CurrentRotation = {
   rotation: Rotation | null;

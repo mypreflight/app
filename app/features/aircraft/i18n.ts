@@ -1,4 +1,4 @@
-import { AircraftState } from "~/features/aircraft/model";
+import { AircraftState } from "~/features/aircraft/model/aircraft.model";
 
 const aircraftStateLabels: Record<AircraftState, string> = {
   [AircraftState.Idle]: "Idle",

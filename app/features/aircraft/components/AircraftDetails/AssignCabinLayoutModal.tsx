@@ -1,9 +1,9 @@
 import { Badge, Button, Label, Modal, ModalBody, ModalHeader, Spinner, TextInput } from "flowbite-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { twMerge } from "tailwind-merge";
-import type { Aircraft } from "~/features/aircraft";
-import type { CabinLayout, CabinLayoutSuggestion } from "~/features/cabin-layout/model";
-import { LayoutMatch } from "~/features/cabin-layout/model";
+import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
+import type { CabinLayout, CabinLayoutSuggestion } from "~/features/cabin-layout/model/cabinLayout.model";
+import { LayoutMatch } from "~/features/cabin-layout/model/cabinLayout.model";
 import { toHuman } from "~/i18n/translate";
 import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";

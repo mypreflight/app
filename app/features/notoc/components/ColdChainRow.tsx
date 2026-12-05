@@ -1,8 +1,8 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import { coldChainExplanationOf } from "~/features/cargo-manifest/lib/cargoWording";
-import { ColdChainRisk } from "~/features/cargo-manifest/model";
-import type { NotocColdChain } from "~/features/notoc/model";
+import { ColdChainRisk } from "~/features/cargo-manifest/model/cargoManifest.model";
+import { coldChainExplanationOf } from "~/features/cargo-manifest/model/mapper/cargoWording.mapper";
+import type { NotocColdChain } from "~/features/notoc/model/notoc.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

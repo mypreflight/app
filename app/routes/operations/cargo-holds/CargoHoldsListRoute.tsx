@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { LuContainer } from "react-icons/lu";
 import { useSearchParams } from "react-router";
 import { HoldCatalogueTable } from "~/features/cargo-hold/components/Catalogue/HoldCatalogueTable";
-import type { AircraftHoldLayout } from "~/features/cargo-hold/model";
+import type { AircraftHoldLayout } from "~/features/cargo-hold/model/cargoHold.model";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { FilterInput } from "~/shared/ui/Filter/FilterInput";

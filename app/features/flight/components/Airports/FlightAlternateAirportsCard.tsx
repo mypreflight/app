@@ -1,7 +1,7 @@
 import React from "react";
 import { useAuth } from "~/app-state/useAuth";
-import { type AirportOnFlight, AirportOnFlightType } from "~/features/flight";
 import { translateAirportOnFlightType } from "~/features/flight/i18n";
+import { type AirportOnFlight, AirportOnFlightType } from "~/features/flight/model/flight.model";
 import { UserRole } from "~/features/user";
 import { AirportIdentity } from "~/shared/ui/Display/AirportIdentity";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";

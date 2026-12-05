@@ -3,16 +3,17 @@ import React, { type ReactNode, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { BelowMinimumIcon } from "~/features/route/components/FuelReport/BelowMinimumIcon";
 import { FixFuelReportModal } from "~/features/route/components/FuelReport/FixFuelReportModal";
-import { fixName } from "~/features/route/lib/fixName";
-import { fuelReportTone } from "~/features/route/lib/fuelReportStanding";
+import { timeOverFix } from "~/features/route/model/calculation/routeTiming.calculation";
+import { fixName } from "~/features/route/model/mapper/fixName.mapper";
+import { fuelReportTone } from "~/features/route/model/mapper/fuelReportStanding.mapper";
 import {
-  ABSENT,
   formatElapsed,
   formatSignedTonnesFromKilograms,
   formatTonnesFromKilograms,
-} from "~/features/route/lib/routeFigures";
-import { timeOverFix } from "~/features/route/lib/routeTiming";
-import type { PlannedRouteFix, ReportFixFuel } from "~/features/route/model";
+} from "~/features/route/model/mapper/routeFigures.mapper";
+import { canEditFixFuel } from "~/features/route/model/policy/fixFuel.policy";
+import type { PlannedRouteFix, ReportFixFuel } from "~/features/route/model/route.model";
+import { ABSENT } from "~/features/route/model/routeFigures.model";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
@@ -92,7 +93,7 @@ export function FixFuelReportsCard({ title, fixes, takeoffTime, canReport, onRep
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
             {fixes.map((fix) => {
               const isNext = fix.ordinal === next?.ordinal;
-              const canEdit = canReport && (isNext || fix.fuelReport !== null);
+              const canEdit = canReport && canEditFixFuel(fix, next);
 
               return (
                 <tr key={fix.ordinal} className={twMerge(isNext && "bg-indigo-50/70 dark:bg-indigo-500/10")}>

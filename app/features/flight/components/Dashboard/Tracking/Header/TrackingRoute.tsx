@@ -1,8 +1,9 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { Flight } from "~/features/flight";
 import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracking/TimeCertaintyMark";
-import { blockTimeSummary, type TimeProvenance } from "~/features/flight/lib/blockEvents";
+import type { TimeProvenance } from "~/features/flight/model/blockEvents.model";
+import { blockTimeSummary } from "~/features/flight/model/calculation/blockEvents.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { formatDuration } from "~/shared/lib/time";
 
 type Props = {

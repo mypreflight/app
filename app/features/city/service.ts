@@ -1,4 +1,4 @@
-import type { City } from "~/features/city/model";
+import type { City } from "~/features/city/model/city.model";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
 
 type ListCitiesResponse = {

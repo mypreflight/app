@@ -1,10 +1,14 @@
 import React from "react";
-import type { SeatMode } from "~/features/cabin-layout/lib/seatAppearance";
-import { seatKey } from "~/features/cabin-layout/lib/seatIndex";
-import type { CabinSeat, Deck } from "~/features/cabin-layout/model";
+import type { CabinSeat, Deck } from "~/features/cabin-layout/model/cabinLayout.model";
+import { seatKey } from "~/features/cabin-layout/model/calculation/seatIndex.calculation";
+import type { SeatMode } from "~/features/cabin-layout/model/seatAppearance.model";
 import { SeatOccupantFacts } from "~/features/flight/components/Cabin/SeatOccupantFacts";
-import { passengersBySeat } from "~/features/flight/lib/manifest";
-import { type ManifestPassenger, PassengerStatus, type SpecialServiceRequest } from "~/features/flight/model";
+import { passengersBySeat } from "~/features/flight/model/calculation/manifest.calculation";
+import {
+  type ManifestPassenger,
+  PassengerStatus,
+  type SpecialServiceRequest,
+} from "~/features/flight/model/flight.model";
 import { toHuman } from "~/i18n/translate";
 
 export enum SeatOccupancy {

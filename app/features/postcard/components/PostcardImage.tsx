@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { LuImageOff } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import { ArtPlaceholder } from "~/features/postcard/components/ArtPlaceholder";
-import { postcardArtUrl } from "~/features/postcard/lib/artUrl";
+import { postcardArtUrl } from "~/features/postcard/model/mapper/artUrl.mapper";
 
 const DRAWN_RATIO = 1152 / 1536;
 

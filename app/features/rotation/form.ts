@@ -1,4 +1,4 @@
-import type { RotationLeg } from "~/features/rotation/model";
+import type { RotationLeg } from "~/features/rotation/model/rotation.model";
 import type { AddLegRequest, UpdateLegRequest } from "~/features/rotation/request";
 
 export type LegFormData = {

@@ -9,7 +9,7 @@ import {
   ParkingPositionType,
   ParkingSpotType,
   StairsBoarding,
-} from "~/features/parking-position/model";
+} from "~/features/parking-position/model/parkingPosition.model";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 export type CreateParkingPositionFormData = {

@@ -3,7 +3,7 @@ import React from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { HiChevronRight } from "react-icons/hi";
 import { Link } from "react-router";
-import type { FlightHistoryAirport } from "~/features/aircraft";
+import type { FlightHistoryAirport } from "~/features/aircraft/model/aircraft.model";
 import type { FlightStatus } from "~/features/flight";
 import { FlightStatusBadge } from "~/features/flight/components/Flight/FlightStatusBadge";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ShellSlot, ShellSlotPortal } from "~/app-state/useShellSlots";
-import { FlightSource } from "~/features/flight";
 import { FlightHistoryHeader } from "~/features/flight/components/Dashboard/History/Header/FlightHistoryHeader";
 import { FlightHistoryTopBar } from "~/features/flight/components/Dashboard/History/Header/FlightHistoryTopBar";
 import { HistoryMapBox } from "~/features/flight/components/Dashboard/History/Map/HistoryMapBox";
@@ -18,13 +17,10 @@ import { HistoryRunwayAnalysisTab } from "~/features/flight/components/Dashboard
 import { DiversionBanner } from "~/features/flight/components/Dashboard/Tracking/Header/DiversionBanner";
 import { useFlightHistoryEntry } from "~/features/flight/hooks/useFlightHistoryStage";
 import { useHistoryFlight } from "~/features/flight/hooks/useHistoryFlight";
-import {
-  defaultHistoryTab,
-  HistoryTab,
-  HistoryView,
-  historyFlightPath,
-  resolveHistoryLocation,
-} from "~/features/flight/lib/historyView";
+import { defaultHistoryTab } from "~/features/flight/model/calculation/historyView.calculation";
+import { FlightSource } from "~/features/flight/model/flight.model";
+import { HistoryTab, HistoryView } from "~/features/flight/model/historyView.model";
+import { historyFlightPath, resolveHistoryLocation } from "~/features/flight/model/mapper/historyView.mapper";
 import { RouteBriefingProvider } from "~/features/route/hooks/useRouteBriefing";
 import { useCoveredHeight } from "~/shared/hooks/useCoveredHeight";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";

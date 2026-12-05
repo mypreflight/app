@@ -1,14 +1,16 @@
 import React, { useState } from "react";
 import { HiInformationCircle } from "react-icons/hi";
 import {
+  groundServiceSourceOf,
+  isDiversionEvent,
+  isEmergencyEvent,
+} from "~/features/flight/model/calculation/flight.calculation";
+import {
   type FlightEvent,
   FlightEventScope,
   type FlightServiceType,
   GroundServiceSource,
-  groundServiceSourceOf,
-  isDiversionEvent,
-  isEmergencyEvent,
-} from "~/features/flight";
+} from "~/features/flight/model/flight.model";
 import { UserName } from "~/features/user/components/UserName";
 import { toHuman } from "~/i18n/translate";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";

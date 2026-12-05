@@ -1,6 +1,6 @@
 import { Spinner } from "flowbite-react";
-import type { Flight } from "~/features/flight";
 import { LiveFlightListItem } from "~/features/flight/components/Map/Landing/LiveFlightListItem";
+import type { Flight } from "~/features/flight/model/flight.model";
 
 type Props = {
   flights: Flight[];

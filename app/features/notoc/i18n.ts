@@ -1,6 +1,6 @@
-import { ColdChainSolution } from "~/features/cargo-manifest/model";
-import { SpecialServiceRequest } from "~/features/flight/model";
-import { HandlingRemark, HoldCondition, NotocStage } from "~/features/notoc/model";
+import { ColdChainSolution } from "~/features/cargo-manifest/model/cargoManifest.model";
+import { SpecialServiceRequest } from "~/features/flight/model/flight.model";
+import { HandlingRemark, HoldCondition, NotocStage } from "~/features/notoc/model/notoc.model";
 
 const stageLabels: Record<NotocStage, string> = {
   [NotocStage.Preliminary]: "Preliminary",

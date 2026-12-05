@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, within } from "storybook/test";
 import { FixFuelReportsCard } from "~/features/flight/components/Briefing/FixFuelReportsCard";
-import { oceanicFixes } from "~/features/flight/lib/briefingPhase";
+import { oceanicFixes } from "~/features/flight/model/calculation/briefingPhase.calculation";
 import { natBriefing, natBriefingWithReports } from "../../fixtures/briefing";
 
 const TAKEOFF = new Date("2026-01-06T09:20:00.000Z");

@@ -2,8 +2,12 @@ import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import { Formik, Form as FormikForm, type FormikHelpers } from "formik";
 import React from "react";
 import { useToast } from "~/app-state/useToast";
-import { initReportDiversionData, type ReportDiversionFormData, reportFormDataToRequest } from "~/features/diversion";
 import { DiversionFormFields } from "~/features/diversion/components/DiversionFormFields";
+import {
+  initReportDiversionData,
+  type ReportDiversionFormData,
+  reportFormDataToRequest,
+} from "~/features/diversion/form";
 import { reportDiversionSchema } from "~/features/diversion/schema";
 import type { ApiCoordinates } from "~/features/emergency/request";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";

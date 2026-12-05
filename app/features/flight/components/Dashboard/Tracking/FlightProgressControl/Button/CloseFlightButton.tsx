@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import type { FlightProgressButtonProps } from "~/features/flight/components/Dashboard/Tracking/FlightProgressControl/progressButton";
 import { CloseFlightModal } from "~/features/flight/components/Modal/CloseFlightModal";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { closureBlock } from "~/features/flight/lib/flightClosure";
+import { closureBlock } from "~/features/flight/model/calculation/flightClosure.calculation";
 import { toHuman } from "~/i18n/translate";
 
 export function CloseFlightButton({ tone, label }: FlightProgressButtonProps) {

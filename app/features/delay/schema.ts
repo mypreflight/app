@@ -1,6 +1,6 @@
 import { mixed, number, type ObjectSchema, object, string } from "yup";
 import type { FileDelayReportFormData, RejectDelayReportFormData } from "~/features/delay/form";
-import { DelayReasonCode } from "~/features/delay/model";
+import { DelayReasonCode } from "~/features/delay/model/delay.model";
 
 export function fileDelayReportSchema(maxMinutes: number): ObjectSchema<FileDelayReportFormData> {
   return object({

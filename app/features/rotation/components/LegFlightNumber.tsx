@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 import { FlightStatus } from "~/features/flight";
-import type { RotationLeg } from "~/features/rotation";
+import type { RotationLeg } from "~/features/rotation/model/rotation.model";
 
 type Props = {
   leg: RotationLeg;

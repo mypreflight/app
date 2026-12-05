@@ -3,7 +3,7 @@ import React from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { FlightStatus } from "~/features/flight";
 import { NotocConfirmationStep } from "~/features/notoc/components/NotocConfirmationStep";
-import type { FlightNotoc } from "~/features/notoc/model";
+import type { FlightNotoc } from "~/features/notoc/model/notoc.model";
 import { natFlight } from "../../fixtures/briefing";
 import freighter from "../../fixtures/freighter-notoc.json";
 import passenger from "../../fixtures/passenger-notoc.json";

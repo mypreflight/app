@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Airport } from "~/features/airport";
-import type { Flight } from "~/features/flight";
-import { onBlockEvent, resolveBlockEvents } from "~/features/flight/lib/blockEvents";
+import { onBlockEvent, resolveBlockEvents } from "~/features/flight/model/calculation/blockEvents.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { TravelType, type UserTravel, type UserTravelAirport } from "~/features/travel";
 import { useApi } from "~/shared/api/useApi";
 

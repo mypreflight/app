@@ -1,8 +1,8 @@
 import React from "react";
 import { FaArrowsSpin } from "react-icons/fa6";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
-import type { Rotation } from "~/features/rotation";
 import { CurrentRotationLegStrip } from "~/features/rotation/components/CurrentRotationLegStrip";
+import type { Rotation } from "~/features/rotation/model/rotation.model";
 import { CardFooterLink } from "~/shared/ui/Layout/CardFooterLink";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";

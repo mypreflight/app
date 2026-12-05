@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useMapSettings } from "~/app-state/useMapSettings";
-import type { OceanicTrackDisplays } from "~/features/oceanic-track/lib/oceanicTrackOverlay";
-import { OceanicTrackSystem } from "~/features/oceanic-track/model";
+import { OceanicTrackSystem } from "~/features/oceanic-track/model/oceanicTrack.model";
+import type { OceanicTrackDisplays } from "~/features/oceanic-track/model/oceanicTrackOverlay.model";
 
 export function useOceanicTrackDisplays(withAirspace: boolean): OceanicTrackDisplays {
   const { mapSettings } = useMapSettings();

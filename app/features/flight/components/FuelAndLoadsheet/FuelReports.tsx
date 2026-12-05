@@ -4,10 +4,11 @@ import { Figure } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLin
 import { Section } from "~/features/flight/components/FuelAndLoadsheet/FuelPlan";
 import { BelowMinimumIcon } from "~/features/route/components/FuelReport/BelowMinimumIcon";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
-import { fixName } from "~/features/route/lib/fixName";
-import { fuelReportTone } from "~/features/route/lib/fuelReportStanding";
-import { ABSENT, formatSignedTonnesFromKilograms } from "~/features/route/lib/routeFigures";
-import type { PlannedRouteFix, PlannedRouteFuelReport } from "~/features/route/model";
+import { fixName } from "~/features/route/model/mapper/fixName.mapper";
+import { fuelReportTone } from "~/features/route/model/mapper/fuelReportStanding.mapper";
+import { formatSignedTonnesFromKilograms } from "~/features/route/model/mapper/routeFigures.mapper";
+import type { PlannedRouteFix, PlannedRouteFuelReport } from "~/features/route/model/route.model";
+import { ABSENT } from "~/features/route/model/routeFigures.model";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 
 const DIVIDER = "border-t border-gray-200 pt-3 dark:border-gray-800";

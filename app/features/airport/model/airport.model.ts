@@ -1,0 +1,149 @@
+import type { CityRef } from "~/features/city/model/city.model";
+import type { CountryRef } from "~/features/country/model/country.model";
+import type { Coordinates } from "~/shared/models/coordinates";
+
+export enum Continent {
+  Africa = "africa",
+  Antarctica = "antarctica",
+  Asia = "asia",
+  Europe = "europe",
+  NorthAmerica = "north_america",
+  Oceania = "oceania",
+  SouthAmerica = "south_america",
+}
+
+export enum DataQuality {
+  Low = "low",
+  High = "high",
+  Flagship = "flagship",
+}
+
+export type Airport = {
+  id: string;
+  icaoCode: string;
+  iataCode: string;
+  city: CityRef;
+  name: string;
+  country: CountryRef;
+  timezone: string;
+  continent: Continent;
+  dataQuality: DataQuality;
+  location: {
+    longitude: number;
+    latitude: number;
+  };
+  shape: Coordinates[] | null;
+};
+
+export enum WeatherSource {
+  AviationWeatherGov = "aviation_weather_gov",
+  SayIntentions = "say_intentions",
+  Vatsim = "vatsim",
+  FaaDatis = "faa_datis",
+  AtisGuru = "atis_guru",
+}
+
+export const DEFAULT_WEATHER_SOURCE = WeatherSource.AviationWeatherGov;
+
+export enum AtisSource {
+  SayIntentions = "say_intentions",
+  Real = "real",
+}
+
+export const DEFAULT_ATIS_SOURCE = AtisSource.SayIntentions;
+
+export enum WeatherInformationType {
+  Atis = "atis",
+  AtisArrival = "atis_arrival",
+  AtisDeparture = "atis_departure",
+  Metar = "metar",
+  Taf = "taf",
+}
+
+export type AirportWeatherReport = {
+  id: string;
+  source: WeatherSource;
+  informationType: WeatherInformationType;
+  content: string;
+  lastFetched: string;
+  publishedAt: string | null;
+  arrivalRunways: string[];
+  departureRunways: string[];
+};
+
+export enum OsmResource {
+  Airport = "airport",
+  Runway = "runway",
+  Terminal = "terminal",
+  ParkingPosition = "parkingPosition",
+  Gate = "gate",
+}
+
+export enum OsmChangeStatus {
+  Added = "added",
+  Updated = "updated",
+  Removed = "removed",
+  NotChanged = "not-changed",
+}
+
+export enum OsmPushOutcome {
+  Added = "added",
+  Updated = "updated",
+  Removed = "removed",
+  Skipped = "skipped",
+  Failed = "failed",
+}
+
+export type OsmFieldChange = {
+  field: string;
+  current: unknown;
+  proposed: unknown;
+};
+
+export type OsmProposedChange = {
+  key: string;
+  resource: OsmResource;
+  label: string;
+  status: OsmChangeStatus;
+  fields: OsmFieldChange[];
+  requires: string[];
+};
+
+export type OsmProposalSummary = {
+  added: number;
+  removed: number;
+  updated: number;
+  notChanged: number;
+};
+
+export type AirportOsmProposal = {
+  airportId: string;
+  icaoCode: string;
+  source: string;
+  providerName: string | null;
+  pulledAt: string;
+  fromCache: boolean;
+  summary: OsmProposalSummary;
+  changes: OsmProposedChange[];
+};
+
+export type OsmPushTotals = {
+  added: number;
+  removed: number;
+  updated: number;
+  skipped: number;
+  failed: number;
+};
+
+export type OsmPushedChange = {
+  key: string;
+  outcome: OsmPushOutcome;
+  reason?: string | null;
+};
+
+export type AirportOsmPushResult = {
+  airportId: string;
+  icaoCode: string;
+  totals: OsmPushTotals;
+  changes: OsmPushedChange[];
+};

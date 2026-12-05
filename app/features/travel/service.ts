@@ -1,4 +1,4 @@
-import { UserTravel } from "~/features/travel/model";
+import { UserTravel } from "~/features/travel/model/travel.model";
 import type { ApiUserTravelResponse, CreateTravelRequest } from "~/features/travel/request";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
 

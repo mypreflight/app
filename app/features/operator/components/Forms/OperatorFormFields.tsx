@@ -1,5 +1,5 @@
 import React from "react";
-import { continentOptions, operatorTypeOptions, serviceTypeOptions } from "~/features/operator";
+import { continentOptions, operatorTypeOptions, serviceTypeOptions } from "~/features/operator/form";
 import { FormRow } from "~/shared/ui/Form/FormRow";
 import { FormSectionLabel } from "~/shared/ui/Form/FormSectionLabel";
 import { FormDensityProvider } from "~/shared/ui/Form/formDensity";

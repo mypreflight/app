@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { twMerge } from "tailwind-merge";
-import { cabinFacts, centimetresOf } from "~/features/cabin-layout/lib/cabinFacts";
-import { CABIN_FILLS } from "~/features/cabin-layout/lib/seatAppearance";
-import type { CabinClass, CabinSeatMapDeck } from "~/features/cabin-layout/model";
+import type { CabinClass, CabinSeatMapDeck } from "~/features/cabin-layout/model/cabinLayout.model";
+import { cabinFacts } from "~/features/cabin-layout/model/calculation/cabinFacts.calculation";
+import { centimetresOf } from "~/features/cabin-layout/model/mapper/cabinFacts.mapper";
+import { CABIN_FILLS } from "~/features/cabin-layout/model/seatAppearance.model";
 import { toHuman } from "~/i18n/translate";
 import { SpecRow } from "~/shared/ui/Display/SpecRow";
 

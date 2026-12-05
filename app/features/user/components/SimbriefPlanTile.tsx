@@ -1,9 +1,9 @@
 import React from "react";
 import { FaPlaneDeparture } from "react-icons/fa6";
 import { AircraftImage } from "~/features/aircraft/components/Aircraft/AircraftImage";
-import type { SimbriefAirport, SimbriefFlight } from "~/features/user";
+import type { SimbriefAirport, SimbriefFlight } from "~/features/user/model/user.model";
 import { toDateOrNull } from "~/shared/lib/date";
-import { formatDuration } from "~/shared/lib/time";
+import { formatDuration, MINUTE_MS } from "~/shared/lib/time";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { AirportEndpoint } from "~/shared/ui/Display/AirportEndpoint";
@@ -12,8 +12,6 @@ import { StatBlock } from "~/shared/ui/Display/StatBlock";
 type Props = {
   plan: SimbriefFlight;
 };
-
-const MINUTE_MS = 60_000;
 
 function Endpoint({ airport, align }: { airport: SimbriefAirport; align?: "left" | "right" }) {
   return (

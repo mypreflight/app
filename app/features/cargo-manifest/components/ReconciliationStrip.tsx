@@ -1,5 +1,5 @@
 import React from "react";
-import type { Reconciliation } from "~/features/cargo-manifest/lib/reconciliation";
+import type { Reconciliation } from "~/features/cargo-manifest/model/reconciliation.model";
 import { BuildUpLine } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
 
 type Props = {

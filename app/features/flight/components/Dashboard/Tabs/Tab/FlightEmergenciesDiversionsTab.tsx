@@ -9,7 +9,8 @@ import { EmergencyEmptyState } from "~/features/emergency/components/EmergencyEm
 import { ResolvedEmergenciesHistory } from "~/features/emergency/components/ResolvedEmergenciesHistory";
 import { FlightAlternateAirportsCard } from "~/features/flight/components/Airports/FlightAlternateAirportsCard";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { isInDiversionWindow, isInEmergencyWindow } from "~/features/flight/lib/abnormalActions";
+import { canReportDiversion } from "~/features/flight/model/policy/diversion.policy";
+import { canDeclareEmergency } from "~/features/flight/model/policy/emergency.policy";
 import { LoadFailedState } from "~/shared/ui/Display/LoadFailedState";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
@@ -21,17 +22,17 @@ export function FlightEmergenciesDiversionsTab() {
 
   if (!flight) return null;
 
-  const canDeclareEmergency = isInEmergencyWindow(flight.status);
+  const canDeclare = canDeclareEmergency(flight.status, activeEmergency);
   const resolved = emergencies.filter((e) => !e.isActive);
 
   const declareButton = (
-    <Button color="red" onClick={() => setDeclaring(true)} disabled={!canDeclareEmergency || Boolean(activeEmergency)}>
+    <Button color="red" onClick={() => setDeclaring(true)} disabled={!canDeclare}>
       <FaTriangleExclamation className="me-1.5" />
       Declare emergency
     </Button>
   );
 
-  const emergencyActions = activeEmergency ? null : canDeclareEmergency ? (
+  const emergencyActions = activeEmergency ? null : canDeclare ? (
     declareButton
   ) : (
     <Tooltip content="Available only between off-block and on-block.">
@@ -39,16 +40,16 @@ export function FlightEmergenciesDiversionsTab() {
     </Tooltip>
   );
 
-  const canReportDiversion = isInDiversionWindow(flight.status) && !diversion;
+  const canReport = canReportDiversion(flight.status, diversion);
 
   const reportDiversionButton = (
-    <Button color="red" onClick={() => setReportingDiversion(true)} disabled={!canReportDiversion}>
+    <Button color="red" onClick={() => setReportingDiversion(true)} disabled={!canReport}>
       <FaPlaneCircleExclamation className="me-1.5" />
       Report diversion
     </Button>
   );
 
-  const diversionActions = diversion ? null : canReportDiversion ? (
+  const diversionActions = diversion ? null : canReport ? (
     reportDiversionButton
   ) : (
     <Tooltip content="Available only between off-block and on-block.">
@@ -70,7 +71,7 @@ export function FlightEmergenciesDiversionsTab() {
             ) : (
               <EmergencyEmptyState>
                 No active emergency on this flight.
-                {canDeclareEmergency
+                {canDeclare
                   ? " Use the Declare button if a new situation arises."
                   : " Emergencies can be declared once the flight is off-block and before on-block."}
               </EmergencyEmptyState>
@@ -94,7 +95,7 @@ export function FlightEmergenciesDiversionsTab() {
             ) : (
               <EmergencyEmptyState>
                 No diversion reported on this flight.
-                {canReportDiversion
+                {canReport
                   ? " Use the Report button if a diversion decision was made."
                   : " Diversions can be reported once the flight is off-block and before landing."}
               </EmergencyEmptyState>

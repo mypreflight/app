@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Country } from "~/features/country/model";
+import type { Country } from "~/features/country/model/country.model";
 import { useApi } from "~/shared/api/useApi";
 
 export function useCountries(): Country[] {

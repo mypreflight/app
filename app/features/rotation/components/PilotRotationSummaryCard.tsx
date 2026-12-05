@@ -1,8 +1,8 @@
 import React from "react";
 import { Link } from "react-router";
-import type { Rotation } from "~/features/rotation";
 import { RotationRouteChain } from "~/features/rotation/components/RotationRouteChain";
 import { RotationStatusBadge } from "~/features/rotation/components/RotationStatusBadge";
+import type { Rotation } from "~/features/rotation/model/rotation.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";

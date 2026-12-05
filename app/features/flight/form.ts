@@ -1,3 +1,5 @@
+import type { CabinClass } from "~/features/cabin-layout/model/cabinLayout.model";
+
 export type DestinationAlternateEntry = {
   id: string;
   airportId: string;
@@ -58,4 +60,37 @@ export function initCreateFlightData(): CreateFlightFormData {
       onBlockTime: currentDate,
     },
   };
+}
+
+export type FlatLoadsheetFormData = {
+  pilots: number;
+  reliefPilots: number;
+  cabinCrew: number;
+  passengers: number;
+  passengersByCabin: Partial<Record<CabinClass, number | "">>;
+  cargo: number;
+  payload: number;
+  zeroFuelWeight: number;
+  trip: number;
+  taxi: number;
+  alternate: number;
+  reserve: number;
+  contingencyAmount: number;
+  contingencyType: string;
+  mel: number;
+  atc: number;
+  wxx: number;
+  extra: number;
+  etops: number;
+  tankering: number;
+  averageFuelFlow: number;
+  maxTanks: number;
+};
+
+export type FlatCloseFlightFormData = {
+  actualFuelBurned: number | "";
+};
+
+export function initCloseFlightData(): FlatCloseFlightFormData {
+  return { actualFuelBurned: "" };
 }

@@ -1,7 +1,7 @@
 import { useField, useFormikContext } from "formik";
 import React from "react";
 import { tonsInput } from "~/features/flight/components/Forms/loadsheetFields";
-import type { FlatLoadsheetFormData } from "~/features/flight/form-types";
+import type { FlatLoadsheetFormData } from "~/features/flight/form";
 import { ManagedFloatingInputBlock } from "~/shared/ui/Form/Managed/ManagedFloatingInputBlock";
 
 type Props = {

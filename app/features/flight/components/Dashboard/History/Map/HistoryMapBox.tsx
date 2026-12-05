@@ -1,7 +1,6 @@
 import React, { type Ref, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { MapSettingsProvider } from "~/app-state/useMapSettings";
-import { type FlightPathElement, Tracking } from "~/features/flight";
 import { FlightRouteMap } from "~/features/flight/components/Map/Box/FlightRouteMap";
 import { MapFixCard } from "~/features/flight/components/Map/Box/Overlay/MapFixCard";
 import { MapOptionsControl } from "~/features/flight/components/Map/Box/Overlay/MapOptionsControl";
@@ -11,8 +10,10 @@ import { ProfileReadout } from "~/features/flight/components/Profile/ProfileRead
 import { useFlightHistoryEntry } from "~/features/flight/hooks/useFlightHistoryStage";
 import { useHistoryFlight } from "~/features/flight/hooks/useHistoryFlight";
 import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
-import { HISTORY_MAP_INTENT } from "~/features/flight/lib/historyView";
-import { plannedProfile } from "~/features/flight/lib/verticalProfile";
+import { plannedProfile } from "~/features/flight/model/calculation/verticalProfile.calculation";
+import type { FlightPathElement } from "~/features/flight/model/flight.model";
+import { HISTORY_MAP_INTENT } from "~/features/flight/model/historyView.model";
+import { canShareFlight } from "~/features/flight/model/policy/flight.policy";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import { useCoveredHeight } from "~/shared/hooks/useCoveredHeight";
 import { hasEtopsRings, hasFiledWaypoints } from "~/shared/lib/flightData";
@@ -119,7 +120,7 @@ export function HistoryMapBox({ ref, className, topInset }: Props) {
     return null;
   }
 
-  const canShare = flight.tracking !== Tracking.Disabled;
+  const canShare = canShareFlight(flight);
   const mapProps = {
     flight,
     diversion,

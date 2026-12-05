@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, within } from "storybook/test";
-import { HoldDeckName, PositionSide } from "~/features/cargo-hold/model";
+import { HoldDeckName, PositionSide } from "~/features/cargo-hold/model/cargoHold.model";
 import { NotocChangesSummary } from "~/features/notoc/components/NotocChangesSummary";
-import type { NotocChanges } from "~/features/notoc/model";
+import type { NotocChanges } from "~/features/notoc/model/notoc.model";
 
 const changes: NotocChanges = {
   changed: true,

@@ -1,6 +1,7 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { type HoldVariant, positionCountOf } from "~/features/cargo-hold/model";
+import { positionCountOf } from "~/features/cargo-hold/model/calculation/cargoHold.calculation";
+import type { HoldVariant } from "~/features/cargo-hold/model/cargoHold.model";
 
 type Props = {
   variants: HoldVariant[];

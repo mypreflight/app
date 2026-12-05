@@ -12,8 +12,8 @@ import { RemoveFlightModal } from "~/features/flight/components/Modal/RemoveFlig
 import { UpdateServiceTypeModal } from "~/features/flight/components/Modal/UpdateServiceTypeModal";
 import { UpdateTrackingModal } from "~/features/flight/components/Modal/UpdateTrackingModal";
 import { TrackedFlightProvider, useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { flightListCrumb } from "~/features/flight/lib/flightListCrumb";
-import { describeLoadsheetRefusal } from "~/features/flight/lib/loadsheetRefusal";
+import { flightListCrumb } from "~/features/flight/model/mapper/flightListCrumb.mapper";
+import { describeLoadsheetRefusal } from "~/features/flight/model/mapper/loadsheetRefusal.mapper";
 import { FlightService } from "~/features/flight/service";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";

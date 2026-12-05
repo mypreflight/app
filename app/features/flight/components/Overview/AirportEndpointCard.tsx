@@ -1,7 +1,8 @@
 import React from "react";
 import { FaArrowRight } from "react-icons/fa";
 import type { Airport } from "~/features/airport";
-import type { FilledSchedule } from "~/features/flight";
+import type { FilledSchedule } from "~/features/flight/model/flight.model";
+import { MINUTE_MS } from "~/shared/lib/time";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
@@ -26,7 +27,7 @@ export function AirportEndpointCard({ airport, kind, schedule, details, actions 
   const gateLabel = isDeparture ? "OUT" : "IN";
   const runwayLabel = isDeparture ? "OFF" : "ON";
 
-  const taxiMinutes = Math.round(Math.abs(runwayTime.getTime() - gateTime.getTime()) / 60_000);
+  const taxiMinutes = Math.round(Math.abs(runwayTime.getTime() - gateTime.getTime()) / MINUTE_MS);
 
   const [leftBlock, rightBlock] = isDeparture
     ? [

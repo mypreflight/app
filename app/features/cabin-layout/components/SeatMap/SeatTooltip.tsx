@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { CabinSeat } from "~/features/cabin-layout/model";
+import type { CabinSeat } from "~/features/cabin-layout/model/cabinLayout.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

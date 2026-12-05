@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { AuthSession } from "~/features/auth/model";
+import type { AuthSession } from "~/features/auth/model/auth.model";
 import { isNotFound } from "~/shared/api/api.service";
 import { useApi } from "~/shared/api/useApi";
 

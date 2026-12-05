@@ -1,6 +1,6 @@
 import React from "react";
-import type { CabinTally, LoadsheetHeadcount, ManifestTally } from "~/features/flight/lib/manifest";
-import type { PassengerStatus } from "~/features/flight/model";
+import type { PassengerStatus } from "~/features/flight/model/flight.model";
+import type { CabinTally, LoadsheetHeadcount, ManifestTally } from "~/features/flight/model/manifest.model";
 import { toHuman } from "~/i18n/translate";
 import { DataField } from "~/shared/ui/Display/DataField";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";

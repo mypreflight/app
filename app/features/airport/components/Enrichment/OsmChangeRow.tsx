@@ -4,8 +4,9 @@ import { HiChevronDown } from "react-icons/hi";
 import { twMerge } from "tailwind-merge";
 import { OsmFieldDiff } from "~/features/airport/components/Enrichment/OsmFieldDiff";
 import { OsmValue } from "~/features/airport/components/Enrichment/OsmValue";
-import { formatOsmFieldName, writesRecords } from "~/features/airport/lib/osmProposal";
-import { OsmChangeStatus, type OsmProposedChange } from "~/features/airport/model";
+import { OsmChangeStatus, type OsmProposedChange } from "~/features/airport/model/airport.model";
+import { writesRecords } from "~/features/airport/model/calculation/osmProposal.calculation";
+import { formatOsmFieldName } from "~/features/airport/model/mapper/osmProposal.mapper";
 import { toHuman } from "~/i18n/translate";
 
 const STATUS_TONE = {

@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { RefreshCabinButton } from "~/features/cabin-layout/components/Catalogue/RefreshCabinButton";
 import { SeatMap } from "~/features/cabin-layout/components/SeatMap/SeatMap";
-import type { CabinLayout, CabinSeatMap } from "~/features/cabin-layout/model";
+import type { CabinLayout, CabinSeatMap } from "~/features/cabin-layout/model/cabinLayout.model";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";

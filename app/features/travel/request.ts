@@ -1,4 +1,4 @@
-import type { TravelStatus, TravelType } from "~/features/travel/model";
+import type { TravelStatus, TravelType } from "~/features/travel/model/travel.model";
 
 export type ApiUserTravelAirport = {
   id: string;

@@ -1,9 +1,9 @@
 import React from "react";
 import { LuPencil, LuTrash2 } from "react-icons/lu";
-import { type Gate, gateCategoryOptions } from "~/features/gate";
-import { groupGatesByTerminal } from "~/features/gate/lib/gateGroups";
+import { groupGatesByTerminal } from "~/features/gate/model/calculation/gateGroups.calculation";
+import { type Gate, gateCategoryOptions } from "~/features/gate/model/gate.model";
 import type { ParkingPosition } from "~/features/parking-position";
-import { standName } from "~/features/parking-position/lib/standName";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import type { Terminal } from "~/features/terminal";
 import { CollapsibleTerminalSection } from "~/features/terminal/components/CollapsibleTerminalSection";
 import { RowActionButton, RowActionLink } from "~/shared/ui/Button/RowAction";

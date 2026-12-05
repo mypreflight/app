@@ -5,9 +5,12 @@ import { type AirportWeatherReport, resolveWeatherSource } from "~/features/airp
 import { AirportWeatherReports } from "~/features/airport/components/Weather/AirportWeatherReports";
 import { useAirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
-import { type AtisEnd, atisLetter, runwaysInUse, runwayUse } from "~/features/airport/lib/atis";
-import { metarWind, type Wind, windComponents } from "~/features/airport/lib/wind";
-import { type Flight, FlightStatus } from "~/features/flight";
+import type { AtisEnd } from "~/features/airport/model/atis.model";
+import { runwaysInUse, runwayUse } from "~/features/airport/model/calculation/atis.calculation";
+import { windComponents } from "~/features/airport/model/calculation/wind.calculation";
+import { atisLetter } from "~/features/airport/model/mapper/atis.mapper";
+import { metarWind } from "~/features/airport/model/mapper/wind.mapper";
+import type { Wind } from "~/features/airport/model/wind.model";
 import {
   AssignButton,
   RunwaySection,
@@ -18,6 +21,13 @@ import { SelectParkingPositionModal } from "~/features/flight/components/Modal/S
 import { SelectRunwayModal } from "~/features/flight/components/Modal/SelectRunwayModal";
 import { type EndpointAssignments, useEndpointAssignments } from "~/features/flight/hooks/useEndpointAssignments";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
+import type { Flight, FlightStatus } from "~/features/flight/model/flight.model";
+import {
+  canChangeArrivalParkingPosition,
+  canChangeArrivalRunway,
+  canChangeDepartureParkingPosition,
+  canChangeDepartureRunway,
+} from "~/features/flight/model/policy/flight.policy";
 import type { Runway } from "~/features/runway";
 import { AtisElsewhereChip, AtisUseChip, WindChip } from "~/features/runway/components/RunwayChips";
 import { useRunwayDesignators } from "~/features/runway/hooks/useRunwayDesignators";
@@ -35,22 +45,14 @@ const TITLES: Record<AirportEnd, string> = {
   arrival: "Arrival airport",
 };
 
-const BEFORE_TAXI = [
-  FlightStatus.Created,
-  FlightStatus.Ready,
-  FlightStatus.CheckedIn,
-  FlightStatus.BoardingStarted,
-  FlightStatus.BoardingFinished,
-];
-
-const RUNWAY_CHANGEABLE: Record<AirportEnd, Set<FlightStatus>> = {
-  departure: new Set(BEFORE_TAXI),
-  arrival: new Set([...BEFORE_TAXI, FlightStatus.TaxiingOut, FlightStatus.InCruise]),
+const RUNWAY_CHANGEABLE: Record<AirportEnd, (status: FlightStatus) => boolean> = {
+  departure: canChangeDepartureRunway,
+  arrival: canChangeArrivalRunway,
 };
 
-const PARKING_POSITION_CHANGEABLE: Record<AirportEnd, Set<FlightStatus>> = {
-  departure: new Set([FlightStatus.Created, FlightStatus.Ready, FlightStatus.CheckedIn]),
-  arrival: new Set([...BEFORE_TAXI, FlightStatus.TaxiingOut, FlightStatus.InCruise, FlightStatus.TaxiingIn]),
+const PARKING_POSITION_CHANGEABLE: Record<AirportEnd, (status: FlightStatus) => boolean> = {
+  departure: canChangeDepartureParkingPosition,
+  arrival: canChangeArrivalParkingPosition,
 };
 
 const RUNWAY_LOCKED_AFTER: Record<AirportEnd, string> = {
@@ -151,8 +153,8 @@ export function BriefingAirportCard({ end }: Props) {
 
   const airport = end === "departure" ? flight.departureAirport : flight.destinationAirport;
   const activeDiversion = end === "arrival" ? diversion : null;
-  const canChangeRunway = activeDiversion === null && RUNWAY_CHANGEABLE[end].has(flight.status);
-  const canChangeParkingPosition = activeDiversion === null && PARKING_POSITION_CHANGEABLE[end].has(flight.status);
+  const canChangeRunway = activeDiversion === null && RUNWAY_CHANGEABLE[end](flight.status);
+  const canChangeParkingPosition = activeDiversion === null && PARKING_POSITION_CHANGEABLE[end](flight.status);
   const kind = end === "departure" ? "Departure" : "Arrival";
   const diverting = activeDiversion !== null;
   const runwayLock = lockReason(canChangeRunway, diverting, RUNWAY_LOCKED_AFTER[end]);

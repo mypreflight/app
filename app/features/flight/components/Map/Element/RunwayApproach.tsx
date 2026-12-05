@@ -3,8 +3,12 @@ import { Fragment, useMemo, useState } from "react";
 import { Marker, Polyline, useMap, useMapEvents } from "react-leaflet";
 import { RUNWAY_APPROACH_DETAIL_ZOOM_THRESHOLD } from "~/features/flight/components/Map/Element/zoomThresholds";
 import type { Runway } from "~/features/runway";
-import { computeApproachPath, computeRunwayPlate, uprightRotation } from "~/features/runway/lib/runwayMarkings";
-import { computeRunwayRibbons } from "~/features/runway/lib/runwayPairs";
+import {
+  computeApproachPath,
+  computeRunwayPlate,
+  uprightRotation,
+} from "~/features/runway/model/calculation/runwayMarkings.calculation";
+import { computeRunwayRibbons } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import { escapeHtml } from "~/shared/lib/escapeHtml";
 
 type Props = {

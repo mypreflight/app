@@ -1,6 +1,6 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React, { useEffect, useState } from "react";
-import type { Aircraft } from "~/features/aircraft";
+import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
 import { repositionSchema } from "~/features/aircraft/schema";
 import type { Airport } from "~/features/airport";
 import { airportSelectOptions } from "~/features/airport/components/Airport/airportSelectOptions";

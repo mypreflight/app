@@ -1,7 +1,7 @@
 import React, { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import type { Diversion } from "~/features/diversion";
-import type { Flight, FlightEvent, FlightPathElement, Loadsheets } from "~/features/flight";
-import { NO_LOADSHEETS } from "~/features/flight/lib/loadsheets";
+import type { Flight, FlightEvent, FlightPathElement, Loadsheets } from "~/features/flight/model/flight.model";
+import { NO_LOADSHEETS } from "~/features/flight/model/loadsheets.model";
 import { useApi } from "~/shared/api/useApi";
 
 export type HistoryFlightContextType = {

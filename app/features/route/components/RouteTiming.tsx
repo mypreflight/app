@@ -1,6 +1,6 @@
 import React, { type ReactNode } from "react";
-import { ABSENT } from "~/features/route/lib/routeFigures";
-import type { FlightTiming } from "~/features/route/lib/routeTiming";
+import { ABSENT } from "~/features/route/model/routeFigures.model";
+import type { FlightTiming } from "~/features/route/model/routeTiming.model";
 import { formatClockDuration, formatCompactDuration } from "~/shared/lib/time";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";

@@ -4,7 +4,7 @@ import { FaCircleCheck, FaCircleExclamation, FaCircleInfo } from "react-icons/fa
 import { DeviceApproval } from "~/features/auth/components/DeviceApproval";
 import { DeviceCodeForm } from "~/features/auth/components/DeviceCodeForm";
 import type { DeviceActivationState, DeviceDecision } from "~/features/auth/hooks/useDeviceActivation";
-import { describeAuthClient } from "~/features/auth/lib/describeAuthClient";
+import { describeAuthClient } from "~/features/auth/model/mapper/authClient.mapper";
 import { Logo } from "~/shared/ui/Layout/Logo";
 
 type Props = {

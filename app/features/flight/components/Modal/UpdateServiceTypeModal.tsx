@@ -1,6 +1,6 @@
 import { Modal, ModalBody, ModalHeader, Radio } from "flowbite-react";
 import React, { useState } from "react";
-import { type Flight, FlightServiceType } from "~/features/flight";
+import { type Flight, FlightServiceType } from "~/features/flight/model/flight.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 

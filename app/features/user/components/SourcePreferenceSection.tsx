@@ -3,7 +3,8 @@ import { useState } from "react";
 import { FaCircleCheck } from "react-icons/fa6";
 import { useAuth } from "~/app-state/useAuth";
 import { ChangeSourcePreferenceModal } from "~/features/user/components/ChangeSourcePreferenceModal";
-import { SOURCE_PREFERENCES, type SourcePreference, sourceOption } from "~/features/user/lib/sourcePreferences";
+import { sourceOption } from "~/features/user/model/calculation/sourcePreferences.calculation";
+import { SOURCE_PREFERENCES, type SourcePreference } from "~/features/user/model/sourcePreferences.model";
 import { RecordNote } from "~/shared/ui/Record/RecordNote";
 import { RecordRow } from "~/shared/ui/Record/RecordRow";
 

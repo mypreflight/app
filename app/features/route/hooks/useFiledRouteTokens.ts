@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import type { Flight } from "~/features/flight";
-import { parseFiledRoute, type RouteToken } from "~/features/route/lib/filedRoute";
-import type { PlannedRoute } from "~/features/route/model";
+import type { RouteToken } from "~/features/route/model/filedRoute.model";
+import { parseFiledRoute } from "~/features/route/model/mapper/filedRoute.mapper";
+import type { PlannedRoute } from "~/features/route/model/route.model";
 import type { AssignedRunways } from "~/features/runway/hooks/useAssignedRunways";
 
 const NO_TOKENS: RouteToken[] = [];

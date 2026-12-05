@@ -11,7 +11,7 @@ import {
   ShipmentStatus,
   SpecialHandlingCode,
   TransferRole,
-} from "~/features/cargo-manifest/model";
+} from "~/features/cargo-manifest/model/cargoManifest.model";
 
 const cargoUnitKindLabels: Record<CargoUnitKind, string> = {
   [CargoUnitKind.Uld]: "Unit load device",

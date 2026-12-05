@@ -2,13 +2,9 @@ import type { FormikHelpers } from "formik";
 import React from "react";
 import { useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
-import {
-  type CreateOperatorFormData,
-  type Operator,
-  operatorFormDataToRequest,
-  operatorToFormData,
-} from "~/features/operator";
 import { OperatorFormFields } from "~/features/operator/components/Forms/OperatorFormFields";
+import { type CreateOperatorFormData, operatorFormDataToRequest, operatorToFormData } from "~/features/operator/form";
+import type { Operator } from "~/features/operator/model/operator.model";
 import { createOperatorSchema } from "~/features/operator/schema";
 import { useApi } from "~/shared/api/useApi";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";

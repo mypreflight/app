@@ -1,4 +1,4 @@
-import { DelayReasonCode } from "~/features/delay/model";
+import { DelayReasonCode } from "~/features/delay/model/delay.model";
 
 export enum DelayReasonCategory {
   Atc = "ATC delays",

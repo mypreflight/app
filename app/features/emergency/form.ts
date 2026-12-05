@@ -6,7 +6,7 @@ import {
   EmergencySquawk,
   EmergencyThreatLevel,
   EmergencyUrgency,
-} from "~/features/emergency/model";
+} from "~/features/emergency/model/emergency.model";
 import type { DeclareEmergencyRequest, UpdateEmergencyRequest } from "~/features/emergency/request";
 
 export type DeclareEmergencyFormData = {

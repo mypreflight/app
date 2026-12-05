@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { describeDeviceSignInFailure } from "~/features/auth/lib/describeDeviceSignInFailure";
-import type { DeviceSignIn } from "~/features/auth/model";
+import type { DeviceSignIn } from "~/features/auth/model/auth.model";
+import { describeDeviceSignInFailure } from "~/features/auth/model/mapper/deviceSignInFailure.mapper";
 import { useApi } from "~/shared/api/useApi";
 
 export type DeviceDecision = "approve" | "decline";

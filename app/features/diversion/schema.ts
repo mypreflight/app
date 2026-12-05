@@ -1,6 +1,6 @@
 import { boolean, date, mixed, type ObjectSchema, object, string } from "yup";
 import type { ReportDiversionFormData } from "~/features/diversion/form";
-import { DiversionReason, DiversionSeverity } from "~/features/diversion/model";
+import { DiversionReason, DiversionSeverity } from "~/features/diversion/model/diversion.model";
 
 export const reportDiversionSchema: ObjectSchema<ReportDiversionFormData> = object({
   severity: mixed<DiversionSeverity>().oneOf(Object.values(DiversionSeverity)).required("Severity is required"),

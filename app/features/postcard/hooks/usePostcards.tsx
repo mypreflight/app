@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "~/app-state/useAuth";
-import { collected, neverSeen } from "~/features/postcard/lib/collection";
-import type { CollectedPostcard, MyPostcardCollection } from "~/features/postcard/model";
+import { collected, neverSeen } from "~/features/postcard/model/calculation/collection.calculation";
+import type { CollectedPostcard, MyPostcardCollection } from "~/features/postcard/model/postcard.model";
 import { UserRole } from "~/features/user";
 import { useApi } from "~/shared/api/useApi";
 

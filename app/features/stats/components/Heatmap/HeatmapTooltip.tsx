@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { formatDayDate, type HeatmapDay } from "~/features/stats/lib/heatmap";
+import type { HeatmapDay } from "~/features/stats/model/heatmap.model";
+import { formatDayDate } from "~/features/stats/model/mapper/heatmap.mapper";
 import { formatDuration } from "~/shared/lib/time";
 
 type Props = {

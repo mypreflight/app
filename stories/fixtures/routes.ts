@@ -1,7 +1,7 @@
 import { fn } from "storybook/test";
-import { type Airport, Continent, DataQuality } from "~/features/airport/model";
+import { type Airport, Continent, DataQuality } from "~/features/airport/model/airport.model";
 import type { RouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
-import { buildFixInsights } from "~/features/route/lib/routeInsights";
+import { buildFixInsights } from "~/features/route/model/calculation/routeInsights.calculation";
 import {
   type EtopsBriefing,
   type EtopsPoint,
@@ -9,7 +9,7 @@ import {
   OceanicDirection,
   OceanicRouting,
   type PlannedRouteFix,
-} from "~/features/route/model";
+} from "~/features/route/model/route.model";
 
 type Waypoint = { ident: string; latitude: number; longitude: number };
 

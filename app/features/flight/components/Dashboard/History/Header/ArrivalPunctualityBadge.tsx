@@ -1,7 +1,8 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { Timesheet } from "~/features/flight";
-import { arrivalPunctuality, type Punctuality } from "~/features/flight/lib/flightRecord";
+import { arrivalPunctuality } from "~/features/flight/model/calculation/flightRecord.calculation";
+import type { Timesheet } from "~/features/flight/model/flight.model";
+import type { Punctuality } from "~/features/flight/model/flightRecord.model";
 
 const TONES: Record<Punctuality["kind"], string> = {
   on_time: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",

@@ -1,6 +1,6 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import type { Aircraft } from "~/features/aircraft/model";
+import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
 
 type Props = {
   aircraft: Aircraft;

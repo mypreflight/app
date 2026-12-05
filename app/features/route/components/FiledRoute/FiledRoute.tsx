@@ -3,15 +3,14 @@ import { FaArrowDown, FaArrowUp, FaPlaneArrival, FaPlaneDeparture } from "react-
 import type { IconType } from "react-icons/lib";
 import { twMerge } from "tailwind-merge";
 import {
-  describeClearance,
-  describeOceanicTrack,
   type RouteClearance,
   type RouteFigure,
   RouteLevelStep,
   RouteProcedure,
   type RouteToken,
   RouteTokenKind,
-} from "~/features/route/lib/filedRoute";
+} from "~/features/route/model/filedRoute.model";
+import { describeClearance, describeOceanicTrack } from "~/features/route/model/mapper/filedRoute.mapper";
 import { ALTITUDE_MARK } from "~/shared/ui/Display/FormattedAltitude";
 
 const PROCEDURE_LABEL: Record<RouteProcedure, string> = {

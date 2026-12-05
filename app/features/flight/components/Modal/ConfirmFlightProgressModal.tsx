@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { FaCircleExclamation } from "react-icons/fa6";
 import { LuTriangleAlert } from "react-icons/lu";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { nextStatus } from "~/features/flight/lib/flightPhase";
+import { nextStatus } from "~/features/flight/model/calculation/flightPhase.calculation";
 import { toHuman } from "~/i18n/translate";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";

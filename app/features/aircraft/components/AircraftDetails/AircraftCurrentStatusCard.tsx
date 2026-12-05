@@ -1,10 +1,11 @@
 import { Button } from "flowbite-react";
 import React from "react";
 import { HiOutlinePaperAirplane, HiOutlineSwitchHorizontal } from "react-icons/hi";
-import type { Aircraft, FlightHistoryEntry } from "~/features/aircraft";
 import { LocationMap, MapPill, type MapTone } from "~/features/aircraft/components/AircraftDetails/LocationMap";
-import { type AircraftStatusView, deriveAircraftStatus } from "~/features/aircraft/lib/aircraftStatus";
-import { standName } from "~/features/parking-position/lib/standName";
+import type { Aircraft, FlightHistoryEntry } from "~/features/aircraft/model/aircraft.model";
+import type { AircraftStatusView } from "~/features/aircraft/model/aircraftStatus.model";
+import { deriveAircraftStatus } from "~/features/aircraft/model/calculation/aircraftStatus.calculation";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import { formatDate } from "~/shared/lib/time";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { CardToolbar } from "~/shared/ui/Layout/CardToolbar";

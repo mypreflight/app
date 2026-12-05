@@ -1,4 +1,4 @@
-import { DelayRequest } from "~/features/delay/model";
+import { DelayRequest } from "~/features/delay/model/delay.model";
 import type {
   ApiDelayRequestResponse,
   DelayRequestStatusFilter,

@@ -1,9 +1,9 @@
 import { Button, FloatingLabel } from "flowbite-react";
 import { useFormikContext } from "formik";
 import React, { useState } from "react";
-import type { CreateAirportFormData } from "~/features/airport";
+import type { CreateAirportFormData } from "~/features/airport/form";
 import { useCountries } from "~/features/country";
-import { skyLinkToFormData } from "~/features/skylink/transformer";
+import { skyLinkToFormData } from "~/features/skylink/model/mapper/skylinkForm.mapper";
 import { useApi } from "~/shared/api/useApi";
 import { FormFieldGroup } from "~/shared/ui/Form/FormFieldGroup";
 import { useFormDensity } from "~/shared/ui/Form/formDensity";

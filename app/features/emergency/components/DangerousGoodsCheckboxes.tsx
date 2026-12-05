@@ -1,7 +1,8 @@
 import { Checkbox, Label } from "flowbite-react";
 import { useField } from "formik";
 import React from "react";
-import { type DangerousGoodsClass, dangerousGoodsOptions } from "~/features/emergency";
+import { dangerousGoodsOptions } from "~/features/emergency/form";
+import type { DangerousGoodsClass } from "~/features/emergency/model/emergency.model";
 
 type Props = {
   field: string;

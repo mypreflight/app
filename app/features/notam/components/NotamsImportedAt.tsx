@@ -1,5 +1,6 @@
 import React from "react";
-import { type Notam, notamsImportedAt } from "~/features/notam";
+import { notamsImportedAt } from "~/features/notam/model/calculation/notamImport.calculation";
+import type { Notam } from "~/features/notam/model/notam.model";
 import { LastLoadedAt } from "~/shared/ui/Date/LastLoadedAt";
 
 type Props = {

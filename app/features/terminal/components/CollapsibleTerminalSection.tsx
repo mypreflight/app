@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { HiChevronDown } from "react-icons/hi";
 import { twMerge } from "tailwind-merge";
-import type { Terminal } from "~/features/terminal";
+import type { Terminal } from "~/features/terminal/model/terminal.model";
 
 type Props = {
   terminal: Terminal | null;

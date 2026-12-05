@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Polyline } from "react-leaflet";
-import type { FlightPathElement } from "~/features/flight";
-import { buildColoredSegments } from "~/features/flight/lib/flightPathSegments";
+import { buildColoredSegments } from "~/features/flight/model/calculation/flightPathSegments.calculation";
+import type { FlightPathElement } from "~/features/flight/model/flight.model";
 import { shiftPath, WORLD_COPIES } from "~/shared/lib/worldCopies";
 
 type Props = {

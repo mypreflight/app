@@ -4,7 +4,7 @@ import { cssTransition, ToastContainer } from "react-toastify";
 import { DataRefreshProvider } from "~/app-state/useDataRefresh";
 import { ShellSlotsProvider } from "~/app-state/useShellSlots";
 import { SidebarProvider } from "~/app-state/useSidebar";
-import { PinnedAirportsProvider } from "~/features/airport/lib/usePinnedAirports";
+import { PinnedAirportsProvider } from "~/features/airport/hooks/usePinnedAirports";
 import { PendingChangeRequestsProvider } from "~/features/change-request/hooks/usePendingChangeRequests";
 import { PendingDelaysProvider } from "~/features/delay/hooks/usePendingDelays";
 import { CurrentFlightProvider } from "~/features/flight/hooks/useCurrentFlight";

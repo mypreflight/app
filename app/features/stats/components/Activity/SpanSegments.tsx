@@ -1,6 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { SpanKind } from "~/features/stats/lib/span";
+import type { SpanKind } from "~/features/stats/model/span.model";
 
 const SPANS: { kind: SpanKind; title: string }[] = [
   { kind: "week", title: "Week" },

@@ -1,8 +1,9 @@
 import { Badge, Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React, { useState } from "react";
 import { twMerge } from "tailwind-merge";
-import type { Aircraft } from "~/features/aircraft";
-import { compartmentsOf, type HoldVariant, positionCountOf } from "~/features/cargo-hold/model";
+import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
+import { compartmentsOf, positionCountOf } from "~/features/cargo-hold/model/calculation/cargoHold.calculation";
+import type { HoldVariant } from "~/features/cargo-hold/model/cargoHold.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 

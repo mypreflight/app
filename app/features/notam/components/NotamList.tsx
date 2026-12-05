@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
-import { groupNotams, type Notam, tallyBySeverity, translateNotamSeverity } from "~/features/notam";
 import { NotamRecord } from "~/features/notam/components/NotamRecord";
+import { translateNotamSeverity } from "~/features/notam/i18n";
+import { groupNotams, tallyBySeverity } from "~/features/notam/model/calculation/notamOrder.calculation";
+import type { Notam } from "~/features/notam/model/notam.model";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 

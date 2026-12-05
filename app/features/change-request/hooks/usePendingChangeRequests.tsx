@@ -1,7 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import { useAuth } from "~/app-state/useAuth";
-import { CHANGE_REQUEST_REVIEWERS, ChangeRequestStatus } from "~/features/change-request/model";
+import { CHANGE_REQUEST_REVIEWERS, ChangeRequestStatus } from "~/features/change-request/model/changeRequest.model";
 import { useApi } from "~/shared/api/useApi";
 
 type PendingChangeRequests = {

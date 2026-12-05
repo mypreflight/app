@@ -3,8 +3,8 @@ import React from "react";
 import { type AuthContextType, UseAuth } from "~/app-state/useAuth";
 import { ShellSlot, ShellSlotPortal, ShellSlotsProvider } from "~/app-state/useShellSlots";
 import { BriefingRecordsStrip } from "~/features/flight/components/Briefing/BriefingRecordsStrip";
-import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
-import type { User } from "~/features/user/model";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import type { User } from "~/features/user/model/user.model";
 import { AppShellBars } from "~/shared/ui/Shell/AppShellBars";
 
 const OUTLET = (

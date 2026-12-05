@@ -9,8 +9,8 @@ import { CrewColumn } from "~/features/flight/components/FuelAndLoadsheet/CrewCo
 import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoadsheet/FuelAndLoadsheetPanel";
 import { useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
-import { GroundHandlingService, type SpecialServiceRequest } from "~/features/flight/model";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { GroundHandlingService, type SpecialServiceRequest } from "~/features/flight/model/flight.model";
 
 type Props = {
   documentHref: (document: BriefingDocument, request?: SpecialServiceRequest | null) => string;

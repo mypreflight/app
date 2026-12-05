@@ -2,8 +2,9 @@ import React, { Suspense } from "react";
 import { LuMaximize2 } from "react-icons/lu";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
-import type { Flight, FlightPathElement } from "~/features/flight";
-import { TrackingView, trackFlightPath } from "~/features/flight/lib/trackingView";
+import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
+import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
+import { TrackingView } from "~/features/flight/model/trackingView.model";
 import { MapAttribution } from "~/shared/ui/Map/MapAttribution";
 
 const CompactGlobeMap = React.lazy(() =>

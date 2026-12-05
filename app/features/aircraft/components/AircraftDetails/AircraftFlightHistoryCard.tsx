@@ -1,11 +1,15 @@
 import { Pagination } from "flowbite-react";
 import React, { useState } from "react";
-import { type AircraftReposition, type FlightHistoryEntry, RepositionType } from "~/features/aircraft";
 import {
   AIRCRAFT_HISTORY_GRID,
   AircraftHistoryRow,
 } from "~/features/aircraft/components/AircraftDetails/AircraftHistoryRow";
-import { entryTime } from "~/features/aircraft/lib/aircraftStatus";
+import {
+  type AircraftReposition,
+  type FlightHistoryEntry,
+  RepositionType,
+} from "~/features/aircraft/model/aircraft.model";
+import { entryTime } from "~/features/aircraft/model/calculation/aircraftStatus.calculation";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 import { ContainerEmptyState } from "~/shared/ui/Layout/ContainerEmptyState";

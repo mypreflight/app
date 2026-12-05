@@ -6,7 +6,7 @@ import {
   type FileDelayReportFormData,
   fileDelayReportFormDataToRequest,
   initFileDelayReportData,
-} from "~/features/delay";
+} from "~/features/delay/form";
 import { delayReasonOptionGroups } from "~/features/delay/i18n";
 import { fileDelayReportSchema } from "~/features/delay/schema";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";

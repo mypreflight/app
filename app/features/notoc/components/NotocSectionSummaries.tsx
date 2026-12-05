@@ -1,8 +1,8 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import type { SpecialHandlingCode } from "~/features/cargo-manifest/model";
-import type { SpecialServiceRequest } from "~/features/flight/model";
-import type { Tally } from "~/features/notoc/lib/notocSummary";
+import type { SpecialHandlingCode } from "~/features/cargo-manifest/model/cargoManifest.model";
+import type { SpecialServiceRequest } from "~/features/flight/model/flight.model";
+import type { Tally } from "~/features/notoc/model/notocSummary.model";
 import { toHuman } from "~/i18n/translate";
 
 const NO_BREAK_SPACE = " ";

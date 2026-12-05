@@ -1,11 +1,11 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
 import { AircraftRegistrationLink } from "~/features/aircraft/components/Aircraft/AircraftRegistrationLink";
-import type { Flight } from "~/features/flight";
 import { TrackingViewSwitch } from "~/features/flight/components/Dashboard/Tracking/Header/TrackingViewSwitch";
 import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracking/TimeCertaintyMark";
 import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
-import { blockTimeSummary } from "~/features/flight/lib/blockEvents";
+import { blockTimeSummary } from "~/features/flight/model/calculation/blockEvents.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { OperatorFin } from "~/features/operator/components/OperatorFin";
 import { formatDuration } from "~/shared/lib/time";
 

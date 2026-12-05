@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import type { SimbriefAccount } from "~/features/user";
+import type { SimbriefAccount } from "~/features/user/model/user.model";
 import { useApi } from "~/shared/api/useApi";
 
 const FRESH_FOR_MS = 10_000;

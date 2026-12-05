@@ -1,6 +1,6 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import type { FlightCargoManifest } from "~/features/cargo-manifest/model";
+import type { FlightCargoManifest } from "~/features/cargo-manifest/model/cargoManifest.model";
 import { toHuman } from "~/i18n/translate";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 

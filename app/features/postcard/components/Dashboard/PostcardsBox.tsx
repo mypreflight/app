@@ -7,7 +7,7 @@ import { Link } from "react-router";
 import { PostcardCeremony } from "~/features/postcard/components/Ceremony/PostcardCeremony";
 import { PostcardsBoxLoader } from "~/features/postcard/components/Dashboard/PostcardsBoxLoader";
 import { usePostcards } from "~/features/postcard/hooks/usePostcards";
-import type { CollectedPostcard } from "~/features/postcard/model";
+import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { MetaRow } from "~/shared/ui/Display/MetaRow";
 import { BoxFooter } from "~/shared/ui/Layout/BoxFooter";

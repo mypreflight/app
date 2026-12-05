@@ -6,7 +6,7 @@ import type { ParkingPosition } from "~/features/parking-position";
 import { ParkingPositionList } from "~/features/parking-position/components/ParkingPositionList";
 import { ParkingPositionListEmptyState } from "~/features/parking-position/components/ParkingPositionListEmptyState";
 import { RemoveParkingPositionModal } from "~/features/parking-position/components/RemoveParkingPositionModal";
-import { standName } from "~/features/parking-position/lib/standName";
+import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import { useApi } from "~/shared/api/useApi";
 import { NoFilterMatchesState } from "~/shared/ui/Filter/NoFilterMatchesState";
 

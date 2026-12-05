@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { describeMessageSettingSaveFailure } from "~/features/auth/lib/describeDiscordFailure";
-import type { DiscordMessageSetting } from "~/features/auth/lib/discordFeatures";
+import type { DiscordMessageSetting } from "~/features/auth/model/discordFeature.model";
+import { describeMessageSettingSaveFailure } from "~/features/auth/model/mapper/discordFailure.mapper";
 import type { DiscordSettingsResponse } from "~/features/user/request";
 import { useApi } from "~/shared/api/useApi";
 import { getDiscordClientId } from "~/shared/lib/getDiscordClientId";

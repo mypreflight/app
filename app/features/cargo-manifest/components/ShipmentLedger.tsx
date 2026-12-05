@@ -9,13 +9,12 @@ import {
   handlingCodesPresent,
   hazardClassesPresent,
   isFiltering,
-  type LedgerFilters,
-  NO_FILTERS,
   statusesPresent,
   transferRolesPresent,
-} from "~/features/cargo-manifest/lib/ledgerFilters";
-import type { IndexedShipment } from "~/features/cargo-manifest/lib/shipmentIndex";
-import { ShipmentStatus } from "~/features/cargo-manifest/model";
+} from "~/features/cargo-manifest/model/calculation/ledgerFilters.calculation";
+import { ShipmentStatus } from "~/features/cargo-manifest/model/cargoManifest.model";
+import { type LedgerFilters, NO_FILTERS } from "~/features/cargo-manifest/model/ledgerFilters.model";
+import type { IndexedShipment } from "~/features/cargo-manifest/model/shipmentIndex.model";
 import { toHuman } from "~/i18n/translate";
 
 type Props = {

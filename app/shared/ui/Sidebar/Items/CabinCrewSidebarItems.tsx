@@ -9,7 +9,7 @@ import {
   LuTowerControl,
 } from "react-icons/lu";
 import { useLocation } from "react-router";
-import { usePinnedAirports } from "~/features/airport/lib/usePinnedAirports";
+import { usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
 import { CurrentFlightNav } from "~/features/flight/components/Sidebar/CurrentFlightNav";
 import { usePostcards } from "~/features/postcard/hooks/usePostcards";
 import { SidebarAirportRow } from "~/shared/ui/Sidebar/Elements/SidebarAirportRow";

@@ -6,7 +6,7 @@ import {
   LayoutMatch,
   SeatRating,
   WindowStatus,
-} from "~/features/cabin-layout/model";
+} from "~/features/cabin-layout/model/cabinLayout.model";
 
 const cabinClassLabels: Record<CabinClass, string> = {
   [CabinClass.First]: "First",

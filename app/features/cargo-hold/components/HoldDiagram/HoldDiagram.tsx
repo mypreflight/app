@@ -5,14 +5,15 @@ import { HoldDeckSwitcher } from "~/features/cargo-hold/components/HoldDiagram/H
 import { HoldLegend } from "~/features/cargo-hold/components/HoldDiagram/HoldLegend";
 import { HoldPositionTable } from "~/features/cargo-hold/components/HoldDiagram/HoldPositionTable";
 import { HoldPositionTooltip } from "~/features/cargo-hold/components/HoldDiagram/HoldPositionTooltip";
-import { holdFrame } from "~/features/cargo-hold/lib/holdFrame";
-import { acceptedReading, type HoldReading, type PositionAppearance } from "~/features/cargo-hold/lib/holdReading";
+import { holdFrame } from "~/features/cargo-hold/model/calculation/holdFrame.calculation";
 import {
   CompartmentLoading,
   type HoldDeckName,
   type HoldPosition,
   type HoldVariant,
-} from "~/features/cargo-hold/model";
+} from "~/features/cargo-hold/model/cargoHold.model";
+import type { HoldReading, PositionAppearance } from "~/features/cargo-hold/model/holdReading.model";
+import { acceptedReading } from "~/features/cargo-hold/model/mapper/holdReading.mapper";
 import { toHuman } from "~/i18n/translate";
 import { BlurReveal } from "~/shared/ui/Display/BlurReveal";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";

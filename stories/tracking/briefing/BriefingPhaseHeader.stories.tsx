@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { BriefingDocumentButtons } from "~/features/flight/components/Briefing/BriefingDocumentButtons";
 import { BriefingPhaseHeader } from "~/features/flight/components/Briefing/BriefingPhaseHeader";
-import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
 
 const meta = {
   title: "Tracking/Briefing/Phase header",

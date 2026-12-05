@@ -1,6 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { Operator } from "~/features/operator";
+import type { Operator } from "~/features/operator/model/operator.model";
 
 const finImages = import.meta.glob("../../../assets/operator/transparent/*.png", {
   eager: true,

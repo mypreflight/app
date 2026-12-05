@@ -2,8 +2,8 @@ import React, { useRef } from "react";
 import { useMapSettings } from "~/app-state/useMapSettings";
 import { FixInfoCard } from "~/features/route/components/Chart/FixInfoCard";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
-import type { FixInsight } from "~/features/route/lib/routeInsights";
-import type { PlannedRouteFix } from "~/features/route/model";
+import type { PlannedRouteFix } from "~/features/route/model/route.model";
+import type { FixInsight } from "~/features/route/model/routeInsights.model";
 import { useFloatingPanel } from "~/shared/hooks/useFloatingPanel";
 import type { MapFocus, MapFocusInsets } from "~/shared/lib/mapFocus";
 

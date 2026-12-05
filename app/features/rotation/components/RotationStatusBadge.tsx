@@ -1,6 +1,6 @@
 import { Badge } from "flowbite-react";
 import React from "react";
-import { RotationStatus } from "~/features/rotation";
+import { RotationStatus } from "~/features/rotation/model/rotation.model";
 import { toHuman } from "~/i18n/translate";
 
 type BadgeColor = "success" | "info" | "indigo" | "gray" | "failure";

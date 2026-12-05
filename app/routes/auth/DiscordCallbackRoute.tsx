@@ -2,11 +2,15 @@ import { Spinner } from "flowbite-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "~/app-state/useAuth";
-import { describeDiscordLinkFailure, describeDiscordSignInFailure } from "~/features/auth/lib/describeDiscordFailure";
-import { discordCallbackUrl } from "~/features/auth/lib/discordAuthorization";
-import { type DiscordFlowState, takeDiscordFlow } from "~/features/auth/lib/discordFlowState";
-import { withDiscordHandoff } from "~/features/auth/lib/discordHandoff";
-import { landingPathForRole } from "~/features/user/lib/landingPath";
+import { takeDiscordFlow } from "~/features/auth/infra/discordFlow";
+import type { DiscordFlowState } from "~/features/auth/model/discordFlow.model";
+import { discordCallbackUrl } from "~/features/auth/model/mapper/discordAuthorization.mapper";
+import {
+  describeDiscordLinkFailure,
+  describeDiscordSignInFailure,
+} from "~/features/auth/model/mapper/discordFailure.mapper";
+import { withDiscordHandoff } from "~/features/auth/model/mapper/discordHandoff.mapper";
+import { landingPathForRole } from "~/features/user/model/mapper/landingPath.mapper";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { signInPathReturningTo, toReturnPath } from "~/shared/lib/signInReturn";

@@ -1,6 +1,6 @@
 import React from "react";
 import { LuArrowRight, LuCheck } from "react-icons/lu";
-import type { FlatLoadsheetFormData } from "~/features/flight/form-types";
+import type { FlatLoadsheetFormData } from "~/features/flight/form";
 import type { CabinCapacity } from "~/features/flight/hooks/useCabinCapacity";
 import { toHuman } from "~/i18n/translate";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";

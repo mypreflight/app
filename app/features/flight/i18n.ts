@@ -6,7 +6,7 @@ import {
   GroundServiceSource,
   PassengerStatus,
   SpecialServiceRequest,
-} from "~/features/flight";
+} from "~/features/flight/model/flight.model";
 
 type HandlingWording = {
   onboarding: string;

@@ -1,7 +1,9 @@
 import React from "react";
 import { useAuth } from "~/app-state/useAuth";
-import { type CrewMember, crewRoleLabel, isCaptain, isFlightDeckCrew, isPurser } from "~/features/flight";
 import { useFlightCrew } from "~/features/flight/hooks/useFlightCrew";
+import { isCaptain, isFlightDeckCrew, isPurser } from "~/features/flight/model/calculation/flight.calculation";
+import type { CrewMember } from "~/features/flight/model/flight.model";
+import { crewRoleLabel } from "~/features/flight/model/mapper/flight.mapper";
 import { UserName } from "~/features/user/components/UserName";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";

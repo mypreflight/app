@@ -1,4 +1,4 @@
-import { Diversion } from "~/features/diversion/model";
+import { Diversion } from "~/features/diversion/model/diversion.model";
 import type {
   ApiDiversionResponse,
   ReportDiversionRequest,

@@ -1,9 +1,9 @@
 import type { LatLngTuple } from "leaflet";
 import { useMemo } from "react";
-import type { Flight, FlightPathElement } from "~/features/flight";
 import { aircraftGlobeMarker, airportGlobeMarkers } from "~/features/flight/components/Map/Globe/globeMarkers";
-import { airportRoute } from "~/features/flight/lib/flightMapBounds";
-import { directRouteOverlay, flightPathOverlay } from "~/features/flight/lib/globeTrackingOverlay";
+import { airportRoute } from "~/features/flight/model/calculation/flightMapBounds.calculation";
+import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
+import { directRouteOverlay, flightPathOverlay } from "~/features/flight/model/mapper/globeTrackingOverlay.mapper";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import { mergeOverlays } from "~/shared/lib/globeStyle";
 import { type GlobeCameraTarget, GlobeMap, type GlobeMarker } from "~/shared/ui/Globe/GlobeMap";

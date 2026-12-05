@@ -1,4 +1,4 @@
-import type { RotationStatus } from "~/features/rotation/model";
+import type { RotationStatus } from "~/features/rotation/model/rotation.model";
 
 export type RotationUserResponse = {
   id: string;

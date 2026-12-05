@@ -8,11 +8,11 @@ import { useAircraftDetails } from "~/features/aircraft/components/AircraftDetai
 import { RemoveCabinLayoutModal } from "~/features/aircraft/components/AircraftDetails/RemoveCabinLayoutModal";
 import {
   cabinLayoutDisagreements,
-  describeDisagreements,
   isCabinLayoutMismatched,
-} from "~/features/aircraft/lib/mismatchReason";
+} from "~/features/aircraft/model/calculation/cabinLayoutMismatch.calculation";
+import { describeDisagreements } from "~/features/aircraft/model/mapper/cabinLayoutMismatch.mapper";
 import { SeatMap } from "~/features/cabin-layout/components/SeatMap/SeatMap";
-import type { CabinSeatMap } from "~/features/cabin-layout/model";
+import type { CabinSeatMap } from "~/features/cabin-layout/model/cabinLayout.model";
 import { useApi } from "~/shared/api/useApi";
 import { DataField } from "~/shared/ui/Display/DataField";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";

@@ -1,10 +1,10 @@
 import React from "react";
-import type { Flight } from "~/features/flight";
 import { FlightListDateCell } from "~/features/flight/components/List/Cell/FlightListDateCell";
 import { FlightListFlightCell } from "~/features/flight/components/List/Cell/FlightListFlightCell";
 import { FlightListRouteCell } from "~/features/flight/components/List/Cell/FlightListRouteCell";
 import type { FlightListTrailingColumn } from "~/features/flight/components/List/FlightListColumns";
 import type { FlightListLinks } from "~/features/flight/components/List/FlightListLinks";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { RecordListRow } from "~/shared/ui/List/RecordListRow";
 
 type Props = {

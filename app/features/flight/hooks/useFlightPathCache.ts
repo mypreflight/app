@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Flight, FlightPathElement } from "~/features/flight";
+import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 
 const NO_PATH: FlightPathElement[] = [];

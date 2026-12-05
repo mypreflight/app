@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { FuelReportList } from "~/features/flight/components/FuelAndLoadsheet/FuelReports";
-import type { PlannedRouteFix } from "~/features/route/model";
+import type { PlannedRouteFix } from "~/features/route/model/route.model";
 import { atWidth, onCard } from "../support/frames";
 
 const FIX: PlannedRouteFix = {

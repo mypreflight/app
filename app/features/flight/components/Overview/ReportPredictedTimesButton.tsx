@@ -2,9 +2,9 @@ import { Button } from "flowbite-react";
 import React, { useState } from "react";
 import { HiPencil } from "react-icons/hi";
 import { useToast } from "~/app-state/useToast";
-import type { FilledSchedule, Flight } from "~/features/flight";
 import { ReportPredictedTimesModal } from "~/features/flight/components/Modal/ReportPredictedTimesModal";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
+import type { FilledSchedule, Flight } from "~/features/flight/model/flight.model";
 
 type Props = {
   flight: Flight;
