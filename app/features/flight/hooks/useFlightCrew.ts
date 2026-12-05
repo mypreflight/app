@@ -1,32 +1,33 @@
-import { useCallback, useEffect, useState } from "react";
-import type { CrewMember } from "~/features/flight/model/flight.model";
+import { useEffect, useState } from "react";
+import type { FlightCrewState } from "~/features/flight/model/crewRoster.model";
 import { useApi } from "~/shared/api/useApi";
 
-type Response = {
-  crew: CrewMember[];
-  loading: boolean;
-};
-
-export function useFlightCrew(flightId: string): Response {
-  const [crew, setCrew] = useState<CrewMember[]>([]);
-  const [loading, setLoading] = useState(true);
+export function useFlightCrew(flightId: string): FlightCrewState {
   const { flightService } = useApi();
-
-  const fetchCrew = useCallback(async () => {
-    setLoading(true);
-    flightService
-      .fetchCrewByFlightId(flightId)
-      .then(setCrew)
-      .catch((err) => {
-        console.error("Cannot fetch flight crew", err);
-        setCrew([]);
-      })
-      .finally(() => setLoading(false));
-  }, [flightService, flightId]);
+  const [crew, setCrew] = useState<FlightCrewState>({ status: "loading" });
 
   useEffect(() => {
-    fetchCrew();
-  }, [fetchCrew]);
+    let cancelled = false;
+    setCrew({ status: "loading" });
 
-  return { crew, loading };
+    flightService.fetchCrewByFlightId(flightId).then(
+      (members) => {
+        if (!cancelled) {
+          setCrew({ status: "ready", members });
+        }
+      },
+      (err: unknown) => {
+        console.error("Cannot fetch flight crew", err);
+        if (!cancelled) {
+          setCrew({ status: "failed" });
+        }
+      },
+    );
+
+    return () => {
+      cancelled = true;
+    };
+  }, [flightService, flightId]);
+
+  return crew;
 }

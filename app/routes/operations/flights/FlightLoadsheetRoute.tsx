@@ -3,8 +3,10 @@ import React, { useState } from "react";
 import { useLoaderData, useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
 import type { Loadsheet } from "~/features/flight";
+import { FlightCrewCard } from "~/features/flight/components/Crew/CrewCard";
 import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoadsheet/FuelAndLoadsheetPanel";
 import { UpdatePreliminaryLoadsheetModal } from "~/features/flight/components/Modal/UpdatePreliminaryLoadsheetModal";
+import { loadsheetPassengers } from "~/features/flight/model/calculation/loadsheets.calculation";
 import { describeLoadsheetRefusal } from "~/features/flight/model/mapper/loadsheetRefusal.mapper";
 import { canUpdatePreliminaryLoadsheet } from "~/features/flight/model/policy/loadsheet.policy";
 import { FlightService } from "~/features/flight/service";
@@ -51,6 +53,9 @@ export default function FlightLoadsheetRoute() {
           timesheet={flight.timesheet}
           canEditPreliminary={canEditPreliminary}
           onEditPreliminary={() => setEditing(true)}
+          crew={
+            <FlightCrewCard flight={flight} passengers={loadsheetPassengers(loadsheets)} className="lg:col-span-1" />
+          }
         />
       </RouteBriefingProvider>
 

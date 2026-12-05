@@ -5,6 +5,7 @@ import { BriefingDocumentDrawer, type DrawerWidth } from "~/features/flight/comp
 import { PassengerInformationList } from "~/features/flight/components/Briefing/PassengerInformationList";
 import { FlightManifestPanel } from "~/features/flight/components/Cabin/FlightManifestPanel";
 import { ManifestUnavailableState } from "~/features/flight/components/Cabin/ManifestUnavailableState";
+import { CREW_PANEL, CrewList } from "~/features/flight/components/Crew/CrewList";
 import { FlightDelaysTab } from "~/features/flight/components/Dashboard/Tabs/Tab/FlightDelaysTab";
 import { FlightEmergenciesDiversionsTab } from "~/features/flight/components/Dashboard/Tabs/Tab/FlightEmergenciesDiversionsTab";
 import { FlightOfpTab } from "~/features/flight/components/Dashboard/Tabs/Tab/FlightOfpTab";
@@ -12,8 +13,10 @@ import { FlightRunwayAnalysisTab } from "~/features/flight/components/Dashboard/
 import { FlightEventsTimeline } from "~/features/flight/components/Overview/FlightEventsTimeline";
 import { FlightTimesheets } from "~/features/flight/components/Overview/FlightTimesheets";
 import { useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
+import { useFlightCrew } from "~/features/flight/hooks/useFlightCrew";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { loadsheetPassengers } from "~/features/flight/model/calculation/loadsheets.calculation";
 import { layoutMismatch } from "~/features/flight/model/calculation/manifest.calculation";
 import type { Flight, SpecialServiceRequest } from "~/features/flight/model/flight.model";
 import { NotocConfirmationStep } from "~/features/notoc/components/NotocConfirmationStep";
@@ -35,6 +38,7 @@ type Props = {
 type DocumentView = {
   title: string;
   width?: DrawerWidth;
+  className?: string;
   body: ReactNode;
 };
 
@@ -51,6 +55,7 @@ export function FlightBriefingDocument({ document, pilRequest, onPilRequestChang
     <BriefingDocumentDrawer
       title={view.title}
       width={view.width}
+      className={view.className}
       returnFocusTo={`briefing-document-${document}`}
       onClose={onClose}
     >
@@ -84,6 +89,8 @@ function documentView(
       return { title: "Cabin and manifest", width: "wide", body: <CabinDocument flight={flight} /> };
     case BriefingDocument.Cargo:
       return { title: "Cargo", width: "wide", body: <FlightCargoPanel flight={flight} /> };
+    case BriefingDocument.Crew:
+      return { title: "Crew", width: "content", className: CREW_PANEL, body: <CrewDocument flight={flight} /> };
     case BriefingDocument.Timesheet:
       return { title: "Timesheet", body: <FlightTimesheets /> };
     case BriefingDocument.Activity:
@@ -200,6 +207,20 @@ function CabinDocument({ flight }: { flight: Flight }) {
   const { loadsheets } = useTrackedFlight();
 
   return <FlightManifestPanel flight={flight} loadsheets={loadsheets} />;
+}
+
+function CrewDocument({ flight }: { flight: Flight }) {
+  const { loadsheets } = useTrackedFlight();
+  const crew = useFlightCrew(flight.id);
+
+  return (
+    <CrewList
+      pilot={flight.pilot}
+      serviceType={flight.serviceType}
+      crew={crew}
+      passengers={loadsheetPassengers(loadsheets)}
+    />
+  );
 }
 
 function ActivityDocument({ flight }: { flight: Flight }) {
