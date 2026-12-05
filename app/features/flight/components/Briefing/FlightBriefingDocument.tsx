@@ -19,7 +19,9 @@ import type { Flight, SpecialServiceRequest } from "~/features/flight/model";
 import { NotocConfirmationStep } from "~/features/notoc/components/NotocConfirmationStep";
 import { FuelMarginNote } from "~/features/route/components/NavLog/FuelMarginNote";
 import { NavLog } from "~/features/route/components/NavLog/NavLog";
+import { RouteEndCard } from "~/features/route/components/NavLog/RouteEndCard";
 import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
+import { filedProcedure, parseFiledRoute, RouteProcedure } from "~/features/route/lib/filedRoute";
 import { navLogFixNames } from "~/features/route/lib/navLogNames";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
 import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
@@ -66,7 +68,7 @@ function documentView(
 ): DocumentView {
   switch (document) {
     case BriefingDocument.NavLog:
-      return { title: "Nav log", width: "split", body: <NavLogDocument /> };
+      return { title: "Nav log", width: "content", body: <NavLogDocument /> };
     case BriefingDocument.Ofp:
       return { title: "OFP", body: <FlightOfpTab /> };
     case BriefingDocument.RunwayAnalysis:
@@ -96,6 +98,7 @@ function documentView(
 
 function NavLogDocument() {
   const {
+    briefing,
     insights,
     endpoints,
     loading,
@@ -123,8 +126,29 @@ function NavLogDocument() {
     );
   }
 
+  const tokens =
+    briefing === null || endpoints === null
+      ? []
+      : parseFiledRoute(briefing.route, endpoints.departure, endpoints.destination);
+
   return (
     <div className="flex flex-col gap-3">
+      {endpoints !== null && (
+        <div className="flex flex-wrap gap-3">
+          <RouteEndCard
+            end="departure"
+            icao={endpoints.departure.icao}
+            runway={endpoints.departure.runway}
+            procedure={filedProcedure(tokens, RouteProcedure.Sid)}
+          />
+          <RouteEndCard
+            end="arrival"
+            icao={endpoints.destination.icao}
+            runway={endpoints.destination.runway}
+            procedure={filedProcedure(tokens, RouteProcedure.Star)}
+          />
+        </div>
+      )}
       {margin !== null && (
         <FuelMarginNote
           margin={margin}
@@ -145,6 +169,7 @@ function NavLogDocument() {
           takeoffTime={takeoffTime}
           onReportFuel={reportFixFuel}
           headerClassName="-top-4"
+          sizing="content"
         />
       </div>
     </div>

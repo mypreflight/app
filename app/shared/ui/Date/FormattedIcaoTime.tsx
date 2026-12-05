@@ -16,7 +16,7 @@ export function FormattedIcaoTime({ date }: FormattedIcaoTimeProps) {
   return (
     <span className="font-mono">
       {dateToIcaoTime(date)}
-      <span className="ms-px font-normal text-gray-500 dark:text-gray-400">z</span>
+      <span className="ms-px font-normal opacity-60">z</span>
     </span>
   );
 }

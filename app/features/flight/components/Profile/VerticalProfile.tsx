@@ -434,7 +434,8 @@ export function VerticalProfile({
             )}
           </g>
           <text x={plotLeft} y={height - 3} className="fill-gray-700 text-xs dark:fill-gray-300">
-            {dateToIcaoTime(new Date(visible.start))}Z
+            {dateToIcaoTime(new Date(visible.start))}
+            <tspan fillOpacity={0.6}>z</tspan>
           </text>
           {ticks.map((time) => (
             <g key={time}>
@@ -446,12 +447,14 @@ export function VerticalProfile({
                 className="stroke-gray-300 dark:stroke-gray-700"
               />
               <text x={x(time)} y={height - 3} textAnchor="middle" className="fill-gray-500 text-xs dark:fill-gray-400">
-                {dateToIcaoTime(new Date(time))}Z
+                {dateToIcaoTime(new Date(time))}
+                <tspan fillOpacity={0.6}>z</tspan>
               </text>
             </g>
           ))}
           <text x={plotRight} y={height - 3} textAnchor="end" className="fill-gray-700 text-xs dark:fill-gray-300">
-            {dateToIcaoTime(new Date(visible.end))}Z
+            {dateToIcaoTime(new Date(visible.end))}
+            <tspan fillOpacity={0.6}>z</tspan>
           </text>
           {cursor !== null && (
             <g clipPath={`url(#${clipId})`}>

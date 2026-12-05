@@ -16,15 +16,29 @@ import {
 } from "~/features/route/lib/routeFigures";
 import { actualBurnKg, type FixInsight } from "~/features/route/lib/routeInsights";
 import { stageName } from "~/features/route/lib/routeStages";
-import { elapsedFrom } from "~/features/route/lib/routeTiming";
+import { timeOverFix } from "~/features/route/lib/routeTiming";
 import type { ReportFixFuel } from "~/features/route/model";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 
-const FROM_MEDIUM = "hidden @md:table-cell";
-const FROM_LARGE = "hidden @lg:table-cell";
-const FROM_EXTRA_LARGE = "hidden @xl:table-cell";
-const FROM_WIDE = "hidden @2xl:table-cell";
-const FROM_WIDEST = "hidden @3xl:table-cell";
+type Joining = "burn" | "airway" | "distance" | "margin" | "wind";
+
+export type NavLogSizing = "container" | "content";
+
+const JOINS_ON_CONTAINER: Record<Joining, string> = {
+  burn: "hidden @min-[408px]:table-cell",
+  airway: "hidden @min-[474px]:table-cell",
+  distance: "hidden @min-[544px]:table-cell",
+  margin: "hidden @min-[610px]:table-cell",
+  wind: "hidden @min-[684px]:table-cell",
+};
+
+const JOINS_ON_VIEWPORT: Record<Joining, string> = {
+  burn: "hidden min-[444px]:table-cell",
+  airway: "hidden min-[510px]:table-cell",
+  distance: "hidden min-[580px]:table-cell",
+  margin: "hidden min-[646px]:table-cell",
+  wind: "hidden min-[720px]:table-cell",
+};
 
 type Column = {
   key: string;
@@ -34,26 +48,26 @@ type Column = {
   title?: string;
   numeric: boolean;
   fill?: boolean;
-  visibility?: string;
+  joins?: Joining;
 };
 
 const COLUMNS: Column[] = [
   { key: "fix", label: "Fix", numeric: false, fill: true },
-  { key: "airway", label: "Awy", numeric: false, visibility: FROM_LARGE },
+  { key: "airway", label: "Awy", numeric: false, joins: "airway" },
   { key: "altitude", label: "Alt", numeric: true },
   { key: "time", label: "ETO", below: "ETE", numeric: true },
-  { key: "distance", label: "Dist", unit: "nm", numeric: true, visibility: FROM_EXTRA_LARGE },
+  { key: "distance", label: "Dist", unit: "nm", numeric: true, joins: "distance" },
   { key: "onBoard", label: "AFOB", below: "EFOB", unit: "t", numeric: true },
-  { key: "burn", label: "ABRN", below: "PBRN", unit: "t", numeric: true, visibility: FROM_MEDIUM },
+  { key: "burn", label: "ABRN", below: "PBRN", unit: "t", numeric: true, joins: "burn" },
   {
     key: "margin",
     label: "ΔFOB",
     unit: "t",
     title: "Fuel on board above the minimum",
     numeric: true,
-    visibility: FROM_WIDE,
+    joins: "margin",
   },
-  { key: "wind", label: "Wind", numeric: true, visibility: FROM_WIDEST },
+  { key: "wind", label: "Wind", numeric: true, joins: "wind" },
 ];
 
 const CELL = "whitespace-nowrap px-2 py-1.5 align-top leading-5";
@@ -73,7 +87,12 @@ type Props = {
   takeoffTime: Date | null;
   onReportFuel: ReportFixFuel;
   headerClassName?: string;
+  sizing?: NavLogSizing;
 };
+
+function joinClass(sizing: NavLogSizing, joining: Joining): string {
+  return (sizing === "content" ? JOINS_ON_VIEWPORT : JOINS_ON_CONTAINER)[joining];
+}
 
 function stageRuns(insights: FixInsight[]): FixInsight[][] {
   return insights.reduce<FixInsight[][]>((runs, insight) => {
@@ -93,7 +112,7 @@ function timeOver(expectedTakeoffTime: Date | null, elapsedSeconds: number): Rea
   return expectedTakeoffTime === null ? (
     ABSENT
   ) : (
-    <FormattedIcaoTime date={elapsedFrom(expectedTakeoffTime, elapsedSeconds)} />
+    <FormattedIcaoTime date={timeOverFix(expectedTakeoffTime, elapsedSeconds)} />
   );
 }
 
@@ -110,7 +129,7 @@ function StepClimbMark({ toFeet }: { toFeet: number }) {
   );
 }
 
-function ColumnHeader({ column }: { column: Column }) {
+function ColumnHeader({ column, sizing }: { column: Column; sizing: NavLogSizing }) {
   return (
     <th
       scope="col"
@@ -118,8 +137,8 @@ function ColumnHeader({ column }: { column: Column }) {
       className={twMerge(
         "whitespace-nowrap bg-gray-50 px-2 py-1.5 align-top text-xs font-bold uppercase leading-5 tracking-wider text-gray-500 shadow-[inset_0_-1px_0_0_var(--color-gray-200)] dark:bg-gray-800 dark:text-gray-400 dark:shadow-[inset_0_-1px_0_0_var(--color-gray-700)]",
         column.numeric ? "text-right" : "text-left",
-        column.fill && "w-full",
-        column.visibility,
+        column.fill && sizing === "container" && "w-full",
+        column.joins && joinClass(sizing, column.joins),
       )}
     >
       <span className="block">
@@ -194,6 +213,7 @@ export function NavLog({
   takeoffTime,
   onReportFuel,
   headerClassName,
+  sizing = "container",
 }: Props) {
   const names = navLogFixNames(insights, endpoints);
   const [expandedOrdinal, setExpandedOrdinal] = useState<number | null>(null);
@@ -219,7 +239,7 @@ export function NavLog({
   }, [selectedOrdinal]);
 
   return (
-    <div className="@container">
+    <div className={sizing === "container" ? "@container" : undefined}>
       <table className="w-full border-collapse text-left text-sm text-gray-700 dark:text-gray-300">
         <caption className="sr-only">
           Planned route fixes in flown order, grouped by climb, cruise and descent, with altitude, time over and time en
@@ -229,7 +249,7 @@ export function NavLog({
         <thead className={twMerge("sticky top-0 z-10", headerClassName)}>
           <tr>
             {COLUMNS.map((column) => (
-              <ColumnHeader key={column.key} column={column} />
+              <ColumnHeader key={column.key} column={column} sizing={sizing} />
             ))}
           </tr>
         </thead>
@@ -295,7 +315,13 @@ export function NavLog({
                       </button>
                       {insight.stepClimbToFeet !== null && <StepClimbMark toFeet={insight.stepClimbToFeet} />}
                     </td>
-                    <td className={twMerge(CELL, "font-mono text-gray-500 dark:text-gray-400", FROM_LARGE)}>
+                    <td
+                      className={twMerge(
+                        CELL,
+                        "font-mono text-gray-500 dark:text-gray-400",
+                        joinClass(sizing, "airway"),
+                      )}
+                    >
                       {fix.viaAirway ?? ABSENT}
                     </td>
                     <td className={FIGURE}>{formatAltitude(fix.altitude)}</td>
@@ -305,7 +331,7 @@ export function NavLog({
                         second={formatElapsed(fix.elapsedSeconds)}
                       />
                     </td>
-                    <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", FROM_EXTRA_LARGE)}>
+                    <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", joinClass(sizing, "distance"))}>
                       {formatDistance(insight.cumulativeDistanceNm)}
                     </td>
                     <td className={FIGURE}>
@@ -322,17 +348,17 @@ export function NavLog({
                         mainClassName={actualOnBoard === null ? ABSENT_FIGURE : fuelReportTone(fix)}
                       />
                     </td>
-                    <td className={twMerge(FIGURE, FROM_MEDIUM)}>
+                    <td className={twMerge(FIGURE, joinClass(sizing, "burn"))}>
                       <TwoFigures
                         main={formatTonnesFromKilograms(actualBurn)}
                         second={formatTonnesFromKilograms(fix.fuel.used)}
                         mainClassName={actualBurn === null ? ABSENT_FIGURE : undefined}
                       />
                     </td>
-                    <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", FROM_WIDE)}>
+                    <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", joinClass(sizing, "margin"))}>
                       {formatTonnesFromKilograms(insight.fuelMarginKg)}
                     </td>
-                    <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", FROM_WIDEST)}>
+                    <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", joinClass(sizing, "wind"))}>
                       {formatWind(fix.wind.direction, fix.wind.speed)}
                     </td>
                   </tr>

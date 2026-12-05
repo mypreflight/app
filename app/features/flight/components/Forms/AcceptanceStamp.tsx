@@ -19,7 +19,7 @@ export function AcceptanceStamp({ signedAt, licenceId, animate }: Props) {
         <span className="acceptance-stamp__rule" />
         {licenceId !== null && <span className="acceptance-stamp__line">{licenceId}</span>}
         <span className="acceptance-stamp__line">
-          {dateToIcaoDate(signedAt)} {dateToIcaoTime(signedAt)}Z
+          {dateToIcaoDate(signedAt)} {dateToIcaoTime(signedAt)}z
         </span>
       </span>
     </span>

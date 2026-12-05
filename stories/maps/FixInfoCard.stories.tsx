@@ -358,7 +358,7 @@ export const RefusesATimeOutsideTheFlight: Story = {
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const outsideTheFlight = `Must be between takeoff (${dateToIcaoTime(TAKEOFF)}Z) and now`;
+    const outsideTheFlight = `Must be between takeoff (${dateToIcaoTime(TAKEOFF)}z) and now`;
 
     await userEvent.click(canvas.getByRole("button", { name: "Report actual fuel at 5620N" }));
 

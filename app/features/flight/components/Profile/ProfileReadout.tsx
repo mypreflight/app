@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import type { FlightPathElement } from "~/features/flight";
 import { LiveTelemetry } from "~/features/flight/components/Map/Box/Overlay/LiveTelemetry";
 import { profileExtremes, profileSamples } from "~/features/flight/lib/verticalProfile";
-import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 
 type Props = {
   path: FlightPathElement[];
@@ -26,7 +26,7 @@ export function ProfileReadout({ path, point, idle = "extremes" }: Props) {
     return (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="font-mono text-xs font-bold tabular-nums text-gray-900 dark:text-white">
-          {dateToIcaoTime(new Date(point.date))}Z
+          <FormattedIcaoTime date={new Date(point.date)} />
         </span>
         <LiveTelemetry point={point} />
       </div>

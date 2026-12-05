@@ -61,7 +61,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Above the nav log: the fuel the plan holds above the minimum (ΔFOB) where it is smallest, with a bar that splits that fix's EFOB into MFOB and ΔFOB. Clicking the fix selects it in the nav log and on the map.",
+          "Above the nav log: where the plan holds the least fuel above the minimum, written out as EFOB − MFOB = ΔFOB for that fix. Clicking the fix selects it in the nav log and on the map.",
       },
     },
   },
@@ -77,11 +77,11 @@ export const TightestFix: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByText("Tightest ΔFOB")).toBeVisible();
-    await expect(canvas.getByText("4.36")).toBeVisible();
+    await expect(canvas.getByText("Lowest ΔFOB")).toBeVisible();
     await expect(canvas.getByText("13:58")).toBeVisible();
-    await expect(canvas.getByText("1.90 t")).toBeVisible();
-    await expect(canvas.getByText("6.26 t")).toBeVisible();
+    await expect(canvas.getByText("6.26")).toBeVisible();
+    await expect(canvas.getByText("1.90")).toBeVisible();
+    await expect(canvas.getByText("4.36")).toBeVisible();
 
     await userEvent.click(canvas.getByRole("button", { name: "KPHL27R" }));
 
@@ -101,7 +101,7 @@ export const SameAtEveryFix: Story = {
   parameters: {
     docs: {
       description: {
-        story: "The plan holds the same margin at every fix, so the bar shows how the fuel on landing splits.",
+        story: "The plan holds the same margin at every fix, so the sum is shown for the landing fix.",
       },
     },
   },
@@ -117,6 +117,6 @@ export const SameAtEveryFix: Story = {
 export const OnPhone: Story = {
   decorators: [atWidth(CARD_WIDTHS.phone)],
   parameters: {
-    docs: { description: { story: "On a phone the fix and its times drop below the figure." } },
+    docs: { description: { story: "On a phone the sum wraps before ΔFOB if it has to." } },
   },
 };

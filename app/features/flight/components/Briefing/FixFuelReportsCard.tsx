@@ -11,6 +11,7 @@ import {
   formatSignedTonnesFromKilograms,
   formatTonnesFromKilograms,
 } from "~/features/route/lib/routeFigures";
+import { timeOverFix } from "~/features/route/lib/routeTiming";
 import type { PlannedRouteFix, ReportFixFuel } from "~/features/route/model";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
@@ -32,7 +33,7 @@ function eta(fix: PlannedRouteFix, takeoffTime: Date | null): ReactNode {
     return `+${formatElapsed(fix.elapsedSeconds)}`;
   }
 
-  return <FormattedIcaoTime date={new Date(takeoffTime.getTime() + fix.elapsedSeconds * 1000)} />;
+  return <FormattedIcaoTime date={timeOverFix(takeoffTime, fix.elapsedSeconds)} />;
 }
 
 function difference(fix: PlannedRouteFix): string {

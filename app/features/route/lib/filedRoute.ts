@@ -382,3 +382,13 @@ export function parseFiledRoute(
     id: `${position}-${token.kind}`,
   }));
 }
+
+export function filedProcedure(tokens: RouteToken[], procedure: RouteProcedure): string | null {
+  const named = tokens.filter(
+    (token): token is RouteToken & { kind: RouteTokenKind.Procedure; text: string } =>
+      token.kind === RouteTokenKind.Procedure && token.procedure === procedure,
+  );
+  const picked = procedure === RouteProcedure.Sid ? named.at(0) : named.at(-1);
+
+  return picked?.text ?? null;
+}

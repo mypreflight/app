@@ -12,7 +12,7 @@ import {
 } from "~/features/flight/lib/flightRecord";
 import { durationMinutes, formatDuration } from "~/shared/lib/time";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
-import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { Container } from "~/shared/ui/Layout/Container";
 
@@ -29,8 +29,7 @@ function isSameUtcDay(a: Date, b: Date): boolean {
 function ClockTime({ date, referenceDay }: { date: Date; referenceDay: Date }) {
   return (
     <>
-      {dateToIcaoTime(date)}
-      <span className="ms-px text-sm font-normal text-gray-500 dark:text-gray-400">z</span>
+      <FormattedIcaoTime date={date} />
       {!isSameUtcDay(date, referenceDay) && (
         <span className="ms-1.5 text-xs font-normal text-gray-500 dark:text-gray-400">{dateToIcaoDate(date)}</span>
       )}
@@ -50,7 +49,10 @@ function BlockEventFigure({ record, referenceDay }: { record: BlockEventRecord; 
         </span>
         <span className="mt-1.5 flex flex-wrap gap-x-1.5 text-xs text-gray-500 dark:text-gray-400">
           <span className="whitespace-nowrap">
-            Sched. <span className="font-mono tabular-nums">{dateToIcaoTime(record.scheduled)}z</span>
+            Sched.{" "}
+            <span className="tabular-nums">
+              <FormattedIcaoTime date={record.scheduled} />
+            </span>
           </span>
           {record.deltaMinutes !== null && (
             <span

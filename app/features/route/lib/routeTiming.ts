@@ -13,8 +13,12 @@ export type FlightTiming = {
   topOfDescent: TimingMilestone | null;
 };
 
-export function elapsedFrom(takeoff: Date, seconds: number): Date {
-  return new Date(takeoff.getTime() + seconds * 1000);
+const MINUTE_MS = 60_000;
+
+export function timeOverFix(takeoff: Date, elapsedSeconds: number): Date {
+  const takeoffMinute = Math.floor(takeoff.getTime() / MINUTE_MS) * MINUTE_MS;
+
+  return new Date(takeoffMinute + Math.round(elapsedSeconds / 60) * MINUTE_MS);
 }
 
 export function summariseTiming(route: PlannedRoute, takeoff: Date): FlightTiming {
@@ -26,11 +30,11 @@ export function summariseTiming(route: PlannedRoute, takeoff: Date): FlightTimin
   return {
     takeoff,
     topOfClimb:
-      entry === null ? null : { at: elapsedFrom(takeoff, entry.elapsedSeconds), offsetSeconds: entry.elapsedSeconds },
+      entry === null ? null : { at: timeOverFix(takeoff, entry.elapsedSeconds), offsetSeconds: entry.elapsedSeconds },
     cruiseSeconds: entry === null || exit === null ? null : exit.elapsedSeconds - entry.elapsedSeconds,
     topOfDescent:
       exit === null || landingSeconds === null
         ? null
-        : { at: elapsedFrom(takeoff, exit.elapsedSeconds), offsetSeconds: landingSeconds - exit.elapsedSeconds },
+        : { at: timeOverFix(takeoff, exit.elapsedSeconds), offsetSeconds: landingSeconds - exit.elapsedSeconds },
   };
 }

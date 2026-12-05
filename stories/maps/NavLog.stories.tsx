@@ -78,7 +78,7 @@ const LONGEST_FIGURES: PlannedRouteFix[] = [
     ...routeFix(0, "5430N03000W", "CRZ", 11_900, 628),
     viaAirway: "OBOK3W",
     distanceNm: 3_421,
-    fuel: { ...FIX.fuel, plannedOnBoard: 105_300, minimumOnBoard: 2_000 },
+    fuel: { ...FIX.fuel, plannedOnBoard: 105_300, minimumOnBoard: 2_000, used: 102_400 },
     fuelReport: { actualOnBoard: 1_500, reportedAt: "2026-11-02T14:35:00.000Z" },
     wind: { direction: 254, speed: 103, levels: [] },
   },
@@ -86,14 +86,14 @@ const LONGEST_FIGURES: PlannedRouteFix[] = [
     ...routeFix(1, "5330N04000W", "CRZ", 12_900, 688),
     viaAirway: "OBOK3W",
     distanceNm: 3_421,
-    fuel: { ...FIX.fuel, plannedOnBoard: 104_300 },
+    fuel: { ...FIX.fuel, plannedOnBoard: 104_300, used: 103_400 },
     wind: { direction: 254, speed: 103, levels: [] },
   },
 ];
 
 const UNREPORTED_LONGEST_FIGURES = LONGEST_FIGURES.map((fix) => ({ ...fix, fuelReport: null }));
 
-const WIDTHS_WHERE_COLUMNS_JOIN = [CARD_WIDTHS.phone, 450, 514, 578, 674, 770];
+const WIDTHS_WHERE_COLUMNS_JOIN = [CARD_WIDTHS.phone, 410, 476, 546, 612, 686];
 
 const RUNWAYS_ASSIGNED: RouteEndpoints = {
   departure: { icao: "KBOS", runway: "22L" },
@@ -235,6 +235,49 @@ export const AfterFinalLoadsheet: Story = {
   },
 };
 
+export const TimesAddUp: Story = {
+  args: {
+    insights: buildFixInsights([{ ...FIX, ordinal: 0, ident: "DF999", elapsedSeconds: 150 }]),
+    expectedTakeoffTime: new Date("2026-11-02T13:00:40Z"),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A fix 2.5 minutes after a takeoff at 13:00:40 reads 13:03z over 0:03: ETO is the takeoff minute plus the ETE as shown, so the two lines always add up.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const row = within(within(canvasElement).getByRole("button", { name: "DF999" }).closest("tr") as HTMLElement);
+
+    await expect(row.getByText("13:03")).toBeVisible();
+    await expect(row.getByText("0:03")).toBeVisible();
+  },
+};
+
+export const SizedToItsFigures: Story = {
+  args: { insights: buildFixInsights(BOSTON_TO_PHILADELPHIA), endpoints: RUNWAYS_ASSIGNED, sizing: "content" },
+  render: (args) => (
+    <div className="w-max max-w-full">
+      <NavLog {...args} />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "In the briefing's drawer the table sets its own width from its figures, so a short route leaves no empty band after the fix names. Columns then join on the screen's width instead of the table's.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const table = within(canvasElement).getByRole("table");
+
+    await expect(table.getBoundingClientRect().width).toBeLessThan(640);
+  },
+};
+
 export const WholeRoute: Story = {
   args: { insights: buildFixInsights(BOSTON_TO_PHILADELPHIA), endpoints: RUNWAYS_ASSIGNED, selectedOrdinal: 3 },
   parameters: {
@@ -314,7 +357,7 @@ export const LongestFiguresAtEveryWidth: Story = {
     docs: {
       description: {
         story:
-          "The longest figures a plan carries (an oceanic position with a step climb, a ten-hour time, a three-figure fuel load, a reported figure below minimum), with and without the Actual column, just above each width where a column joins. None of them scrolls sideways.",
+          "The longest figures a plan carries (an oceanic position with a step climb, a ten-hour time, three-figure fuel loads and burns, a reported figure below minimum), with and without a report, just above each width where a column joins. None of them scrolls sideways.",
       },
     },
   },
