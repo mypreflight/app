@@ -51,20 +51,28 @@ There are no unit tests; Storybook stories run as tests (see "Storybook"). CI ru
 Code is sliced by domain, not by technical layer. There are ~19 slices (`flight`, `airport`, `aircraft`, `operator`, `rotation`, `delay`, `emergency`, `diversion`, `notam`, `runway`, `terminal`, `gate`, `parking-position`, `travel`, `user`, `auth`, `adsb`, `airframe`, `skylink`). A slice uses as many of these as it needs:
 
 ```
-components/      feature-owned React components
-hooks/           feature-scoped hooks and context providers
-lib/             pure helpers
-model.ts(x)      types, enums, and domain classes
-service.ts       API service class
-schema.ts        Yup validation schemas
-form.ts          Formik initial values / form types
-request.ts       request payload types
-transformer.ts   model <-> request mapping
-i18n.ts          enum-to-human-label translators
-index.ts         barrel export
+components/            feature-owned React components
+hooks/                 feature-scoped hooks and context providers
+model/                 the slice's domain, one kind per file and per folder
+  <slice>.model.ts     enums, types, constants and API-shaped classes; no functions
+  <concept>.model.ts   the types and constants of one concept
+  calculation/         functions that derive values
+  mapper/              conversions: formatters, parsers, failure messages, map layers, form <-> request
+  policy/              rules: may this happen now?
+infra/                 browser I/O other than the API: storage, redirects, script loading, static data
+service.ts             API service class
+schema.ts              Yup validation schemas
+form.ts                Formik initial values / form types
+request.ts             request payload types
+i18n.ts                enum-to-human-label translators
+index.ts               barrel export
 ```
 
-Cross-feature building blocks live in `app/shared/` (`api/`, `ui/`, `hooks/`, `lib/`, `models/`, `validator/`, `pwa/`). Global app state lives in `app/app-state/`. The marketing site is a separate repo ([mypreflight/landing](https://github.com/mypreflight/landing)), so this repo has no landing page.
+A file under `model/` is named `<concept>.<kind>.ts` and keeps its private helpers; anything else goes to the folder for its kind. Inside a slice, import from the file that declares a symbol, never through the slice's own `index.ts`: a round trip through the barrel makes an import cycle, and a module that reads an enum while it loads (`new Set([FlightStatus.InCruise])`) then sees it undefined although typecheck and build pass.
+
+**Policies** (`<slice>/model/policy/<concept>.policy.ts`) are `can…` predicates named after the API's asserts (`assertCanChangeArrivalRunway` becomes `canChangeArrivalRunway`). Components and routes ask a policy instead of comparing statuses themselves, and disable or hide the control when it answers no. Flight windows are `{ from, until }` over the lifecycle order in `app/features/flight/model/policy/lifecycle.policy.ts`, `until` being the first status that closes them. Each file keeps its rules in lifecycle order: by the status a rule opens at, then the one it closes at, then by name; rules that follow no status come last.
+
+Cross-feature building blocks live in `app/shared/` (`api/`, `ui/`, `hooks/`, `lib/`, `models/`, `validator/`, `pwa/`). Logic that belongs to no domain and that more than one slice needs lives in `app/shared/lib/`: great-circle distance, bearing and offsets in `greatCircle.ts`, UTC calendar helpers in `date.ts`, and `MINUTE_MS`, `HOUR_MS` and `DAY_MS` in `time.ts`. Global app state lives in `app/app-state/`. The marketing site is a separate repo ([mypreflight/landing](https://github.com/mypreflight/landing)), so this repo has no landing page.
 
 ### API Service Layer (`app/shared/api/api.service.ts`)
 
@@ -98,7 +106,7 @@ Global providers, mounted in `app/root.tsx`:
 
 Shell slots: from `md` up, `AppShellBars` (`app/shared/ui/Shell/`) puts a top bar above the outlet, with the account menu (Settings, the Discord community, the theme switch, Sign out) at its right end, and a bottom bar below it that takes no room while empty. The sidebar ends in `SidebarStatus`: page readings above the app version and the changelog link. A page fills the three with `ShellSlotPortal` and `ShellSlot.TopBar`, `ShellSlot.SidebarStatus` and `ShellSlot.BottomBar` from `app/app-state/useShellSlots.tsx`; the flight page puts its identity line in the top bar and its AOC and ADS-B readings in the sidebar, a flight history page puts its own identity line there (`FlightHistoryTopBar`: the way back to the list, the flight, the date it was flown, the Closed badge and the History and Documents switch), the dashboard puts its greeting there, `FlightRecords` puts the load documents, records and abnormal actions in the bottom bar on both views, and below `md`, where the phone shell has no bars or sidebar, the flight, flight history and dashboard pages keep their inline headers and the strip ends the page (`useMediaQuery(SHELL_BARS_QUERY)`).
 
-Page headers: every other page header goes through `PageHeader` (`app/shared/ui/Shell/PageHeader.tsx`), which takes a plain `title` or a path of `crumbs` ending in the current page, plus the page's `actions`. From `md` up it renders into the top bar; below `md` it renders inline at the top of the page, title large, path as `Breadcrumbs`. Everything in the top bar stays at `text-sm`, buttons at `xs`. A path is built from the same helpers wherever it appears: `operatorCrumbs` (`app/features/operator/navigation.ts`, operators › operator › Fleet or Rotations), `airportCrumbs` (`airportSections.ts`, list › ICAO › section, for both the Operations airports and the Airports library), and `flightListCrumb` (`app/features/flight/lib/flightListCrumb.ts`, the list that holds a flight for its status). There are no back buttons in page content; the path's links and the phone header's back arrow do that job.
+Page headers: every other page header goes through `PageHeader` (`app/shared/ui/Shell/PageHeader.tsx`), which takes a plain `title` or a path of `crumbs` ending in the current page, plus the page's `actions`. From `md` up it renders into the top bar; below `md` it renders inline at the top of the page, title large, path as `Breadcrumbs`. Everything in the top bar stays at `text-sm`, buttons at `xs`. A path is built from the same helpers wherever it appears: `operatorCrumbs` (`app/features/operator/navigation.ts`, operators › operator › Fleet or Rotations), `airportCrumbs` (`airportSections.ts`, list › ICAO › section, for both the Operations airports and the Airports library), and `flightListCrumb` (`app/features/flight/model/mapper/flightListCrumb.mapper.ts`, the list that holds a flight for its status). There are no back buttons in page content; the path's links and the phone header's back arrow do that job.
 
 Tables: Operations tables take `denseTableTheme` from `app/styles/theme.ts` (12 by 10px cells, the `RecordList` header look) and render their rows with `LinkedTableRow` (`app/shared/ui/Table/LinkedTableRow.tsx`), which puts a hidden link to the row's page over every cell, so the whole row is a real link: a click, a middle click, Cmd or Ctrl and Copy link all work anywhere on it, as the knowledge base asks. Those links are out of the tab order; the row's visible links (the identifier, a chevron, or "Review" on Delay reviews) are the keyboard way in. A column that only matters on a wide table hides with a container query on its card (`@container` on the card, `hidden @4xl:table-cell` on the cells), not a viewport breakpoint, because the sidebar changes the room the table has.
 
@@ -113,10 +121,10 @@ Routes use React Router's compositional config API (`layout()`, `route()`, `inde
 - `MapLayout` — public flight map (`/map`, `/map/:id`), no auth
 - `AppLayout` — authenticated wrapper (sidebar, bottom nav, toasts), wraps `AuthGuard`. Its index `/` is the dashboard: the pilot dashboard for Cabin crew, a redirect to `/flights` for Operations and to `/data-changes` for Admin. Signed-out visitors land on `/sign-in`. The old `/dashboard` address redirects to `/`, because iOS home-screen installs keep the start URL they were installed with
 - Return after sign-in: `AuthGuard`, and a failed token refresh, send the visitor to `/sign-in?returnTo=<path>`, and password, Google and Discord sign-in all land back on that path (Discord carries it through the OAuth round trip in its stored flow state). `app/shared/lib/signInReturn.ts` accepts only same-origin paths outside `/`, the sign-in and sign-out routes, `/confirm-email` and `/auth/*`; anything else falls back to the role's landing page
-- Flight briefing — `/track/:id/briefing/:phase?` shows one of three phases (`preflight`, `en-route`, `arrival`; the middle one reads "Oceanic" when the plan flies a track), and without a phase the one the flight is in (`app/features/flight/lib/briefingPhase.ts`: before takeoff, in cruise until the planned top of descent, then arrival). Documents open in a side panel addressed by `?document=<slug>`, and the PIL's filter by `&request=<SSR code>`; the Tracking view takes `?document=` too, so the bottom bar's documents open over the map (`useFlightDocuments` builds the addresses for the view the pilot is on). The retired tab slugs (`ofp`, `passengers`, `delays`, …) redirect to the phase or document that holds them now
+- Flight briefing — `/track/:id/briefing/:phase?` shows one of three phases (`preflight`, `en-route`, `arrival`; the middle one reads "Oceanic" when the plan flies a track), and without a phase the one the flight is in (`app/features/flight/model/calculation/briefingPhase.calculation.ts`: before takeoff, in cruise until the planned top of descent, then arrival). Documents open in a side panel addressed by `?document=<slug>`, and the PIL's filter by `&request=<SSR code>`; the Tracking view takes `?document=` too, so the bottom bar's documents open over the map (`useFlightDocuments` builds the addresses for the view the pilot is on). The retired tab slugs (`ofp`, `passengers`, `delays`, …) redirect to the phase or document that holds them now
 - `OperationsLayout` / `PilotLayout` — role-specific nested layouts; `AuthGuard` takes `allowOnly` (one role or a list) to gate by role
 - `ReviewLayout` — shared by Operations and Admin; holds the data change review queue at `/data-changes`, which is also the Admin landing page
-- Flight history (`PilotLayout`) — `routes/pilot/history/FlightHistoryLayout.tsx` wraps the list and the flight pages in `FlightHistoryStageProvider` (`app/features/flight/hooks/useFlightHistoryStage.tsx`), which keeps the loaded flights, their stored paths, the hovered and selected flight and the cameras across both. The layout also renders the narrow list (`FlightHistoryPanel`) over a full-bleed globe (`FlightHistoryStage`) and keeps both mounted while a flight is open, so `/flight-history` itself renders nothing; below 768px the globe is a card above the list. Each row ends in a chevron. The list loads ten closed flights at a time and the next ten when its end scrolls into view. The globe draws every loaded flight grey (the stored path, thinned, or the great circle dashed when none was recorded, `historyOverview.ts`) and the hovered or focused one in Signal Indigo with its airport codes; hovering a line on the globe highlights its row, clicking it opens the flight. Opening a flight from 768px is a handoff without a view transition, because a view transition stops painting while React renders the flight page and the globe would freeze: the stage flies to the flight framed between the flight page's cards and profile (the page reports its real insets through `reportFlightInsets`), the list slides out with a CSS transition, and the cards and profile slide in with CSS animations (`data-entering`, on their children, because the wrappers are measured). `HistoryMapBox` waits until the stage has landed (`GLOBE_GLIDE_MS` after the click) before creating its globe, so shader compiling and style setup stay out of the flight, keeps the map transparent until that globe has opened at the stage's live camera and settled, then fades it in and parks the stage. Going back by the breadcrumb is still a view transition; the old cards fade out (`history-cards`, `history-profile`). The flight page opens from the cached flight and path (`HistoryFlightProvider` `initialFlight` and `initialPath`), so it never shows a loading state. Going back glides the parked stage from the flight page's camera out to the overview, and the list keeps its scroll position (the panel's own scroll from 768px, `<main>` below). Hovering only swaps the indigo layers' data: the grey line sources stay the same objects and rows are memoised. `/flight-history/:id/:view?/:tab?` is a closed flight, built like the Tracking view frozen at on-block: History (the default, no slug) is the full-bleed map with the vertical profile docked at its bottom, Documents (`/documents/<tab>`) holds the briefing it was flown on. `app/features/flight/lib/historyView.ts` resolves the slugs and redirects to the canonical path. Tracking redirects a closed flight here. The header opens with a `Flight history › <flight number>` breadcrumb, "Flown <date>" and the Closed badge, so the page never reads as a live flight; from `md` up it is the top bar's line, which leaves out the arrival punctuality the times card already shows and drops the cities when it runs short of room
+- Flight history (`PilotLayout`) — `routes/pilot/history/FlightHistoryLayout.tsx` wraps the list and the flight pages in `FlightHistoryStageProvider` (`app/features/flight/hooks/useFlightHistoryStage.tsx`), which keeps the loaded flights, their stored paths, the hovered and selected flight and the cameras across both. The layout also renders the narrow list (`FlightHistoryPanel`) over a full-bleed globe (`FlightHistoryStage`) and keeps both mounted while a flight is open, so `/flight-history` itself renders nothing; below 768px the globe is a card above the list. Each row ends in a chevron. The list loads ten closed flights at a time and the next ten when its end scrolls into view. The globe draws every loaded flight grey (the stored path, thinned, or the great circle dashed when none was recorded, `historyOverview.calculation.ts` and `historyOverview.mapper.ts`) and the hovered or focused one in Signal Indigo with its airport codes; hovering a line on the globe highlights its row, clicking it opens the flight. Opening a flight from 768px is a handoff without a view transition, because a view transition stops painting while React renders the flight page and the globe would freeze: the stage flies to the flight framed between the flight page's cards and profile (the page reports its real insets through `reportFlightInsets`), the list slides out with a CSS transition, and the cards and profile slide in with CSS animations (`data-entering`, on their children, because the wrappers are measured). `HistoryMapBox` waits until the stage has landed (`GLOBE_GLIDE_MS` after the click) before creating its globe, so shader compiling and style setup stay out of the flight, keeps the map transparent until that globe has opened at the stage's live camera and settled, then fades it in and parks the stage. Going back by the breadcrumb is still a view transition; the old cards fade out (`history-cards`, `history-profile`). The flight page opens from the cached flight and path (`HistoryFlightProvider` `initialFlight` and `initialPath`), so it never shows a loading state. Going back glides the parked stage from the flight page's camera out to the overview, and the list keeps its scroll position (the panel's own scroll from 768px, `<main>` below). Hovering only swaps the indigo layers' data: the grey line sources stay the same objects and rows are memoised. `/flight-history/:id/:view?/:tab?` is a closed flight, built like the Tracking view frozen at on-block: History (the default, no slug) is the full-bleed map with the vertical profile docked at its bottom, Documents (`/documents/<tab>`) holds the briefing it was flown on. `app/features/flight/model/mapper/historyView.mapper.ts` resolves the slugs and redirects to the canonical path. Tracking redirects a closed flight here. The header opens with a `Flight history › <flight number>` breadcrumb, "Flown <date>" and the Closed badge, so the page never reads as a live flight; from `md` up it is the top bar's line, which leaves out the arrival punctuality the times card already shows and drops the cities when it runs short of room
 
 ### Code Style
 
@@ -161,7 +169,7 @@ Storybook 10 (`@storybook/react-vite`) documents components in isolation. Config
 
 ### Data Models
 
-Domain types live in each slice's `model.ts` (e.g. `app/features/flight/model.ts`). Most are plain types and enums; a few are classes (`Flight`) that parse API responses and expose helper getters. Shared geometry types are in `app/shared/models/`.
+Domain types live in each slice's `model/<slice>.model.ts` (e.g. `app/features/flight/model/flight.model.ts`) and `model/<concept>.model.ts`. Most are plain types and enums; a few are classes (`Flight`) that parse API responses and expose getters that describe the record. Whether something may change is a policy, never a getter. Shared geometry types are in `app/shared/models/`.
 
 ### Maps
 
@@ -188,7 +196,7 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   trackpad pinch around the pointer (a native non-passive listener, since React's wheel handler cannot prevent
   scrolling), two-finger touch pinch, mouse drag or sideways scroll to pan, + − and 0 on the focused chart, and the
   panel's zoom out, zoom in and whole-flight buttons. The window lives in the panel as a time range
-  (`ProfileWindow`, `null` for the whole flight) and the pure helpers in `verticalProfile.ts` clamp it to the flight and
+  (`ProfileWindow`, `null` for the whole flight) and the pure helpers in `verticalProfile.calculation.ts` clamp it to the flight and
   to five minutes at least; the altitude and speed scales stay fixed while zoomed.
 - **Projection:** a Mercator / Globe switch, in Map options where a map has them and in the map top bar otherwise, stored
   per map under `map-projection.<map>` by `useMapProjection`; the globe is the default. Switching keeps the view: both
@@ -214,7 +222,7 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   near-black in dark mode), so they read above the basemap's names, and turn solid on hover of the fix or the name. Each
   ETP ring is titled with its minutes and the airport's ICAO code, for example `60 min (EKCH)`.
 - **Pseudo-fixes:** TOC, TOD and ETP are named in brackets, `(TOC)`, everywhere a fix name shows
-  (`app/features/route/lib/fixName.ts`). The API sends no fix type, so they are recognised by ident. The ETOPS plan's
+  (`app/features/route/model/mapper/fixName.mapper.ts`). The API sends no fix type, so they are recognised by ident. The ETOPS plan's
   entry, equal-time, critical and exit points are drawn exactly like fixes, as `(ETP IN)`, `(ETP)`, `(CP)` and
   `(ETP OUT)`, from the same `routeFixMarks` list. They have no nav log row, so clicking one selects nothing and shows
   no pointer.
@@ -235,7 +243,7 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   form keeps its uppercase labels, as on the paper form, and so do the phase track's step names, panel headers such as
   Runway and Parking stand, badges and chips.
 - **Nav log:** `NavLog` lists the fixes in one run with no stage headings; the `(TOC)` and `(TOD)` rows are shaded gray
-  instead (`isTopOfClimbOrDescent` in `fixName.ts`). No fix is selected until the pilot picks one (`selectedOrdinal`
+  instead (`isTopOfClimbOrDescent` in `fixName.calculation.ts`). No fix is selected until the pilot picks one (`selectedOrdinal`
   starts `null`). Clicking anywhere on a row expands it; the fix name stays the row's button for the keyboard, and the
   AFOB field stops its click so it only opens the modal. `FixDetail` wraps its content in `contain: inline-size`, so an
   expanded row takes the table's width and never widens the content-sized drawer. It is built like the fix card:
@@ -305,7 +313,7 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   has to wait for it to leave the DOM.
 - **ETOPS colour:** rings, ring titles and ETP names share one blue, apart from the grey fixes and the indigo route. Light
   mode uses `sky-500` rings with `sky-700` text. Dark mode uses a muted steel blue, `etops-night` (`#7cabcc`), for all
-  three, because `sky-400` glared on the dark basemap. Rings take the colour from `etopsColor` in `chartColors.ts`.
+  three, because `sky-400` glared on the dark basemap. Rings take the colour from `etopsColor` in `chartColors.mapper.ts`.
 - **Polar limit:** both renderers are built on Web Mercator, which ends at 85.05°. MapLibre clamps globe geometry
   beyond it onto that parallel, so a line that crosses the pole jumps onto a small circle around it, and a point
   beyond it lands on that circle. `GlobeMap` therefore splits every overlay before MapLibre sees it
@@ -469,7 +477,7 @@ Discord OAuth is a full-page redirect, unlike Google's in-page identity token, s
 
 The app is served from **`https://app.mypreflight.io`**, not the apex. Nothing in the bundle hardcodes it: every internal
 link is router-relative, and the two places that need an absolute URL — the Discord `redirect_uri`
-(`app/features/auth/lib/discordAuthorization.ts`) and the map share links — derive it from `window.location.origin`. A
+(`app/features/auth/model/mapper/discordAuthorization.mapper.ts`) and the map share links — derive it from `window.location.origin`. A
 domain move therefore needs no code change, only the four registrations below.
 
 `release.yaml` uploads `./build/client` through `actions/deploy-pages`, so the custom domain lives in the repository's
