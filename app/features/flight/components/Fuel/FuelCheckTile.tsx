@@ -131,10 +131,12 @@ export function FuelCheckTile({ check, takeoffTime, nextCheck, now }: Props) {
           )}
         </div>
 
-        <div className="flex flex-col gap-1 border-t border-gray-200 pt-3 dark:border-gray-800">
-          <Trend check={check} />
-          {nextCheck !== null && <NextCheck fix={nextCheck} takeoffTime={takeoffTime} now={now} />}
-        </div>
+        {(check.trendKgPerHour !== null || nextCheck !== null) && (
+          <div className="flex flex-col gap-1 border-t border-gray-200 pt-3 dark:border-gray-800">
+            <Trend check={check} />
+            {nextCheck !== null && <NextCheck fix={nextCheck} takeoffTime={takeoffTime} now={now} />}
+          </div>
+        )}
       </div>
     </section>
   );

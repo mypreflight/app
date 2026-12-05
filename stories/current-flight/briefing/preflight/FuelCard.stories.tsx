@@ -11,7 +11,7 @@ import {
   LoadsheetKind,
 } from "~/features/flight/model/flight.model";
 import { RouteBriefingContext } from "~/features/route/hooks/useRouteBriefing";
-import { natFlight, natLoadsheets, natRouteState } from "../../../fixtures/briefing";
+import { natFlight, natLoadsheets, natRouteState, takeoffOf } from "../../../fixtures/briefing";
 import { flightFixture } from "../../../fixtures/flights";
 import { routeBriefingState, shortHaulBriefing } from "../../../fixtures/routes";
 import { atWidth } from "../../../support/frames";
@@ -69,6 +69,34 @@ const shortHaulFuel: FuelBreakdown = {
 };
 
 const shortHaulLoadsheet: FlightLoadsheet = { ...seeded, blockFuel: 5.76, fuel: shortHaulFuel };
+
+const shortHaulCruising = flightFixture({ route: "short", status: FlightStatus.InCruise });
+
+const shortHaulReports = (() => {
+  const takeoff = takeoffOf(shortHaulCruising).getTime();
+  const briefing = structuredClone(shortHaulBriefing);
+  const reported = new Map([
+    ["PUT", 4_920],
+    ["HFD", 4_090],
+  ]);
+
+  for (const fix of briefing.route.fixes) {
+    const actualOnBoard = reported.get(fix.ident);
+
+    if (actualOnBoard !== undefined) {
+      fix.fuelReport = {
+        actualOnBoard,
+        reportedAt: new Date(takeoff + (fix.elapsedSeconds + 30) * 1000).toISOString(),
+      };
+    }
+  }
+
+  return {
+    ...routeBriefingState(briefing),
+    takeoffTime: takeoffOf(shortHaulCruising),
+    canReportFuel: true,
+  };
+})();
 
 const cruising = natFlight(FlightStatus.InCruise);
 
@@ -363,6 +391,39 @@ export const ShortHaulFuelPlan: Story = {
     await expect(within(panel).getByRole("table", { name: "Fuel per flight phase" })).toBeInTheDocument();
     await expect(within(panel).queryByRole("region", { name: "ETP sector fuel plan" })).not.toBeInTheDocument();
     await expect(within(panel).queryByRole("table", { name: "What if" })).not.toBeInTheDocument();
+  },
+};
+
+export const EarlyFuelCheck: Story = {
+  args: {
+    flight: { ...flight, timesheet: shortHaulCruising.timesheet, destinationAirport: shortHaul.destinationAirport },
+    loadsheets: { preliminary: shortHaulLoadsheet, final: null },
+  },
+  decorators: [
+    (Story) => (
+      <RouteBriefingContext.Provider value={shortHaulReports}>
+        <Story />
+      </RouteBriefingContext.Provider>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A domestic flight in cruise with two reports 14 minutes apart: too close for a trend, and no oceanic check ahead, so the fuel check ends after its two tiles.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Fuel plan" }));
+
+    const panel = await canvas.findByRole("dialog", { name: "Fuel plan" });
+    const check = within(panel).getByRole("region", { name: "Fuel check" });
+    await expect(within(check).getByText("4.09")).toBeInTheDocument();
+    await expect(within(check).queryByText(/Burning/)).not.toBeInTheDocument();
+    await expect(within(check).queryByText(/Next check/)).not.toBeInTheDocument();
   },
 };
 

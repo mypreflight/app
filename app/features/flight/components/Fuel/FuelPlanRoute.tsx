@@ -521,7 +521,7 @@ export function PlanContext({ plan }: { plan: FlightFuelPlan }) {
   }
 
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="Flight plan figures">
+    <ul className="flex flex-wrap gap-3" aria-label="Flight plan figures">
       {plan.costIndex !== null && <Chip label="Cost index">{plan.costIndex}</Chip>}
       {levelText !== null && <Chip label="Levels">{levelText}</Chip>}
       {wind !== null && <Chip label="Average wind">{wind}</Chip>}
