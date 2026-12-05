@@ -57,7 +57,7 @@ const COLUMNS: Column[] = [
   { key: "airway", label: "Awy", numeric: false, joins: "airway" },
   { key: "altitude", label: "Alt", numeric: true },
   { key: "time", label: "ETO", below: "ETE", numeric: true },
-  { key: "distance", label: "Dist", unit: "nm", numeric: true, joins: "distance" },
+  { key: "distance", label: "Dist", below: "Leg", unit: "nm", numeric: true, joins: "distance" },
   { key: "onBoard", label: "AFOB", below: "EFOB", unit: "t", numeric: true },
   { key: "burn", label: "ABRN", below: "PBRN", unit: "t", numeric: true, joins: "burn" },
   {
@@ -233,8 +233,8 @@ export function NavLog({
       <table className="w-full border-collapse text-left text-sm text-gray-700 dark:text-gray-300">
         <caption className="sr-only">
           Planned route fixes in flown order, with the top of climb and top of descent shaded, and each fix's altitude,
-          time over and time en route, distance, actual and planned fuel on board, actual and planned burn, fuel above
-          the minimum and forecast wind. Select a row to show its details.
+          time over and time en route, distance flown and leg distance, actual and planned fuel on board, actual and
+          planned burn, fuel above the minimum and forecast wind. Select a row to show its details.
         </caption>
         <thead className={twMerge("sticky top-0 z-10", headerClassName)}>
           <tr>
@@ -310,8 +310,11 @@ export function NavLog({
                       second={formatElapsed(fix.elapsedSeconds)}
                     />
                   </td>
-                  <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", joinClass(sizing, "distance"))}>
-                    {formatDistance(insight.cumulativeDistanceNm)}
+                  <td className={twMerge(FIGURE, joinClass(sizing, "distance"))}>
+                    <TwoFigures
+                      main={formatDistance(insight.cumulativeDistanceNm)}
+                      second={formatDistance(fix.distanceNm)}
+                    />
                   </td>
                   <td className={FIGURE}>
                     <TwoFigures

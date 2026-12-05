@@ -230,13 +230,14 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   gray instead (`isTopOfClimbOrDescent` in `fixName.ts`). Clicking anywhere on a row expands it; the fix name stays
   the row's button for the keyboard, and the AFOB field stops its click so it only opens the modal. `FixDetail` wraps
   its content in `contain: inline-size`, so an expanded row takes the table's width and never widens the content-sized
-  drawer; its grid fits as many columns as that width holds. The first and last
+  drawer; its grid fits as many columns as that width holds. It leaves out what the row already shows (leg distance,
+  burn to here, stage), and each figure carries its unit beside it, not in its label. The first and last
   fix read as the airport with its assigned
   runway, `KBOS22L`, when they are the flight's departure and destination (`endpoints` in the route briefing state), and
   as the ICAO code alone while no runway is assigned; the maps and the fix card keep the plain code. A cruise fix where
   the plan starts a step climb carries `(S/C)` (`stepClimbToFeet` from `buildFixInsights`), the fix the filed route
-  puts the new level on (`MALOT/M082F370`). Time, fuel and burn cells hold two lines, the larger one above: ETO over
-  ETE, AFOB over EFOB, ABRN over PBRN. ETO is `timeOverFix`: the minute of `expectedTakeoffTime` (actual once
+  puts the new level on (`MALOT/M082F370`). Time, distance, fuel and burn cells hold two lines, the larger one above: ETO
+  over ETE, distance flown over the leg's distance, AFOB over EFOB, ABRN over PBRN. ETO is `timeOverFix`: the minute of `expectedTakeoffTime` (actual once
   airborne, the planned time before, from `resolveBlockTime`) plus the ETE rounded as `formatElapsed` shows it, so the
   two lines always add up. AFOB and ABRN read as a muted dash until a figure is saved.
   ABRN is the takeoff fuel less AFOB: the final loadsheet's block fuel less taxi (`loadedTakeoffFuelKg`, so each

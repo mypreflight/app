@@ -292,7 +292,7 @@ export const WholeRoute: Story = {
     docs: {
       description: {
         story:
-          "A whole flight plan with both runways assigned: the airports read with their runway (KBOS22L, KPHL27R), the top of climb and top of descent rows are shaded in place of stage headings, the fix where the plan starts a step climb in cruise carries (S/C), and clicking anywhere on a row expands it.",
+          "A whole flight plan with both runways assigned: the airports read with their runway (KBOS22L, KPHL27R), the top of climb and top of descent rows are shaded in place of stage headings, the fix where the plan starts a step climb in cruise carries (S/C), Dist reads the distance flown over the leg's own distance, and clicking anywhere on a row expands it.",
       },
     },
   },
@@ -313,6 +313,12 @@ export const WholeRoute: Story = {
     await expect(shade("DQO")).toBe(plain);
 
     const cmk = canvas.getByRole("button", { name: "CMK" });
+    const cmkDistance = within(cmk.closest("tr") as HTMLElement)
+      .getByText("120")
+      .closest("td") as HTMLElement;
+
+    await expect(canvas.getByRole("columnheader", { name: "Dist nm Leg" })).toBeVisible();
+    await expect(cmkDistance).toHaveTextContent("12040");
 
     await userEvent.click(within(cmk.closest("tr") as HTMLElement).getByText("0:30"));
     await expect(cmk).toHaveAttribute("aria-expanded", "true");
