@@ -16,3 +16,7 @@ export function pseudoFixName(name: string): string {
 export function fixName(ident: string): string {
   return isPseudoFix(ident) ? pseudoFixName(ident) : ident;
 }
+
+export function airportFixName(icao: string, runway: string | null): string {
+  return runway === null ? icao : `${icao}${runway}`;
+}

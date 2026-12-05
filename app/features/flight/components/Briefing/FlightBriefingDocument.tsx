@@ -94,7 +94,7 @@ function documentView(
 }
 
 function NavLogDocument() {
-  const { insights, loading, selectedOrdinal, select, canReportFuel, takeoffTime, reportFixFuel, margin } =
+  const { insights, endpoints, loading, selectedOrdinal, select, canReportFuel, takeoffTime, reportFixFuel, margin } =
     useRouteBriefingState();
 
   if (loading) {
@@ -114,14 +114,18 @@ function NavLogDocument() {
   return (
     <div className="flex flex-col gap-3">
       {margin !== null && <FuelMarginNote margin={margin} onSelect={select} />}
-      <NavLog
-        insights={insights}
-        selectedOrdinal={selectedOrdinal}
-        onSelect={select}
-        canReportFuel={canReportFuel}
-        takeoffTime={takeoffTime}
-        onReportFuel={reportFixFuel}
-      />
+      <div className="overflow-clip rounded-xl border border-gray-200 dark:border-gray-700">
+        <NavLog
+          insights={insights}
+          endpoints={endpoints}
+          selectedOrdinal={selectedOrdinal}
+          onSelect={select}
+          canReportFuel={canReportFuel}
+          takeoffTime={takeoffTime}
+          onReportFuel={reportFixFuel}
+          headerClassName="-top-4"
+        />
+      </div>
     </div>
   );
 }

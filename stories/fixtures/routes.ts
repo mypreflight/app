@@ -197,6 +197,7 @@ export function routeBriefingState(briefing: EtopsBriefing, airports = new Map<s
     loading: false,
     error: null,
     runways: { departure: null, arrival: null },
+    endpoints: null,
     insights: buildFixInsights(briefing.route.fixes),
     summary: null,
     margin: null,

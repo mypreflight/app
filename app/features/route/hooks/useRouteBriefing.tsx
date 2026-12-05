@@ -1,6 +1,7 @@
 import React, { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Airport } from "~/features/airport/model";
 import type { Flight } from "~/features/flight";
+import type { RouteEndpoints } from "~/features/route/lib/filedRoute";
 import {
   buildFixInsights,
   type FixInsight,
@@ -24,6 +25,7 @@ type Return = {
 
 export type RouteBriefingState = Return & {
   runways: AssignedRunways;
+  endpoints: RouteEndpoints | null;
   canReportFuel: boolean;
   takeoffTime: Date | null;
   insights: FixInsight[];
@@ -162,6 +164,17 @@ function emphasisedOrdinal(insights: FixInsight[], margin: FuelMarginSummary | n
   return insights[0]?.fix.ordinal ?? null;
 }
 
+function routeEndpoints(flight: Flight | null, runways: AssignedRunways): RouteEndpoints | null {
+  if (flight === null) {
+    return null;
+  }
+
+  return {
+    departure: { icao: flight.departureAirport.icaoCode, runway: runways.departure?.designator ?? null },
+    destination: { icao: flight.destinationAirport.icaoCode, runway: runways.arrival?.designator ?? null },
+  };
+}
+
 type ProviderProps = {
   flight: Flight | null;
   canReportFuel?: boolean;
@@ -178,6 +191,7 @@ export function RouteBriefingProvider({ flight, canReportFuel = false, children 
     ...fetched,
     ...analysis,
     runways,
+    endpoints: routeEndpoints(flight, runways),
     canReportFuel,
     takeoffTime: flight?.timesheet.actual?.takeoffTime ?? null,
     selectedOrdinal: chosenOrdinal ?? emphasisedOrdinal(analysis.insights, analysis.margin),

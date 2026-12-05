@@ -218,6 +218,14 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   entry, equal-time, critical and exit points are drawn exactly like fixes, as `(ETP IN)`, `(ETP)`, `(CP)` and
   `(ETP OUT)`, from the same `routeFixMarks` list. They have no nav log row, so clicking one selects nothing and shows
   no pointer.
+- **Nav log:** `NavLog` groups the fixes under Climb, Cruise and Descend bands (`stageName` in `routeStages.ts`;
+  SimBrief sends `CLB`, `CRZ` and either `DES` or `DSC`). The first and last fix read as the airport with its assigned
+  runway, `KBOS22L`, when they are the flight's departure and destination (`endpoints` in the route briefing state), and
+  as the ICAO code alone while no runway is assigned; the maps and the fix card keep the plain code. A cruise fix where
+  the plan starts a step climb carries `(S/C)` (`stepClimbToFeet` from `buildFixInsights`), the fix the filed route
+  puts the new level on (`MALOT/M082F370`). Columns hide on the table's own width (`@container`), never the viewport:
+  Fix, Alt, ETE and FOB always, then Awy, Dist and Actual, Wind, and Margin last. The briefing's side panel frames the
+  table and passes `headerClassName="-top-4"`, because a sticky header in a padded scroller sticks below the padding.
 - **Fix card:** on the Tracking view and flight history, clicking a fix's dot or name, flat or globe, opens
   `FixInfoCard` at the top right, below the floating cards. It stays open until it is closed or another fix is clicked.
   `MapBox` and `HistoryMapBox` only keep whether it is open; the fix shown is the briefing state's selected one, so the card and the highlighted dot always agree. The card

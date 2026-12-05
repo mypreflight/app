@@ -12,6 +12,7 @@ import {
   formatWind,
 } from "~/features/route/lib/routeFigures";
 import type { FixInsight } from "~/features/route/lib/routeInsights";
+import { stageName } from "~/features/route/lib/routeStages";
 import type { ReportFixFuel } from "~/features/route/model";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 
@@ -57,7 +58,7 @@ export function FixDetail({ insight, columnCount, detailId, canReportFuel, takeo
           <DetailField label="Tropopause" value={formatFeet(fix.tropopause)} />
           <DetailField label="MORA" value={formatFeet(fix.mora)} />
           <DetailField label="FIR" value={fix.fir ?? ABSENT} />
-          <DetailField label="Stage" value={fix.stage} />
+          <DetailField label="Stage" value={stageName(fix.stage)} />
         </div>
 
         {fix.wind.levels.length > 0 && (

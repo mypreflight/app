@@ -15,6 +15,11 @@ export type RouteEndpoint = {
   runway: string | null;
 };
 
+export type RouteEndpoints = {
+  departure: RouteEndpoint;
+  destination: RouteEndpoint;
+};
+
 export type RouteFigure = {
   value: string;
   unit: string | null;

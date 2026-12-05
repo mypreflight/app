@@ -1,10 +1,11 @@
-import { cruiseFixes } from "~/features/route/lib/routeStages";
+import { cruiseFixes, isCruiseFix } from "~/features/route/lib/routeStages";
 import type { EtopsPlan, PlannedRoute, PlannedRouteFix } from "~/features/route/model";
 
 export type FixInsight = {
   fix: PlannedRouteFix;
   cumulativeDistanceNm: number | null;
   fuelMarginKg: number | null;
+  stepClimbToFeet: number | null;
 };
 
 export type RouteSummary = {
@@ -14,10 +15,18 @@ export type RouteSummary = {
   cruiseLevelsFeet: number[];
 };
 
+function stepClimbTarget(fix: PlannedRouteFix, next: PlannedRouteFix | undefined): number | null {
+  if (next === undefined || !isCruiseFix(fix) || !isCruiseFix(next)) {
+    return null;
+  }
+
+  return next.altitude > fix.altitude ? next.altitude : null;
+}
+
 export function buildFixInsights(fixes: PlannedRouteFix[]): FixInsight[] {
   let cumulativeDistanceNm: number | null = 0;
 
-  return fixes.map((fix) => {
+  return fixes.map((fix, position) => {
     cumulativeDistanceNm =
       cumulativeDistanceNm === null || fix.distanceNm === null ? null : cumulativeDistanceNm + fix.distanceNm;
 
@@ -27,6 +36,7 @@ export function buildFixInsights(fixes: PlannedRouteFix[]): FixInsight[] {
       fix,
       cumulativeDistanceNm,
       fuelMarginKg: plannedOnBoard === null || minimumOnBoard === null ? null : plannedOnBoard - minimumOnBoard,
+      stepClimbToFeet: stepClimbTarget(fix, fixes[position + 1]),
     };
   });
 }
