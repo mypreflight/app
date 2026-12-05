@@ -21,11 +21,30 @@ export function FormattedAltitude({ feet, scale = "auto" }: Props) {
   );
 }
 
-export function FormattedFlightLevels({ levels }: { levels: number[] }) {
+const PLANNED_LEVEL =
+  "-mx-0.5 rounded-sm bg-indigo-100 px-0.5 font-bold text-indigo-800 dark:bg-indigo-500/30 dark:text-indigo-100";
+
+export function FormattedFlightLevels({ levels, planned = [] }: { levels: number[]; planned?: number[] }) {
   return (
     <span className="whitespace-nowrap">
       <span className={ALTITUDE_MARK}>FL</span>
-      {levels.map((level) => altitudeParts(level * 100, "flightLevel").value).join(" · ")}
+      {levels.map((level, index) => {
+        const { value } = altitudeParts(level * 100, "flightLevel");
+
+        return (
+          <React.Fragment key={level}>
+            {index > 0 && " · "}
+            {planned.includes(level) ? (
+              <mark className={PLANNED_LEVEL}>
+                {value}
+                <span className="sr-only"> plan</span>
+              </mark>
+            ) : (
+              value
+            )}
+          </React.Fragment>
+        );
+      })}
     </span>
   );
 }

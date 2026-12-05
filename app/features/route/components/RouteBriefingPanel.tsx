@@ -142,7 +142,7 @@ export function RouteBriefingPanel({ flight, alternatesHref, airportHref, withCh
 
       {(hasOceanic || plan !== null) && (
         <div className="grid items-start gap-3 xl:grid-cols-2">
-          {hasOceanic && <OceanicCrossingPanel crossing={briefing.oceanicCrossing} />}
+          {hasOceanic && <OceanicCrossingPanel crossing={briefing.oceanicCrossing} fixes={briefing.route.fixes} />}
           {plan !== null && (
             <EtopsPanel plan={plan} airports={airports} alternatesHref={alternatesHref} airportHref={airportHref} />
           )}
