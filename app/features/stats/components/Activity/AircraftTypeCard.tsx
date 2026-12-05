@@ -1,19 +1,15 @@
 import { Badge, Button } from "flowbite-react";
-import React, { useState } from "react";
+import React, { type ReactNode, useState } from "react";
 import { FaChevronDown } from "react-icons/fa6";
 import { twMerge } from "tailwind-merge";
 import { AircraftImage } from "~/features/aircraft/components/Aircraft/AircraftImage";
 import type { Airframe } from "~/features/airframe";
-import {
-  formatCruiseSpeed,
-  formatPerformanceCode,
-  formatServiceCeiling,
-  formatWeightCategory,
-} from "~/features/airframe/lib/formatAirframe";
+import { formatCruiseSpeed, formatPerformanceCode, formatWeightCategory } from "~/features/airframe/lib/formatAirframe";
 import { formatDayDate } from "~/features/stats/lib/heatmap";
 import type { AircraftTypeStat } from "~/features/stats/model";
 import { formatDuration } from "~/shared/lib/time";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
 type Props = {
   stat: AircraftTypeStat;
@@ -29,7 +25,7 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
-function SpecRow({ label, value }: { label: string; value: string }) {
+function SpecRow({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-t border-gray-100 py-1.5 dark:border-gray-800">
       <FieldLabel>{label}</FieldLabel>
@@ -89,7 +85,7 @@ export function AircraftTypeCard({ stat, airframe }: Props) {
             {showSpecs && (
               <div className="flex flex-col">
                 <SpecRow label="Cruise" value={formatCruiseSpeed(airframe.cruiseSpeed)} />
-                <SpecRow label="Ceiling" value={formatServiceCeiling(airframe.serviceCeiling)} />
+                <SpecRow label="Ceiling" value={<FormattedAltitude feet={airframe.serviceCeiling} scale="feet" />} />
                 <SpecRow label="Wake" value={formatWeightCategory(airframe.weightCategory)} />
                 <SpecRow label="Approach" value={formatPerformanceCode(airframe.performanceCode)} />
               </div>

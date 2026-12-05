@@ -8,18 +8,18 @@ import { FixFuelReport } from "~/features/route/components/FuelReport/FixFuelRep
 import { fixName } from "~/features/route/lib/fixName";
 import {
   ABSENT,
-  formatAltitude,
   formatBearing,
   formatCelsius,
   formatDistance,
   formatElapsed,
-  formatFeet,
   formatTonnesFromKilograms,
   formatWind,
 } from "~/features/route/lib/routeFigures";
 import type { FixInsight } from "~/features/route/lib/routeInsights";
 import type { PlannedRouteWindLevel, ReportFixFuel } from "~/features/route/model";
+import type { AltitudeScale } from "~/shared/lib/altitude";
 import { formatCoordinates } from "~/shared/lib/formatGeo";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
 type SectionProps = {
   title: string;
@@ -81,10 +81,8 @@ function FixSection({ title, source, defaultOpen = true, hidden, children }: Sec
   );
 }
 
-function FixHeightFigure({ label, height }: { label: string; height: string }) {
-  const [value, unit] = height.split(" ");
-
-  return <FixFigure label={label} value={value} suffix={unit} />;
+function FixHeightFigure({ label, feet, scale }: { label: string; feet: number | null; scale: AltitudeScale }) {
+  return <FixFigure label={label} value={feet === null ? ABSENT : <FormattedAltitude feet={feet} scale={scale} />} />;
 }
 
 function WindLevels({ levels }: { levels: PlannedRouteWindLevel[] }) {
@@ -106,7 +104,7 @@ function WindLevels({ levels }: { levels: PlannedRouteWindLevel[] }) {
               scope="row"
               className="py-px text-left font-mono text-xs font-normal tabular-nums text-gray-500 dark:text-gray-400"
             >
-              {formatAltitude(level.altitude)}
+              <FormattedAltitude feet={level.altitude} />
             </th>
             <td className={twMerge(FIXED_FIGURE, "py-px text-right")}>{formatWind(level.direction, level.speed)}</td>
             <td className={twMerge(FIXED_FIGURE, "w-[9ch] py-px text-right")}>
@@ -214,19 +212,16 @@ export function FixInfoCard({
               valueClassName="whitespace-normal"
               className="col-span-2"
             />
-            <FixHeightFigure label="MORA" height={formatFeet(fix.mora)} />
+            <FixHeightFigure label="MORA" feet={fix.mora} scale="feet" />
             <FixFigure label="Track true" value={formatBearing(fix.trackTrue)} />
           </dl>
         </FixSection>
 
         <FixSection title="Flight fix">
           <dl className={FIX_GRID}>
-            <FixHeightFigure
-              label="Tropopause"
-              height={fix.tropopause === null ? ABSENT : formatAltitude(fix.tropopause)}
-            />
+            <FixHeightFigure label="Tropopause" feet={fix.tropopause} scale="auto" />
             <FixFigure label="ISA dev" value={formatCelsius(fix.isaDeviation)} suffix="°C" />
-            <FixHeightFigure label="Altitude" height={formatAltitude(fix.altitude)} />
+            <FixHeightFigure label="Altitude" feet={fix.altitude} scale="auto" />
             <FixFigure label="Wind" value={formatWind(fix.wind.direction, fix.wind.speed)} />
             <FixFigure label="ETE" value={formatElapsed(fix.elapsedSeconds)} />
             <FixFigure label="From last fix" value={formatDistance(fix.distanceNm)} suffix="nm" />

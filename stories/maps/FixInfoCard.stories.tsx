@@ -205,8 +205,8 @@ export const FoldingSections: Story = {
       "FL300",
       "FL240",
       "FL180",
-      "10,000 ft",
-      "0 ft",
+      "10,000ft",
+      "0ft",
     ]);
 
     await userEvent.click(canvas.getByRole("button", { name: "Fuel · Flight plan" }));

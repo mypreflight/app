@@ -1,4 +1,5 @@
 import type { FlightPathElement, Timesheet } from "~/features/flight/model";
+import { altitudeParts, altitudeText } from "~/shared/lib/altitude";
 
 export type ProfileSample = {
   index: number;
@@ -218,5 +219,5 @@ export function timeTicks(domain: ProfileWindow, width: number, minSpacing: numb
 }
 
 export function formatFlightLevel(altitude: number): string {
-  return `FL${String(Math.round(altitude / 100)).padStart(3, "0")}`;
+  return altitudeText(altitudeParts(altitude, "flightLevel"));
 }

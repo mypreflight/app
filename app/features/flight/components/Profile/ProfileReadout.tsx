@@ -1,8 +1,9 @@
-import React, { useMemo } from "react";
+import React, { type ReactNode, useMemo } from "react";
 import type { FlightPathElement } from "~/features/flight";
 import { LiveTelemetry } from "~/features/flight/components/Map/Box/Overlay/LiveTelemetry";
 import { profileExtremes, profileSamples } from "~/features/flight/lib/verticalProfile";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
 type Props = {
   path: FlightPathElement[];
@@ -10,7 +11,7 @@ type Props = {
   idle?: "extremes" | "latest";
 };
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <span className="flex items-baseline gap-1 whitespace-nowrap">
       <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{label}</span>
@@ -40,7 +41,7 @@ export function ProfileReadout({ path, point, idle = "extremes" }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       {extremes.altitude !== null && (
-        <Stat label="Max ALT" value={`${Math.round(extremes.altitude).toLocaleString("en-US")} ft`} />
+        <Stat label="Max ALT" value={<FormattedAltitude feet={extremes.altitude} scale="feet" />} />
       )}
       {extremes.groundSpeed !== null && <Stat label="Max GS" value={`${Math.round(extremes.groundSpeed)} kt`} />}
     </div>

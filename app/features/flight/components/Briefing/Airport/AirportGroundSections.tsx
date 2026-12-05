@@ -8,6 +8,7 @@ import type { Terminal } from "~/features/terminal";
 import { formatPositionDdm } from "~/shared/lib/formatGeo";
 import { formatDegrees } from "~/shared/lib/geo";
 import { metresToFeet } from "~/shared/lib/units";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 import { PanelSection } from "~/shared/ui/Layout/PanelSection";
 
 const SECTION_SPACING = "py-3 first:pt-0 last:pb-0";
@@ -215,7 +216,9 @@ function RunwayDetails({ runway, chips }: { runway: Runway; chips: ReactNode }) 
         </Stat>
         {runway.elevation !== null && (
           <Stat label="Elevation">
-            <Figure value={metresToFeet(runway.elevation).toLocaleString()} unit="ft" />
+            <span className="font-mono tabular-nums text-gray-900 dark:text-gray-100">
+              <FormattedAltitude feet={metresToFeet(runway.elevation)} scale="feet" />
+            </span>
           </Stat>
         )}
       </dl>

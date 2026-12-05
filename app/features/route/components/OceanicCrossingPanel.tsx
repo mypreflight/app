@@ -1,10 +1,11 @@
 import { Badge } from "flowbite-react";
 import React from "react";
 import { translateOceanicDirection, translateOceanicRouting } from "~/features/route/i18n";
-import { ABSENT, formatFlightLevels } from "~/features/route/lib/routeFigures";
+import { ABSENT } from "~/features/route/lib/routeFigures";
 import { type OceanicCrossing, OceanicDirection, OceanicRouting, type OceanicTrack } from "~/features/route/model";
 import { formatDate } from "~/shared/lib/time";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FormattedFlightLevels } from "~/shared/ui/Display/FormattedAltitude";
 import { MetaRow } from "~/shared/ui/Display/MetaRow";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
@@ -34,7 +35,14 @@ function TrackDetail({ track }: { track: OceanicTrack }) {
       <MetaRow label="Direction" value={translateOceanicDirection(track.direction)} />
       <MetaRow label="Message" value={<span className="font-mono">TMI {track.tmi}</span>} />
       <MetaRow label="Issuing OCA" value={<span className="font-mono">{track.issuingOca ?? ABSENT}</span>} />
-      <MetaRow label="Levels" value={<span className="font-mono">{formatFlightLevels(track.levels)}</span>} />
+      <MetaRow
+        label="Levels"
+        value={
+          <span className="font-mono">
+            {track.levels.length === 0 ? ABSENT : <FormattedFlightLevels levels={track.levels} />}
+          </span>
+        }
+      />
       <MetaRow
         label="Valid"
         value={<span className="font-mono">{formatValidity(track.validFrom, track.validTo)}</span>}
@@ -79,7 +87,9 @@ function TrackMessage({ tracks, flownIdentifier }: { tracks: OceanicTrack[]; flo
             >
               <td className="py-0.5 pe-3 font-mono text-sm">{track.identifier}</td>
               <td className="py-0.5 pe-3 font-mono text-sm">{track.direction === OceanicDirection.East ? "E" : "W"}</td>
-              <td className="py-0.5 font-mono text-sm tabular-nums">{formatFlightLevels(track.levels)}</td>
+              <td className="py-0.5 font-mono text-sm tabular-nums">
+                {track.levels.length === 0 ? ABSENT : <FormattedFlightLevels levels={track.levels} />}
+              </td>
             </tr>
           ))}
         </tbody>

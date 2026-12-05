@@ -1,8 +1,9 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
 import type { Aircraft } from "~/features/aircraft";
-import { formatCruiseSpeed, formatServiceCeiling, formatWeightCategory } from "~/features/airframe/lib/formatAirframe";
+import { formatCruiseSpeed, formatWeightCategory } from "~/features/airframe/lib/formatAirframe";
 import { DataField } from "~/shared/ui/Display/DataField";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
 type Props = {
   aircraft: Aircraft;
@@ -18,7 +19,11 @@ export function AircraftSpecStrip({ aircraft, className }: Props) {
     >
       <DataField label="Type code" value={airframe.type} mono />
       <DataField label="Cruise speed" value={formatCruiseSpeed(airframe.cruiseSpeed)} mono />
-      <DataField label="Service ceiling" value={formatServiceCeiling(airframe.serviceCeiling)} mono />
+      <DataField
+        label="Service ceiling"
+        value={<FormattedAltitude feet={airframe.serviceCeiling} scale="feet" />}
+        mono
+      />
       <DataField label="Wake category" value={formatWeightCategory(airframe.weightCategory)} />
       <DataField label="SELCAL" value={aircraft.selcal || "—"} mono />
       <DataField label="Livery" value={aircraft.livery} />

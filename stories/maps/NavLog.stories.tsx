@@ -164,7 +164,7 @@ export const ReportingInCruise: Story = {
     docs: {
       description: {
         story:
-          "In cruise, every row's AFOB is a field: pointing at it outlines it like an input, and clicking it opens the actual fuel modal for that fix. The expanded row keeps its Report button too.",
+          "In cruise, every row's AFOB is a field: pointing at it outlines it like an input, and clicking it opens the actual fuel modal for that fix without expanding the row. The expanded row keeps its Report button too.",
       },
     },
   },
@@ -186,6 +186,7 @@ export const ReportingInCruise: Story = {
       expect(args.onReportFuel).toHaveBeenCalledWith(3, { actualOnBoard: 7_950, reportedAt: expect.any(Date) }),
     );
     await waitFor(() => expect(within(document.body).queryByRole("dialog")).toBeNull());
+    await expect(canvas.getByRole("button", { name: "CMK" })).toHaveAttribute("aria-expanded", "false");
   },
 };
 
@@ -284,7 +285,7 @@ export const WholeRoute: Story = {
     docs: {
       description: {
         story:
-          "A whole flight plan with both runways assigned: the airports read with their runway (KBOS22L, KPHL27R), the fixes sit under Climb, Cruise and Descend, and the fix where the plan starts a step climb in cruise carries (S/C).",
+          "A whole flight plan with both runways assigned: the airports read with their runway (KBOS22L, KPHL27R), the top of climb and top of descent rows are shaded in place of stage headings, the fix where the plan starts a step climb in cruise carries (S/C), and clicking anywhere on a row expands it.",
       },
     },
   },
@@ -294,9 +295,23 @@ export const WholeRoute: Story = {
     await expect(canvas.getByRole("button", { name: "KBOS22L" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "KPHL27R" })).toBeVisible();
 
-    const stages = canvas.getAllByRole("rowheader").map((header) => header.textContent);
+    await expect(canvas.queryAllByRole("rowheader")).toHaveLength(0);
 
-    await expect(stages).toEqual(["Climb", "Cruise", "Descend"]);
+    const shade = (name: string) =>
+      getComputedStyle(canvas.getByRole("button", { name }).closest("tr") as Element).backgroundColor;
+    const plain = shade("BLZZR");
+
+    await expect(shade("(TOC)")).not.toBe(plain);
+    await expect(shade("(TOD)")).toBe(shade("(TOC)"));
+    await expect(shade("DQO")).toBe(plain);
+
+    const cmk = canvas.getByRole("button", { name: "CMK" });
+
+    await userEvent.click(within(cmk.closest("tr") as HTMLElement).getByText("0:30"));
+    await expect(cmk).toHaveAttribute("aria-expanded", "true");
+
+    await userEvent.click(within(cmk.closest("tr") as HTMLElement).getByText("0:30"));
+    await expect(cmk).toHaveAttribute("aria-expanded", "false");
 
     const stepClimb = canvas.getByText("Step climb to FL350");
 

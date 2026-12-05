@@ -1,8 +1,9 @@
-import React from "react";
-import { ABSENT, formatAltitude } from "~/features/route/lib/routeFigures";
+import React, { type ReactNode } from "react";
+import { ABSENT } from "~/features/route/lib/routeFigures";
 import type { FlightTiming } from "~/features/route/lib/routeTiming";
 import { formatClockDuration, formatCompactDuration } from "~/shared/lib/time";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 import { StatBlock } from "~/shared/ui/Display/StatBlock";
 
 type Props = {
@@ -15,7 +16,7 @@ function minutesOf(seconds: number): number {
   return seconds / 60;
 }
 
-function cruiseSpan(levelsFeet: number[]): string | undefined {
+function cruiseSpan(levelsFeet: number[]): ReactNode {
   const lowest = levelsFeet.at(0);
   const highest = levelsFeet.at(-1);
 
@@ -23,7 +24,11 @@ function cruiseSpan(levelsFeet: number[]): string | undefined {
     return undefined;
   }
 
-  return `${formatAltitude(lowest)} → ${formatAltitude(highest)}`;
+  return (
+    <>
+      <FormattedAltitude feet={lowest} /> → <FormattedAltitude feet={highest} />
+    </>
+  );
 }
 
 export function RouteTiming({ timing, cruiseLevelsFeet, departureRunway }: Props) {

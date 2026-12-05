@@ -1,12 +1,10 @@
-import React from "react";
+import React, { type ReactNode } from "react";
 import { FixFuelReport } from "~/features/route/components/FuelReport/FixFuelReport";
 import {
   ABSENT,
-  formatAltitude,
   formatBearing,
   formatCelsius,
   formatDistance,
-  formatFeet,
   formatFuelFlow,
   formatTonnesFromKilograms,
   formatWind,
@@ -15,6 +13,7 @@ import type { FixInsight } from "~/features/route/lib/routeInsights";
 import { stageName } from "~/features/route/lib/routeStages";
 import type { ReportFixFuel } from "~/features/route/model";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
 type Props = {
   insight: FixInsight;
@@ -25,7 +24,7 @@ type Props = {
   onReportFuel: ReportFixFuel;
 };
 
-function DetailField({ label, value, unit }: { label: string; value: string; unit?: string }) {
+function DetailField({ label, value, unit }: { label: string; value: ReactNode; unit?: string }) {
   return (
     <div>
       <FieldLabel>{unit ? `${label} (${unit})` : label}</FieldLabel>
@@ -55,8 +54,14 @@ export function FixDetail({ insight, columnCount, detailId, canReportFuel, takeo
           <DetailField label="Track true" value={formatBearing(fix.trackTrue)} />
           <DetailField label="Track mag" value={formatBearing(fix.trackMag)} />
           <DetailField label="ISA deviation" value={formatCelsius(fix.isaDeviation)} unit="°C" />
-          <DetailField label="Tropopause" value={formatFeet(fix.tropopause)} />
-          <DetailField label="MORA" value={formatFeet(fix.mora)} />
+          <DetailField
+            label="Tropopause"
+            value={fix.tropopause === null ? ABSENT : <FormattedAltitude feet={fix.tropopause} scale="feet" />}
+          />
+          <DetailField
+            label="MORA"
+            value={fix.mora === null ? ABSENT : <FormattedAltitude feet={fix.mora} scale="feet" />}
+          />
           <DetailField label="FIR" value={fix.fir ?? ABSENT} />
           <DetailField label="Stage" value={stageName(fix.stage)} />
         </div>
@@ -67,7 +72,9 @@ export function FixDetail({ insight, columnCount, detailId, canReportFuel, takeo
             <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5">
               {fix.wind.levels.map((level) => (
                 <div key={level.altitude} className="flex items-baseline gap-2 font-mono text-sm tabular-nums">
-                  <span className="text-gray-500 dark:text-gray-400">{formatAltitude(level.altitude)}</span>
+                  <span className="text-gray-500 dark:text-gray-400">
+                    <FormattedAltitude feet={level.altitude} />
+                  </span>
                   <span className="font-medium text-gray-800 dark:text-gray-100">
                     {formatWind(level.direction, level.speed)}
                   </span>

@@ -21,6 +21,7 @@ export type RouteEndpoints = {
 };
 
 export type RouteFigure = {
+  prefix?: string;
   value: string;
   unit: string | null;
 };
@@ -86,7 +87,7 @@ function parseLevel(raw: string): { figure: RouteFigure; feet: number | null } {
   const digits = Number(raw.slice(1));
 
   if (raw.startsWith("F")) {
-    return { figure: { value: `FL${padZero(digits, 3)}`, unit: null }, feet: digits * 100 };
+    return { figure: { prefix: "FL", value: padZero(digits, 3), unit: null }, feet: digits * 100 };
   }
 
   if (raw.startsWith("A")) {
@@ -107,7 +108,9 @@ function levelStep(from: number | null, to: number | null): RouteLevelStep | nul
 }
 
 function figureText(figure: RouteFigure): string {
-  return figure.unit === null ? figure.value : `${figure.value} ${figure.unit}`;
+  const value = `${figure.prefix ?? ""}${figure.value}`;
+
+  return figure.unit === null ? value : `${value} ${figure.unit}`;
 }
 
 export function describeClearance(clearance: RouteClearance): string {

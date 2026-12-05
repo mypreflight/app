@@ -1,8 +1,8 @@
-import React from "react";
+import React, { type ReactNode } from "react";
 
 type Props = {
   label: string;
-  value: string;
+  value: ReactNode;
   mono?: boolean;
 };
 

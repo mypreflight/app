@@ -3,7 +3,6 @@ import { twMerge } from "tailwind-merge";
 import type { FlightPathElement, Timesheet } from "~/features/flight";
 import {
   altitudeTicks,
-  formatFlightLevel,
   nearestSample,
   type PlannedPoint,
   type ProfileSample,
@@ -18,6 +17,7 @@ import {
   zoomProfile,
 } from "~/features/flight/lib/verticalProfile";
 import { useElementSize } from "~/shared/hooks/useElementSize";
+import { altitudeParts, altitudeText } from "~/shared/lib/altitude";
 import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 
 const LEFT_GUTTER = 44;
@@ -56,7 +56,7 @@ function describeSample(sample: ProfileSample): string {
   const parts = [`${dateToIcaoTime(new Date(sample.time))}z`];
 
   if (sample.altitude !== null) {
-    parts.push(`${Math.round(sample.altitude).toLocaleString("en-US")} ft`);
+    parts.push(altitudeText(altitudeParts(sample.altitude, "feet")));
   }
   if (sample.groundSpeed !== null) {
     parts.push(`ground speed ${Math.round(sample.groundSpeed)} kt`);
@@ -383,7 +383,8 @@ export function VerticalProfile({
                 textAnchor="end"
                 className="fill-gray-500 text-xs dark:fill-gray-400"
               >
-                {formatFlightLevel(altitude)}
+                <tspan fontSize="0.8em">FL</tspan>
+                {altitudeParts(altitude, "flightLevel").value}
               </text>
             </g>
           ))}

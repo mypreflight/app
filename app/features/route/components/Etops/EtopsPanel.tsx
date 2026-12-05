@@ -3,11 +3,12 @@ import React from "react";
 import { Link } from "react-router";
 import type { Airport } from "~/features/airport/model";
 import { translateEtopsPointKind } from "~/features/route/i18n";
-import { ABSENT, formatElapsed, formatFeet, formatMetres } from "~/features/route/lib/routeFigures";
+import { ABSENT, formatElapsed, formatMetres } from "~/features/route/lib/routeFigures";
 import type { EtopsAirport, EtopsPlan, EtopsPoint } from "~/features/route/model";
 import { formatDate } from "~/shared/lib/time";
 import { AirportIdentity } from "~/shared/ui/Display/AirportIdentity";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 import { MetaRow } from "~/shared/ui/Display/MetaRow";
 import { StatBlock } from "~/shared/ui/Display/StatBlock";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
@@ -112,7 +113,15 @@ function SuitabilityRow({
         <MetaRow label="Planned runway" value={<span className="font-mono">{entry.plannedRunway ?? ABSENT}</span>} />
         <MetaRow
           label="Forecast ceiling"
-          value={<span className="font-mono">{formatFeet(entry.forecastCeiling)}</span>}
+          value={
+            <span className="font-mono">
+              {entry.forecastCeiling === null ? (
+                ABSENT
+              ) : (
+                <FormattedAltitude feet={entry.forecastCeiling} scale="feet" />
+              )}
+            </span>
+          }
         />
         <MetaRow
           label="Forecast visibility"
@@ -122,7 +131,17 @@ function SuitabilityRow({
           label="Transition alt / level"
           value={
             <span className="font-mono">
-              {formatFeet(entry.transitionAltitude)} / {formatFeet(entry.transitionLevel)}
+              {entry.transitionAltitude === null ? (
+                ABSENT
+              ) : (
+                <FormattedAltitude feet={entry.transitionAltitude} scale="feet" />
+              )}{" "}
+              /{" "}
+              {entry.transitionLevel === null ? (
+                ABSENT
+              ) : (
+                <FormattedAltitude feet={entry.transitionLevel} scale="feet" />
+              )}
             </span>
           }
         />

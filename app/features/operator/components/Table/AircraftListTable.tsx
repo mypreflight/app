@@ -6,10 +6,11 @@ import type { Aircraft } from "~/features/aircraft";
 import { CabinCoverageBadge } from "~/features/aircraft/components/Aircraft/CabinCoverageBadge";
 import { UnconfirmedAircraftBadge } from "~/features/aircraft/components/Aircraft/UnconfirmedAircraftBadge";
 import { aircraftStateColors } from "~/features/aircraft/i18n";
-import { formatCruiseSpeed, formatServiceCeiling, formatWeightCategory } from "~/features/airframe/lib/formatAirframe";
+import { formatCruiseSpeed, formatWeightCategory } from "~/features/airframe/lib/formatAirframe";
 import type { Airport } from "~/features/airport";
 import { AircraftListCard } from "~/features/operator/components/Table/AircraftListCard";
 import { toHuman } from "~/i18n/translate";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 import { LinkedTableRow } from "~/shared/ui/Table/LinkedTableRow";
 import { denseTableTheme } from "~/styles/theme";
 
@@ -82,7 +83,7 @@ export function AircraftListTable({ operatorId, aircraft, airports }: Props) {
                   </span>
                   <span className="block text-xs text-gray-500 dark:text-gray-400">
                     {formatCruiseSpeed(each.airframe.cruiseSpeed)} ·{" "}
-                    {formatServiceCeiling(each.airframe.serviceCeiling)}
+                    <FormattedAltitude feet={each.airframe.serviceCeiling} scale="feet" />
                   </span>
                 </TableCell>
                 <TableCell>

@@ -221,8 +221,15 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
 - **Times:** a UTC time reads `13:15z`, the `z` lowercase and muted like a unit. `FormattedIcaoTime` renders it, and
   the input unit, `FixFigure` suffix and `Line` unit are `"z"`; text that cannot be styled (summaries, tooltips,
   `dateToZuluStamp`) still writes the lowercase `z`.
-- **Nav log:** `NavLog` groups the fixes under Climb, Cruise and Descend bands (`stageName` in `routeStages.ts`;
-  SimBrief sends `CLB`, `CRZ` and either `DES` or `DSC`). The first and last fix read as the airport with its assigned
+- **Altitudes:** from 18,000 ft up an altitude is a flight level, `FL330`, below it feet, `11,000ft`
+  (`altitudeParts` in `app/shared/lib/altitude.ts`). `FormattedAltitude` renders the `FL` prefix and the `ft` unit
+  smaller and muted (`ALTITUDE_MARK`), with no space before `ft`; `scale="feet"` forces feet for heights such as MORA,
+  ceilings and elevations. The filed route's level chips carry the prefix the same way (`RouteFigure.prefix`). Text
+  that cannot be styled (`formatAltitude`, `formatFeet`, tooltips, `aria-valuetext`) writes `FL330` and `11,000 ft`.
+- **Nav log:** `NavLog` lists the fixes in one run with no stage headings; the `(TOC)` and `(TOD)` rows are shaded
+  gray instead (`isTopOfClimbOrDescent` in `fixName.ts`). Clicking anywhere on a row expands it; the fix name stays
+  the row's button for the keyboard, and the AFOB field stops its click so it only opens the modal. The first and last
+  fix read as the airport with its assigned
   runway, `KBOS22L`, when they are the flight's departure and destination (`endpoints` in the route briefing state), and
   as the ICAO code alone while no runway is assigned; the maps and the fix card keep the plain code. A cruise fix where
   the plan starts a step climb carries `(S/C)` (`stepClimbToFeet` from `buildFixInsights`), the fix the filed route
@@ -242,8 +249,7 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   width of its own to give the drawer. It also passes `headerClassName="-top-4"`, because a sticky header in a padded
   scroller sticks below the padding. Above the table the drawer shows two `RouteEndCard`s, departure and arrival: the
   airport, its assigned runway and the SID or STAR, which `filedProcedure` takes from `parseFiledRoute`'s tokens, so it
-  matches the route card. Below them `FuelMarginNote` writes the lowest ΔFOB out as `EFOB − MFOB = ΔFOB` for that fix,
-  with its name, ETO and ETE.
+  matches the route card.
 - **Fix card:** on the Tracking view and flight history, clicking a fix's dot or name, flat or globe, opens
   `FixInfoCard` at the top right, below the floating cards. It stays open until it is closed or another fix is clicked.
   `MapBox` and `HistoryMapBox` only keep whether it is open; the fix shown is the briefing state's selected one, so the card and the highlighted dot always agree. The card

@@ -45,7 +45,6 @@ const DISPLAYED_KILOGRAM_PRECISION = 10;
 
 export type FuelMarginSummary = {
   tightest: FixInsight;
-  landing: FixInsight;
   isConstant: boolean;
 };
 
@@ -78,7 +77,6 @@ export function summariseFuelMargin(insights: FixInsight[]): FuelMarginSummary |
 
   return {
     tightest,
-    landing: measured[measured.length - 1],
     isConstant: Math.max(...margins) - Math.min(...margins) < DISPLAYED_KILOGRAM_PRECISION,
   };
 }

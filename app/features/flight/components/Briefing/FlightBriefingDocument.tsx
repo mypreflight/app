@@ -17,12 +17,10 @@ import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
 import { layoutMismatch } from "~/features/flight/lib/manifest";
 import type { Flight, SpecialServiceRequest } from "~/features/flight/model";
 import { NotocConfirmationStep } from "~/features/notoc/components/NotocConfirmationStep";
-import { FuelMarginNote } from "~/features/route/components/NavLog/FuelMarginNote";
 import { NavLog } from "~/features/route/components/NavLog/NavLog";
 import { RouteEndCard } from "~/features/route/components/NavLog/RouteEndCard";
 import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
 import { filedProcedure, parseFiledRoute, RouteProcedure } from "~/features/route/lib/filedRoute";
-import { navLogFixNames } from "~/features/route/lib/navLogNames";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
 import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 
@@ -109,7 +107,6 @@ function NavLogDocument() {
     expectedTakeoffTime,
     loadedTakeoffFuelKg,
     reportFixFuel,
-    margin,
   } = useRouteBriefingState();
 
   if (loading) {
@@ -148,14 +145,6 @@ function NavLogDocument() {
             procedure={filedProcedure(tokens, RouteProcedure.Star)}
           />
         </div>
-      )}
-      {margin !== null && (
-        <FuelMarginNote
-          margin={margin}
-          names={navLogFixNames(insights, endpoints)}
-          expectedTakeoffTime={expectedTakeoffTime}
-          onSelect={select}
-        />
       )}
       <div className="overflow-clip rounded-xl border border-gray-200 dark:border-gray-700">
         <NavLog

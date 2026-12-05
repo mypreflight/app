@@ -8,7 +8,7 @@ export const FIX_GRID = "grid grid-cols-2 gap-x-2 gap-y-1.5 min-[360px]:grid-col
 
 type Props = {
   label: string;
-  value: string;
+  value: React.ReactNode;
   suffix?: string | null;
   icon?: React.ReactNode;
   valueClassName?: string;
