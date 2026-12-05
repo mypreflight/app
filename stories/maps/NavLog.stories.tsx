@@ -93,7 +93,7 @@ const LONGEST_FIGURES: PlannedRouteFix[] = [
 
 const UNREPORTED_LONGEST_FIGURES = LONGEST_FIGURES.map((fix) => ({ ...fix, fuelReport: null }));
 
-const WIDTHS_WHERE_COLUMNS_JOIN = [CARD_WIDTHS.phone, 410, 476, 546, 612, 686];
+const WIDTHS_WHERE_COLUMNS_JOIN = [CARD_WIDTHS.phone, 410, 476, 546, 622];
 
 const RUNWAYS_ASSIGNED: RouteEndpoints = {
   departure: { icao: "KBOS", runway: "22L" },

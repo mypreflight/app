@@ -21,7 +21,7 @@ import type { ReportFixFuel } from "~/features/route/model";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
-type Joining = "burn" | "airway" | "distance" | "margin" | "wind";
+type Joining = "burn" | "airway" | "distance" | "wind";
 
 export type NavLogSizing = "container" | "content";
 
@@ -29,16 +29,14 @@ const JOINS_ON_CONTAINER: Record<Joining, string> = {
   burn: "hidden @min-[408px]:table-cell",
   airway: "hidden @min-[474px]:table-cell",
   distance: "hidden @min-[544px]:table-cell",
-  margin: "hidden @min-[610px]:table-cell",
-  wind: "hidden @min-[684px]:table-cell",
+  wind: "hidden @min-[620px]:table-cell",
 };
 
 const JOINS_ON_VIEWPORT: Record<Joining, string> = {
   burn: "hidden min-[444px]:table-cell",
   airway: "hidden min-[510px]:table-cell",
   distance: "hidden min-[580px]:table-cell",
-  margin: "hidden min-[646px]:table-cell",
-  wind: "hidden min-[720px]:table-cell",
+  wind: "hidden min-[656px]:table-cell",
 };
 
 type Column = {
@@ -46,7 +44,6 @@ type Column = {
   label: string;
   below?: string;
   unit?: string;
-  title?: string;
   numeric: boolean;
   fill?: boolean;
   joins?: Joining;
@@ -60,14 +57,6 @@ const COLUMNS: Column[] = [
   { key: "distance", label: "Dist", below: "Leg", unit: "nm", numeric: true, joins: "distance" },
   { key: "onBoard", label: "AFOB", below: "EFOB", unit: "t", numeric: true },
   { key: "burn", label: "ABRN", below: "PBRN", unit: "t", numeric: true, joins: "burn" },
-  {
-    key: "margin",
-    label: "ΔFOB",
-    unit: "t",
-    title: "Fuel on board above the minimum",
-    numeric: true,
-    joins: "margin",
-  },
   { key: "wind", label: "Wind", numeric: true, joins: "wind" },
 ];
 
@@ -120,7 +109,6 @@ function ColumnHeader({ column, sizing }: { column: Column; sizing: NavLogSizing
   return (
     <th
       scope="col"
-      title={column.title}
       className={twMerge(
         "whitespace-nowrap bg-gray-50 px-2 py-1.5 align-top text-xs font-bold uppercase leading-5 tracking-wider text-gray-500 shadow-[inset_0_-1px_0_0_var(--color-gray-200)] dark:bg-gray-800 dark:text-gray-400 dark:shadow-[inset_0_-1px_0_0_var(--color-gray-700)]",
         column.numeric ? "text-right" : "text-left",
@@ -234,7 +222,7 @@ export function NavLog({
         <caption className="sr-only">
           Planned route fixes in flown order, with the top of climb and top of descent shaded, and each fix's altitude,
           time over and time en route, distance flown and leg distance, actual and planned fuel on board, actual and
-          planned burn, fuel above the minimum and forecast wind. Select a row to show its details.
+          planned burn, and forecast wind. Select a row to show its details.
         </caption>
         <thead className={twMerge("sticky top-0 z-10", headerClassName)}>
           <tr>
@@ -336,9 +324,6 @@ export function NavLog({
                       second={formatTonnesFromKilograms(fix.fuel.used)}
                       mainClassName={actualBurn === null ? ABSENT_FIGURE : undefined}
                     />
-                  </td>
-                  <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", joinClass(sizing, "margin"))}>
-                    {formatTonnesFromKilograms(insight.fuelMarginKg)}
                   </td>
                   <td className={twMerge(FIGURE, "text-gray-500 dark:text-gray-400", joinClass(sizing, "wind"))}>
                     {formatWind(fix.wind.direction, fix.wind.speed)}

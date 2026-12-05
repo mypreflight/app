@@ -1,5 +1,5 @@
-import React, { type ReactNode } from "react";
-import { FIXED_SUFFIX } from "~/features/route/components/Chart/FixFigure";
+import React from "react";
+import { FIX_GRID, FIXED_LABEL, FIXED_SUFFIX, FixFigure } from "~/features/route/components/Chart/FixFigure";
 import { FixFuelReport } from "~/features/route/components/FuelReport/FixFuelReport";
 import {
   ABSENT,
@@ -11,7 +11,6 @@ import {
 } from "~/features/route/lib/routeFigures";
 import type { FixInsight } from "~/features/route/lib/routeInsights";
 import type { ReportFixFuel } from "~/features/route/model";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
 type Props = {
@@ -23,18 +22,6 @@ type Props = {
   onReportFuel: ReportFixFuel;
 };
 
-function DetailField({ label, value, unit }: { label: string; value: ReactNode; unit?: string }) {
-  return (
-    <div>
-      <FieldLabel>{label}</FieldLabel>
-      <div className="mt-0.5 whitespace-nowrap font-mono text-sm font-medium tabular-nums text-gray-800 dark:text-gray-100">
-        {value}
-        {unit && value !== ABSENT && <span className={FIXED_SUFFIX}>{unit}</span>}
-      </div>
-    </div>
-  );
-}
-
 export function FixDetail({ insight, columnCount, detailId, canReportFuel, takeoffTime, onReportFuel }: Props) {
   const { fix } = insight;
 
@@ -43,32 +30,32 @@ export function FixDetail({ insight, columnCount, detailId, canReportFuel, takeo
       <td colSpan={columnCount} className="px-3 py-3">
         <div className="[contain:inline-size]">
           {(canReportFuel || fix.fuelReport !== null) && (
-            <div className="mb-3 max-w-sm border-b border-gray-200 pb-3 dark:border-gray-800">
+            <div className="mb-3 border-b border-gray-200 pb-3 dark:border-gray-800">
               <FixFuelReport fix={fix} canReport={canReportFuel} takeoffTime={takeoffTime} onReport={onReportFuel} />
             </div>
           )}
 
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-6 gap-y-3">
-            <DetailField label="Leg burn" value={formatTonnesFromKilograms(fix.fuel.leg)} unit="t" />
-            <DetailField label="Min on board" value={formatTonnesFromKilograms(fix.fuel.minimumOnBoard)} unit="t" />
-            <DetailField label="Fuel flow" value={formatFuelFlow(fix.fuel.flow)} unit="kg/h" />
-            <DetailField label="Track true" value={formatBearing(fix.trackTrue)} />
-            <DetailField label="Track mag" value={formatBearing(fix.trackMag)} />
-            <DetailField label="ISA deviation" value={formatCelsius(fix.isaDeviation)} unit="°C" />
-            <DetailField
+          <dl className={FIX_GRID}>
+            <FixFigure label="Leg burn" value={formatTonnesFromKilograms(fix.fuel.leg)} suffix="t" />
+            <FixFigure label="MFOB" value={formatTonnesFromKilograms(fix.fuel.minimumOnBoard)} suffix="t" />
+            <FixFigure label="Fuel flow" value={formatFuelFlow(fix.fuel.flow)} suffix="kg/h" />
+            <FixFigure label="Track true" value={formatBearing(fix.trackTrue)} />
+            <FixFigure
               label="Tropopause"
               value={fix.tropopause === null ? ABSENT : <FormattedAltitude feet={fix.tropopause} />}
             />
-            <DetailField
+            <FixFigure
               label="MORA"
               value={fix.mora === null ? ABSENT : <FormattedAltitude feet={fix.mora} scale="feet" />}
             />
-            <DetailField label="FIR" value={fix.fir ?? ABSENT} />
-          </div>
+            <FixFigure label="ISA dev" value={formatCelsius(fix.isaDeviation)} suffix="°C" />
+            <FixFigure label="Track mag" value={formatBearing(fix.trackMag)} />
+            <FixFigure label="FIR" value={fix.fir ?? ABSENT} />
+          </dl>
 
           {fix.wind.levels.length > 0 && (
             <div className="mt-4 border-t border-gray-200 pt-3 dark:border-gray-800">
-              <FieldLabel>Wind and temperature by level</FieldLabel>
+              <p className={FIXED_LABEL}>Wind and temperature by level</p>
               <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5">
                 {fix.wind.levels.map((level) => (
                   <div key={level.altitude} className="flex items-baseline gap-2 font-mono text-sm tabular-nums">
