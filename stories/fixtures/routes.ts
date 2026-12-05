@@ -111,7 +111,7 @@ export const transpolarBriefing: EtopsBriefing = {
   oceanicCrossing: { routing: OceanicRouting.Random, trackId: null, direction: null, tracks: [] },
 };
 
-function etopsAirport(
+export function etopsAirport(
   id: string,
   icaoCode: string,
   iataCode: string,

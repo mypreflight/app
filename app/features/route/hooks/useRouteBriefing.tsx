@@ -36,17 +36,14 @@ const NO_AIRPORTS: Map<string, Airport> = new Map();
 
 function referencedAirportIds(briefing: EtopsBriefing): string[] {
   const plan = briefing.etops;
-
-  if (plan === null) {
-    return [];
-  }
-
+  const alternates = (briefing.fuelPlan?.alternates ?? []).map((alternate) => alternate.airportId);
   const referenced = [
-    ...plan.airports.map((airport) => airport.airportId),
-    ...plan.points.flatMap((point) => [
+    ...(plan?.airports ?? []).map((airport) => airport.airportId),
+    ...(plan?.points ?? []).flatMap((point) => [
       point.adequateAirportId,
       ...point.diversionAirports.map((airport) => airport.airportId),
     ]),
+    ...alternates,
   ];
 
   return [...new Set(referenced.filter((id): id is string => id !== null))];

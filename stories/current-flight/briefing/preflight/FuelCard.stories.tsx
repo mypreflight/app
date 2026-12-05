@@ -36,22 +36,46 @@ const flight = {
 const seeded = natLoadsheets.preliminary as FlightLoadsheet;
 const planFuel = seeded.fuel as FuelBreakdown;
 
-const preliminary: FlightLoadsheet = {
-  ...seeded,
-  fuel: { ...planFuel, averageFuelFlow: 7.6, maxTanks: 98.4 },
-};
+const preliminary: FlightLoadsheet = seeded;
 
-const finalFuel: FuelBreakdown = { ...(preliminary.fuel as FuelBreakdown), block: 72.4, extra: 0.76 };
+const withoutFlow: FlightLoadsheet = { ...seeded, fuel: { ...planFuel, averageFuelFlow: undefined } };
+
+const finalFuel: FuelBreakdown = { ...planFuel, block: 52.415, extra: 0.76 };
 
 const final: FlightLoadsheet = {
   ...preliminary,
   id: "final",
   kind: LoadsheetKind.Final,
   revision: 1,
-  blockFuel: 72.4,
+  blockFuel: 52.415,
   fuel: finalFuel,
   issuedAt: new Date(Date.now() - 20 * MINUTE),
 };
+
+const cruising = natFlight(FlightStatus.InCruise);
+
+const cruisingFlight = { ...flight, timesheet: cruising.timesheet };
+
+const withoutImportedPlan = (() => {
+  const state = natRouteState(nat);
+
+  return state.briefing === null
+    ? state
+    : {
+        ...state,
+        briefing: {
+          ...state.briefing,
+          fuelPlan: null,
+          etops:
+            state.briefing.etops === null
+              ? null
+              : {
+                  ...state.briefing.etops,
+                  points: state.briefing.etops.points.map((point) => ({ ...point, fuel: null })),
+                },
+        },
+      };
+})();
 
 const meta = {
   title: "Current flight/Briefing/Preflight/Fuel card",
@@ -69,7 +93,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Fuel in the preflight briefing, as a tinted card. Block fuel leads, beside a refueller; below it the fuel endurance at the plan's average flow, the planned landing fuel and the final reserve with the alternate it is planned for. The switch reads the preliminary or the final loadsheet and opens on the final once there is one, marking how far block fuel moved from the preliminary. The footer says when the shown loadsheet was issued. The whole card opens the fuel plan in a side panel: the summary figures, the full build-up with the tank gauge, the fuel reports in flight, and from the flight plan the fuel by phase and, on an oceanic flight, the crossing. On the Preflight briefing the panel is a briefing document (?document=fuel); on the Operations loadsheet and in flight history the card opens it in place.",
+          "Fuel in the preflight briefing, as a tinted card. Block fuel leads, beside a refueller; below it the fuel endurance at the plan's average flow, the planned landing fuel and the final reserve with the alternate it is planned for. The switch reads the preliminary or the final loadsheet and opens on the final once there is one, marking how far block fuel moved from the preliminary. The footer says when the shown loadsheet was issued. The whole card opens the fuel plan in a side panel: the summary figures, how far takeoff fuel sits above the minimum, the fuel breakdown in the flight plan's order (required fuel to the minimum takeoff fuel, then additional fuel, taxi and block), the fuel on board along the route as a chart, and from the flight plan the fuel per flight phase, the ETP sector fuel plan on an ETOPS crossing, the alternate airport fuel plan and what if. In flight the fuel reports join the breakdown and a fuel check, read from them, sits above the chart; the order stays the same. On the Preflight briefing the panel is a briefing document (?document=fuel); on the Operations loadsheet and in flight history the card opens it in place.",
       },
     },
   },
@@ -91,11 +115,11 @@ export const PreliminaryLoadsheet: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByText("71.64")).toBeInTheDocument();
+    await expect(canvas.getByText("51.66")).toBeInTheDocument();
     await expect(canvas.getByText("Block fuel on the preliminary loadsheet")).toBeInTheDocument();
-    await expect(canvas.getByText("9:26")).toBeInTheDocument();
-    await expect(canvas.getByText("10.1")).toBeInTheDocument();
-    await expect(canvas.getByText("2.9")).toBeInTheDocument();
+    await expect(canvas.getByText("9:28")).toBeInTheDocument();
+    await expect(canvas.getByText("8.1")).toBeInTheDocument();
+    await expect(canvas.getByText("2.4")).toBeInTheDocument();
     await expect(canvas.getByText("KBOS")).toBeInTheDocument();
     await expect(canvas.getByText(/Plan issued/)).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Final" })).toBeDisabled();
@@ -115,14 +139,14 @@ export const FinalLoadsheet: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByText("72.40")).toBeInTheDocument();
+    await expect(canvas.getByText("52.41")).toBeInTheDocument();
     await expect(canvas.getByText("+0.76")).toBeInTheDocument();
     await expect(canvas.getByText("0.76 t more than the preliminary loadsheet")).toBeInTheDocument();
     await expect(canvas.getByText(/Final issued/)).toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole("button", { name: "Preliminary" }));
 
-    await expect(canvas.getByText("71.64")).toBeInTheDocument();
+    await expect(canvas.getByText("51.66")).toBeInTheDocument();
     await expect(canvas.queryByText("+0.76")).not.toBeInTheDocument();
     await expect(canvas.getByText(/Plan issued/)).toBeInTheDocument();
     await expect(canvas.queryByText(/Final issued/)).not.toBeInTheDocument();
@@ -151,7 +175,7 @@ export const OpensTheFuelPlan: Story = {
     docs: {
       description: {
         story:
-          "The side panel opens on the loadsheet the card shows, leads with block, takeoff and landing fuel and the endurance, then the full build-up. Escape hands focus back to the card.",
+          "The side panel opens on the loadsheet the card shows, leads with block, takeoff and landing fuel, the endurance and how far takeoff fuel sits above the minimum, then the fuel breakdown. The preliminary carries exactly the minimum; the final adds 0.76 t of extra fuel above it. Escape hands focus back to the card.",
       },
     },
   },
@@ -164,14 +188,19 @@ export const OpensTheFuelPlan: Story = {
 
     const panel = await canvas.findByRole("dialog", { name: "Fuel plan" });
     await expect(within(panel).getByRole("button", { name: "Preliminary" })).toHaveAttribute("aria-pressed", "true");
-    await expect(within(panel).getByText("Takeoff fuel")).toBeInTheDocument();
-    await expect(within(panel).getByText("70.84")).toBeInTheDocument();
-    await expect(within(panel).getByText("En-route & reserves")).toBeInTheDocument();
+    await expect(within(panel).getAllByText("Takeoff fuel").length).toBeGreaterThan(0);
+    await expect(within(panel).getAllByText("50.86").length).toBeGreaterThan(0);
+    await expect(within(panel).getByText("Fuel breakdown")).toBeInTheDocument();
+    await expect(within(panel).getByText("Minimum takeoff fuel")).toBeInTheDocument();
+    await expect(within(panel).getByText("Above minimum takeoff fuel")).toBeInTheDocument();
+    await expect(within(panel).getByText("0.00")).toBeInTheDocument();
     await expect(within(panel).getByText("Planned fuel at destination")).toBeInTheDocument();
+    await expect(within(panel).queryByText("En-route & reserves")).not.toBeInTheDocument();
 
     await userEvent.click(within(panel).getByRole("button", { name: "Final" }));
 
-    await expect(within(panel).getAllByText("72.40").length).toBeGreaterThan(0);
+    await expect(within(panel).getAllByText("52.41").length).toBeGreaterThan(0);
+    await expect(within(panel).getAllByText("+0.76").length).toBeGreaterThan(0);
 
     await userEvent.keyboard("{Escape}");
 
@@ -193,7 +222,7 @@ export const OceanicFuelPlan: Story = {
     docs: {
       description: {
         story:
-          "On a North Atlantic flight the fuel plan follows the build-up with the plan's fuel by phase, to the top of climb, the top of descent and the destination, and the oceanic crossing: fuel at the entry and exit points against the minimum, and the burn, time and distance across.",
+          "On a North Atlantic ETOPS flight the fuel plan adds the flight plan's figures: cost index, levels, wind and distance as chips; the fuel on board along the route, with the ETP sector shaded; the fuel per flight phase; the ETP sector fuel plan, from the ETOPS entry point to the exit point, with fuel at the equal-time point against the critical fuel for its diversion; the alternate airport fuel plan; and what a lower level, another cost index or a different zero-fuel weight would cost. The figures are illustrative, derived from the fixture's nav log.",
       },
     },
   },
@@ -203,10 +232,85 @@ export const OceanicFuelPlan: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Fuel plan" }));
 
     const panel = await canvas.findByRole("dialog", { name: "Fuel plan" });
-    await expect(within(panel).getByRole("table", { name: "Fuel by phase" })).toBeInTheDocument();
+    await expect(within(panel).getByRole("table", { name: "Fuel per flight phase" })).toBeInTheDocument();
     await expect(within(panel).getByText("46.30")).toBeInTheDocument();
-    await expect(within(panel).getByRole("region", { name: "Oceanic crossing fuel" })).toBeInTheDocument();
-    await expect(within(panel).getByText("Burn across")).toBeInTheDocument();
+    await expect(within(panel).getByRole("img", { name: /Planned fuel on board falls/ })).toBeInTheDocument();
+
+    const sector = within(panel).getByRole("region", { name: "ETP sector fuel plan" });
+    await expect(within(sector).getByText("Entry point", { exact: false })).toBeInTheDocument();
+    await expect(within(sector).getByText("EINN / CYQX")).toBeInTheDocument();
+    await expect(within(sector).getByText("+6.34")).toBeInTheDocument();
+    await expect(within(sector).getByText("Burn across")).toBeInTheDocument();
+
+    const alternates = within(panel).getByRole("table", { name: "Alternate airport fuel plan" });
+    await expect(within(alternates).getByText("KBOS")).toBeInTheDocument();
+    await expect(within(panel).getByRole("table", { name: "What if" })).toBeInTheDocument();
+    await expect(within(panel).getByText("2,000 ft lower")).toBeInTheDocument();
+    await expect(within(panel).getByText(/of CO₂/)).toBeInTheDocument();
+  },
+};
+
+export const NavLogOnly: Story = {
+  args: { loadsheets: { preliminary, final: null } },
+  decorators: [
+    (Story) => (
+      <RouteBriefingContext.Provider value={withoutImportedPlan}>
+        <Story />
+      </RouteBriefingContext.Provider>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A flight plan imported before the fuel details were: the chart, the phases and the ETP sector come from the nav log alone, fuel at the ETOPS points is read off the nav log between its fixes, and the alternate airport fuel plan and what if are left out.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Fuel plan" }));
+
+    const panel = await canvas.findByRole("dialog", { name: "Fuel plan" });
+    await expect(within(panel).getByRole("region", { name: "ETP sector fuel plan" })).toBeInTheDocument();
+    await expect(within(panel).getByText("Critical fuel not in the plan")).toBeInTheDocument();
+    await expect(within(panel).queryByRole("table", { name: "Alternate airport fuel plan" })).not.toBeInTheDocument();
+    await expect(within(panel).queryByRole("table", { name: "What if" })).not.toBeInTheDocument();
+  },
+};
+
+export const InFlightFuelCheck: Story = {
+  args: { flight: cruisingFlight, loadsheets: { preliminary, final } },
+  decorators: [
+    (Story) => (
+      <RouteBriefingContext.Provider value={natRouteState(cruising, 4)}>
+        <Story />
+      </RouteBriefingContext.Provider>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Over the Atlantic with four fuel reports, the last at 40°W. The fuel check leads: the latest report against the plan, the trend across the reports, the landing fuel that trend projects and its margin over alternate and final reserve, and the next 10° check. The chart adds the reports and the projection. Everything else keeps its preflight order.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Fuel plan" }));
+
+    const panel = await canvas.findByRole("dialog", { name: "Fuel plan" });
+    const check = within(panel).getByRole("region", { name: "Fuel check" });
+    await expect(within(check).getByText("23.58")).toBeInTheDocument();
+    await expect(within(check).getByText("−0.24")).toBeInTheDocument();
+    await expect(within(check).getByText(/over plan/)).toBeInTheDocument();
+    await expect(within(check).getByText("Over alternate and final reserve")).toBeInTheDocument();
+    await expect(within(check).getByText("52N050W")).toBeInTheDocument();
+    await expect(within(panel).getByRole("table", { name: "Fuel reports" })).toBeInTheDocument();
+    await expect(within(panel).getByText("Fuel breakdown")).toBeVisible();
   },
 };
 
@@ -227,7 +331,7 @@ export const InTheBriefing: Story = {
 };
 
 export const NoAverageFlow: Story = {
-  args: { loadsheets: { preliminary: seeded, final: null } },
+  args: { loadsheets: { preliminary: withoutFlow, final: null } },
   parameters: {
     docs: {
       description: {
@@ -255,7 +359,7 @@ export const NoFuelBreakdown: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByText("71.64")).toBeInTheDocument();
+    await expect(canvas.getByText("51.66")).toBeInTheDocument();
     await expect(canvas.getByText("This loadsheet carries no fuel breakdown.")).toBeInTheDocument();
   },
 };

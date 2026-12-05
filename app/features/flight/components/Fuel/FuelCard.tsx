@@ -27,6 +27,8 @@ import {
   plannedLandingFuel,
 } from "~/features/flight/model/calculation/fuelSummary.calculation";
 import type { Flight, FuelBreakdown, Loadsheets } from "~/features/flight/model/flight.model";
+import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
+import { plannedAlternate } from "~/features/route/model/calculation/routeFuel.calculation";
 import { formatClockDuration } from "~/shared/lib/time";
 import { Container } from "~/shared/ui/Layout/Container";
 
@@ -39,8 +41,12 @@ const OPENER = "Fuel plan";
 
 type FuelFlight = Pick<Flight, "timesheet" | "destinationAirport" | "destinationAlternates">;
 
-function alternateCodes(flight: FuelFlight): string[] {
-  return flight.destinationAlternates.map((airport) => airport.icaoCode);
+function useAlternateCodes(flight: FuelFlight): string[] {
+  const route = usePlannedRoute();
+  const planned = plannedAlternate(route?.briefing?.fuelPlan);
+  const code = planned === null ? undefined : route?.airports.get(planned.airportId)?.icaoCode;
+
+  return code === undefined ? flight.destinationAlternates.map((airport) => airport.icaoCode) : [code];
 }
 
 export function BriefingFuelCard({
@@ -53,12 +59,13 @@ export function BriefingFuelCard({
   href: string;
 }) {
   const selection = useLoadsheetVariant(loadsheets);
+  const alternates = useAlternateCodes(flight);
 
   return (
     <FuelCard
       loadsheets={loadsheets}
       selection={selection}
-      alternates={alternateCodes(flight)}
+      alternates={alternates}
       opener={<FuelPlanLink href={href} />}
     />
   );
@@ -72,6 +79,7 @@ type FlightFuelCardProps = {
 
 export function FlightFuelCard({ flight, loadsheets, className }: FlightFuelCardProps) {
   const selection = useLoadsheetVariant(loadsheets);
+  const alternates = useAlternateCodes(flight);
   const [open, setOpen] = useState(false);
 
   return (
@@ -79,7 +87,7 @@ export function FlightFuelCard({ flight, loadsheets, className }: FlightFuelCard
       <FuelCard
         loadsheets={loadsheets}
         selection={selection}
-        alternates={alternateCodes(flight)}
+        alternates={alternates}
         className={className}
         opener={<FuelPlanButton onClick={() => setOpen(true)} />}
       />

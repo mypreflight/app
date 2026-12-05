@@ -11,7 +11,7 @@ const meta = {
       { document: BriefingDocument.Crew, label: "Crew", href: "#crew" },
       { document: BriefingDocument.Pil, label: "Passengers", href: "#pil" },
       { document: BriefingDocument.Cargo, label: "Cargo", href: "#cargo" },
-      { document: BriefingDocument.Fuel, label: "Fuel plan", href: "#fuel" },
+      { document: BriefingDocument.Fuel, label: "Fuel", href: "#fuel" },
     ],
     records: [
       { document: BriefingDocument.Timesheet, label: "Timesheet", href: "#timesheet" },

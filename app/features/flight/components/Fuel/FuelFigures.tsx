@@ -67,12 +67,14 @@ export function LoadsheetIssued({ variant, at, className }: IssuedProps) {
   return (
     <span className={twMerge(TINTED_MUTED, className)}>
       {ISSUED[variant]}{" "}
-      {!isSameUtcDay(at, new Date()) && (
-        <>
-          <FormattedIcaoDate date={at} />{" "}
-        </>
-      )}
-      <FormattedIcaoTime date={at} />
+      <span className="font-bold text-gray-900 dark:text-white">
+        {!isSameUtcDay(at, new Date()) && (
+          <>
+            <FormattedIcaoDate date={at} />{" "}
+          </>
+        )}
+        <FormattedIcaoTime date={at} />
+      </span>
     </span>
   );
 }

@@ -270,11 +270,12 @@ they mark no state, action or selection, so they don't count against the Rare Ac
 Depth steps above, never stronger) so the card's real indigo, its opener and the flight deck's faces, still reads as the
 accent. Never tint a card to say something or to make it stand out from its neighbours.
 
-**The Oceanic Wash Exception.** The oceanic crossing section of the fuel plan is the one surface tinted to set it apart:
-a 135° wash from `sky-100` at 80% through white at 70% to `indigo-100` at 70% (dark `sky-950` at 50% through `gray-900`
-at 40% to `indigo-950` at 50%), with a `sky-200` stroke and a `sky-800` heading (dark `sky-900` and `sky-300`). It
-marks a stretch of the flight, the ocean, not a state, so it carries no meaning a pilot must read and it never appears
-on a card. Nothing else takes it; a second region that wants one is a design question, not a copy.
+**The ETP Sector Wash Exception.** The ETP sector fuel plan is the one surface tinted to set it apart: a 135° wash
+from `sky-100` at 80% through white at 70% to `indigo-100` at 70% (dark `sky-950` at 50% through `gray-900` at 40% to
+`indigo-950` at 50%), with a `sky-200` stroke and a `sky-800` heading (dark `sky-900` and `sky-300`). The fuel chart
+shades the same stretch in `sky-100` (dark `sky-950` at 70%). It marks a stretch of the flight, not a state, so it
+carries no meaning a pilot must read and it never appears on a card. Nothing else takes it; a second region that wants
+one is a design question, not a copy.
 
 ## Typography
 
@@ -539,14 +540,23 @@ documents, such as the nav log.
 - **Width:** a `content` panel is as wide as what it holds, and at least 26rem.
 - **Tint:** a panel opened from a tinted card takes the Panel wash: the crew list, the passenger information list and
   the fuel plan.
-- **Fuel plan:** the switch at its small size with the issue line at the right, then four Tiles on tint, two to a row:
-  Block fuel ("At off-block", with the change marker on a final), Takeoff fuel ("After taxi"), Planned landing fuel
-  ("at KJFK") and Fuel endurance ("at 7.60t/h average flow"), each figure 16px Data type; an odd last tile spans the
-  row. Below them one tile holds the Fuel Build-up and, in flight, the fuel reports. Then, from the flight plan's
-  navlog and headed "· Flight plan" because they don't follow the switch: Fuel by phase, a table of climb to TOC,
-  cruise to TOD and descent to the destination with the time, burn and EFOB at the phase's end; and on an oceanic
-  crossing, the Oceanic crossing section: the track and direction, the entry and exit points as white tiles with the
-  time over, EFOB and MFOB, an arrow between them, and the burn, time and distance across below a sky Hairline.
+- **Fuel plan:** one order before and in flight. The switch at its small size with the issue line at the right, then
+  Tiles on tint, two to a row: Block fuel ("At off-block", with the change marker on a final), Takeoff fuel ("After
+  taxi"), Planned landing fuel ("at KJFK"), Fuel endurance ("at 5.46t/h average flow") and Above minimum takeoff fuel
+  ("minimum 50.86t"), each figure 16px Data type; an odd last tile spans the row. Then the flight plan's figures as
+  chips (cost index, levels, average wind, ground and air distance), and one tile holding the Fuel Build-up and the fuel
+  reports. In flight, a Fuel check tile follows: the latest report at 30px with its difference in the report tone, the
+  projected landing fuel and its margin over alternate and final reserve, the trend across reports and the next 10°
+  check; the tile uses no alarm colour, the figures carry it. Then the fuel on board chart, one axis in tonnes: EFOB
+  `indigo-600` solid, MFOB `orange-700` dashed, reports as `teal-600` dots and the projection a dotted teal line to a
+  hollow dot (dark `indigo-400`, `orange-600`, `teal-600`); TOC, ETP and TOD as dashed marks, the past greyed behind a
+  Now line, a crosshair tooltip and an aria summary; labels sit in a surface halo so lines never cut them. Then, from the
+  flight plan: Fuel per flight phase (climb to TOC, cruise to TOD, descent, with time, burn and EFOB); the ETP sector
+  fuel plan, from the ETOPS entry point to the exit point (or the oceanic track's first and last fix without ETOPS
+  points), the points as white tiles with time over, position, EFOB and MFOB, then burn, time and distance across, and
+  for each equal-time point its diversion airports, assumed condition, a split meter of critical fuel against EFOB and
+  the margin; the Alternate airport fuel plan; and What if, signed differences in plain ink. A trip CO₂ footnote ends
+  the panel. A section with no data is left out, never shown empty.
 - **Anatomy:** a summary first, as Tiles on tint holding a `StatBlock` each ("Crew 4 + 16", "Souls on board 355"); then
   sections headed in Label type, ruled apart by a Hairline; then rows of 40px faces, each with the name and a role line
   ("First officer · Relief pilot"). A long list of equals, such as the flight attendants, packs into two columns of 28px
@@ -572,10 +582,11 @@ card moves as it is reworked and stays flat until then. Add each card here when 
 - **Bottom navigation:** below 768px, with a raised pill for the current flight.
 
 ### Signature: The Fuel Build-up
-The fuel and weight build-up (`FuelPlan`) is the system's defining pattern: a vertical ladder of Roboto Mono figures —
-taxi, trip, contingency, reserves, then a **subtotal**, additions and the **total** — with hairline-ruled subtotals, a
-running total and a slim tank-capacity gauge in Signal Indigo Mark. It lives in the Fuel card's side panel, the fuel
-plan. It embodies The Flight Plan: the derivation is
+The fuel build-up (`FuelPlan`, headed "Fuel breakdown") is the system's defining pattern: one vertical ladder of
+Roboto Mono figures in the flight plan's order — trip, contingency, alternate, final reserve (and ETOPS or MEL fuel),
+the **Minimum takeoff fuel** subtotal, additions marked "+", the **Takeoff fuel** subtotal, "+ Taxi" and the **Block
+fuel** total, then the planned fuel at destination and alternate. Each step is one Hairline rule with the same spacing;
+no tank gauge. It lives in the Fuel card's side panel, the fuel plan. It embodies The Flight Plan: the derivation is
 visible, so the operator can verify every tonne at a glance.
 
 ## Do's and Don'ts

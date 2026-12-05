@@ -73,6 +73,15 @@ export type EtopsDiversionAirport = {
   ordinal: number;
 };
 
+export type EtopsPointFuel = {
+  estimatedOnBoard: number | null;
+  minimumOnBoard: number | null;
+  critical: number | null;
+  diversionBurn: number | null;
+  diversionSeconds: number | null;
+  diversionAltitude: number | null;
+};
+
 export type EtopsPoint = {
   kind: EtopsPointKind;
   ordinal: number;
@@ -82,6 +91,7 @@ export type EtopsPoint = {
   elapsedSeconds: number;
   condition: string | null;
   diversionAirports: EtopsDiversionAirport[];
+  fuel?: EtopsPointFuel | null;
 };
 
 export type EtopsAirport = {
@@ -140,8 +150,60 @@ export type OceanicCrossing = {
   tracks: OceanicTrack[];
 };
 
+export enum FuelImpactKind {
+  LevelMinus6000 = "level_minus_6000",
+  LevelMinus4000 = "level_minus_4000",
+  LevelMinus2000 = "level_minus_2000",
+  LevelPlus2000 = "level_plus_2000",
+  LevelPlus4000 = "level_plus_4000",
+  LevelPlus6000 = "level_plus_6000",
+  CostIndexHigher = "cost_index_higher",
+  CostIndexLower = "cost_index_lower",
+  ZeroFuelWeightPlus1000 = "zero_fuel_weight_plus_1000",
+  ZeroFuelWeightMinus1000 = "zero_fuel_weight_minus_1000",
+}
+
+export type FuelImpact = {
+  kind: FuelImpactKind;
+  timeSeconds: number | null;
+  timeDifferenceSeconds: number | null;
+  tripBurnKg: number | null;
+  burnDifferenceKg: number | null;
+  rampFuelKg: number | null;
+  initialAltitude: number | null;
+  costIndex: number | null;
+};
+
+export type AlternateLeg = {
+  airportId: string;
+  ordinal: number;
+  distanceNm: number | null;
+  airDistanceNm: number | null;
+  cruiseAltitude: number | null;
+  timeSeconds: number | null;
+  burnKg: number | null;
+  averageWindComponent: number | null;
+};
+
+export type StepClimb = {
+  ident: string;
+  altitude: number;
+};
+
+export type FlightFuelPlan = {
+  costIndex: number | null;
+  initialAltitude: number | null;
+  stepClimbs: StepClimb[];
+  averageWindComponent: number | null;
+  routeDistanceNm: number | null;
+  airDistanceNm: number | null;
+  alternates: AlternateLeg[];
+  impacts: FuelImpact[];
+};
+
 export type EtopsBriefing = {
   etops: EtopsPlan | null;
   route: PlannedRoute;
   oceanicCrossing: OceanicCrossing;
+  fuelPlan?: FlightFuelPlan | null;
 };
