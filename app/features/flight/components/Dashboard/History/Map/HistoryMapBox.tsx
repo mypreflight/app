@@ -11,8 +11,9 @@ import { useFlightHistoryEntry } from "~/features/flight/hooks/useFlightHistoryS
 import { useHistoryFlight } from "~/features/flight/hooks/useHistoryFlight";
 import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
 import { plannedProfile } from "~/features/flight/model/calculation/verticalProfile.calculation";
-import { type FlightPathElement, Tracking } from "~/features/flight/model/flight.model";
+import type { FlightPathElement } from "~/features/flight/model/flight.model";
 import { HISTORY_MAP_INTENT } from "~/features/flight/model/historyView.model";
+import { canShareFlight } from "~/features/flight/model/policy/flight.policy";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import { useCoveredHeight } from "~/shared/hooks/useCoveredHeight";
 import { hasEtopsRings, hasFiledWaypoints } from "~/shared/lib/flightData";
@@ -119,7 +120,7 @@ export function HistoryMapBox({ ref, className, topInset }: Props) {
     return null;
   }
 
-  const canShare = flight.tracking !== Tracking.Disabled;
+  const canShare = canShareFlight(flight);
   const mapProps = {
     flight,
     diversion,

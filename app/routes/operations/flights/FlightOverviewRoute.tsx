@@ -6,7 +6,6 @@ import { HiOutlineLocationMarker } from "react-icons/hi";
 import { LuArrowDownToLine } from "react-icons/lu";
 import { Link, useLoaderData, useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
-import { FlightStatus } from "~/features/flight";
 import { SelectParkingPositionModal } from "~/features/flight/components/Modal/SelectParkingPositionModal";
 import { SelectRunwayModal } from "~/features/flight/components/Modal/SelectRunwayModal";
 import { AirportEndpointCard } from "~/features/flight/components/Overview/AirportEndpointCard";
@@ -16,6 +15,12 @@ import { LoadsheetCard } from "~/features/flight/components/Overview/LoadsheetCa
 import { ParkingPositionEmptyPanel } from "~/features/flight/components/Overview/ParkingPositionEmptyPanel";
 import { RouteMap } from "~/features/flight/components/Overview/RouteMap";
 import { RunwayEmptyPanel } from "~/features/flight/components/Overview/RunwayEmptyPanel";
+import {
+  canChangeArrivalParkingPosition,
+  canChangeArrivalRunway,
+  canChangeDepartureParkingPosition,
+  canChangeDepartureRunway,
+} from "~/features/flight/model/policy/flight.policy";
 import { FlightService } from "~/features/flight/service";
 import type { ParkingPosition } from "~/features/parking-position";
 import { ParkingPositionService } from "~/features/parking-position/service";
@@ -24,41 +29,6 @@ import { RunwayService } from "~/features/runway/service";
 import type { Terminal } from "~/features/terminal";
 import { TerminalService } from "~/features/terminal/service";
 import { useApi } from "~/shared/api/useApi";
-
-const DEPARTURE_RUNWAY_CHANGEABLE = new Set<FlightStatus>([
-  FlightStatus.Created,
-  FlightStatus.Ready,
-  FlightStatus.CheckedIn,
-  FlightStatus.BoardingStarted,
-  FlightStatus.BoardingFinished,
-]);
-
-const DEPARTURE_PARKING_POSITION_CHANGEABLE = new Set<FlightStatus>([
-  FlightStatus.Created,
-  FlightStatus.Ready,
-  FlightStatus.CheckedIn,
-]);
-
-const ARRIVAL_RUNWAY_CHANGEABLE = new Set<FlightStatus>([
-  FlightStatus.Created,
-  FlightStatus.Ready,
-  FlightStatus.CheckedIn,
-  FlightStatus.BoardingStarted,
-  FlightStatus.BoardingFinished,
-  FlightStatus.TaxiingOut,
-  FlightStatus.InCruise,
-]);
-
-const ARRIVAL_PARKING_POSITION_CHANGEABLE = new Set<FlightStatus>([
-  FlightStatus.Created,
-  FlightStatus.Ready,
-  FlightStatus.CheckedIn,
-  FlightStatus.BoardingStarted,
-  FlightStatus.BoardingFinished,
-  FlightStatus.TaxiingOut,
-  FlightStatus.InCruise,
-  FlightStatus.TaxiingIn,
-]);
 
 async function fetchAssignment(
   airportId: string,
@@ -118,11 +88,6 @@ export default function FlightOverviewRoute() {
   const revalidator = useRevalidator();
   const [openModal, setOpenModal] = useState<ModalKind>(null);
 
-  const canChangeDepartureRunway = DEPARTURE_RUNWAY_CHANGEABLE.has(flight.status);
-  const canChangeDepartureParkingPosition = DEPARTURE_PARKING_POSITION_CHANGEABLE.has(flight.status);
-  const canChangeArrivalRunway = ARRIVAL_RUNWAY_CHANGEABLE.has(flight.status);
-  const canChangeArrivalParkingPosition = ARRIVAL_PARKING_POSITION_CHANGEABLE.has(flight.status);
-
   const handleSelect = async (action: () => Promise<void>, successText: string, failureText: string) => {
     try {
       await action();
@@ -155,13 +120,13 @@ export default function FlightOverviewRoute() {
         }
         actions={
           <>
-            {canChangeDepartureParkingPosition && (
+            {canChangeDepartureParkingPosition(flight.status) && (
               <Button color="gray" outline size="xs" onClick={() => setOpenModal("departureParkingPosition")}>
                 <HiOutlineLocationMarker className="me-1.5" />
                 {departureParkingPosition ? "Change parking stand" : "Set parking stand"}
               </Button>
             )}
-            {canChangeDepartureRunway && (
+            {canChangeDepartureRunway(flight.status) && (
               <Button color="gray" outline size="xs" onClick={() => setOpenModal("departureRunway")}>
                 <LuArrowDownToLine className="me-1.5 rotate-180" />
                 {departureRunway ? "Change runway" : "Set runway"}
@@ -197,13 +162,13 @@ export default function FlightOverviewRoute() {
         }
         actions={
           <>
-            {canChangeArrivalParkingPosition && (
+            {canChangeArrivalParkingPosition(flight.status) && (
               <Button color="gray" outline size="xs" onClick={() => setOpenModal("arrivalParkingPosition")}>
                 <HiOutlineLocationMarker className="me-1.5" />
                 {arrivalParkingPosition ? "Change parking stand" : "Set parking stand"}
               </Button>
             )}
-            {canChangeArrivalRunway && (
+            {canChangeArrivalRunway(flight.status) && (
               <Button color="gray" outline size="xs" onClick={() => setOpenModal("arrivalRunway")}>
                 <LuArrowDownToLine className="me-1.5" />
                 {arrivalRunway ? "Change runway" : "Set runway"}
@@ -239,7 +204,7 @@ export default function FlightOverviewRoute() {
       />
       <RouteMap flight={flight} />
 
-      {openModal === "departureRunway" && canChangeDepartureRunway && (
+      {openModal === "departureRunway" && canChangeDepartureRunway(flight.status) && (
         <SelectRunwayModal
           airport={flight.departureAirport}
           kind="departure"
@@ -254,7 +219,7 @@ export default function FlightOverviewRoute() {
           cancel={() => setOpenModal(null)}
         />
       )}
-      {openModal === "departureParkingPosition" && canChangeDepartureParkingPosition && (
+      {openModal === "departureParkingPosition" && canChangeDepartureParkingPosition(flight.status) && (
         <SelectParkingPositionModal
           airport={flight.departureAirport}
           currentSelectionId={flight.departureParkingPositionId}
@@ -268,7 +233,7 @@ export default function FlightOverviewRoute() {
           cancel={() => setOpenModal(null)}
         />
       )}
-      {openModal === "arrivalRunway" && canChangeArrivalRunway && (
+      {openModal === "arrivalRunway" && canChangeArrivalRunway(flight.status) && (
         <SelectRunwayModal
           airport={flight.destinationAirport}
           kind="arrival"
@@ -283,7 +248,7 @@ export default function FlightOverviewRoute() {
           cancel={() => setOpenModal(null)}
         />
       )}
-      {openModal === "arrivalParkingPosition" && canChangeArrivalParkingPosition && (
+      {openModal === "arrivalParkingPosition" && canChangeArrivalParkingPosition(flight.status) && (
         <SelectParkingPositionModal
           airport={flight.destinationAirport}
           currentSelectionId={flight.arrivalParkingPositionId}

@@ -16,6 +16,7 @@ import { useDataChangeReview } from "~/features/change-request/components/Review
 import { useChangeRequestReview } from "~/features/change-request/hooks/useChangeRequestReview";
 import { competingRequests } from "~/features/change-request/model/calculation/changeRequestQueue.calculation";
 import { type ChangeRequestDetail, ChangeRequestStatus } from "~/features/change-request/model/changeRequest.model";
+import { canDecideChangeRequest } from "~/features/change-request/model/policy/changeRequest.policy";
 import { UserRole } from "~/features/user";
 import { toHuman } from "~/i18n/translate";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
@@ -122,7 +123,7 @@ export function ChangeRequestReviewPanel({ requestId }: Props) {
       <Container padding="none" header={<CardHeader title={SECTION_TITLE[detail.status]} />}>
         <ChangeRequestFieldList detail={detail} />
       </Container>
-      {detail.isPending ? (
+      {canDecideChangeRequest(detail) ? (
         <ChangeRequestDecisionBar key={detail.id} detail={detail} onDecided={handleDecided} onStale={handleStale} />
       ) : (
         <ChangeRequestOutcome detail={detail} />

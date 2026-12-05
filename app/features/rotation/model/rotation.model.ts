@@ -149,23 +149,4 @@ export class Rotation {
     }
     return "upcoming";
   }
-
-  get canMarkReady(): boolean {
-    return this.isDraft && this.legs.length >= 2 && this.hasContinuousChain;
-  }
-
-  private get hasContinuousChain(): boolean {
-    const ordered = this.orderedLegs;
-
-    return ordered.every((leg, index) => {
-      const legValid = leg.departure.id !== leg.arrival.id && leg.offBlockTime.getTime() < leg.onBlockTime.getTime();
-      if (index === 0) {
-        return legValid;
-      }
-      const previous = ordered[index - 1];
-      const chained = leg.departure.id === previous.arrival.id;
-      const noOverlap = leg.offBlockTime.getTime() >= previous.onBlockTime.getTime();
-      return legValid && chained && noOverlap;
-    });
-  }
 }

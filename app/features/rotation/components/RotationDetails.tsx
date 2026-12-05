@@ -14,6 +14,11 @@ import { RotationRouteRibbon } from "~/features/rotation/components/RotationRout
 import { RotationStatusBadge } from "~/features/rotation/components/RotationStatusBadge";
 import { useRotationEditing } from "~/features/rotation/hooks/useRotationEditing";
 import { formatBlockTime } from "~/features/rotation/model/mapper/blockTime.mapper";
+import {
+  canEditRotation,
+  canMarkRotationReady,
+  canRemoveRotation,
+} from "~/features/rotation/model/policy/rotation.policy";
 import type { Rotation } from "~/features/rotation/model/rotation.model";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { Container } from "~/shared/ui/Layout/Container";
@@ -119,18 +124,20 @@ export function RotationDetails({ initialRotation, airports, operatorId, operato
                 </>
               )}
             </div>
-            {current.isDraft && (
+            {canEditRotation(current) && (
               <div className="flex shrink-0 items-center gap-2">
                 <Button color="gray" outline size="sm" onClick={() => setEditing(true)}>
                   Edit
                 </Button>
-                <Button color="red" outline size="sm" onClick={() => setRemoving(true)}>
-                  Remove
-                </Button>
+                {canRemoveRotation(current) && (
+                  <Button color="red" outline size="sm" onClick={() => setRemoving(true)}>
+                    Remove
+                  </Button>
+                )}
                 <Button
                   color="indigo"
                   size="sm"
-                  disabled={!current.canMarkReady}
+                  disabled={!canMarkRotationReady(current)}
                   onClick={() => setConfirmingReady(true)}
                 >
                   <FaCircleCheck className="mr-2" />
@@ -140,7 +147,7 @@ export function RotationDetails({ initialRotation, airports, operatorId, operato
             )}
           </div>
 
-          {current.isDraft && !current.canMarkReady && (
+          {current.isDraft && !canMarkRotationReady(current) && (
             <p className="text-sm text-gray-500 dark:text-gray-400">{readyHint(current)}</p>
           )}
         </Container>
@@ -148,7 +155,10 @@ export function RotationDetails({ initialRotation, airports, operatorId, operato
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <RotationCaptainCard name={pilotName} onEdit={current.isDraft ? () => setEditing(true) : undefined} />
+          <RotationCaptainCard
+            name={pilotName}
+            onEdit={canEditRotation(current) ? () => setEditing(true) : undefined}
+          />
           <RotationLegsEditor
             rotation={current}
             operatorId={operatorId}

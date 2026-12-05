@@ -1,6 +1,7 @@
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader } from "flowbite-react";
 import React, { useEffect, useState } from "react";
-import { type Flight, FlightPhase, FlightStatus } from "~/features/flight";
+import { type Flight, FlightPhase } from "~/features/flight";
+import { canAttachFlight } from "~/features/rotation/model/policy/rotation.policy";
 import type { RotationLeg } from "~/features/rotation/model/rotation.model";
 import { useApi } from "~/shared/api/useApi";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
@@ -18,7 +19,7 @@ function normalize(flightNumber: string): string {
 
 function matchesLeg(flight: Flight, leg: RotationLeg, operatorId: string): boolean {
   return (
-    flight.status === FlightStatus.Created &&
+    canAttachFlight(flight.status) &&
     flight.operator.id === operatorId &&
     flight.departureAirport.id === leg.departure.id &&
     flight.destinationAirport.id === leg.arrival.id &&

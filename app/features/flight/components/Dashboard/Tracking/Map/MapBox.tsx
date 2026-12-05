@@ -13,7 +13,8 @@ import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { resolveBlockTime } from "~/features/flight/model/calculation/blockEvents.calculation";
 import { plannedProfile } from "~/features/flight/model/calculation/verticalProfile.calculation";
-import { type FlightPathElement, Tracking } from "~/features/flight/model/flight.model";
+import type { FlightPathElement } from "~/features/flight/model/flight.model";
+import { canShareFlight } from "~/features/flight/model/policy/flight.policy";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import { useCoveredHeight } from "~/shared/hooks/useCoveredHeight";
 import { hasEtopsRings, hasFiledWaypoints } from "~/shared/lib/flightData";
@@ -80,7 +81,7 @@ export function MapBox({ ref, className, mapIntent, topInset }: MapBoxProps) {
   }
 
   const lastPoint = flightPath[flightPath.length - 1];
-  const canShare = flight.tracking !== Tracking.Disabled;
+  const canShare = canShareFlight(flight);
   const mapOptions = (
     <MapOptionsControl
       size="sm"

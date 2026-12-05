@@ -11,6 +11,7 @@ import {
   formatSignedTonnesFromKilograms,
   formatTonnesFromKilograms,
 } from "~/features/route/model/mapper/routeFigures.mapper";
+import { canEditFixFuel } from "~/features/route/model/policy/fixFuel.policy";
 import type { PlannedRouteFix, ReportFixFuel } from "~/features/route/model/route.model";
 import { ABSENT } from "~/features/route/model/routeFigures.model";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
@@ -92,7 +93,7 @@ export function FixFuelReportsCard({ title, fixes, takeoffTime, canReport, onRep
           <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
             {fixes.map((fix) => {
               const isNext = fix.ordinal === next?.ordinal;
-              const canEdit = canReport && (isNext || fix.fuelReport !== null);
+              const canEdit = canReport && canEditFixFuel(fix, next);
 
               return (
                 <tr key={fix.ordinal} className={twMerge(isNext && "bg-indigo-50/70 dark:bg-indigo-500/10")}>

@@ -20,6 +20,11 @@ export enum FlightStatus {
   Closed = "closed",
 }
 
+export type StatusWindow = {
+  from: FlightStatus;
+  until: FlightStatus;
+};
+
 export enum AirportOnFlightType {
   Departure = "departure",
   Destination = "destination",

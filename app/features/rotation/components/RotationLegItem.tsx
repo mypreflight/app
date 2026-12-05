@@ -1,9 +1,10 @@
 import { Badge, Button } from "flowbite-react";
 import React from "react";
 import { FaArrowsSpin } from "react-icons/fa6";
-import { FlightStatus } from "~/features/flight";
+import type { FlightStatus } from "~/features/flight";
 import { LegFlightNumber } from "~/features/rotation/components/LegFlightNumber";
 import { formatBlockTime } from "~/features/rotation/model/mapper/blockTime.mapper";
+import { canDetachFlight } from "~/features/rotation/model/policy/rotation.policy";
 import type { RotationLeg } from "~/features/rotation/model/rotation.model";
 import { toHuman } from "~/i18n/translate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
@@ -63,8 +64,7 @@ export function RotationLegItem({
 }: Props) {
   const done = leg.isFlown;
   const arrivalDayOffset = dayOffset(leg.offBlockTime, leg.onBlockTime);
-  const flightIsCreated = leg.flight?.status === FlightStatus.Created;
-  const canDetach = canAttach && Boolean(leg.flight) && flightIsCreated;
+  const canDetach = canAttach && canDetachFlight(leg);
 
   return (
     <li className="flex gap-3">

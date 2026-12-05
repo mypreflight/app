@@ -2,10 +2,11 @@ import type { Route } from ".react-router/types/app/routes/operations/flights/+t
 import React, { useState } from "react";
 import { useLoaderData, useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
-import { FlightStatus, type Loadsheet } from "~/features/flight";
+import type { Loadsheet } from "~/features/flight";
 import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoadsheet/FuelAndLoadsheetPanel";
 import { UpdatePreliminaryLoadsheetModal } from "~/features/flight/components/Modal/UpdatePreliminaryLoadsheetModal";
 import { describeLoadsheetRefusal } from "~/features/flight/model/mapper/loadsheetRefusal.mapper";
+import { canUpdatePreliminaryLoadsheet } from "~/features/flight/model/policy/loadsheet.policy";
 import { FlightService } from "~/features/flight/service";
 import { RouteBriefingProvider } from "~/features/route/hooks/useRouteBriefing";
 import { useApi } from "~/shared/api/useApi";
@@ -23,7 +24,7 @@ export default function FlightLoadsheetRoute() {
   const revalidator = useRevalidator();
   const [editing, setEditing] = useState(false);
 
-  const canEditPreliminary = flight.status === FlightStatus.Created;
+  const canEditPreliminary = canUpdatePreliminaryLoadsheet(flight.status);
 
   const handleUpdate = async (flightId: string, loadsheet: Loadsheet) => {
     try {

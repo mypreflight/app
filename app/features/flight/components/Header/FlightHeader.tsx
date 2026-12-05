@@ -2,13 +2,8 @@ import { Button, Tooltip } from "flowbite-react";
 import React from "react";
 import { LuArrowRight, LuExternalLink, LuEye, LuLink, LuPackage, LuTrash2, LuUsers } from "react-icons/lu";
 import { useToast } from "~/app-state/useToast";
-import {
-  type Flight,
-  FlightServiceType,
-  FlightSource,
-  FlightStatus,
-  Tracking,
-} from "~/features/flight/model/flight.model";
+import { type Flight, FlightServiceType, FlightSource, Tracking } from "~/features/flight/model/flight.model";
+import { canChangeServiceType, canReleaseFlight, canRemoveFlight } from "~/features/flight/model/policy/flight.policy";
 import { toHuman } from "~/i18n/translate";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
@@ -33,9 +28,9 @@ export function FlightHeader({
   onUpdateServiceType,
 }: Props) {
   const { success } = useToast();
-  const canRelease = flight.status === FlightStatus.Created && hasPreliminaryLoadsheet;
-  const canRemove = flight.status === FlightStatus.Created;
-  const canUpdateServiceType = flight.status === FlightStatus.Created;
+  const canRelease = canReleaseFlight(flight.status, hasPreliminaryLoadsheet);
+  const canRemove = canRemoveFlight(flight.status);
+  const canUpdateServiceType = canChangeServiceType(flight.status);
   const ServiceTypeIcon = flight.serviceType === FlightServiceType.Cargo ? LuPackage : LuUsers;
   const isTrackingDisabled = flight.tracking === Tracking.Disabled;
 

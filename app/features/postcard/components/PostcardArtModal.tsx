@@ -3,6 +3,7 @@ import React from "react";
 import { PostcardArt } from "~/features/postcard/components/PostcardArt";
 import { PostcardStatusBadge } from "~/features/postcard/components/PostcardStatusBadge";
 import { elapsedSince } from "~/features/postcard/model/mapper/elapsed.mapper";
+import { canRedrawPostcard } from "~/features/postcard/model/policy/postcard.policy";
 import { type PlacedPostcard, PostcardStatus } from "~/features/postcard/model/postcard.model";
 import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
@@ -74,7 +75,7 @@ export function PostcardArtModal({ postcard, close, onReplace }: Props) {
         confirm={{
           label: "Replace art",
           onClick: () => onReplace(postcard),
-          disabled: postcard.status === PostcardStatus.Pending,
+          disabled: !canRedrawPostcard(postcard.status),
         }}
       />
     </Modal>

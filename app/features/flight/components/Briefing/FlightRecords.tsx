@@ -9,7 +9,8 @@ import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
 import { BriefingDocument, NO_PASSENGERS } from "~/features/flight/model/briefingPhase.model";
 import { FlightServiceType } from "~/features/flight/model/flight.model";
-import { isInDiversionWindow, isInEmergencyWindow } from "~/features/flight/model/policy/abnormalAction.policy";
+import { canReportDiversion } from "~/features/flight/model/policy/diversion.policy";
+import { canDeclareEmergency } from "~/features/flight/model/policy/emergency.policy";
 import { SHELL_BARS_QUERY, useMediaQuery } from "~/shared/hooks/useMediaQuery";
 
 type Props = {
@@ -45,8 +46,8 @@ export function FlightRecords({ trackingView }: Props) {
         entry(BriefingDocument.Delay, "Delay report"),
         ...(hasAbnormalRecord ? [entry(BriefingDocument.Emergencies, "Emergencies and diversions")] : []),
       ]}
-      canDeclareEmergency={isInEmergencyWindow(flight.status) && activeEmergency === null}
-      canReportDiversion={isInDiversionWindow(flight.status) && diversion === null}
+      canDeclareEmergency={canDeclareEmergency(flight.status, activeEmergency)}
+      canReportDiversion={canReportDiversion(flight.status, diversion)}
       onDeclareEmergency={() => setDeclaring(true)}
       onReportDiversion={() => setReportingDiversion(true)}
       className={hasShellBars ? undefined : RECORDS_CARD}

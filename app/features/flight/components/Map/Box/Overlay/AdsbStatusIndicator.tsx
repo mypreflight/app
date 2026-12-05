@@ -1,13 +1,6 @@
 import { LuTriangleAlert } from "react-icons/lu";
-import { FlightStatus } from "~/features/flight/model/flight.model";
-
-const beforeOffBlockStatuses = [
-  FlightStatus.Created,
-  FlightStatus.Ready,
-  FlightStatus.CheckedIn,
-  FlightStatus.BoardingStarted,
-  FlightStatus.BoardingFinished,
-];
+import { isBeforeOffBlock } from "~/features/flight/model/calculation/flightPhase.calculation";
+import type { FlightStatus } from "~/features/flight/model/flight.model";
 
 type Props = {
   status: FlightStatus;
@@ -29,7 +22,7 @@ export function AdsbStatusIndicator({ status, isOnline }: Props) {
     );
   }
 
-  if (beforeOffBlockStatuses.includes(status)) {
+  if (isBeforeOffBlock(status)) {
     return (
       <span className={`${labelClass} text-gray-500 dark:text-gray-400`}>
         <span className="size-2.5 rounded-full bg-gray-400 dark:bg-gray-500" />

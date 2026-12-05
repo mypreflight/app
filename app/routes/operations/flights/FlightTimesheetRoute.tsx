@@ -4,10 +4,11 @@ import React, { useState } from "react";
 import { HiPencil } from "react-icons/hi";
 import { useLoaderData, useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
-import { type FilledSchedule, FlightStatus } from "~/features/flight";
+import type { FilledSchedule } from "~/features/flight";
 import { UpdateScheduledTimesheetModal } from "~/features/flight/components/Modal/UpdateScheduledTimesheetModal";
 import { FlightEventsTimeline } from "~/features/flight/components/Overview/FlightEventsTimeline";
 import { TimesheetCard } from "~/features/flight/components/Overview/TimesheetCard";
+import { canReschedule } from "~/features/flight/model/policy/timesheet.policy";
 import { FlightService } from "~/features/flight/service";
 import { useApi } from "~/shared/api/useApi";
 
@@ -27,7 +28,7 @@ export default function FlightTimesheetRoute() {
   const revalidator = useRevalidator();
   const [editing, setEditing] = useState(false);
 
-  const canEditScheduled = flight.status === FlightStatus.Created;
+  const canEditScheduled = canReschedule(flight.status);
 
   const handleUpdate = async (flightId: string, schedule: FilledSchedule) => {
     try {

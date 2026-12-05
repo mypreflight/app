@@ -7,6 +7,7 @@ import { AttachFlightModal } from "~/features/rotation/components/AttachFlightMo
 import { EditLegModal } from "~/features/rotation/components/EditLegModal";
 import { RotationLegItem } from "~/features/rotation/components/RotationLegItem";
 import type { LegFormData } from "~/features/rotation/form";
+import { canChangeLegFlight, canChangeLegSet } from "~/features/rotation/model/policy/rotation.policy";
 import type { Rotation, RotationLeg } from "~/features/rotation/model/rotation.model";
 import { durationMinutes } from "~/shared/lib/time";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
@@ -53,7 +54,7 @@ export function RotationLegsEditor({
 
   return (
     <Container padding="condensed" header={<CardHeader title="Legs" />}>
-      {rotation.isDraft && (
+      {canChangeLegSet(rotation) && (
         <CardToolbar>
           <Button size="xs" color="indigo" onClick={() => setAdding(true)}>
             <HiPlus className="mr-1.5" />
@@ -84,8 +85,8 @@ export function RotationLegsEditor({
                 leg={leg}
                 isLast={index === rotation.legs.length - 1}
                 turnaround={turnaround}
-                canEdit={rotation.isDraft}
-                canAttach={rotation.isActive}
+                canEdit={canChangeLegSet(rotation)}
+                canAttach={canChangeLegFlight(rotation)}
                 onEdit={() => setEditingLeg(leg)}
                 onRemove={() => setRemovingLeg(leg)}
                 onAttach={() => setAttachingLeg(leg)}

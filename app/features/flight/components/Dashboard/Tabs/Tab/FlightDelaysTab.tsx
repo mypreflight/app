@@ -5,29 +5,20 @@ import type { DelayReport } from "~/features/delay";
 import { DelaySummary } from "~/features/delay/components/DelaySummary";
 import { FileDelayReportModal } from "~/features/delay/components/FileDelayReportModal";
 import { RemoveDelayReportConfirmModal } from "~/features/delay/components/RemoveDelayReportConfirmModal";
+import { canFileDelayReport } from "~/features/delay/model/policy/delay.policy";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { FlightStatus } from "~/features/flight/model/flight.model";
+import { isBeforeOffBlock } from "~/features/flight/model/calculation/flightPhase.calculation";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { CardToolbar } from "~/shared/ui/Layout/CardToolbar";
 import { Container } from "~/shared/ui/Layout/Container";
-
-const DEPARTED_STATUSES: ReadonlySet<FlightStatus> = new Set([
-  FlightStatus.TaxiingOut,
-  FlightStatus.InCruise,
-  FlightStatus.TaxiingIn,
-  FlightStatus.OnBlock,
-  FlightStatus.OffboardingStarted,
-  FlightStatus.OffboardingFinished,
-  FlightStatus.Closed,
-]);
 
 export function FlightDelaysTab() {
   const { flight, delayRequest } = useTrackedFlight();
   const [filing, setFiling] = useState(false);
   const [reportToRemove, setReportToRemove] = useState<DelayReport | null>(null);
 
-  const canFile = Boolean(delayRequest) && !delayRequest?.isSettled && (delayRequest?.unallocatedMinutes ?? 0) > 0;
-  const hasDeparted = flight ? DEPARTED_STATUSES.has(flight.status) : false;
+  const canFile = canFileDelayReport(delayRequest);
+  const hasDeparted = flight ? !isBeforeOffBlock(flight.status) : false;
 
   return (
     <div className="mt-4 flex flex-col gap-4">

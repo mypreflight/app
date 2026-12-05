@@ -15,7 +15,7 @@ import { useTrackedFlightAdsb } from "~/features/flight/hooks/useTrackedFlightAd
 import { useIsSwitchingTrackingView, useTrackingView } from "~/features/flight/hooks/useTrackingView";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
 import { trackingMapIntent } from "~/features/flight/model/calculation/trackingView.calculation";
-import { FlightStatus } from "~/features/flight/model/flight.model";
+import { canReportFixFuel } from "~/features/flight/model/policy/flight.policy";
 import { TrackingView } from "~/features/flight/model/trackingView.model";
 import { RouteBriefingProvider } from "~/features/route/hooks/useRouteBriefing";
 import { useCoveredHeight } from "~/shared/hooks/useCoveredHeight";
@@ -57,11 +57,7 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
   }
 
   return (
-    <RouteBriefingProvider
-      flight={flight}
-      loadsheets={loadsheets}
-      canReportFuel={flight.status === FlightStatus.InCruise}
-    >
+    <RouteBriefingProvider flight={flight} loadsheets={loadsheets} canReportFuel={canReportFixFuel(flight.status)}>
       <ShellSlotPortal slot={ShellSlot.TopBar}>
         <FlightTopBar flight={flight} diverted={diversion !== null} trackingView={trackingView} />
       </ShellSlotPortal>
