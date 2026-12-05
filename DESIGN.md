@@ -270,6 +270,12 @@ they mark no state, action or selection, so they don't count against the Rare Ac
 Depth steps above, never stronger) so the card's real indigo, its opener and the flight deck's faces, still reads as the
 accent. Never tint a card to say something or to make it stand out from its neighbours.
 
+**The Oceanic Wash Exception.** The oceanic crossing section of the fuel plan is the one surface tinted to set it apart:
+a 135° wash from `sky-100` at 80% through white at 70% to `indigo-100` at 70% (dark `sky-950` at 50% through `gray-900`
+at 40% to `indigo-950` at 50%), with a `sky-200` stroke and a `sky-800` heading (dark `sky-900` and `sky-300`). It
+marks a stretch of the flight, the ocean, not a state, so it carries no meaning a pilot must read and it never appears
+on a card. Nothing else takes it; a second region that wants one is a design question, not a copy.
+
 ## Typography
 
 **Display / Body Font:** Noto Sans (with `sans-serif`)
@@ -535,8 +541,12 @@ documents, such as the nav log.
   the fuel plan.
 - **Fuel plan:** the switch at its small size with the issue line at the right, then four Tiles on tint, two to a row:
   Block fuel ("At off-block", with the change marker on a final), Takeoff fuel ("After taxi"), Planned landing fuel
-  ("at KJFK") and Fuel endurance ("at 7.60t/h average flow"), each figure 16px Data type. Below them one tile holds the
-  Fuel Build-up and, in flight, the fuel reports.
+  ("at KJFK") and Fuel endurance ("at 7.60t/h average flow"), each figure 16px Data type; an odd last tile spans the
+  row. Below them one tile holds the Fuel Build-up and, in flight, the fuel reports. Then, from the flight plan's
+  navlog and headed "· Flight plan" because they don't follow the switch: Fuel by phase, a table of climb to TOC,
+  cruise to TOD and descent to the destination with the time, burn and EFOB at the phase's end; and on an oceanic
+  crossing, the Oceanic crossing section: the track and direction, the entry and exit points as white tiles with the
+  time over, EFOB and MFOB, an arrow between them, and the burn, time and distance across below a sky Hairline.
 - **Anatomy:** a summary first, as Tiles on tint holding a `StatBlock` each ("Crew 4 + 16", "Souls on board 355"); then
   sections headed in Label type, ruled apart by a Hairline; then rows of 40px faces, each with the name and a role line
   ("First officer · Relief pilot"). A long list of equals, such as the flight attendants, packs into two columns of 28px

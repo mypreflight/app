@@ -3,6 +3,7 @@ import { LuFuel } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import { TINTED_MUTED, TINTED_TILE } from "~/features/flight/components/Briefing/tintedCard";
 import { BlockFuelChange, FuelFigure, LoadsheetIssued } from "~/features/flight/components/Fuel/FuelFigures";
+import { FuelPlanRoute } from "~/features/flight/components/Fuel/FuelPlanRoute";
 import { formatTons } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
 import { FuelPlan } from "~/features/flight/components/FuelAndLoadsheet/FuelPlan";
 import { FuelReports } from "~/features/flight/components/FuelAndLoadsheet/FuelReports";
@@ -15,6 +16,7 @@ import {
   plannedTakeoffFuel,
 } from "~/features/flight/model/calculation/fuelSummary.calculation";
 import type { Flight, FlightLoadsheet, Loadsheets } from "~/features/flight/model/flight.model";
+import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import { formatClockDuration } from "~/shared/lib/time";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
@@ -29,6 +31,7 @@ type Props = {
 
 export function FuelPlanPanel({ flight, loadsheets, initial }: Props) {
   const { variant, loadsheet, choose } = useLoadsheetVariant(loadsheets, initial);
+  const route = usePlannedRoute();
   const { preliminary, final } = loadsheets;
 
   if (loadsheet === null) {
@@ -64,6 +67,8 @@ export function FuelPlanPanel({ flight, loadsheets, initial }: Props) {
         <FuelPlan fuel={loadsheet.fuel} timesheet={flight.timesheet} />
         <FuelReports />
       </div>
+
+      {route !== null && <FuelPlanRoute route={route} />}
     </div>
   );
 }
@@ -133,7 +138,7 @@ type TileProps = {
 
 function SummaryTile({ label, meta, children }: TileProps) {
   return (
-    <div className={twMerge(TINTED_TILE, "gap-0.5 px-3 py-2")}>
+    <div className={twMerge(TINTED_TILE, "gap-0.5 px-3 py-2 odd:last:col-span-2")}>
       <FigureLabel>{label}</FigureLabel>
       <span>{children}</span>
       {meta !== null && <span className={twMerge(TINTED_MUTED, "flex items-baseline gap-1")}>{meta}</span>}

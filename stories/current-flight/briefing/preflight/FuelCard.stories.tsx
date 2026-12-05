@@ -10,7 +10,8 @@ import {
   type FuelBreakdown,
   LoadsheetKind,
 } from "~/features/flight/model/flight.model";
-import { natFlight, natLoadsheets } from "../../../fixtures/briefing";
+import { RouteBriefingContext } from "~/features/route/hooks/useRouteBriefing";
+import { natFlight, natLoadsheets, natRouteState } from "../../../fixtures/briefing";
 import { atWidth } from "../../../support/frames";
 
 const MINUTE = 60_000;
@@ -68,7 +69,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Fuel in the preflight briefing, as a tinted card. Block fuel leads, beside a refueller; below it the fuel endurance at the plan's average flow, the planned landing fuel and the final reserve with the alternate it is planned for. The switch reads the preliminary or the final loadsheet and opens on the final once there is one, marking how far block fuel moved from the preliminary. The footer says when the shown loadsheet was issued. The whole card opens the fuel plan in a side panel: the summary figures, the full build-up with the tank gauge, and the fuel reports in flight. On the Preflight briefing the panel is a briefing document (?document=fuel); on the Operations loadsheet and in flight history the card opens it in place.",
+          "Fuel in the preflight briefing, as a tinted card. Block fuel leads, beside a refueller; below it the fuel endurance at the plan's average flow, the planned landing fuel and the final reserve with the alternate it is planned for. The switch reads the preliminary or the final loadsheet and opens on the final once there is one, marking how far block fuel moved from the preliminary. The footer says when the shown loadsheet was issued. The whole card opens the fuel plan in a side panel: the summary figures, the full build-up with the tank gauge, the fuel reports in flight, and from the flight plan the fuel by phase and, on an oceanic flight, the crossing. On the Preflight briefing the panel is a briefing document (?document=fuel); on the Operations loadsheet and in flight history the card opens it in place.",
       },
     },
   },
@@ -176,6 +177,36 @@ export const OpensTheFuelPlan: Story = {
 
     await waitFor(() => expect(canvas.queryByRole("dialog")).not.toBeInTheDocument());
     await waitFor(() => expect(opener).toHaveFocus());
+  },
+};
+
+export const OceanicFuelPlan: Story = {
+  args: { loadsheets: { preliminary, final } },
+  decorators: [
+    (Story) => (
+      <RouteBriefingContext.Provider value={natRouteState(nat)}>
+        <Story />
+      </RouteBriefingContext.Provider>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "On a North Atlantic flight the fuel plan follows the build-up with the plan's fuel by phase, to the top of climb, the top of descent and the destination, and the oceanic crossing: fuel at the entry and exit points against the minimum, and the burn, time and distance across.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Fuel plan" }));
+
+    const panel = await canvas.findByRole("dialog", { name: "Fuel plan" });
+    await expect(within(panel).getByRole("table", { name: "Fuel by phase" })).toBeInTheDocument();
+    await expect(within(panel).getByText("46.30")).toBeInTheDocument();
+    await expect(within(panel).getByRole("region", { name: "Oceanic crossing fuel" })).toBeInTheDocument();
+    await expect(within(panel).getByText("Burn across")).toBeInTheDocument();
   },
 };
 
