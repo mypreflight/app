@@ -1,16 +1,8 @@
 import type { ActivityIndex } from "~/features/stats/model/activityIndex.model";
 import type { Bucket, Granularity } from "~/features/stats/model/buckets.model";
-import {
-  addUtcDays,
-  dayDifference,
-  daysInMonth,
-  daysInSpan,
-  startOfUtcWeek,
-  utcDate,
-} from "~/features/stats/model/calculation/span.calculation";
+import { daysInSpan } from "~/features/stats/model/calculation/span.calculation";
 import type { Span } from "~/features/stats/model/span.model";
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+import { addUtcDays, dayDifference, daysInMonth, MONTHS_SHORT, startOfUtcWeek, utcDate } from "~/shared/lib/date";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -30,7 +22,7 @@ export function granularityFor(span: Span): Granularity {
 }
 
 function dayAndMonth(date: Date): string {
-  return `${String(date.getUTCDate()).padStart(2, "0")} ${MONTHS[date.getUTCMonth()]}`;
+  return `${String(date.getUTCDate()).padStart(2, "0")} ${MONTHS_SHORT[date.getUTCMonth()]}`;
 }
 
 function dayLabel(span: Span, date: Date, index: number, count: number): string {
@@ -121,12 +113,12 @@ function monthBuckets(span: Span, activity: ActivityIndex, today: Date): Bucket[
     const inBaseline = previousFrom <= span.prevTo;
 
     buckets.push({
-      label: MONTHS[cursor.getUTCMonth()],
+      label: MONTHS_SHORT[cursor.getUTCMonth()],
       current: activity.between(from, to > today ? today : to).blockMinutes,
       previous: inBaseline ? activity.between(previousFrom, previousTo).blockMinutes : 0,
-      currentLabel: `${MONTHS[cursor.getUTCMonth()]} ${cursor.getUTCFullYear()}`,
+      currentLabel: `${MONTHS_SHORT[cursor.getUTCMonth()]} ${cursor.getUTCFullYear()}`,
       previousLabel: inBaseline
-        ? `${MONTHS[previousFrom.getUTCMonth()]} ${previousFrom.getUTCFullYear()}`
+        ? `${MONTHS_SHORT[previousFrom.getUTCMonth()]} ${previousFrom.getUTCFullYear()}`
         : "no matching month",
       isFuture: from > today,
     });

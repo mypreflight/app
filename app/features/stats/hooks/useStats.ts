@@ -3,10 +3,9 @@ import type { Airframe } from "~/features/airframe";
 import type { Airport } from "~/features/airport/model/airport.model";
 import type { ActivityIndex } from "~/features/stats/model/activityIndex.model";
 import { createActivityIndex } from "~/features/stats/model/calculation/activityIndex.calculation";
-import { startOfUtcDay } from "~/features/stats/model/calculation/span.calculation";
-import { toIsoDate } from "~/features/stats/model/mapper/span.mapper";
 import type { ActivityDay, AircraftTypeStat, PeriodStats, StatsSummary } from "~/features/stats/model/stats.model";
 import { useApi } from "~/shared/api/useApi";
+import { startOfUtcDay, toIsoDate } from "~/shared/lib/date";
 
 type StatsState = {
   loading: boolean;

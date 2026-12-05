@@ -1,7 +1,7 @@
 import type { ActivityIndex, ActivityTotals } from "~/features/stats/model/activityIndex.model";
-import { addUtcDays, startOfUtcWeek, utcDate } from "~/features/stats/model/calculation/span.calculation";
-import { type Heatmap, type HeatmapColumn, type HeatmapDay, MONTHS } from "~/features/stats/model/heatmap.model";
-import { toIsoDate } from "~/features/stats/model/mapper/span.mapper";
+import type { Heatmap, HeatmapColumn, HeatmapDay } from "~/features/stats/model/heatmap.model";
+import { addUtcDays, MONTHS_SHORT, startOfUtcWeek, toIsoDate, utcDate } from "~/shared/lib/date";
+import { DAY_MS } from "~/shared/lib/time";
 
 const EMPTY: ActivityTotals = { flights: 0, airborneMinutes: 0, blockMinutes: 0 };
 
@@ -42,7 +42,7 @@ export function buildRangeHeatmap(
   options: { monthLabels: boolean } = { monthLabels: true },
 ): Heatmap {
   const start = startOfUtcWeek(from);
-  const weeks = Math.round((startOfUtcWeek(to).getTime() - start.getTime()) / (7 * 86_400_000)) + 1;
+  const weeks = Math.round((startOfUtcWeek(to).getTime() - start.getTime()) / (7 * DAY_MS)) + 1;
 
   const columns: HeatmapColumn[] = [];
   let flights = 0;
@@ -80,7 +80,7 @@ export function buildRangeHeatmap(
       lastMonth = month;
     }
 
-    columns.push({ key: toIsoDate(columnStart), days, monthLabel: showMonth ? MONTHS[month] : null });
+    columns.push({ key: toIsoDate(columnStart), days, monthLabel: showMonth ? MONTHS_SHORT[month] : null });
   }
 
   return { label, columns, flights, blockMinutes, airborneMinutes, busiestBlockMinutes, daysFlown };

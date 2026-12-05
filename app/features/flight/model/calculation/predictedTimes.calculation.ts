@@ -1,6 +1,7 @@
 import type { BlockEventKey } from "~/features/flight/model/blockEvents.model";
 import { resolveBlockTime } from "~/features/flight/model/calculation/blockEvents.calculation";
 import { type FilledSchedule, FlightStatus, type Timesheet } from "~/features/flight/model/flight.model";
+import { MINUTE_MS } from "~/shared/lib/time";
 
 const ALL_EVENTS: BlockEventKey[] = ["offBlockTime", "takeoffTime", "arrivalTime", "onBlockTime"];
 
@@ -12,8 +13,6 @@ const REPORTABLE_EVENTS: Partial<Record<FlightStatus, BlockEventKey[]>> = {
   [FlightStatus.InCruise]: ["arrivalTime", "onBlockTime"],
   [FlightStatus.TaxiingIn]: ["onBlockTime"],
 };
-
-const MINUTE = 60_000;
 
 export function reportableEvents(status: FlightStatus): BlockEventKey[] {
   return REPORTABLE_EVENTS[status] ?? [];
@@ -29,7 +28,7 @@ export function currentBlockTimes(timesheet: Timesheet): FilledSchedule {
 }
 
 function wholeMinutes(date: Date): number {
-  return Math.floor(date.getTime() / MINUTE);
+  return Math.floor(date.getTime() / MINUTE_MS);
 }
 
 export function changedBlockTimes(

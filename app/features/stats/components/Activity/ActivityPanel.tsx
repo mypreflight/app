@@ -16,18 +16,16 @@ import { compareToPrevious } from "~/features/stats/model/calculation/delta.calc
 import { typesFirstFlownIn } from "~/features/stats/model/calculation/firstVisits.calculation";
 import { buildRail } from "~/features/stats/model/calculation/rail.calculation";
 import {
-  addUtcDays,
   customSpan,
-  dayDifference,
   earliestOffset,
   offsetContaining,
   presetSpan,
   secondaryBaseline,
 } from "~/features/stats/model/calculation/span.calculation";
-import { fromIsoDate, toIsoDate } from "~/features/stats/model/mapper/span.mapper";
 import type { MetricKey, MetricReading } from "~/features/stats/model/metrics.model";
 import type { Span, SpanKind } from "~/features/stats/model/span.model";
 import type { PeriodComparison } from "~/features/stats/model/stats.model";
+import { addUtcDays, dayDifference, fromIsoDate, toIsoDate } from "~/shared/lib/date";
 import { CardDescription } from "~/shared/ui/Layout/CardDescription";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";

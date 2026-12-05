@@ -3,7 +3,7 @@ import { HeatmapTooltip } from "~/features/stats/components/Heatmap/HeatmapToolt
 import { HEAT_LEVELS } from "~/features/stats/components/Heatmap/levels";
 import { tileClasses } from "~/features/stats/components/Heatmap/tile";
 import type { Heatmap, HeatmapDay } from "~/features/stats/model/heatmap.model";
-import { toIsoDate } from "~/features/stats/model/mapper/span.mapper";
+import { toIsoDate } from "~/shared/lib/date";
 
 type Props = {
   heatmap: Heatmap;

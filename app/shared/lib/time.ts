@@ -1,9 +1,15 @@
+export const MINUTE_MS = 60_000;
+
+export const HOUR_MS = 60 * MINUTE_MS;
+
+export const DAY_MS = 24 * HOUR_MS;
+
 export function padZero(value: number, width = 2): string {
   return String(value).padStart(width, "0");
 }
 
 export function durationMinutes(start: Date, end: Date): number {
-  return Math.max(0, Math.round((end.getTime() - start.getTime()) / 60_000));
+  return Math.max(0, Math.round((end.getTime() - start.getTime()) / MINUTE_MS));
 }
 
 export function formatDuration(minutes: number): string {
@@ -24,7 +30,6 @@ export function formatCompactDuration(minutes: number): string {
 }
 
 const UTC_CLOCK_TIME = /^([01]\d|2[0-3]):?([0-5]\d)$/;
-const DAY_MS = 86_400_000;
 
 export function latestAtUtcClockTime(clockTime: string, now: Date): Date | null {
   const match = UTC_CLOCK_TIME.exec(clockTime.trim());

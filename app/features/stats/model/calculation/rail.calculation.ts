@@ -1,6 +1,6 @@
 import type { ActivityIndex } from "~/features/stats/model/activityIndex.model";
-import { utcDate } from "~/features/stats/model/calculation/span.calculation";
 import type { Rail, RailMonth } from "~/features/stats/model/rail.model";
+import { utcDate } from "~/shared/lib/date";
 
 export function buildRail(from: Date, to: Date, activity: ActivityIndex): Rail {
   const months: RailMonth[] = [];

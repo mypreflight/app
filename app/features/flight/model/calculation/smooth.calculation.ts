@@ -1,7 +1,7 @@
 import type { LatLngTuple } from "leaflet";
 import type { FlightPathElement } from "~/features/flight/model/flight.model";
 import type { SmoothedFlightPoint } from "~/features/flight/model/smooth.model";
-import { fromVector, toVector } from "~/shared/lib/greatCircle";
+import { fromVector, initialBearing, toVector } from "~/shared/lib/greatCircle";
 import { alignLongitude } from "~/shared/lib/worldCopies";
 import type { Position } from "~/shared/models/geo";
 
@@ -102,24 +102,6 @@ export function smoothPath(points: Position[], granularity: number = 16): LatLng
   return smoothPath;
 }
 
-export function calculateBearing(p1: LatLngTuple, p2: LatLngTuple): number {
-  const [lat1, lon1] = p1;
-  const [lat2, lon2] = p2;
-
-  const toRadians = (deg: number) => deg * (Math.PI / 180);
-  const toDegrees = (rad: number) => rad * (180 / Math.PI);
-
-  const lat1Rad = toRadians(lat1);
-  const lat2Rad = toRadians(lat2);
-  const lonDiffRad = toRadians(lon2 - lon1);
-
-  const y = Math.sin(lonDiffRad) * Math.cos(lat2Rad);
-  const x = Math.cos(lat1Rad) * Math.sin(lat2Rad) - Math.sin(lat1Rad) * Math.cos(lat2Rad) * Math.cos(lonDiffRad);
-
-  const bearing = toDegrees(Math.atan2(y, x));
-  return (bearing + 360) % 360;
-}
-
 export function calculateLastBearing(path: Position[]): number {
   if (path.length < 2) {
     return 0;
@@ -137,7 +119,7 @@ export function calculateLastBearing(path: Position[]): number {
   }
 
   if (secondLastPoint) {
-    return calculateBearing(secondLastPoint, lastPoint);
+    return initialBearing(secondLastPoint[0], secondLastPoint[1], lastPoint[0], lastPoint[1]);
   }
 
   return 0;

@@ -13,6 +13,7 @@ import { ResolveEmergencyConfirmModal } from "~/features/emergency/components/Re
 import { UpdateEmergencyModal } from "~/features/emergency/components/UpdateEmergencyModal";
 import { type Emergency, EmergencyThreatLevel } from "~/features/emergency/model/emergency.model";
 import { UserName } from "~/features/user/components/UserName";
+import { MINUTE_MS } from "~/shared/lib/time";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
@@ -45,7 +46,7 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function FuelEnduranceValue({ minutes, declaredAt }: { minutes: number; declaredAt: Date }) {
-  const elapsedMinutes = Math.floor((Date.now() - declaredAt.getTime()) / 60_000);
+  const elapsedMinutes = Math.floor((Date.now() - declaredAt.getTime()) / MINUTE_MS);
   const remaining = Math.max(0, minutes - elapsedMinutes);
   return (
     <div className="flex flex-col">

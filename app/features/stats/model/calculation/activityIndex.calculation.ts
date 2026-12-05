@@ -1,7 +1,6 @@
 import type { ActivityIndex, ActivityTotals } from "~/features/stats/model/activityIndex.model";
-import { addUtcDays, dayDifference } from "~/features/stats/model/calculation/span.calculation";
-import { toIsoDate } from "~/features/stats/model/mapper/span.mapper";
 import type { ActivityDay } from "~/features/stats/model/stats.model";
+import { addUtcDays, dayDifference, toIsoDate } from "~/shared/lib/date";
 
 const EMPTY: ActivityTotals = { flights: 0, airborneMinutes: 0, blockMinutes: 0 };
 

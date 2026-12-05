@@ -1,24 +1,7 @@
 import { isInFlightStatus } from "~/features/flight/model/calculation/flight.calculation";
 import { type Flight, type FlightPathElement, FlightStatus } from "~/features/flight/model/flight.model";
 import type { FlightPhase, FlightProgress } from "~/features/flight/model/flightProgress.model";
-
-const EARTH_RADIUS_NM = 3440.065;
-
-type LatLng = { latitude: number; longitude: number };
-
-function toRadians(degrees: number): number {
-  return (degrees * Math.PI) / 180;
-}
-
-export function distanceInNauticalMiles(from: LatLng, to: LatLng): number {
-  const deltaLat = toRadians(to.latitude - from.latitude);
-  const deltaLon = toRadians(to.longitude - from.longitude);
-  const fromLat = toRadians(from.latitude);
-  const toLat = toRadians(to.latitude);
-
-  const a = Math.sin(deltaLat / 2) ** 2 + Math.cos(fromLat) * Math.cos(toLat) * Math.sin(deltaLon / 2) ** 2;
-  return 2 * EARTH_RADIUS_NM * Math.asin(Math.min(1, Math.sqrt(a)));
-}
+import { distanceInNauticalMiles } from "~/shared/lib/greatCircle";
 
 const ARRIVED_STATUSES = [
   FlightStatus.OnBlock,

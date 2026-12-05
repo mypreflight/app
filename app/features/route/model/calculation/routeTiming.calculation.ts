@@ -1,8 +1,7 @@
 import { cruiseFixes } from "~/features/route/model/calculation/routeStages.calculation";
 import type { PlannedRoute } from "~/features/route/model/route.model";
 import type { FlightTiming } from "~/features/route/model/routeTiming.model";
-
-const MINUTE_MS = 60_000;
+import { MINUTE_MS } from "~/shared/lib/time";
 
 export function timeOverFix(takeoff: Date, elapsedSeconds: number): Date {
   const takeoffMinute = Math.floor(takeoff.getTime() / MINUTE_MS) * MINUTE_MS;

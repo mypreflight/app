@@ -1,4 +1,3 @@
-import { destinationPoint, initialBearing } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import type {
   ApproachPath,
   Point,
@@ -8,6 +7,7 @@ import type {
   Segment,
 } from "~/features/runway/model/runwayMarkings.model";
 import type { RunwayRibbon } from "~/features/runway/model/runwayPairs.model";
+import { initialBearing, pointAtDistance } from "~/shared/lib/greatCircle";
 
 const NAUTICAL_MILE_IN_METERS = 1852;
 
@@ -49,7 +49,7 @@ const DESIGNATOR_INSET_M = 75;
 
 function shift(point: Point, bearing: number, distance: number): Point {
   if (distance === 0) return point;
-  return destinationPoint(point[0], point[1], ((bearing % 360) + 360) % 360, distance);
+  return pointAtDistance(point, ((bearing % 360) + 360) % 360, distance);
 }
 
 function place(origin: Point, bearing: number, along: number, across: number): Point {

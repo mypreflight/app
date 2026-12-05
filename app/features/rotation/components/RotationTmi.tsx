@@ -1,11 +1,11 @@
 import React from "react";
-import { padZero } from "~/shared/lib/time";
+import { DAY_MS, padZero } from "~/shared/lib/time";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 function dayOfYear(date: Date): number {
   const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 0);
   const today = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-  return Math.round((today - startOfYear) / 86_400_000);
+  return Math.round((today - startOfYear) / DAY_MS);
 }
 
 export function RotationTmi() {

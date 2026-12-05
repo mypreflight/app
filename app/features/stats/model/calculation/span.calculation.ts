@@ -1,40 +1,12 @@
 import type { Span, SpanKind } from "~/features/stats/model/span.model";
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-const DAY_MS = 86_400_000;
-
-export function utcDate(year: number, month: number, day: number): Date {
-  return new Date(Date.UTC(year, month, day));
-}
-
-export function startOfUtcDay(date: Date): Date {
-  return utcDate(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-}
-
-export function addUtcDays(date: Date, days: number): Date {
-  return new Date(date.getTime() + days * DAY_MS);
-}
-
-export function dayDifference(from: Date, to: Date): number {
-  return Math.round((to.getTime() - from.getTime()) / DAY_MS);
-}
+import { addUtcDays, dayDifference, MONTHS_SHORT, startOfUtcDay, startOfUtcWeek, utcDate } from "~/shared/lib/date";
 
 export function daysInSpan(span: Span): number {
   return dayDifference(span.from, span.to) + 1;
 }
 
-export function daysInMonth(year: number, month: number): number {
-  return utcDate(year, month + 1, 0).getUTCDate();
-}
-
-export function startOfUtcWeek(date: Date): Date {
-  const day = startOfUtcDay(date);
-  return addUtcDays(day, -((day.getUTCDay() + 6) % 7));
-}
-
 function dayAndMonth(date: Date): string {
-  return `${String(date.getUTCDate()).padStart(2, "0")} ${MONTHS[date.getUTCMonth()]}`;
+  return `${String(date.getUTCDate()).padStart(2, "0")} ${MONTHS_SHORT[date.getUTCMonth()]}`;
 }
 
 function weekLabel(from: Date, to: Date): string {
@@ -42,7 +14,7 @@ function weekLabel(from: Date, to: Date): string {
 
   if (from.getUTCMonth() === to.getUTCMonth()) {
     const days = `${String(from.getUTCDate()).padStart(2, "0")}–${String(to.getUTCDate()).padStart(2, "0")}`;
-    return `${days} ${MONTHS[to.getUTCMonth()]} ${year}`;
+    return `${days} ${MONTHS_SHORT[to.getUTCMonth()]} ${year}`;
   }
 
   const left = from.getUTCFullYear() === year ? dayAndMonth(from) : `${dayAndMonth(from)} ${from.getUTCFullYear()}`;
@@ -50,7 +22,7 @@ function weekLabel(from: Date, to: Date): string {
 }
 
 function monthLabel(date: Date): string {
-  return `${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  return `${MONTHS_SHORT[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
 function build(kind: SpanKind, from: Date, to: Date, prevFrom: Date, prevTo: Date, today: Date): Span {

@@ -1,8 +1,4 @@
-const MINUTE_MS = 60_000;
-
-const HOUR_MS = 60 * MINUTE_MS;
-
-const DAY_MS = 24 * HOUR_MS;
+import { DAY_MS, HOUR_MS, MINUTE_MS } from "~/shared/lib/time";
 
 export function elapsedSince(instant: string | null, now: number = Date.now()): string | null {
   if (instant === null) {

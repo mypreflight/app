@@ -12,6 +12,7 @@ import type { Flight, FlightPathElement } from "~/features/flight/model/flight.m
 import type { FlightProgress } from "~/features/flight/model/flightProgress.model";
 import { nextActionCaption } from "~/features/flight/model/mapper/blockEvents.mapper";
 import { toHuman } from "~/i18n/translate";
+import { MINUTE_MS } from "~/shared/lib/time";
 import { dateToLocalTime } from "~/shared/ui/Date/FormattedLocalTime";
 import { AirportEndpoint } from "~/shared/ui/Display/AirportEndpoint";
 import { BlurReveal } from "~/shared/ui/Display/BlurReveal";
@@ -27,7 +28,7 @@ type Props = {
 function NextStage({ flight, progress }: { flight: Flight; progress: FlightProgress }) {
   const showDeparture = progress.phase === "preflight";
   const reference = resolveBlockTime(showDeparture ? "takeoffTime" : "arrivalTime", flight.timesheet);
-  const delayMinutes = Math.round((reference.time.getTime() - reference.scheduled.getTime()) / 60000);
+  const delayMinutes = Math.round((reference.time.getTime() - reference.scheduled.getTime()) / MINUTE_MS);
 
   return (
     <div className="shrink-0 text-right">

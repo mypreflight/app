@@ -20,6 +20,7 @@ import {
   canRemoveRotation,
 } from "~/features/rotation/model/policy/rotation.policy";
 import type { Rotation } from "~/features/rotation/model/rotation.model";
+import { MINUTE_MS } from "~/shared/lib/time";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { Container } from "~/shared/ui/Layout/Container";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
@@ -87,7 +88,7 @@ export function RotationDetails({ initialRotation, airports, operatorId, operato
   const completedCount = current.completedLegs.length;
   const offTimes = current.legs.map((leg) => leg.offBlockTime.getTime());
   const onTimes = current.legs.map((leg) => leg.onBlockTime.getTime());
-  const totalTime = legCount > 0 ? Math.round((Math.max(...onTimes) - Math.min(...offTimes)) / 60_000) : 0;
+  const totalTime = legCount > 0 ? Math.round((Math.max(...onTimes) - Math.min(...offTimes)) / MINUTE_MS) : 0;
 
   return (
     <div className="pb-6">

@@ -8,9 +8,10 @@ import {
   computeApproachPath,
   computeRunwayPlate,
 } from "~/features/runway/model/calculation/runwayMarkings.calculation";
-import { computeRunwayRibbons, initialBearing } from "~/features/runway/model/calculation/runwayPairs.calculation";
+import { computeRunwayRibbons } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import type { Ring, RunwayThreshold, Segment } from "~/features/runway/model/runwayMarkings.model";
 import type { Terminal } from "~/features/terminal";
+import { initialBearing } from "~/shared/lib/greatCircle";
 import { roundedLatLngPolygon } from "~/shared/lib/roundedPolygon";
 
 type RunwayGeometry = {

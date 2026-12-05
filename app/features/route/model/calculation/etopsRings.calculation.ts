@@ -3,7 +3,7 @@ import type { Airport } from "~/features/airport/model/airport.model";
 import { nauticalMilesToMetres } from "~/features/route/model/calculation/routeFigures.calculation";
 import type { EtopsRing, EtopsRingSpec } from "~/features/route/model/etopsRings.model";
 import type { EtopsPlan } from "~/features/route/model/route.model";
-import { destinationPoint, geodesicCircle } from "~/shared/lib/greatCircle";
+import { destinationPoint, EARTH_RADIUS_METRES, geodesicCircle } from "~/shared/lib/greatCircle";
 
 function ringTitle(minutes: number | null, radiusNm: number): string {
   return minutes === null ? `${Math.round(radiusNm)} nm` : `${minutes} min`;
@@ -27,8 +27,6 @@ export function etopsRingSpecs(plan: EtopsPlan | null): EtopsRingSpec[] {
 
   return specs;
 }
-
-const EARTH_RADIUS_METRES = 6_371_000;
 
 function angularRadius(radiusNm: number): number {
   return nauticalMilesToMetres(radiusNm) / EARTH_RADIUS_METRES;

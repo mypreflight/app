@@ -1,6 +1,5 @@
 import React, { useMemo } from "react";
 import { HiArrowNarrowRight } from "react-icons/hi";
-import { distanceInMetres } from "~/features/airport/model/calculation/osmGeometry.calculation";
 import { ChangeRequestValue } from "~/features/change-request/components/Review/ChangeRequestValue";
 import {
   type Geometry,
@@ -10,6 +9,7 @@ import { isSameValue } from "~/features/change-request/model/calculation/changeR
 import type { ChangedField } from "~/features/change-request/model/changeRequest.model";
 import type { ChangeRequestFieldSpec } from "~/features/change-request/model/changeRequestFields.model";
 import { pointOf, polygonOf } from "~/features/change-request/model/mapper/changeRequestGeometry.mapper";
+import { distanceInMetres } from "~/shared/lib/greatCircle";
 
 export const FIELD_GRID = "sm:grid-cols-[9rem_minmax(0,1fr)] lg:grid-cols-[11rem_minmax(0,1fr)]";
 export const VALUE_GRID = "grid-cols-[minmax(0,1fr)_1rem_minmax(0,1fr)]";

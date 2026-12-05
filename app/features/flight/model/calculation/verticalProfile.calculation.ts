@@ -6,8 +6,7 @@ import type {
   ProfileSample,
   ProfileWindow,
 } from "~/features/flight/model/verticalProfile.model";
-
-const MINUTE = 60_000;
+import { MINUTE_MS } from "~/shared/lib/time";
 
 const ALTITUDE_STEP = 5_000;
 
@@ -15,7 +14,7 @@ const SPEED_STEP = 100;
 
 const TIME_STEPS_MINUTES = [1, 2, 5, 10, 15, 30, 60, 120, 180, 240, 360];
 
-const SHORTEST_WINDOW = 5 * MINUTE;
+const SHORTEST_WINDOW = 5 * MINUTE_MS;
 
 function valueOrNull(value: number | undefined): number | null {
   return value === undefined || Number.isNaN(value) ? null : value;
@@ -76,7 +75,7 @@ export function profileDomain(
 
   return {
     start,
-    end: end > start ? end : start + MINUTE,
+    end: end > start ? end : start + MINUTE_MS,
     ceiling: roundUp(Math.max(extremes.altitude ?? 0, plannedCeiling), ALTITUDE_STEP),
     topSpeed: roundUp(extremes.groundSpeed ?? 0, SPEED_STEP),
   };
@@ -181,7 +180,7 @@ export function altitudeTicks(ceiling: number): number[] {
 }
 
 export function timeTicks(domain: ProfileWindow, width: number, minSpacing: number): number[] {
-  const minutes = (domain.end - domain.start) / MINUTE;
+  const minutes = (domain.end - domain.start) / MINUTE_MS;
   const step =
     TIME_STEPS_MINUTES.find((candidate) => (candidate / minutes) * width >= minSpacing) ?? TIME_STEPS_MINUTES.at(-1);
 
@@ -189,7 +188,7 @@ export function timeTicks(domain: ProfileWindow, width: number, minSpacing: numb
     return [];
   }
 
-  const stepMs = step * MINUTE;
+  const stepMs = step * MINUTE_MS;
   const ticks: number[] = [];
 
   for (let time = Math.ceil(domain.start / stepMs) * stepMs; time <= domain.end; time += stepMs) {

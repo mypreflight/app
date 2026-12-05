@@ -7,6 +7,7 @@ import { formatBlockTime } from "~/features/rotation/model/mapper/blockTime.mapp
 import { canDetachFlight } from "~/features/rotation/model/policy/rotation.policy";
 import type { RotationLeg } from "~/features/rotation/model/rotation.model";
 import { toHuman } from "~/i18n/translate";
+import { dayDifference, startOfUtcDay } from "~/shared/lib/date";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
@@ -29,12 +30,6 @@ type Props = {
   action?: React.ReactNode;
   linkFlightNumber?: boolean;
 };
-
-function dayOffset(from: Date, to: Date): number {
-  const start = Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate());
-  const end = Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), to.getUTCDate());
-  return Math.round((end - start) / 86_400_000);
-}
 
 const legActionClass =
   "-my-2.5 cursor-pointer rounded py-2.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:focus-visible:ring-indigo-400";
@@ -63,7 +58,7 @@ export function RotationLegItem({
   linkFlightNumber = false,
 }: Props) {
   const done = leg.isFlown;
-  const arrivalDayOffset = dayOffset(leg.offBlockTime, leg.onBlockTime);
+  const arrivalDayOffset = dayDifference(startOfUtcDay(leg.offBlockTime), startOfUtcDay(leg.onBlockTime));
   const canDetach = canAttach && canDetachFlight(leg);
 
   return (

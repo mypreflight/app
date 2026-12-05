@@ -1,17 +1,13 @@
-const MINUTE = 60_000;
-
-const HOUR = 60 * MINUTE;
-
-const DAY = 24 * HOUR;
+import { DAY_MS, HOUR_MS, MINUTE_MS } from "~/shared/lib/time";
 
 export function formatWaitingTime(since: Date, now: Date = new Date()): string {
   const elapsed = Math.max(0, now.getTime() - since.getTime());
 
-  if (elapsed < HOUR) {
-    return `${Math.max(1, Math.floor(elapsed / MINUTE))}m`;
+  if (elapsed < HOUR_MS) {
+    return `${Math.max(1, Math.floor(elapsed / MINUTE_MS))}m`;
   }
-  if (elapsed < DAY) {
-    return `${Math.floor(elapsed / HOUR)}h`;
+  if (elapsed < DAY_MS) {
+    return `${Math.floor(elapsed / HOUR_MS)}h`;
   }
-  return `${Math.floor(elapsed / DAY)}d`;
+  return `${Math.floor(elapsed / DAY_MS)}d`;
 }

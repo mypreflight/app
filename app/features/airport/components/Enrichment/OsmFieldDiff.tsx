@@ -3,8 +3,8 @@ import { HiArrowNarrowRight } from "react-icons/hi";
 import { OsmShapePreview } from "~/features/airport/components/Enrichment/OsmShapePreview";
 import { OsmValue } from "~/features/airport/components/Enrichment/OsmValue";
 import { OsmChangeStatus, type OsmFieldChange, type OsmProposedChange } from "~/features/airport/model/airport.model";
-import { distanceInMetres } from "~/features/airport/model/calculation/osmGeometry.calculation";
 import { classifyOsmValue, formatOsmFieldName } from "~/features/airport/model/mapper/osmProposal.mapper";
+import { distanceInMetres } from "~/shared/lib/greatCircle";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 

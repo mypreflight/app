@@ -1,5 +1,6 @@
 import type { Runway } from "~/features/runway/model/runway.model";
 import type { RunwayLine, RunwayPair, RunwayRibbon } from "~/features/runway/model/runwayPairs.model";
+import { initialBearing, pointAtDistance } from "~/shared/lib/greatCircle";
 import { padZero } from "~/shared/lib/time";
 
 export function reciprocalDesignator(designator: string): string {
@@ -39,38 +40,8 @@ export function groupRunwaysByPair(runways: Runway[]): RunwayPair[] {
     .sort((a, b) => designatorOrder(a.ends[0].designator) - designatorOrder(b.ends[0].designator));
 }
 
-export function destinationPoint(lat: number, lng: number, bearingDeg: number, distanceM: number): [number, number] {
-  const earthRadiusM = 6371000;
-  const lat1Rad = (lat * Math.PI) / 180;
-  const lon1Rad = (lng * Math.PI) / 180;
-  const bearingRad = (bearingDeg * Math.PI) / 180;
-  const angularDistance = distanceM / earthRadiusM;
-
-  const lat2Rad = Math.asin(
-    Math.sin(lat1Rad) * Math.cos(angularDistance) +
-      Math.cos(lat1Rad) * Math.sin(angularDistance) * Math.cos(bearingRad),
-  );
-  const lon2Rad =
-    lon1Rad +
-    Math.atan2(
-      Math.sin(bearingRad) * Math.sin(angularDistance) * Math.cos(lat1Rad),
-      Math.cos(angularDistance) - Math.sin(lat1Rad) * Math.sin(lat2Rad),
-    );
-
-  return [(lat2Rad * 180) / Math.PI, (lon2Rad * 180) / Math.PI];
-}
-
 export function runwayBearing(runway: Runway): number {
   return runway.trueHeading ?? runway.magneticHeading;
-}
-
-export function initialBearing(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const phi1 = (lat1 * Math.PI) / 180;
-  const phi2 = (lat2 * Math.PI) / 180;
-  const deltaLambda = ((lng2 - lng1) * Math.PI) / 180;
-  const y = Math.sin(deltaLambda) * Math.cos(phi2);
-  const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(deltaLambda);
-  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
 export function computeRunwayRibbons(runways: Runway[]): RunwayRibbon[] {
@@ -87,17 +58,17 @@ export function computeRunwayRibbons(runways: Runway[]): RunwayRibbon[] {
     } else {
       const only = pair.ends[0];
       start = [only.coordinates.latitude, only.coordinates.longitude];
-      end = destinationPoint(start[0], start[1], runwayBearing(only), only.length);
+      end = pointAtDistance(start, runwayBearing(only), only.length);
       width = only.width;
     }
 
     const bearing = initialBearing(start[0], start[1], end[0], end[1]);
     const half = width / 2;
     const polygon: [number, number][] = [
-      destinationPoint(start[0], start[1], bearing + 90, half),
-      destinationPoint(end[0], end[1], bearing + 90, half),
-      destinationPoint(end[0], end[1], bearing - 90, half),
-      destinationPoint(start[0], start[1], bearing - 90, half),
+      pointAtDistance(start, bearing + 90, half),
+      pointAtDistance(end, bearing + 90, half),
+      pointAtDistance(end, bearing - 90, half),
+      pointAtDistance(start, bearing - 90, half),
     ];
 
     return { key: pair.key, polygon, centerline: [start, end], ends: pair.ends };
@@ -115,9 +86,8 @@ export function computeRunwayLines(runways: Runway[]): RunwayLine[] {
       return [{ key: pair.key, positions, ends: pair.ends }];
     }
     const end = pair.ends[0];
-    const otherEnd = destinationPoint(
-      end.coordinates.latitude,
-      end.coordinates.longitude,
+    const otherEnd = pointAtDistance(
+      [end.coordinates.latitude, end.coordinates.longitude],
       runwayBearing(end),
       end.length,
     );

@@ -8,6 +8,7 @@ import {
   formatSignedTonnes,
   formatTonnes,
 } from "~/features/flight/model/mapper/flightRecord.mapper";
+import { isSameUtcDay } from "~/shared/lib/date";
 import { durationMinutes, formatDuration } from "~/shared/lib/time";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
@@ -18,10 +19,6 @@ function deltaTone(delta: number): string {
   if (delta > 0) return "text-amber-700 dark:text-amber-400";
   if (delta < 0) return "text-green-700 dark:text-green-400";
   return "text-gray-500 dark:text-gray-400";
-}
-
-function isSameUtcDay(a: Date, b: Date): boolean {
-  return a.toISOString().slice(0, 10) === b.toISOString().slice(0, 10);
 }
 
 function ClockTime({ date, referenceDay }: { date: Date; referenceDay: Date }) {
