@@ -287,6 +287,7 @@ export function trackedFlight(
     delayRequest: null,
     gsxSettings,
     groundHandling: NO_GROUND_HANDLING,
+    transponderStatus: null,
     loading: false,
     connectionStatus: "live",
     setFlightId: fn(),
