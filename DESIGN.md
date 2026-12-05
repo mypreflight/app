@@ -541,7 +541,7 @@ documents, such as the nav log.
 - **Tint:** a panel opened from a tinted card takes the Panel wash: the crew list, the passenger information list and
   the fuel plan.
 - **Fuel plan:** one order before and in flight. The switch at its small size with the issue line at the right, then
-  Tiles on tint, two to a row: Block fuel ("At off-block", with the change marker on a final), Takeoff fuel ("After
+  Tiles on tint, two to a row, 12px apart, the same gap as between every box in the panel: Block fuel ("At off-block", with the change marker on a final), Takeoff fuel ("After
   taxi"), Planned landing fuel ("at KJFK"), Fuel endurance ("at 5.46t/h average flow") and Above minimum takeoff fuel
   ("minimum 50.86t"), each figure 16px Data type; an odd last tile spans the row. Then the flight plan's figures as
   chips (cost index, levels, average wind, ground and air distance), and one tile holding the Fuel Build-up and the fuel

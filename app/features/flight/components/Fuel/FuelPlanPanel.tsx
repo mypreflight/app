@@ -126,7 +126,7 @@ export function FuelPlanPanel({ flight, loadsheets, initial }: Props) {
     fuel === null || planTakeoffKg === null ? 0 : Math.round(plannedTakeoffFuel(fuel) * TONNE - planTakeoffKg);
 
   return (
-    <div className="flex flex-col gap-4 [contain:inline-size]">
+    <div className="flex flex-col gap-3 [contain:inline-size]">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <VariantSwitch
           size="sm"
@@ -226,8 +226,9 @@ function PlanFuelNote({
   return (
     <>
       The route figures come from the flight plan, planned with{" "}
-      <span className="font-mono">{formatTons(planTakeoffKg / TONNE)}t</span> at takeoff; the {variant} loadsheet
-      carries <span className="font-mono">{formatTons(Math.abs(loadedOverPlanKg) / TONNE)}t</span>{" "}
+      <span className="font-mono">{formatTons(Math.round(planTakeoffKg / 10) / 100)}t</span> at takeoff; the {variant}{" "}
+      loadsheet carries{" "}
+      <span className="font-mono">{formatTons(Math.round(Math.abs(loadedOverPlanKg) / 10) / 100)}t</span>{" "}
       {loadedOverPlanKg > 0 ? "more" : "less"}.
     </>
   );
@@ -257,7 +258,7 @@ function FuelSummary({ loadsheet, change, destination }: SummaryProps) {
   const endurance = fuel === null ? null : fuelEnduranceMinutes(fuel);
 
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-2 gap-3">
       <SummaryTile
         label="Block fuel"
         meta={
