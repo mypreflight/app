@@ -201,6 +201,7 @@ export const FoldingSections: Story = {
 
     await expect(canvas.getAllByRole("rowheader").map((level) => level.textContent)).toEqual([
       "FL380",
+      "FL370plan",
       "FL340",
       "FL300",
       "FL240",

@@ -231,15 +231,17 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   renders it), with the unit beside the figure rather than in the label, and call a figure by the same name everywhere
   (MFOB, ISA dev, AFOB, ΔEFOB). `StatBlock` and other `FieldLabel` users still put the uppercase label above figures.
 - **Nav log:** `NavLog` lists the fixes in one run with no stage headings; the `(TOC)` and `(TOD)` rows are shaded gray
-  instead (`isTopOfClimbOrDescent` in `fixName.ts`). Clicking anywhere on a row expands it; the fix name stays the row's
-  button for the keyboard, and the AFOB field stops its click so it only opens the modal. `FixDetail` wraps its content
-  in `contain: inline-size`, so an expanded row takes the table's width and never widens the content-sized drawer. It is
-  built like the fix card: `FixFuelReport` across the whole line (AFOB, ΔEFOB, Report time and the Report button at the
-  right end), then `FixFigure`s on `FIX_GRID` with the fix card's names (MFOB, ISA dev), so their columns line up under
-  the report line. It leaves out what the row already shows (leg distance, burn to here, stage), and each figure carries
-  its unit beside it, not in its label. The FIR carries its name (`useFirName`), and the wind and temperature by level
-  use the fix card's `WindLevels` table, highest first, split into two halves that sit side by side when the row has
-  room and stack on a phone. The first and last fix read as the airport with its assigned runway, `KBOS22L`, when they
+  instead (`isTopOfClimbOrDescent` in `fixName.ts`). No fix is selected until the pilot picks one (`selectedOrdinal`
+  starts `null`). Clicking anywhere on a row expands it; the fix name stays the row's button for the keyboard, and the
+  AFOB field stops its click so it only opens the modal. `FixDetail` wraps its content in `contain: inline-size`, so an
+  expanded row takes the table's width and never widens the content-sized drawer. It is built like the fix card:
+  `FixFuelReport` across the whole line (AFOB, ΔEFOB, Report time, and the Report button at the right end only while
+  reporting is open), then `FixFigure`s on `FIX_GRID` with the fix card's names (MFOB, ISA dev), so their columns line up
+  under the report line. It leaves out what the row already shows (leg distance, burn to here, stage), and each figure
+  carries its unit beside it, not in its label. The FIR carries its name (`useFirName`), and the wind and temperature by
+  level use the fix card's `WindLevels` table, highest first, split into two halves that sit side by side (top-aligned,
+  so the shorter half keeps its row height) when the row has room and stack on a phone. `windRows` shades the fix's
+  planned level and marks it `plan`; when no level matches, it adds the fix's own wind and OAT as that row. The first and last fix read as the airport with its assigned runway, `KBOS22L`, when they
   are the flight's departure and destination (`endpoints` in the route briefing state), and as the ICAO code alone while
   no runway is assigned; the maps and the fix card keep the plain code. A cruise fix where the plan starts a step climb
   carries `(S/C)` (`stepClimbToFeet` from `buildFixInsights`), the fix the filed route puts the new level on

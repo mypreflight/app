@@ -7,9 +7,7 @@ import type { RouteEndpoints } from "~/features/route/lib/filedRoute";
 import {
   buildFixInsights,
   type FixInsight,
-  type FuelMarginSummary,
   type RouteSummary,
-  summariseFuelMargin,
   summariseRoute,
 } from "~/features/route/lib/routeInsights";
 import type { EtopsBriefing, FixFuelReading, ReportFixFuel } from "~/features/route/model";
@@ -34,7 +32,6 @@ export type RouteBriefingState = Return & {
   loadedTakeoffFuelKg: number | null;
   insights: FixInsight[];
   summary: RouteSummary | null;
-  margin: FuelMarginSummary | null;
   selectedOrdinal: number | null;
   select: (ordinal: number) => void;
 };
@@ -148,7 +145,7 @@ function useRouteBriefing(flightId: string | null): Return {
 
 export const RouteBriefingContext = createContext<RouteBriefingState | null>(null);
 
-const NO_ANALYSIS = { insights: [] as FixInsight[], summary: null, margin: null };
+const NO_ANALYSIS = { insights: [] as FixInsight[], summary: null };
 
 function analyse(briefing: EtopsBriefing | null) {
   if (briefing === null) {
@@ -157,15 +154,7 @@ function analyse(briefing: EtopsBriefing | null) {
 
   const insights = buildFixInsights(briefing.route.fixes);
 
-  return { insights, summary: summariseRoute(briefing.route), margin: summariseFuelMargin(insights) };
-}
-
-function emphasisedOrdinal(insights: FixInsight[], margin: FuelMarginSummary | null): number | null {
-  if (margin !== null && !margin.isConstant) {
-    return margin.tightest.fix.ordinal;
-  }
-
-  return insights[0]?.fix.ordinal ?? null;
+  return { insights, summary: summariseRoute(briefing.route) };
 }
 
 function routeEndpoints(flight: Flight | null, runways: AssignedRunways): RouteEndpoints | null {
@@ -201,7 +190,7 @@ export function RouteBriefingProvider({ flight, loadsheets, canReportFuel = fals
     takeoffTime: flight?.timesheet.actual?.takeoffTime ?? null,
     expectedTakeoffTime: flight === null ? null : resolveBlockTime("takeoffTime", flight.timesheet).time,
     loadedTakeoffFuelKg: loadsheets?.final ? takeoffFuelKg(loadsheets.final) : null,
-    selectedOrdinal: chosenOrdinal ?? emphasisedOrdinal(analysis.insights, analysis.margin),
+    selectedOrdinal: chosenOrdinal,
     select: setChosenOrdinal,
   };
 

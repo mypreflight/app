@@ -1,7 +1,7 @@
 import React from "react";
 import { useFirName } from "~/features/airspace/hooks/useFirName";
 import { FIX_GRID, FIXED_LABEL, FixFigure } from "~/features/route/components/Chart/FixFigure";
-import { highestFirst, WindLevels } from "~/features/route/components/Chart/WindLevels";
+import { WindLevels, windRows } from "~/features/route/components/Chart/WindLevels";
 import { FixFuelReport } from "~/features/route/components/FuelReport/FixFuelReport";
 import {
   ABSENT,
@@ -70,9 +70,9 @@ export function FixDetail({ insight, columnCount, detailId, canReportFuel, takeo
           {fix.wind.levels.length > 0 && (
             <div className="mt-4 border-t border-gray-200 pt-3 dark:border-gray-800">
               <p className={FIXED_LABEL}>Wind and temperature by level</p>
-              <div className="mt-1 grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-x-6">
-                {halves(highestFirst(fix.wind.levels)).map((half) => (
-                  <WindLevels key={half[0].altitude} levels={half} />
+              <div className="mt-1 grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] items-start gap-x-6">
+                {halves(windRows(fix)).map((half) => (
+                  <WindLevels key={half[0].altitude} rows={half} />
                 ))}
               </div>
             </div>

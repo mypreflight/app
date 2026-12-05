@@ -4,7 +4,6 @@ import type { EtopsPlan, PlannedRoute, PlannedRouteFix } from "~/features/route/
 export type FixInsight = {
   fix: PlannedRouteFix;
   cumulativeDistanceNm: number | null;
-  fuelMarginKg: number | null;
   stepClimbToFeet: number | null;
 };
 
@@ -30,23 +29,13 @@ export function buildFixInsights(fixes: PlannedRouteFix[]): FixInsight[] {
     cumulativeDistanceNm =
       cumulativeDistanceNm === null || fix.distanceNm === null ? null : cumulativeDistanceNm + fix.distanceNm;
 
-    const { plannedOnBoard, minimumOnBoard } = fix.fuel;
-
     return {
       fix,
       cumulativeDistanceNm,
-      fuelMarginKg: plannedOnBoard === null || minimumOnBoard === null ? null : plannedOnBoard - minimumOnBoard,
       stepClimbToFeet: stepClimbTarget(fix, fixes[position + 1]),
     };
   });
 }
-
-const DISPLAYED_KILOGRAM_PRECISION = 10;
-
-export type FuelMarginSummary = {
-  tightest: FixInsight;
-  isConstant: boolean;
-};
 
 function plannedTakeoffFuelKg(fix: PlannedRouteFix): number | null {
   const { plannedOnBoard, used } = fix.fuel;
@@ -59,26 +48,6 @@ export function actualBurnKg(fix: PlannedRouteFix, loadedTakeoffFuelKg: number |
   const takeoffFuel = loadedTakeoffFuelKg ?? plannedTakeoffFuelKg(fix);
 
   return actualOnBoard === null || takeoffFuel === null ? null : takeoffFuel - actualOnBoard;
-}
-
-export function summariseFuelMargin(insights: FixInsight[]): FuelMarginSummary | null {
-  const measured = insights.filter(
-    (insight): insight is FixInsight & { fuelMarginKg: number } => insight.fuelMarginKg !== null,
-  );
-
-  if (measured.length === 0) {
-    return null;
-  }
-
-  const margins = measured.map((insight) => insight.fuelMarginKg);
-  const tightest = measured.reduce((lowest, insight) =>
-    insight.fuelMarginKg < lowest.fuelMarginKg ? insight : lowest,
-  );
-
-  return {
-    tightest,
-    isConstant: Math.max(...margins) - Math.min(...margins) < DISPLAYED_KILOGRAM_PRECISION,
-  };
 }
 
 function cruiseLevelsFeet(fixes: PlannedRouteFix[]): number[] {

@@ -220,11 +220,15 @@ export const ReportedAfterCruise: Story = {
     const report = within(canvasElement.querySelector("#nav-log-fix-4") as HTMLElement);
 
     await expect(report.getByText(/0\.13/)).toHaveClass("text-amber-800");
+    await expect(report.queryByRole("button", { name: /actual fuel/ })).toBeNull();
+    await expect(report.getByText("14:05").closest("dl")?.parentElement?.children).toHaveLength(1);
   },
 };
 
 const WITH_WIND_LEVELS: PlannedRouteFix = {
   ...FIX,
+  altitude: 34_000,
+  oat: -45,
   fir: "EGGX",
   wind: {
     direction: 267,
@@ -247,7 +251,7 @@ export const UnfoldedWithWindLevels: Story = {
     docs: {
       description: {
         story:
-          "An unfolded fix reads like the fix card: its figures in the card's columns, the FIR with its name, and the wind and temperature by level in the card's table, highest first, split into two side by side when the row has room.",
+          "An unfolded fix reads like the fix card: its figures in the card's columns, the FIR with its name, and the wind and temperature by level in the card's table, highest first, split into two side by side when the row has room. The fix's planned level, FL340, is shaded and marked plan; the halves keep the same row height though the second is a row shorter.",
       },
     },
   },
@@ -268,10 +272,18 @@ export const UnfoldedWithWindLevels: Story = {
           .map((level) => level.textContent),
       ),
     ).toEqual([
-      ["FL380", "FL340", "FL300", "FL240"],
+      ["FL380", "FL340plan", "FL300", "FL240"],
       ["FL180", "10,000ft", "0ft"],
     ]);
+
+    const planned = within(halves[0]).getByRole("rowheader", { name: "FL340plan" }).closest("tr") as HTMLElement;
+    const rowHeight = (half: HTMLElement) =>
+      (half.querySelector(":scope > tbody > tr") as HTMLElement).getBoundingClientRect().height;
+
+    await expect(planned).toHaveTextContent("284/70");
+    await expect(planned).toHaveClass("bg-indigo-50");
     await expect(halves[1].getBoundingClientRect().top).toBe(halves[0].getBoundingClientRect().top);
+    await expect(rowHeight(halves[1])).toBe(rowHeight(halves[0]));
   },
 };
 

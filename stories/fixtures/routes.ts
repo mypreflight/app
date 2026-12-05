@@ -200,7 +200,6 @@ export function routeBriefingState(briefing: EtopsBriefing, airports = new Map<s
     endpoints: null,
     insights: buildFixInsights(briefing.route.fixes),
     summary: null,
-    margin: null,
     canReportFuel: false,
     takeoffTime: null,
     expectedTakeoffTime: null,

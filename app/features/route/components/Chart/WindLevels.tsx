@@ -2,14 +2,35 @@ import React from "react";
 import { twMerge } from "tailwind-merge";
 import { FIXED_FIGURE, FIXED_SUFFIX } from "~/features/route/components/Chart/FixFigure";
 import { formatCelsius, formatWind } from "~/features/route/lib/routeFigures";
-import type { PlannedRouteWindLevel } from "~/features/route/model";
+import type { PlannedRouteFix } from "~/features/route/model";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
-export function highestFirst(levels: PlannedRouteWindLevel[]): PlannedRouteWindLevel[] {
-  return [...levels].sort((a, b) => b.altitude - a.altitude);
+export type WindRow = {
+  altitude: number;
+  direction: number;
+  speed: number;
+  oat: number | null;
+  isPlanned: boolean;
+};
+
+function plannedRow(fix: PlannedRouteFix): WindRow[] {
+  const { direction, speed } = fix.wind;
+
+  if (direction === null || speed === null) {
+    return [];
+  }
+
+  return [{ altitude: fix.altitude, direction, speed, oat: fix.oat, isPlanned: true }];
 }
 
-export function WindLevels({ levels }: { levels: PlannedRouteWindLevel[] }) {
+export function windRows(fix: PlannedRouteFix): WindRow[] {
+  const levels = fix.wind.levels.map((level) => ({ ...level, isPlanned: level.altitude === fix.altitude }));
+  const planned = levels.some((level) => level.isPlanned) ? [] : plannedRow(fix);
+
+  return [...levels, ...planned].sort((a, b) => b.altitude - a.altitude);
+}
+
+export function WindLevels({ rows }: { rows: WindRow[] }) {
   return (
     <table className="w-full">
       <thead className="sr-only">
@@ -20,18 +41,22 @@ export function WindLevels({ levels }: { levels: PlannedRouteWindLevel[] }) {
         </tr>
       </thead>
       <tbody>
-        {highestFirst(levels).map((level) => (
-          <tr key={level.altitude}>
+        {rows.map((row) => (
+          <tr key={row.altitude} className={twMerge(row.isPlanned && "bg-indigo-50 dark:bg-indigo-500/10")}>
             <th
               scope="row"
-              className="py-px text-left font-mono text-xs font-normal tabular-nums text-gray-500 dark:text-gray-400"
+              className={twMerge(
+                "rounded-s py-px ps-1.5 text-left font-mono text-xs font-normal tabular-nums text-gray-500 dark:text-gray-400",
+                row.isPlanned && "font-medium text-indigo-700 dark:text-indigo-300",
+              )}
             >
-              <FormattedAltitude feet={level.altitude} />
+              <FormattedAltitude feet={row.altitude} />
+              {row.isPlanned && <span className="ms-1.5 font-sans text-[0.9em] font-normal">plan</span>}
             </th>
-            <td className={twMerge(FIXED_FIGURE, "py-px text-right")}>{formatWind(level.direction, level.speed)}</td>
-            <td className={twMerge(FIXED_FIGURE, "w-[9ch] py-px text-right")}>
-              {formatCelsius(level.oat)}
-              {level.oat !== null && <span className={FIXED_SUFFIX}>°C</span>}
+            <td className={twMerge(FIXED_FIGURE, "py-px text-right")}>{formatWind(row.direction, row.speed)}</td>
+            <td className={twMerge(FIXED_FIGURE, "w-[9ch] rounded-e py-px pe-1.5 text-right")}>
+              {formatCelsius(row.oat)}
+              {row.oat !== null && <span className={FIXED_SUFFIX}>°C</span>}
             </td>
           </tr>
         ))}

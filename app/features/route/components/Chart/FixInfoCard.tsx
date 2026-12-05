@@ -4,7 +4,7 @@ import { FaArrowLeft, FaArrowRight, FaChevronDown, FaLocationCrosshairs, FaXmark
 import { twMerge } from "tailwind-merge";
 import { useFirName } from "~/features/airspace/hooks/useFirName";
 import { FIX_GRID, FixFigure } from "~/features/route/components/Chart/FixFigure";
-import { WindLevels } from "~/features/route/components/Chart/WindLevels";
+import { WindLevels, windRows } from "~/features/route/components/Chart/WindLevels";
 import { FixFuelReport } from "~/features/route/components/FuelReport/FixFuelReport";
 import { fixName } from "~/features/route/lib/fixName";
 import {
@@ -216,7 +216,7 @@ export function FixInfoCard({
         </FixSection>
 
         <FixSection title="Wind and environment" defaultOpen={false} hidden={fix.wind.levels.length === 0}>
-          <WindLevels levels={fix.wind.levels} />
+          <WindLevels rows={windRows(fix)} />
         </FixSection>
       </div>
     </section>
