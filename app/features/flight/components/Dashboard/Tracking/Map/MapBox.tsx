@@ -2,6 +2,7 @@ import React, { type Ref, Suspense, useCallback, useMemo, useRef, useState } fro
 import { twMerge } from "tailwind-merge";
 import { type MapIntent, MapSettingsProvider } from "~/app-state/useMapSettings";
 import { useAdsbData } from "~/features/adsb/hooks/useAdsbData";
+import { idleChromeClass } from "~/features/flight/components/Dashboard/Tracking/idleChrome";
 import { FlightRouteMap } from "~/features/flight/components/Map/Box/FlightRouteMap";
 import { LiveTelemetry } from "~/features/flight/components/Map/Box/Overlay/LiveTelemetry";
 import { MapFixCard } from "~/features/flight/components/Map/Box/Overlay/MapFixCard";
@@ -34,13 +35,14 @@ type MapBoxProps = ContainerClassProps & {
   ref?: Ref<HTMLDivElement>;
   mapIntent: MapIntent;
   topInset: number;
+  isIdle: boolean;
 };
 
 function hasFlownTrack(path: FlightPathElement[]): boolean {
   return path.length > 1 && path.some((point) => !point.isOnGround && (point.altitude ?? 0) > 0);
 }
 
-export function MapBox({ ref, className, mapIntent, topInset }: MapBoxProps) {
+export function MapBox({ ref, className, mapIntent, topInset, isIdle }: MapBoxProps) {
   const { flight, diversion } = useTrackedFlight();
   const { flightPath } = useAdsbData();
   const plannedRoute = usePlannedRoute();
@@ -75,6 +77,10 @@ export function MapBox({ ref, className, mapIntent, topInset }: MapBoxProps) {
     },
     [selectFix],
   );
+
+  if (isIdle && cursorIndex !== null) {
+    setCursorIndex(null);
+  }
 
   if (!flight) {
     return null;
@@ -127,7 +133,14 @@ export function MapBox({ ref, className, mapIntent, topInset }: MapBoxProps) {
           />
           {!hasProfile && (
             <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 md:bottom-6">
-              <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-2 px-3 md:px-6">
+              <div
+                data-idle-chrome=""
+                inert={isIdle || undefined}
+                className={twMerge(
+                  "mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-2 px-3 md:px-6",
+                  idleChromeClass("bottom", isIdle),
+                )}
+              >
                 <div className="pointer-events-auto flex items-center gap-2">{mapOptions}</div>
                 {(lastPoint || canShare) && (
                   <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-2 rounded-xl border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-900">
@@ -144,7 +157,11 @@ export function MapBox({ ref, className, mapIntent, topInset }: MapBoxProps) {
             ref={strip.targetRef}
             className="z-20 md:pointer-events-none md:absolute md:inset-x-0 md:bottom-0 md:pb-6"
           >
-            <div className="md:mx-auto md:max-w-7xl md:px-6">
+            <div
+              data-idle-chrome=""
+              inert={isIdle || undefined}
+              className={twMerge("md:mx-auto md:max-w-7xl md:px-6", idleChromeClass("bottom", isIdle))}
+            >
               <FlightProfilePanel
                 controls={mapOptions}
                 readout={
