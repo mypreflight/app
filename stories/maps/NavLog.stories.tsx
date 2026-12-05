@@ -268,14 +268,21 @@ export const SizedToItsFigures: Story = {
     docs: {
       description: {
         story:
-          "In the briefing's drawer the table sets its own width from its figures, so a short route leaves no empty band after the fix names. Columns then join on the screen's width instead of the table's.",
+          "In the briefing's drawer the table sets its own width from its figures, so a short route leaves no empty band after the fix names. Columns then join on the screen's width instead of the table's. An expanded row wraps its details to that width rather than widening the table.",
       },
     },
   },
   play: async ({ canvasElement }) => {
-    const table = within(canvasElement).getByRole("table");
+    const canvas = within(canvasElement);
+    const table = canvas.getByRole("table");
+    const width = table.getBoundingClientRect().width;
 
-    await expect(table.getBoundingClientRect().width).toBeLessThan(640);
+    await expect(width).toBeLessThan(640);
+
+    await userEvent.click(canvas.getByRole("button", { name: "CMK" }));
+
+    await expect(canvas.getByRole("button", { name: "CMK" })).toHaveAttribute("aria-expanded", "true");
+    await expect(table.getBoundingClientRect().width).toBe(width);
   },
 };
 

@@ -228,7 +228,9 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   that cannot be styled (`formatAltitude`, `formatFeet`, tooltips, `aria-valuetext`) writes `FL330` and `11,000 ft`.
 - **Nav log:** `NavLog` lists the fixes in one run with no stage headings; the `(TOC)` and `(TOD)` rows are shaded
   gray instead (`isTopOfClimbOrDescent` in `fixName.ts`). Clicking anywhere on a row expands it; the fix name stays
-  the row's button for the keyboard, and the AFOB field stops its click so it only opens the modal. The first and last
+  the row's button for the keyboard, and the AFOB field stops its click so it only opens the modal. `FixDetail` wraps
+  its content in `contain: inline-size`, so an expanded row takes the table's width and never widens the content-sized
+  drawer; its grid fits as many columns as that width holds. The first and last
   fix read as the airport with its assigned
   runway, `KBOS22L`, when they are the flight's departure and destination (`endpoints` in the route briefing state), and
   as the ICAO code alone while no runway is assigned; the maps and the fix card keep the plain code. A cruise fix where
