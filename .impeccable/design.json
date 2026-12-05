@@ -427,7 +427,7 @@
       "night-depth-tint": {
         "role": "neutral",
         "displayName": "Night Depth Tint",
-        "canonical": "oklch(25.7% 0.09 281.288)",
+        "canonical": "#1e1b4b",
         "tonalRamp": [
           "#1e1b4b",
           "#362f78",
