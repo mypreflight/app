@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { BriefingDocumentDrawer } from "~/features/flight/components/Briefing/BriefingDocumentDrawer";
 
 const meta = {
@@ -37,7 +37,7 @@ export const Document: Story = {
     await expect(body.getByRole("dialog", { name: "Runway analysis" })).toHaveFocus();
 
     await userEvent.keyboard("{Escape}");
-    await expect(args.onClose).toHaveBeenCalled();
+    await waitFor(() => expect(args.onClose).toHaveBeenCalled());
   },
 };
 

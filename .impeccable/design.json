@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-23T17:29:32Z",
+  "generatedAt": "2026-12-05T13:26:39Z",
   "title": "Design System: MyPreflight",
   "extensions": {
     "colorMeta": {
@@ -423,6 +423,36 @@
           "#a8c2ff",
           "#daebff"
         ]
+      },
+      "night-depth-tint": {
+        "role": "neutral",
+        "displayName": "Night Depth Tint",
+        "canonical": "#1e1b4b",
+        "tonalRamp": [
+          "#1e1b4b",
+          "#362f78",
+          "#42389d",
+          "#5145cd",
+          "#5850ec",
+          "#6875f5",
+          "#8da2fb",
+          "#cddbfe"
+        ]
+      },
+      "night-plate": {
+        "role": "neutral",
+        "displayName": "Night Plate",
+        "canonical": "#362f78",
+        "tonalRamp": [
+          "#362f78",
+          "#42389d",
+          "#5145cd",
+          "#5850ec",
+          "#6875f5",
+          "#8da2fb",
+          "#cddbfe",
+          "#f0f5ff"
+        ]
       }
     },
     "typographyMeta": {
@@ -526,6 +556,21 @@
         "name": "press-scale",
         "value": "0.96",
         "purpose": "Buttons and nav items scale to 0.96 while pressed."
+      },
+      {
+        "name": "side-panel-in",
+        "value": "380ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "A side panel sliding in from the right edge, translateX(100%) to rest (drawer-panel-in)."
+      },
+      {
+        "name": "side-panel-out",
+        "value": "180ms cubic-bezier(0.7, 0, 0.84, 0)",
+        "purpose": "A side panel leaving to the right edge on Escape, the scrim or its close button, before it unmounts (drawer-panel-out)."
+      },
+      {
+        "name": "side-panel-reduced",
+        "value": "200ms in, 150ms out, ease-out, opacity only",
+        "purpose": "The side panel under prefers-reduced-motion: it fades instead of sliding."
       }
     ],
     "breakpoints": [
@@ -631,17 +676,35 @@
       "description": "The signature ladder: mono figures, a ruled subtotal and a running total.",
       "html": "<div class=\"ds-fuel\"><div class=\"ds-fuel-row\"><span>Taxi</span><span class=\"ds-fig\">0.2<i>t</i></span></div><div class=\"ds-fuel-row\"><span>Trip</span><span class=\"ds-fig\">5.8<i>t</i></span></div><div class=\"ds-fuel-row\"><span>Contingency</span><span class=\"ds-fig\">0.3<i>t</i></span></div><div class=\"ds-fuel-sub\"><span>Subtotal</span><span class=\"ds-fig ds-strong\">6.3<i>t</i></span></div><div class=\"ds-gauge\"><span style=\"width: 42%\"></span></div></div>",
       "css": ".ds-fuel { display: flex; flex-direction: column; gap: 4px; max-width: 280px; font-family: 'Noto Sans', sans-serif; font-size: 0.875rem; color: #374151; } .ds-fuel-row { display: flex; justify-content: space-between; } .ds-fig { font-family: 'Roboto Mono', monospace; font-variant-numeric: tabular-nums; color: #374151; } .ds-fig i { font-style: normal; font-size: 0.6875rem; opacity: 0.6; margin-inline-start: 2px; } .ds-fuel-sub { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2px; padding-top: 6px; border-top: 1px solid #e5e7eb; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #4b5563; } .ds-strong { font-weight: 700; color: #1f2937; font-size: 0.875rem; letter-spacing: 0; text-transform: none; } .ds-gauge { margin-top: 6px; height: 8px; border-radius: 9999px; background: #e5e7eb; overflow: hidden; } .ds-gauge span { display: block; height: 100%; border-radius: 9999px; background: #6875f5; }"
+    },
+    {
+      "name": "Tinted Card",
+      "kind": "card",
+      "refersTo": "card-tinted",
+      "description": "The tinted card, rolling out across the app from the Crew card: a faint indigo gradient, the one in charge as a portrait beside a flat illustration on its plate, stacks of faces in translucent tiles, and the whole card as one opener for its side panel.",
+      "html": "<section class=\"ds-tcard\"><div class=\"ds-tcard-head\"><h2>Crew</h2><span class=\"ds-muted\"><span class=\"ds-fig\">6</span> on board</span></div><div class=\"ds-lead\"><span class=\"ds-av ds-av-lg ds-fd ds-portrait\" aria-hidden=\"true\">RD</span><span class=\"ds-lead-text\"><span class=\"ds-name\">Rick Doe <span class=\"ds-you\">(you)</span></span><span class=\"ds-muted\">Captain · In command</span></span><svg aria-hidden=\"true\" focusable=\"false\" viewBox=\"-76.64 46 153.28 94\" class=\"ds-crew-art\"><defs><linearGradient id=\"r0-head\" x1=\"0.2\" y1=\"0\" x2=\"0.8\" y2=\"1\"><stop offset=\"0\" style=\"stop-color: #f3f4f6;\"></stop><stop offset=\"1\" style=\"stop-color: #e5e7eb;\"></stop></linearGradient><linearGradient id=\"r0-shirt\" x1=\"0\" y1=\"0\" x2=\"0.4\" y2=\"1\"><stop offset=\"0\" style=\"stop-color: #f3f4f6;\"></stop><stop offset=\"1\" style=\"stop-color: #e5e7eb;\"></stop></linearGradient><linearGradient id=\"r0-jacket\" x1=\"0.1\" y1=\"0\" x2=\"0.7\" y2=\"1\"><stop offset=\"0\" style=\"stop-color: #6b7280;\"></stop><stop offset=\"1\" style=\"stop-color: #4b5563;\"></stop></linearGradient><linearGradient id=\"r0-back-jacket\" x1=\"0.1\" y1=\"0\" x2=\"0.7\" y2=\"1\"><stop offset=\"0\" style=\"stop-color: #9ca3af;\"></stop><stop offset=\"1\" style=\"stop-color: #6b7280;\"></stop></linearGradient><linearGradient id=\"r0-ink\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" style=\"stop-color: #4b5563;\"></stop><stop offset=\"1\" style=\"stop-color: #374151;\"></stop></linearGradient><clipPath id=\"r0-plate\"><rect x=\"-86.64\" y=\"0\" width=\"173.28\" height=\"94\"></rect><rect x=\"-76.64\" y=\"94\" width=\"153.28\" height=\"46\" rx=\"18\"></rect></clipPath><mask id=\"r0-gap\" maskUnits=\"userSpaceOnUse\" x=\"-86.64\" y=\"0\" width=\"173.28\" height=\"150\"><rect x=\"-86.64\" y=\"0\" width=\"173.28\" height=\"150\" fill=\"white\"></rect><g transform=\"translate(0 140) scale(1)\"><g fill=\"black\" stroke=\"black\" stroke-width=\"3.5\" stroke-linejoin=\"round\"><path d=\"M-46 4C-46-20-40-33-22-37C-14-39-8-40 0-40C8-40 14-39 22-37C40-33 46-20 46 4Z\"></path><ellipse cx=\"-16.2\" cy=\"-60\" rx=\"3.2\" ry=\"4.6\"></ellipse><ellipse cx=\"16.2\" cy=\"-60\" rx=\"3.2\" ry=\"4.6\"></ellipse><ellipse cx=\"0\" cy=\"-62\" rx=\"16\" ry=\"17.5\"></ellipse><path d=\"M-17-73C-21-79-22-86-13-89C-6-91 6-91 13-89C22-86 21-79 17-73Z\"></path><path d=\"M-17.5-69C-10-67.5 10-67.5 17.5-69C14-63.5-14-63.5-17.5-69Z\"></path></g></g></mask></defs><rect x=\"-76.64\" y=\"94\" width=\"153.28\" height=\"46\" rx=\"18\" fill=\"color-mix(in oklab,#e5edff 80%,transparent)\"></rect><g clip-path=\"url(#r0-plate)\"><g mask=\"url(#r0-gap)\"><g transform=\"translate(-28 140) scale(0.84)\"><path d=\"M-46 4C-46-20-40-33-22-37C-14-39-8-40 0-40C8-40 14-39 22-37C40-33 46-20 46 4Z\" fill=\"url(#r0-back-jacket)\"></path><path d=\"M-10-40H10L0-14Z\" fill=\"url(#r0-shirt)\"></path><path d=\"M-10-40L0-14L10-40\" fill=\"none\" stroke=\"#374151\" stroke-opacity=\"0.35\" stroke-width=\"0.8\"></path><path d=\"M3-38L12-29L8-27ZM3-38L13-34L13.5-38Z\" fill=\"url(#r0-shirt)\" stroke=\"#d1d5db\" stroke-width=\"0.6\"></path><path d=\"M-7-50V-39C-4-36.5 4-36.5 7-39V-50Z\" fill=\"#d1d5db\"></path><ellipse cx=\"0\" cy=\"-63\" rx=\"18.5\" ry=\"19\" fill=\"url(#r0-ink)\"></ellipse><ellipse cx=\"0\" cy=\"-62\" rx=\"16\" ry=\"17.5\" fill=\"url(#r0-head)\"></ellipse><path d=\"M-6-38.6C-3-37 3-37 6-38.6L5.4-36C2.5-37.3-2.5-37.3-5.4-36Z\" fill=\"url(#r0-shirt)\" stroke=\"#d1d5db\" stroke-width=\"0.6\"></path><path d=\"M-16.6-61C-18.2-77-7-82 1-81.5C11-81 18-74 16.8-62C14.5-69.5 8-72.5 0.5-72C-6.5-71.5-12.5-67.5-16.6-61Z\" fill=\"url(#r0-ink)\"></path><g transform=\"translate(5 -80.5) rotate(-12)\"><rect x=\"-9\" y=\"-4.5\" width=\"18\" height=\"7\" rx=\"3\" fill=\"url(#r0-ink)\"></rect><rect x=\"-9\" y=\"0.6\" width=\"18\" height=\"1.4\" fill=\"#4b5563\"></rect></g></g><g transform=\"translate(28 140) scale(0.84)\"><path d=\"M-46 4C-46-20-40-33-22-37C-14-39-8-40 0-40C8-40 14-39 22-37C40-33 46-20 46 4Z\" fill=\"url(#r0-back-jacket)\"></path><path d=\"M-10-40H10L0-14Z\" fill=\"url(#r0-shirt)\"></path><path d=\"M-10-40L0-14L10-40\" fill=\"none\" stroke=\"#374151\" stroke-opacity=\"0.35\" stroke-width=\"0.8\"></path><path d=\"M-2.8-38.5H2.8L2.2-35H-2.2Z\" fill=\"#374151\"></path><path d=\"M-2.2-35H2.2L3.2-22L0-18L-3.2-22Z\" fill=\"#374151\"></path><g transform=\"translate(26 -32.4) rotate(20)\"><rect x=\"-7.5\" y=\"-2.5\" width=\"15\" height=\"5\" rx=\"1.5\" fill=\"#374151\"></rect><rect x=\"5\" y=\"-2.5\" width=\"1.1\" height=\"5\" fill=\"#e5e7eb\"></rect><rect x=\"2.6\" y=\"-2.5\" width=\"1.1\" height=\"5\" fill=\"#e5e7eb\"></rect></g><g transform=\"scale(-1 1)\"><g transform=\"translate(26 -32.4) rotate(20)\"><rect x=\"-7.5\" y=\"-2.5\" width=\"15\" height=\"5\" rx=\"1.5\" fill=\"#374151\"></rect><rect x=\"5\" y=\"-2.5\" width=\"1.1\" height=\"5\" fill=\"#e5e7eb\"></rect><rect x=\"2.6\" y=\"-2.5\" width=\"1.1\" height=\"5\" fill=\"#e5e7eb\"></rect></g></g><path d=\"M-7-50V-39C-4-36.5 4-36.5 7-39V-50Z\" fill=\"#d1d5db\"></path><ellipse cx=\"-16.2\" cy=\"-60\" rx=\"3.2\" ry=\"4.6\" fill=\"url(#r0-head)\"></ellipse><ellipse cx=\"16.2\" cy=\"-60\" rx=\"3.2\" ry=\"4.6\" fill=\"url(#r0-head)\"></ellipse><ellipse cx=\"0\" cy=\"-62\" rx=\"16\" ry=\"17.5\" fill=\"url(#r0-head)\"></ellipse><path d=\"M-17-73C-21-79-22-86-13-89C-6-91 6-91 13-89C22-86 21-79 17-73Z\" fill=\"url(#r0-head)\"></path><path d=\"M-17.5-74.5H17.5V-69C10-67.5-10-67.5-17.5-69Z\" fill=\"url(#r0-ink)\"></path><path d=\"M-17.5-69C-10-67.5 10-67.5 17.5-69C14-63.5-14-63.5-17.5-69Z\" fill=\"#374151\"></path><circle cx=\"0\" cy=\"-79.5\" r=\"2.4\" fill=\"#e5e7eb\" stroke=\"#4b5563\" stroke-width=\"0.9\"></circle><path d=\"M-2.6-80Q-7-81-10.5-83M2.6-80Q7-81 10.5-83\" fill=\"none\" stroke=\"#4b5563\" stroke-width=\"1.3\" stroke-linecap=\"round\"></path></g></g><g transform=\"translate(0 140) scale(1)\"><path d=\"M-46 4C-46-20-40-33-22-37C-14-39-8-40 0-40C8-40 14-39 22-37C40-33 46-20 46 4Z\" fill=\"url(#r0-jacket)\"></path><path d=\"M-10-40H10L0-14Z\" fill=\"url(#r0-shirt)\"></path><path d=\"M-10-40L0-14L10-40\" fill=\"none\" stroke=\"#374151\" stroke-opacity=\"0.35\" stroke-width=\"0.8\"></path><path d=\"M-2.8-38.5H2.8L2.2-35H-2.2Z\" fill=\"#374151\"></path><path d=\"M-2.2-35H2.2L3.2-22L0-18L-3.2-22Z\" fill=\"#374151\"></path><g transform=\"translate(26 -32.4) rotate(20)\"><rect x=\"-7.5\" y=\"-2.5\" width=\"15\" height=\"5\" rx=\"1.5\" fill=\"#374151\"></rect><rect x=\"5\" y=\"-2.5\" width=\"1.1\" height=\"5\" fill=\"#e5e7eb\"></rect><rect x=\"2.6\" y=\"-2.5\" width=\"1.1\" height=\"5\" fill=\"#e5e7eb\"></rect><rect x=\"0.2\" y=\"-2.5\" width=\"1.1\" height=\"5\" fill=\"#e5e7eb\"></rect></g><g transform=\"scale(-1 1)\"><g transform=\"translate(26 -32.4) rotate(20)\"><rect x=\"-7.5\" y=\"-2.5\" width=\"15\" height=\"5\" rx=\"1.5\" fill=\"#374151\"></rect><rect x=\"5\" y=\"-2.5\" width=\"1.1\" height=\"5\" fill=\"#e5e7eb\"></rect><rect x=\"2.6\" y=\"-2.5\" width=\"1.1\" height=\"5\" fill=\"#e5e7eb\"></rect><rect x=\"0.2\" y=\"-2.5\" width=\"1.1\" height=\"5\" fill=\"#e5e7eb\"></rect></g></g><path d=\"M-7-50V-39C-4-36.5 4-36.5 7-39V-50Z\" fill=\"#d1d5db\"></path><ellipse cx=\"-16.2\" cy=\"-60\" rx=\"3.2\" ry=\"4.6\" fill=\"url(#r0-head)\"></ellipse><ellipse cx=\"16.2\" cy=\"-60\" rx=\"3.2\" ry=\"4.6\" fill=\"url(#r0-head)\"></ellipse><ellipse cx=\"0\" cy=\"-62\" rx=\"16\" ry=\"17.5\" fill=\"url(#r0-head)\"></ellipse><path d=\"M-17-73C-21-79-22-86-13-89C-6-91 6-91 13-89C22-86 21-79 17-73Z\" fill=\"url(#r0-head)\"></path><path d=\"M-17.5-74.5H17.5V-69C10-67.5-10-67.5-17.5-69Z\" fill=\"url(#r0-ink)\"></path><path d=\"M-17.5-69C-10-67.5 10-67.5 17.5-69C14-63.5-14-63.5-17.5-69Z\" fill=\"#374151\"></path><circle cx=\"0\" cy=\"-79.5\" r=\"2.4\" fill=\"#e5e7eb\" stroke=\"#4b5563\" stroke-width=\"0.9\"></circle><path d=\"M-2.6-80Q-7-81-10.5-83M2.6-80Q7-81 10.5-83\" fill=\"none\" stroke=\"#4b5563\" stroke-width=\"1.3\" stroke-linecap=\"round\"></path></g></g></svg></div><div class=\"ds-tiles\"><div class=\"ds-tile\"><span class=\"ds-stack\"><span class=\"ds-av ds-av-sm ds-fd\">DH</span></span><span class=\"ds-muted\"><span class=\"ds-fig\">2</span> flight deck</span></div><div class=\"ds-tile\"><span class=\"ds-stack\"><span class=\"ds-av ds-av-sm ds-cab\">KM</span><span class=\"ds-av ds-av-sm ds-cab\">LC</span><span class=\"ds-av ds-av-sm ds-cab\">MF</span><span class=\"ds-av ds-av-sm ds-cab\">RK</span></span><span class=\"ds-muted\"><span class=\"ds-fig\">4</span> cabin</span></div></div><div class=\"ds-tcard-foot\"><span class=\"ds-muted\">Purser <b>Karen Mitchell</b></span><a class=\"ds-opener\" href=\"#\">Crew list <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></a></div></section>",
+      "css": ".ds-tcard { position: relative; display: flex; flex-direction: column; gap: 16px; max-width: 370px; padding: 14px 16px; border-radius: 16px; border: 1px solid #e5e7eb; background: linear-gradient(160deg, #ffffff, rgb(240 245 255 / 0.7)) #ffffff; color: #374151; font-family: 'Noto Sans', sans-serif; transition: border-color 150ms ease-out; } .ds-tcard:hover { border-color: #d1d5db; } .ds-tcard-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .ds-tcard-head h2 { margin: 0; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; } .ds-lead { position: relative; display: flex; align-items: center; gap: 14px; min-height: 68px; padding-right: 104px; } .ds-portrait { box-shadow: 0 0 0 3px #ffffff, 0 0 0 4px #cddbfe; } .ds-lead-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .ds-name { font-size: 1rem; font-weight: 600; color: #1f2937; } .ds-you { font-weight: 400; color: #4b5563; } .ds-crew-art { position: absolute; right: 0; bottom: 0; height: 60px; pointer-events: none; } .ds-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .ds-tile { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px; border-radius: 12px; border: 1px solid rgb(229 231 235 / 0.8); background: rgb(255 255 255 / 0.8); } .ds-stack { display: flex; align-items: center; height: 28px; } .ds-stack .ds-av { box-shadow: 0 0 0 2px #ffffff; } .ds-stack .ds-av + .ds-av { margin-left: -4px; } .ds-tcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb; } .ds-tcard-foot b { font-weight: 600; color: #111827; } .ds-opener { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #5145cd; text-decoration: none; } .ds-opener::after { content: ''; position: absolute; inset: 0; border-radius: 16px; } .ds-opener:focus-visible { outline: none; } .ds-opener:focus-visible::after { box-shadow: inset 0 0 0 2px #6875f5; } .ds-av { display: inline-flex; flex: none; align-items: center; justify-content: center; border-radius: 9999px; font-weight: 700; user-select: none; } .ds-av-sm { width: 28px; height: 28px; font-size: 0.75rem; } .ds-av-md { width: 40px; height: 40px; font-size: 0.875rem; } .ds-av-lg { width: 56px; height: 56px; font-size: 1.125rem; } .ds-fd { background: #e5edff; color: #5145cd; } .ds-cab { background: #f3f4f6; color: #374151; } .ds-muted { font-size: 0.75rem; color: #4b5563; } .ds-fig { font-family: 'Roboto Mono', monospace; font-weight: 700; font-variant-numeric: tabular-nums; color: #111827; } "
+    },
+    {
+      "name": "Side Panel",
+      "kind": "custom",
+      "refersTo": "side-panel",
+      "description": "The panel a tinted card opens: it slides in from the right edge over 380ms, shares the card's wash, and leads with summary tiles before the full list as rows of faces.",
+      "html": "<div class=\"ds-panel-frame\"><div class=\"ds-scrim\" aria-hidden=\"true\"></div><aside class=\"ds-panel\" role=\"dialog\" aria-label=\"Crew\"><header class=\"ds-panel-head\"><h2>Crew</h2><button class=\"ds-close\" type=\"button\" aria-label=\"Close Crew\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button></header><div class=\"ds-panel-body\"><div class=\"ds-tiles\"><div class=\"ds-tile\"><span class=\"ds-fl\">Crew</span><span class=\"ds-fv\">4 + 16</span><span class=\"ds-muted\">Flight deck + cabin</span></div><div class=\"ds-tile\"><span class=\"ds-fl\">Souls on board</span><span class=\"ds-fv\">355</span><span class=\"ds-muted\">335 passengers</span></div></div><section><h3>Flight deck</h3><ul><li><span class=\"ds-av ds-av-md ds-fd\">RD</span><span class=\"ds-who\"><span class=\"ds-name\">Rick Doe</span><span class=\"ds-muted\">Captain · In command</span></span></li><li><span class=\"ds-av ds-av-md ds-fd\">JW</span><span class=\"ds-who\"><span class=\"ds-name\">Jonas Weber</span><span class=\"ds-muted\">First officer</span></span></li><li><span class=\"ds-av ds-av-md ds-fd\">SH</span><span class=\"ds-who\"><span class=\"ds-name\">Stefan Hoffmann</span><span class=\"ds-muted\">Captain · Relief pilot</span></span></li></ul></section></div></aside></div>",
+      "css": ".ds-panel-frame { position: relative; height: 420px; overflow: hidden; border-radius: 12px; background: #f3f4f6; font-family: 'Noto Sans', sans-serif; } .ds-scrim { position: absolute; inset: 0; background: rgb(17 24 39 / 0.3); backdrop-filter: blur(4px); animation: ds-scrim-in 260ms cubic-bezier(0.16, 1, 0.3, 1) both; } .ds-panel { position: absolute; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; width: 26rem; max-width: 100%; border-left: 1px solid #e5e7eb; background: linear-gradient(to bottom, #ffffff, rgb(240 245 255 / 0.5)) #ffffff; color: #374151; animation: ds-panel-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both; } .ds-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #e5e7eb; } .ds-panel-head h2 { margin: 0; font-size: 1.125rem; font-weight: 700; color: #111827; } .ds-close { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; border: 1px solid #e5e7eb; background: transparent; color: #6b7280; cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out; } .ds-close:hover { background: #f3f4f6; color: #111827; } .ds-close:focus-visible { outline: none; box-shadow: 0 0 0 2px #6875f5; } .ds-panel-body { display: flex; flex-direction: column; gap: 20px; padding: 16px; overflow-y: auto; } .ds-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ds-tile { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 8px 12px; border-radius: 12px; border: 1px solid rgb(229 231 235 / 0.8); background: rgb(255 255 255 / 0.8); } .ds-fl { font-size: 0.75rem; color: #6b7280; } .ds-fv { font-family: 'Roboto Mono', monospace; font-weight: 700; font-size: 1rem; color: #111827; font-variant-numeric: tabular-nums; } .ds-panel h3 { margin: 0 0 8px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; } .ds-panel ul { margin: 0; padding: 0; list-style: none; } .ds-panel li { display: flex; align-items: center; gap: 12px; padding: 6px 0; } .ds-who { display: flex; flex-direction: column; } .ds-name { font-size: 0.875rem; font-weight: 600; color: #1f2937; } @keyframes ds-panel-in { from { transform: translateX(100%); } to { transform: none; } } @keyframes ds-scrim-in { from { background: rgb(17 24 39 / 0); backdrop-filter: blur(0); } } @media (prefers-reduced-motion: reduce) { .ds-panel { animation: ds-fade-in 200ms ease-out both; } } @keyframes ds-fade-in { from { opacity: 0; } } .ds-av { display: inline-flex; flex: none; align-items: center; justify-content: center; border-radius: 9999px; font-weight: 700; user-select: none; } .ds-av-sm { width: 28px; height: 28px; font-size: 0.75rem; } .ds-av-md { width: 40px; height: 40px; font-size: 0.875rem; } .ds-av-lg { width: 56px; height: 56px; font-size: 1.125rem; } .ds-fd { background: #e5edff; color: #5145cd; } .ds-cab { background: #f3f4f6; color: #374151; } .ds-muted { font-size: 0.75rem; color: #4b5563; } .ds-fig { font-family: 'Roboto Mono', monospace; font-weight: 700; font-variant-numeric: tabular-nums; color: #111827; } "
     }
   ],
   "narrative": {
     "northStar": "The Flight Plan",
-    "overview": "MyPreflight is dispatch and cockpit tooling for people who run a virtual airline for the realism of it. The interface reads like the paperwork of a real operation — a flight plan, a loadsheet, a fuel log: exact figures, labelled units, visible subtotals, nothing decorative between the reader and the number. The document *is* the interface, and its authority comes from being correct and legible under density, not from chrome.\n\nThe system is precise, calm and document-grade. One indigo carries action and the current selection; everything else is a disciplined, faintly cool gray scale that lets tabular data — fuel in tonnes, times in `Z`, IATA and ICAO codes — be the loudest thing on the screen. Panels are flat paper on a gray canvas, separated by hairlines and tonal steps. Only things that float above the page lift off it.\n\nIt rejects the flashy gamer and sci-fi HUD: no neon, no glows, no aggressive dark-mode theatrics, no fake-cockpit skeuomorphism. Realism is earned through correct workflow and terminology, never simulated with visual gimmicks.",
+    "overview": "MyPreflight is dispatch and cockpit tooling for people who run a virtual airline for the realism of it. The interface reads like the paperwork of a real operation — a flight plan, a loadsheet, a fuel log: exact figures, labelled units, visible subtotals, nothing decorative between the reader and the number. The document *is* the interface, and its authority comes from being correct and legible under density, not from chrome.\n\nThe system is precise, calm and document-grade. One indigo carries action and the current selection; everything else is a disciplined, faintly cool gray scale that lets tabular data — fuel in tonnes, times in `z`, IATA and ICAO codes — be the loudest thing on the screen. Panels are flat paper on a gray canvas, separated by hairlines and tonal steps. Only things that float above the page lift off it.\n\nIt rejects the flashy gamer and sci-fi HUD: no neon, no glows, no aggressive dark-mode theatrics, no fake-cockpit skeuomorphism. Realism is earned through correct workflow and terminology, never simulated with visual gimmicks.\n\n**Rolling out: tinted cards.** The cards are gaining a second register, starting with the Crew card on the Preflight briefing. A tinted card keeps everything above (exact figures, micro-caps, one indigo signal, no shadows) and adds depth and a human touch: a whisper of indigo across its surface, people drawn as faces, a small flat illustration where there is room, and a side panel that holds the full list behind the glance. Every card moves to it as it is reworked. Until then flat and tinted cards sit side by side, but one card never mixes the two. The rules are under Tinted Cards, Faces, Illustrations and Side Panels in Components, and Rollout records which cards have moved.",
     "keyCharacteristics": [
       "Document-grade: figures are the product — exact, unit-labelled, with the derivation shown.",
       "One signal colour: indigo means \"act here\" or \"this is current\", and nothing else.",
       "Flat paper on canvas: hairlines and tonal steps separate surfaces; overlays alone carry shadow.",
       "Dense but legible: built for scanning many values at once.",
-      "Dual-theme: light and dark ship together and both hold WCAG 2.1 AA."
+      "Dual-theme: light and dark ship together and both hold WCAG 2.1 AA.",
+      "Depth by tint, not shadow: tinted cards carry a faint indigo gradient and translucent tiles, and stay flat.",
+      "People as faces: initials, a portrait for the one in charge, overlapping stacks for the rest."
     ],
     "rules": [
       {
@@ -660,13 +723,28 @@
         "section": "colors"
       },
       {
+        "name": "The Depth Tint Exception",
+        "body": "A tinted card's gradient, its tiles and its side panel's wash are atmosphere, not signal: they mark no state, action or selection, so they don't count against the Rare Accent Rule. They stay at a whisper (the Depth steps above, never stronger) so the card's real indigo, its opener and the flight deck's faces, still reads as the accent. Never tint a card to say something or to make it stand out from its neighbours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tailwind Scale Rule",
+        "body": "Every font size is a step of Tailwind's own scale: `text-xs` (12px) up to `text-9xl`, or its `--text-*` variable in CSS. No custom sizes, no arbitrary values such as `text-[13px]`, and nothing below 12px, save `text-2xs` (11px), which only the two-row runway chips use. When a label needs to read smaller, tighten or lighten it, or enlarge the figure beside it, rather than leave the scale. A size that only a library accepts as a number, such as a chart axis or a map label, takes the scale's pixel value, and a map label that grows with zoom starts and ends on a step.",
+        "section": "typography"
+      },
+      {
         "name": "The Tabular Figures Rule",
         "body": "Any number a user compares or sums is set in Roboto Mono with tabular figures, right-aligned in columns, with the unit in a smaller, lighter weight. Never set comparable figures in the proportional body font.",
         "section": "typography"
       },
       {
         "name": "The Micro-Caps Rule",
-        "body": "Uppercase tracked labels are the system's connective tissue. The project's `tracking-wide` is 0.06em and `tracking-wider` is 0.08em; never set caps tighter than 0.06em, and never use them for reading-length text.",
+        "body": "Uppercase tracked text is the system's connective tissue: it heads sections, cards and groups, keys table columns and fills badges. It never names a figure; that is the Figure Label's job. The project's `tracking-wide` is 0.06em and `tracking-wider` is 0.08em; never set caps tighter than 0.06em, and never use them for reading-length text.",
+        "section": "typography"
+      },
+      {
+        "name": "The One-Label Rule",
+        "body": "Every label that names a figure or value uses the Figure Label, across the whole app, so one panel never mixes it with bold uppercase. Call a figure by the same name on every surface (MFOB, ISA dev, AFOB, ΔEFOB), put its unit beside the figure (`0.49 t`), not in the label, and write the label in the case it reads in: an abbreviation keeps its capitals (GS, V/S, ZFW), every other word is sentence case. Three places keep capitals on purpose: the lifecycle track's phase names, which name a phase rather than the time under it; the Runway and Parking stand panel headers, which carry their value on the same band; and the NOTOC form, which copies the paper one.",
         "section": "typography"
       },
       {
@@ -681,30 +759,36 @@
       },
       {
         "name": "The Flat Surface Rule",
-        "body": "Surfaces are flat at rest. Separate them with a 1px border and a tonal step, never a drop shadow. Shadow belongs only to an overlay leaving the page.",
+        "body": "Surfaces are flat at rest. Separate them with a 1px border and a tonal step, never a drop shadow; a tinted card's gradient is a fill, not elevation. Shadow belongs only to an overlay leaving the page.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do set every comparable figure in Roboto Mono with tabular figures, unit-suffixed and column-aligned.",
-      "Do label flight times with their block event and certainty (Est. off-block, Sched. on-block), and add the date when it is not today in UTC.",
-      "Do keep Signal Indigo to one filled action per view; make the rest Alternative or Subtle.",
-      "Do separate surfaces with a 1px border and a tonal step, and keep them flat.",
-      "Do show the derivation of computed values — subtotals, running totals, build-ups.",
-      "Do pair every status colour with a word or icon, and hold 4.5:1 for text in both themes.",
-      "Do tell the user when data failed to load, and how to recover.",
-      "Do give every control a 44px target on touch screens, and keep focus rings inset inside clipped cards.",
-      "Do honour `prefers-reduced-motion`; keep state transitions around 150ms and entrances on `cubic-bezier(0.16, 1, 0.3, 1)`."
+      "**Do** set every comparable figure in Roboto Mono with tabular figures, unit-suffixed and column-aligned.",
+      "**Do** label flight times with their block event and certainty (Est. off-block, Sched. on-block), and add the date when it is not today in UTC.",
+      "**Do** keep Signal Indigo to one filled action per view; make the rest Alternative or Subtle.",
+      "**Do** separate surfaces with a 1px border and a tonal step, and keep them flat.",
+      "**Do** show the derivation of computed values — subtotals, running totals, build-ups.",
+      "**Do** pair every status colour with a word or icon, and hold 4.5:1 for text in both themes.",
+      "**Do** tell the user when data failed to load, and how to recover.",
+      "**Do** give every control a 44px target on touch screens, and keep focus rings inset inside clipped cards.",
+      "**Do** honour `prefers-reduced-motion`; keep state transitions around 150ms and entrances on `cubic-bezier(0.16, 1, 0.3, 1)`. Side panels slide in over 380ms and out over 180ms, and only fade with reduced motion.",
+      "**Do** give a summary card's full list a side panel, with the whole card as its opener.",
+      "**Do** draw people as initials, the one in charge as a portrait and the rest as stacks of at most four faces.",
+      "**Do** keep an illustration flat, true to the data and inside its row, and leave it out where there is no room."
     ],
     "donts": [
-      "Don't build a flashy gamer or sci-fi HUD — no neon, no glows, no aggressive dark-mode theatrics, no fake-cockpit skeuomorphism.",
-      "Don't put white text on Signal Indigo Mark; fill buttons with Signal Indigo.",
-      "Don't add drop shadows to cards or panels; only modals and toasts lift.",
-      "Don't set Muted text any lighter, or use `gray-300` for anything a user must read.",
-      "Don't let a second filled indigo button compete with the primary action.",
-      "Don't show a failed request as an empty state, or a passed estimate as \"now\".",
-      "Don't pulse or animate anything that is not changing.",
-      "Don't reach for a modal by reflex — exhaust inline and progressive-disclosure alternatives first."
+      "**Don't** build a flashy gamer or sci-fi HUD — no neon, no glows, no aggressive dark-mode theatrics, no fake-cockpit skeuomorphism.",
+      "**Don't** put white text on Signal Indigo Mark; fill buttons with Signal Indigo.",
+      "**Don't** add drop shadows to cards or panels; only modals and toasts lift.",
+      "**Don't** set Muted text any lighter, or use `gray-300` for anything a user must read.",
+      "**Don't** let a second filled indigo button compete with the primary action.",
+      "**Don't** show a failed request as an empty state, or a passed estimate as \"now\".",
+      "**Don't** pulse or animate anything that is not changing. The one exception is the GSX passenger drawing on the account page, which loops while its setting takes effect and holds still under reduced motion.",
+      "**Don't** reach for a modal by reflex — exhaust inline and progressive-disclosure alternatives first.",
+      "**Don't** fade an illustration into its card or give it a shadow; end it on its plate.",
+      "**Don't** use the depth tint to signal anything, or mix flat and tinted surfaces in one card.",
+      "**Don't** let decoration cut text short; reserve its room and let the text wrap."
     ]
   }
 }

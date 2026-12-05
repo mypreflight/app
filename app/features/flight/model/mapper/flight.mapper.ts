@@ -4,13 +4,13 @@ import type { FilledSchedule, Schedule, Timesheet } from "~/features/flight/mode
 const CREW_ROLE_LABELS: Record<string, string> = {
   cpt: "Captain",
   capt: "Captain",
-  fo: "First Officer",
-  so: "Second Officer",
-  fe: "Flight Engineer",
-  rp: "Relief Pilot",
+  fo: "First officer",
+  so: "Second officer",
+  fe: "Flight engineer",
+  rp: "Relief pilot",
   pu: "Purser",
-  sfa: "Senior Flight Attendant",
-  fa: "Flight Attendant",
+  sfa: "Senior flight attendant",
+  fa: "Flight attendant",
 };
 
 export function crewRoleLabel(role: string): string {

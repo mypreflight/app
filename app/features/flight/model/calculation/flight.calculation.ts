@@ -1,5 +1,4 @@
 import {
-  type CrewMember,
   type FlightEvent,
   FlightEventType,
   FlightStatus,
@@ -21,20 +20,6 @@ export function isInFlightStatus(status: FlightStatus): boolean {
 
 export function shouldPollForAdsbData(status: FlightStatus, hasLivePosition = false): boolean {
   return hasLivePosition && liveTrackableStatuses.includes(status);
-}
-
-const FLIGHT_DECK_ROLES = new Set(["cpt", "capt", "fo", "so", "fe", "rp"]);
-
-export function isPurser(member: CrewMember): boolean {
-  return member.role === "pu";
-}
-
-export function isFlightDeckCrew(member: CrewMember): boolean {
-  return FLIGHT_DECK_ROLES.has(member.role);
-}
-
-export function isCaptain(member: CrewMember): boolean {
-  return member.role === "cpt" || member.role === "capt";
 }
 
 export function isEmergencyEvent(type: FlightEventType): boolean {

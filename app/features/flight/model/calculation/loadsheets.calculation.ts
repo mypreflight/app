@@ -24,3 +24,7 @@ export function latestLoadsheets(history: FlightLoadsheet[]): Loadsheets {
     final: latestOf(LoadsheetKind.Final),
   };
 }
+
+export function loadsheetPassengers(loadsheets: Loadsheets): number | null {
+  return (loadsheets.final ?? loadsheets.preliminary)?.passengers ?? null;
+}

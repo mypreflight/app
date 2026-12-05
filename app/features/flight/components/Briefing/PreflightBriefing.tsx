@@ -5,7 +5,7 @@ import { BriefingAirportCard } from "~/features/flight/components/Briefing/Airpo
 import { BriefingColumn, BriefingColumns } from "~/features/flight/components/Briefing/BriefingColumns";
 import { GroundHandlingCard } from "~/features/flight/components/Briefing/GroundHandlingCard";
 import { PassengersSummaryCard } from "~/features/flight/components/Briefing/PassengersSummaryCard";
-import { CrewColumn } from "~/features/flight/components/FuelAndLoadsheet/CrewColumn";
+import { BriefingCrewCard } from "~/features/flight/components/Crew/CrewCard";
 import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoadsheet/FuelAndLoadsheetPanel";
 import { useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
@@ -39,7 +39,7 @@ export function PreflightBriefing({ documentHref }: Props) {
             cabinHref={documentHref(BriefingDocument.Cabin)}
           />
         )}
-        <CrewColumn flightId={flight.id} />
+        <BriefingCrewCard flight={flight} href={documentHref(BriefingDocument.Crew)} />
       </BriefingColumn>
       <BriefingColumn>
         {boarding !== undefined && <GroundHandlingCard handling={boarding} serviceType={flight.serviceType} />}
@@ -50,7 +50,6 @@ export function PreflightBriefing({ documentHref }: Props) {
           final={loadsheets.final}
           timesheet={flight.timesheet}
           arrangement="cards"
-          withCrew={false}
         />
         <AirportWeatherCard
           city={destinationAirport.city.name}

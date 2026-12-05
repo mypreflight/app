@@ -14,6 +14,7 @@ export enum BriefingDocument {
   Pil = "pil",
   Cabin = "cabin",
   Cargo = "cargo",
+  Crew = "crew",
   Timesheet = "timesheet",
   Activity = "activity",
   Delay = "delay",

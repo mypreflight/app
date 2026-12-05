@@ -1,7 +1,6 @@
 import { Button } from "flowbite-react";
 import React, { useState } from "react";
 import { HiInformationCircle, HiPencil } from "react-icons/hi";
-import { CrewColumn } from "~/features/flight/components/FuelAndLoadsheet/CrewColumn";
 import { FuelPlan } from "~/features/flight/components/FuelAndLoadsheet/FuelPlan";
 import { FuelReports } from "~/features/flight/components/FuelAndLoadsheet/FuelReports";
 import { LoadsheetFigures } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetFigures";
@@ -20,7 +19,7 @@ type Props = {
   canEditPreliminary?: boolean;
   onEditPreliminary?: () => void;
   arrangement?: "row" | "cards";
-  withCrew?: boolean;
+  crew?: React.ReactNode;
 };
 
 export function FuelAndLoadsheetPanel({
@@ -32,7 +31,7 @@ export function FuelAndLoadsheetPanel({
   canEditPreliminary,
   onEditPreliminary,
   arrangement = "row",
-  withCrew = true,
+  crew,
 }: Props) {
   const hasPreliminary = preliminary !== null;
   const hasFinal = final !== null;
@@ -101,7 +100,7 @@ export function FuelAndLoadsheetPanel({
         )}
       </Container>
 
-      {withCrew && <CrewColumn flightId={flightId} />}
+      {crew}
     </>
   );
 

@@ -30,6 +30,8 @@ colors:
   danger-stroke: "#e02424"
   discord: "#5865f2"
   discord-light: "#949cf7"
+  night-depth-tint: "#1e1b4b"
+  night-plate: "#362f78"
 typography:
   display:
     fontFamily: "Noto Sans, sans-serif"
@@ -142,6 +144,30 @@ components:
     textColor: "{colors.signal-indigo}"
     rounded: "{rounded.xl}"
     padding: "8px 12px"
+  card-tinted:
+    backgroundColor: "{colors.signal-indigo-tint}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.2xl}"
+    padding: "14px 16px"
+  tile-on-tint:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.xl}"
+    padding: "12px"
+  avatar-flight-deck:
+    backgroundColor: "{colors.signal-indigo-wash}"
+    textColor: "{colors.signal-indigo-deep}"
+    rounded: "{rounded.full}"
+    size: "40px"
+  avatar-cabin:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    size: "40px"
+  side-panel:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    width: "26rem"
 ---
 
 # Design System: MyPreflight
@@ -163,12 +189,21 @@ things that float above the page lift off it.
 It rejects the flashy gamer and sci-fi HUD: no neon, no glows, no aggressive dark-mode theatrics, no fake-cockpit
 skeuomorphism. Realism is earned through correct workflow and terminology, never simulated with visual gimmicks.
 
+**Rolling out: tinted cards.** The cards are gaining a second register, starting with the Crew card on the Preflight
+briefing. A tinted card keeps everything above (exact figures, micro-caps, one indigo signal, no shadows) and adds depth
+and a human touch: a whisper of indigo across its surface, people drawn as faces, a small flat illustration where there
+is room, and a side panel that holds the full list behind the glance. Every card moves to it as it is reworked. Until
+then flat and tinted cards sit side by side, but one card never mixes the two. The rules are under Tinted Cards, Faces,
+Illustrations and Side Panels in Components, and Rollout records which cards have moved.
+
 **Key Characteristics:**
 - Document-grade: figures are the product — exact, unit-labelled, with the derivation shown.
 - One signal colour: indigo means "act here" or "this is current", and nothing else.
 - Flat paper on canvas: hairlines and tonal steps separate surfaces; overlays alone carry shadow.
 - Dense but legible: built for scanning many values at once.
 - Dual-theme: light and dark ship together and both hold WCAG 2.1 AA.
+- Depth by tint, not shadow: tinted cards carry a faint indigo gradient and translucent tiles, and stay flat.
+- People as faces: initials, a portrait for the one in charge, overlapping stacks for the rest.
 
 ## Colors
 
@@ -206,6 +241,13 @@ Tailwind v4 colours.
   **Danger** (`red-700` on `red-100`): status badges, delay badges, limit warnings and emergencies, each above 4.5:1. Dark
   mode uses the `900/40` tint with `300`/`400` text. **Danger Stroke** (`red-600`) is the error border on fields.
 
+### Depth
+- **Depth Tint** (`indigo-50`, the same value as Signal Indigo Tint): the far end of a tinted card's gradient, at 70%,
+  and of its side panel's wash, at 50%.
+- **Night Depth Tint** (`indigo-950`, Tailwind's own step, since Flowbite's indigo stops at 900): the same ends in dark
+  mode, at 40% on the card and 30% on the panel.
+- **Plate** (`indigo-100` at 80%) and **Night Plate** (`indigo-900` at 45%): the rounded plate an illustration stands in.
+
 ### Named Rules
 **The Rare Accent Rule.** Signal Indigo covers no more than a tenth of any screen — actions and the one current
 selection. If two things on a panel are indigo, one of them is wrong.
@@ -218,6 +260,11 @@ a heatmap is outlined in Ink Strong, not red.
 identify it — its glyph and the ring around its account avatar — never on actions, text or surfaces. **Discord** and
 **Discord Light** (for dark mode, since the base fails 4.5:1 on the dark canvas) are the only such tokens today. They sit
 within a few percent of Signal Indigo, so the integration is recognised by its logo shape, not its hue.
+
+**The Depth Tint Exception.** A tinted card's gradient, its tiles and its side panel's wash are atmosphere, not signal:
+they mark no state, action or selection, so they don't count against the Rare Accent Rule. They stay at a whisper (the
+Depth steps above, never stronger) so the card's real indigo, its opener and the flight deck's faces, still reads as the
+accent. Never tint a card to say something or to make it stand out from its neighbours.
 
 ## Typography
 
@@ -297,7 +344,8 @@ inline links gain vertical padding cancelled by negative margin, so the target g
 ## Elevation & Depth
 
 Flat, with overlays that lift. A card is Paper on Canvas, separated by a 1px Hairline and a one-step tonal change; in dark
-mode it is Night Paper on Night Canvas with a Night Band edge. The content panel is the same step the other way: Canvas
+mode it is Night Paper on Night Canvas with a Night Band edge. A tinted card is the one variation: its fill is a soft
+gradient that gives it depth without lifting it, and it still takes no shadow. The content panel is the same step the other way: Canvas
 set into a Paper frame, with the same edge. Nothing at rest carries a shadow. Only things that float
 above the page — modals and toasts — take a soft ambient shadow, and the modal shadow deepens in dark mode because it
 sits on a near-black scrim.
@@ -308,9 +356,18 @@ sits on a near-black scrim.
 - **Toast lift** (`box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)`): a toast floating over
   content.
 
+### Tint Vocabulary
+- **Card tint** (`linear-gradient(160deg, #ffffff, rgb(240 245 255 / 0.7))`; dark `linear-gradient(160deg, #111827,
+  oklch(25.7% 0.09 281.288 / 0.4))`): a tinted card, the gradient running from its top-left corner.
+- **Panel wash** (`linear-gradient(to bottom, #ffffff, rgb(240 245 255 / 0.5))`; dark from `gray-950` to Night Depth
+  Tint at 30%): a side panel opened from a tinted card (`CREW_PANEL`).
+- **Tile on tint** (Paper at 80% with a Hairline edge at 80%; dark Night Paper at 60% with a Night Band edge): an inner
+  tile on a tinted card or panel, translucent so the tint carries through.
+- **Plate** (Plate; dark Night Plate): an illustration's base.
+
 ### Named Rules
 **The Flat Surface Rule.** Surfaces are flat at rest. Separate them with a 1px border and a tonal step, never a drop
-shadow. Shadow belongs only to an overlay leaving the page.
+shadow; a tinted card's gradient is a fill, not elevation. Shadow belongs only to an overlay leaving the page.
 
 ## Shapes
 
@@ -318,7 +375,8 @@ Corners soften by size: 4px on heatmap tiles and inline focus targets, 8px on bu
 12px on modals, sidebar items, inner panels and empty-state wells, and 16px on cards and the content panel. Badges and status pills are fully
 round. Cards clip their content to their corners, so anything drawn at a card's edge — a focus ring on a full-width
 footer link — must sit inset, and on the corners it shares with the card it takes the card's radius minus the 1px
-border (15px inside a 16px card), or the clip cuts the ring where the curve begins. Dashed hairlines mark empty and placeholder wells, and the route line between two airports.
+border (15px inside a 16px card), or the clip cuts the ring where the curve begins. Dashed hairlines mark empty and placeholder wells, empty seats in a stack of faces, and the route line between two
+airports. Avatars are fully round, and an illustration's plate takes 12px, like the tiles beside it.
 
 ## Components
 
@@ -362,6 +420,75 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press �
   Until the pilot's first flight closes, Recent flights is left out and the next flight card spans its row. While a flight is in progress it shows "Awaiting dispatch" with the known departure filled in and dashed slots for what
   Operations has yet to decide. `TilePlaceholder` remains for when the location is unknown.
 
+### Tinted Cards (rolling out)
+A card takes this form when it summarises something with a fuller view behind it, above all a group of people. The Crew
+card (`CrewCard` in `app/features/flight/components/Crew/`) is the reference implementation; build new ones from it.
+- **Surface:** the Card tint, with the usual 16px corners, 1px Hairline (Night Band) edge, `spacious` padding (14px by
+  16px) and 16px between rows. Hover darkens the edge one step, to `gray-300` (dark `gray-700`).
+- **Anatomy, top to bottom:** a header row with the title in Label type and Muted colour, and the headline figure at the
+  right ("22 on board", the figure in Data type at caption size); the lead row, with the one person or thing in charge as a
+  portrait, its name and a role line, and the illustration at its end; the detail as Tiles on tint, side by side from
+  18rem of card width (`@2xs`) and stacked below it; and a footer above a Hairline rule, with one named secondary fact
+  on the left ("Purser Sabine Wolf") and the opener on the right.
+- **The whole card opens:** the opener is the card's only control: Label type in Signal Indigo with a chevron, reading
+  what it opens ("Crew list"). Its hit area stretches over the whole card through an `::after` inset at 0 with the card's
+  16px radius, and its focus ring is drawn inset on that pseudo-element, so the card's clip never cuts it. It is a link
+  where the panel has an address (the briefing's `?document=`) and a button where it opens in place.
+- **Loading and failure:** a skeleton in the card's own shape (a portrait, two lines, two tiles), pulsing unless motion
+  is reduced. A failed load is one line with a warning icon that says how to recover: "The crew could not be loaded.
+  Reload the page to try again."
+
+### Faces
+People are drawn as their initials, never as photos or generic person icons.
+- **Avatar** (`CrewAvatar`): a round tile with the first and last initials in bold, at 28px (`sm`, 12px text), 40px
+  (`md`, 14px) or 56px (`lg`, 18px). Two tones: flight deck in Signal Indigo Wash with Signal Indigo Deep initials (dark
+  `indigo-900` with `indigo-100`), cabin in Canvas with Ink (dark `gray-700` with `gray-100`). Avatars are `aria-hidden`;
+  the name is always in text beside or below them.
+- **Portrait:** the one in charge takes the 56px avatar with a 1px `indigo-200` ring offset by 3px (dark `indigo-800`,
+  offset on Night Paper), beside the name at 16px and a role line in caption Muted ("Captain · In command").
+- **Stack:** up to four 28px faces, each overlapping the one before by 4px with a 2px Paper ring (Night Paper in dark),
+  so the overlap reads as a cut, not a smudge. Past four it shows three and a "+N" chip in mono caption, gray in both
+  stacks. The count sits under the stack ("16 cabin", the figure in Data type).
+- **Empty:** an empty seat is the same circle as a dashed `gray-300` outline (`EmptyCrewAvatar`), with what is missing in
+  words beside it ("Not checked in", "Captain only", "None assigned").
+
+### Illustrations
+A tinted card may carry one small illustration of what it holds. It is decoration: `aria-hidden`, and never the only
+place a fact appears.
+- **Style:** flat. Simple figures drawn in SVG from the theme's grays (`CrewIllustration`, its colours in `--clay-*`,
+  `--jacket-*`, `--ink` and `--plate` variables): light heads and shirts (`gray-100` to `gray-300`), uniforms in `gray-500`
+  to `gray-600` (a step lighter for the figures behind), details in `gray-700`. In dark mode every step moves
+  down the scale. Gradients are two stops at most one step apart. No radial highlights, photos, 3D renders, fades or drop
+  shadows.
+- **The plate:** the figures stand in a rounded Plate and rise out of its top edge. The plate's bottom edge is where they
+  end, so nothing fades into the card. Overlapping figures are parted by a transparent gap around the front one, cut
+  with a mask rather than painted, so the tint shows through it.
+- **True to the data:** the scene shows what the card says. The Crew card draws the captain in front, a first officer
+  behind only when one is rostered and a flight attendant only when the cabin has crew, and draws nothing until the
+  captain checks in.
+- **Room:** it sits at the end of the lead row, inside it, 60px tall and at least 16px clear of the rows above and below. It
+  appears only from 20rem of card content width (a container query on the card, `@container/crew`). The text beside it
+  gets a fixed reserve (`pe-26`) and wraps, up to three lines, rather than being cut short.
+
+### Side Panels
+A card's full list opens in a side panel (`BriefingDocumentDrawer`), the same panel that holds the briefing's long
+documents, such as the nav log.
+- **Motion:** it slides in from the right edge (`translateX(100%)` to rest) over 380ms on `ease-entrance`, while the
+  scrim fades and blurs in over 260ms. Escape, a click on the scrim and the close button play the exit before it
+  unmounts: 180ms on `cubic-bezier(0.7, 0, 0.84, 0)`, the scrim fading over 150ms, the panel ignoring the pointer while it
+  leaves. Back closes it at once. With reduced motion it only fades, in over 200ms and out over 150ms. Focus moves to the
+  panel as it opens and returns to the opener, or the element standing in for it on a shared link, once it closes.
+- **Width:** a `content` panel is as wide as what it holds, and at least 26rem.
+- **Tint:** a panel opened from a tinted card takes the Panel wash.
+- **Anatomy:** a summary first, as Tiles on tint holding a `StatBlock` each ("Crew 4 + 16", "Souls on board 355"); then
+  sections headed in Label type, ruled apart by a Hairline; then rows of 40px faces, each with the name and a role line
+  ("First officer · Relief pilot"). A long list of equals, such as the flight attendants, packs into two columns of 28px
+  faces from 22rem.
+
+### Rollout
+Moved to tinted cards: the Crew card, on the Preflight briefing, the Operations loadsheet and flight history. Every other
+card moves as it is reworked and stays flat until then. Add each card here when it moves.
+
 ### Inputs / Fields
 - **Style:** Flowbite floating-label inputs on a Paper Band fill with a `gray-300` stroke, 8px corners, 16px text on
   phones (to stop iOS zoom) and 14px from 640px.
@@ -394,7 +521,10 @@ visible, so the operator can verify every tonne at a glance.
 - **Do** tell the user when data failed to load, and how to recover.
 - **Do** give every control a 44px target on touch screens, and keep focus rings inset inside clipped cards.
 - **Do** honour `prefers-reduced-motion`; keep state transitions around 150ms and entrances on
-  `cubic-bezier(0.16, 1, 0.3, 1)`.
+  `cubic-bezier(0.16, 1, 0.3, 1)`. Side panels slide in over 380ms and out over 180ms, and only fade with reduced motion.
+- **Do** give a summary card's full list a side panel, with the whole card as its opener.
+- **Do** draw people as initials, the one in charge as a portrait and the rest as stacks of at most four faces.
+- **Do** keep an illustration flat, true to the data and inside its row, and leave it out where there is no room.
 
 ### Don't:
 - **Don't** build a flashy gamer or sci-fi HUD — no neon, no glows, no aggressive dark-mode theatrics, no fake-cockpit
@@ -407,3 +537,6 @@ visible, so the operator can verify every tonne at a glance.
 - **Don't** pulse or animate anything that is not changing. The one exception is the GSX passenger drawing on the
   account page, which loops while its setting takes effect and holds still under reduced motion.
 - **Don't** reach for a modal by reflex — exhaust inline and progressive-disclosure alternatives first.
+- **Don't** fade an illustration into its card or give it a shadow; end it on its plate.
+- **Don't** use the depth tint to signal anything, or mix flat and tinted surfaces in one card.
+- **Don't** let decoration cut text short; reserve its room and let the text wrap.
