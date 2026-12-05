@@ -226,37 +226,38 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   smaller and muted (`ALTITUDE_MARK`), with no space before `ft`; `scale="feet"` forces feet for heights such as MORA,
   ceilings and elevations. The filed route's level chips carry the prefix the same way (`RouteFigure.prefix`). Text
   that cannot be styled (`formatAltitude`, `formatFeet`, tooltips, `aria-valuetext`) writes `FL330` and `11,000 ft`.
-- **Figure labels:** a label above a figure is sentence case, `text-xs` and muted (`FIXED_LABEL`, as `FixFigure`
-  renders it), never the bold uppercase `FieldLabel`, and one panel uses one label style throughout. `FieldLabel`
-  stays for section and card headings.
-- **Nav log:** `NavLog` lists the fixes in one run with no stage headings; the `(TOC)` and `(TOD)` rows are shaded
-  gray instead (`isTopOfClimbOrDescent` in `fixName.ts`). Clicking anywhere on a row expands it; the fix name stays
-  the row's button for the keyboard, and the AFOB field stops its click so it only opens the modal. `FixDetail` wraps
-  its content in `contain: inline-size`, so an expanded row takes the table's width and never widens the content-sized
-  drawer. It is built like the fix card: `FixFuelReport` across the whole line (AFOB, ΔEFOB, Report time and the
-  Report button at the right end), then `FixFigure`s on `FIX_GRID` with the fix card's names (MFOB, ISA dev), so their
-  columns line up under the report line. It leaves out what the row already shows (leg distance, burn to here, stage),
-  and each figure carries its unit beside it, not in its label. The first and last fix read as the airport with its
-  assigned runway, `KBOS22L`, when they are the flight's departure and destination (`endpoints` in the route briefing state), and
-  as the ICAO code alone while no runway is assigned; the maps and the fix card keep the plain code. A cruise fix where
-  the plan starts a step climb carries `(S/C)` (`stepClimbToFeet` from `buildFixInsights`), the fix the filed route
-  puts the new level on (`MALOT/M082F370`). Time, distance, fuel and burn cells hold two lines, the larger one above: ETO
-  over ETE, distance flown over the leg's distance, AFOB over EFOB, ABRN over PBRN. ETO is `timeOverFix`: the minute of `expectedTakeoffTime` (actual once
-  airborne, the planned time before, from `resolveBlockTime`) plus the ETE rounded as `formatElapsed` shows it, so the
-  two lines always add up. AFOB and ABRN read as a muted dash until a figure is saved.
+- **Figure labels:** one panel uses one label style throughout. Figure panels (the fix card, the nav log's unfolded
+  row, the fuel reports list) label each figure in sentence case, `text-xs` and muted (`FIXED_LABEL`, as `FixFigure`
+  renders it), with the unit beside the figure rather than in the label, and call a figure by the same name everywhere
+  (MFOB, ISA dev, AFOB, ΔEFOB). `StatBlock` and other `FieldLabel` users still put the uppercase label above figures.
+- **Nav log:** `NavLog` lists the fixes in one run with no stage headings; the `(TOC)` and `(TOD)` rows are shaded gray
+  instead (`isTopOfClimbOrDescent` in `fixName.ts`). Clicking anywhere on a row expands it; the fix name stays the row's
+  button for the keyboard, and the AFOB field stops its click so it only opens the modal. `FixDetail` wraps its content
+  in `contain: inline-size`, so an expanded row takes the table's width and never widens the content-sized drawer. It is
+  built like the fix card: `FixFuelReport` across the whole line (AFOB, ΔEFOB, Report time and the Report button at the
+  right end), then `FixFigure`s on `FIX_GRID` with the fix card's names (MFOB, ISA dev), so their columns line up under
+  the report line. It leaves out what the row already shows (leg distance, burn to here, stage), and each figure carries
+  its unit beside it, not in its label. The first and last fix read as the airport with its assigned runway, `KBOS22L`,
+  when they are the flight's departure and destination (`endpoints` in the route briefing state), and as the ICAO code
+  alone while no runway is assigned; the maps and the fix card keep the plain code. A cruise fix where the plan starts a
+  step climb carries `(S/C)` (`stepClimbToFeet` from `buildFixInsights`), the fix the filed route puts the new level on
+  (`MALOT/M082F370`). Time, distance, fuel and burn cells hold two lines, the larger one above: ETO over ETE, distance
+  flown over the leg's distance, AFOB over EFOB, ABRN over PBRN. ETO is `timeOverFix`: the minute of
+  `expectedTakeoffTime` (actual once airborne, the planned time before, from `resolveBlockTime`) plus the ETE rounded as
+  `formatElapsed` shows it, so the two lines always add up. AFOB and ABRN read as a muted dash until a figure is saved.
   ABRN is the takeoff fuel less AFOB: the final loadsheet's block fuel less taxi (`loadedTakeoffFuelKg`, so each
-  `RouteBriefingProvider` gets the flight's `loadsheets`), or the plan's EFOB plus PBRN before one exists. There is
-  no ΔFOB column; MFOB shows in the unfolded row. While reporting is open (`canReportFuel`), every row's AFOB is a field: it outlines like an input on hover
-  and opens `FixFuelReportModal` for that fix. Every column but Fix shrinks to its figures, and Fix (`fill`) takes the
-  spare width, so a short column such as Awy never stretches. Columns hide on the table's own width (`@container`):
-  Fix, Alt, ETO and AFOB always, then ABRN, Awy, Dist, and Wind last, at widths measured with the widest
-  figures (`LongestFiguresAtEveryWidth` checks every step). The briefing's drawer instead opens at `width="content"`
-  and passes `sizing="content"`: the table sets its own width from its figures and columns join on the viewport
-  (`JOINS_ON_VIEWPORT`, the container widths plus the drawer's padding), since a size-contained `@container` has no
-  width of its own to give the drawer. It also passes `headerClassName="-top-4"`, because a sticky header in a padded
-  scroller sticks below the padding. Above the table the drawer shows two `RouteEndCard`s, departure and arrival: the
-  airport, its assigned runway and the SID or STAR, which `filedProcedure` takes from `parseFiledRoute`'s tokens, so it
-  matches the route card.
+  `RouteBriefingProvider` gets the flight's `loadsheets`), or the plan's EFOB plus PBRN before one exists. There is no
+  ΔFOB column; MFOB shows in the unfolded row. While reporting is open (`canReportFuel`), every row's AFOB is a field:
+  it outlines like an input on hover and opens `FixFuelReportModal` for that fix. Every column but Fix shrinks to its
+  figures, and Fix (`fill`) takes the spare width, so a short column such as Awy never stretches. Columns hide on the
+  table's own width (`@container`): Fix, Alt, ETO and AFOB always, then ABRN, Awy, Dist, and Wind last, at widths
+  measured with the widest figures (`LongestFiguresAtEveryWidth` checks every step). The briefing's drawer instead opens
+  at `width="content"` and passes `sizing="content"`: the table sets its own width from its figures and columns join on
+  the viewport (`JOINS_ON_VIEWPORT`, the container widths plus the drawer's padding), since a size-contained
+  `@container` has no width of its own to give the drawer. It also passes `headerClassName="-top-4"`, because a sticky
+  header in a padded scroller sticks below the padding. Above the table the drawer shows two `RouteEndCard`s, departure
+  and arrival: the airport, its assigned runway and the SID or STAR, which `filedProcedure` takes from
+  `parseFiledRoute`'s tokens, so it matches the route card.
 - **Fix card:** on the Tracking view and flight history, clicking a fix's dot or name, flat or globe, opens
   `FixInfoCard` at the top right, below the floating cards. It stays open until it is closed or another fix is clicked.
   `MapBox` and `HistoryMapBox` only keep whether it is open; the fix shown is the briefing state's selected one, so the card and the highlighted dot always agree. The card
