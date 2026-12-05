@@ -46,7 +46,7 @@ export function BuildUpLine({ label, value, note, unit = "t", duration, subtotal
       <span
         className={twMerge(
           "flex items-baseline gap-1.5 text-xs text-gray-500 dark:text-gray-400",
-          (subtotal || total) && "font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300",
+          (subtotal || total) && "font-semibold text-gray-700 dark:text-gray-200",
         )}
       >
         {addition && <span>+</span>}
@@ -86,7 +86,7 @@ type SplitEntry = {
 export function BuildUpSplitLine({ label, entries }: { label: string; entries: SplitEntry[] }) {
   return (
     <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-gray-200 py-0.5 pt-1.5 dark:border-gray-800">
-      <span className="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">{label}</span>
+      <span className="text-xs font-semibold text-gray-700 dark:text-gray-200">{label}</span>
       <span className="flex flex-wrap items-baseline justify-end gap-x-4">
         {entries.map(({ caption, value }) => (
           <span key={caption} className="flex items-baseline gap-1.5">

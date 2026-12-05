@@ -4,6 +4,7 @@ import type { Airport } from "~/features/airport";
 import type { FilledSchedule } from "~/features/flight";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 
@@ -104,7 +105,7 @@ function TimeBlock({ label, time, primary }: { label: string; time: Date; primar
 function TaxiSeparator({ minutes }: { minutes: number }) {
   return (
     <div className="flex flex-col items-center justify-center gap-1.5">
-      <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+      <span className={FIGURE_LABEL}>
         Taxi · <span className="font-mono text-gray-600 dark:text-gray-300">{minutes}m</span>
       </span>
       <div className="relative h-px w-full bg-linear-to-r from-gray-300 to-indigo-400 dark:from-gray-700 dark:to-indigo-500">

@@ -7,16 +7,17 @@ import { RouteBriefingProvider } from "~/features/route/hooks/useRouteBriefing";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  const flight = await new FlightService().fetchById(params.id);
-  return { flight };
+  const service = new FlightService();
+  const [flight, loadsheets] = await Promise.all([service.fetchById(params.id), service.fetchLoadsheets(params.id)]);
+  return { flight, loadsheets };
 }
 
 export default function FlightRouteRoute() {
-  const { flight } = useLoaderData<typeof clientLoader>();
+  const { flight, loadsheets } = useLoaderData<typeof clientLoader>();
   usePageTitle(`Route ${flight.flightNumber}`);
 
   return (
-    <RouteBriefingProvider flight={flight}>
+    <RouteBriefingProvider flight={flight} loadsheets={loadsheets}>
       <RouteBriefingPanel
         flight={flight}
         alternatesHref={`/flights/${flight.id}/emergencies`}

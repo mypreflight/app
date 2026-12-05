@@ -1,12 +1,13 @@
 import React, { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Airport } from "~/features/airport/model";
-import type { Flight } from "~/features/flight";
+import type { Flight, Loadsheets } from "~/features/flight";
+import { resolveBlockTime } from "~/features/flight/lib/blockEvents";
+import { takeoffFuelKg } from "~/features/flight/lib/loadsheets";
+import type { RouteEndpoints } from "~/features/route/lib/filedRoute";
 import {
   buildFixInsights,
   type FixInsight,
-  type FuelMarginSummary,
   type RouteSummary,
-  summariseFuelMargin,
   summariseRoute,
 } from "~/features/route/lib/routeInsights";
 import type { EtopsBriefing, FixFuelReading, ReportFixFuel } from "~/features/route/model";
@@ -24,11 +25,13 @@ type Return = {
 
 export type RouteBriefingState = Return & {
   runways: AssignedRunways;
+  endpoints: RouteEndpoints | null;
   canReportFuel: boolean;
   takeoffTime: Date | null;
+  expectedTakeoffTime: Date | null;
+  loadedTakeoffFuelKg: number | null;
   insights: FixInsight[];
   summary: RouteSummary | null;
-  margin: FuelMarginSummary | null;
   selectedOrdinal: number | null;
   select: (ordinal: number) => void;
 };
@@ -142,7 +145,7 @@ function useRouteBriefing(flightId: string | null): Return {
 
 export const RouteBriefingContext = createContext<RouteBriefingState | null>(null);
 
-const NO_ANALYSIS = { insights: [] as FixInsight[], summary: null, margin: null };
+const NO_ANALYSIS = { insights: [] as FixInsight[], summary: null };
 
 function analyse(briefing: EtopsBriefing | null) {
   if (briefing === null) {
@@ -151,24 +154,28 @@ function analyse(briefing: EtopsBriefing | null) {
 
   const insights = buildFixInsights(briefing.route.fixes);
 
-  return { insights, summary: summariseRoute(briefing.route), margin: summariseFuelMargin(insights) };
+  return { insights, summary: summariseRoute(briefing.route) };
 }
 
-function emphasisedOrdinal(insights: FixInsight[], margin: FuelMarginSummary | null): number | null {
-  if (margin !== null && !margin.isConstant) {
-    return margin.tightest.fix.ordinal;
+function routeEndpoints(flight: Flight | null, runways: AssignedRunways): RouteEndpoints | null {
+  if (flight === null) {
+    return null;
   }
 
-  return insights[0]?.fix.ordinal ?? null;
+  return {
+    departure: { icao: flight.departureAirport.icaoCode, runway: runways.departure?.designator ?? null },
+    destination: { icao: flight.destinationAirport.icaoCode, runway: runways.arrival?.designator ?? null },
+  };
 }
 
 type ProviderProps = {
   flight: Flight | null;
+  loadsheets?: Loadsheets;
   canReportFuel?: boolean;
   children: ReactNode;
 };
 
-export function RouteBriefingProvider({ flight, canReportFuel = false, children }: ProviderProps) {
+export function RouteBriefingProvider({ flight, loadsheets, canReportFuel = false, children }: ProviderProps) {
   const fetched = useRouteBriefing(flight?.id ?? null);
   const runways = useAssignedRunways(flight);
   const [chosenOrdinal, setChosenOrdinal] = useState<number | null>(null);
@@ -178,9 +185,12 @@ export function RouteBriefingProvider({ flight, canReportFuel = false, children 
     ...fetched,
     ...analysis,
     runways,
+    endpoints: routeEndpoints(flight, runways),
     canReportFuel,
     takeoffTime: flight?.timesheet.actual?.takeoffTime ?? null,
-    selectedOrdinal: chosenOrdinal ?? emphasisedOrdinal(analysis.insights, analysis.margin),
+    expectedTakeoffTime: flight === null ? null : resolveBlockTime("takeoffTime", flight.timesheet).time,
+    loadedTakeoffFuelKg: loadsheets?.final ? takeoffFuelKg(loadsheets.final) : null,
+    selectedOrdinal: chosenOrdinal,
     select: setChosenOrdinal,
   };
 

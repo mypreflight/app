@@ -7,6 +7,7 @@ import { AirportOnFlightType, type Flight } from "~/features/flight";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
 import { useRotationForFlight } from "~/features/rotation/hooks/useRotationForFlight";
 import { toHuman } from "~/i18n/translate";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { SidebarAirportGroupLabel } from "~/shared/ui/Sidebar/Elements/SidebarAirportGroupLabel";
 import { SidebarAirportRow } from "~/shared/ui/Sidebar/Elements/SidebarAirportRow";
 
@@ -61,9 +62,7 @@ function CurrentFlightBlock({ flight }: { flight: Flight }) {
 
       {rotation && (
         <div className="border-t border-gray-200 px-3 py-2 dark:border-gray-700">
-          <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-            Rotation
-          </span>
+          <span className={`mb-1 block ${FIGURE_LABEL}`}>Rotation</span>
           <Link
             to={`/rotations/${rotation.id}`}
             viewTransition
@@ -76,7 +75,7 @@ function CurrentFlightBlock({ flight }: { flight: Flight }) {
       )}
 
       <div className="flex items-center justify-between gap-2 border-t border-gray-200 px-3 py-2 dark:border-gray-700">
-        <span className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Aircraft</span>
+        <span className={FIGURE_LABEL}>Aircraft</span>
         <AircraftRegistrationLink
           aircraftId={flight.aircraft.id}
           registration={flight.aircraft.registration}
@@ -85,9 +84,7 @@ function CurrentFlightBlock({ flight }: { flight: Flight }) {
       </div>
 
       <div className="border-t border-gray-200 py-2 dark:border-gray-700">
-        <span className="mb-1 block px-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-          Airports
-        </span>
+        <span className={`mb-1 block px-3 ${FIGURE_LABEL}`}>Airports</span>
         <div className="flex flex-col gap-0.5">
           {[flight.departureAirport, flight.destinationAirport].map((airport) => (
             <SidebarAirportRow key={airport.id} id={airport.id} iataCode={airport.iataCode} name={airport.name} />

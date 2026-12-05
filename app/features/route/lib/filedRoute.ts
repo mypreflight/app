@@ -15,7 +15,13 @@ export type RouteEndpoint = {
   runway: string | null;
 };
 
+export type RouteEndpoints = {
+  departure: RouteEndpoint;
+  destination: RouteEndpoint;
+};
+
 export type RouteFigure = {
+  prefix?: string;
   value: string;
   unit: string | null;
 };
@@ -81,7 +87,7 @@ function parseLevel(raw: string): { figure: RouteFigure; feet: number | null } {
   const digits = Number(raw.slice(1));
 
   if (raw.startsWith("F")) {
-    return { figure: { value: `FL${padZero(digits, 3)}`, unit: null }, feet: digits * 100 };
+    return { figure: { prefix: "FL", value: padZero(digits, 3), unit: null }, feet: digits * 100 };
   }
 
   if (raw.startsWith("A")) {
@@ -102,7 +108,9 @@ function levelStep(from: number | null, to: number | null): RouteLevelStep | nul
 }
 
 function figureText(figure: RouteFigure): string {
-  return figure.unit === null ? figure.value : `${figure.value} ${figure.unit}`;
+  const value = `${figure.prefix ?? ""}${figure.value}`;
+
+  return figure.unit === null ? value : `${value} ${figure.unit}`;
 }
 
 export function describeClearance(clearance: RouteClearance): string {
@@ -376,4 +384,14 @@ export function parseFiledRoute(
     ...token,
     id: `${position}-${token.kind}`,
   }));
+}
+
+export function filedProcedure(tokens: RouteToken[], procedure: RouteProcedure): string | null {
+  const named = tokens.filter(
+    (token): token is RouteToken & { kind: RouteTokenKind.Procedure; text: string } =>
+      token.kind === RouteTokenKind.Procedure && token.procedure === procedure,
+  );
+  const picked = procedure === RouteProcedure.Sid ? named.at(0) : named.at(-1);
+
+  return picked?.text ?? null;
 }

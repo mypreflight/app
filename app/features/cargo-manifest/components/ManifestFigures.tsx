@@ -2,7 +2,7 @@ import { Badge } from "flowbite-react";
 import React from "react";
 import type { FlightCargoManifest } from "~/features/cargo-manifest/model";
 import { toHuman } from "~/i18n/translate";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   manifest: FlightCargoManifest;
@@ -13,7 +13,7 @@ const ABSENT = "—";
 function Figure({ label, value, caption }: { label: string; value: string; caption?: string }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <FieldLabel>{label}</FieldLabel>
+      <FigureLabel>{label}</FigureLabel>
       <span className="font-mono text-sm font-medium tabular-nums text-gray-900 dark:text-white">{value}</span>
       {caption !== undefined && <span className="text-xs text-gray-500 dark:text-gray-400">{caption}</span>}
     </div>
@@ -49,7 +49,7 @@ export function ManifestFigures({ manifest }: Props) {
           caption={manifest.bagCount === 0 ? undefined : `${manifest.bagCount} bags`}
         />
         <div className="flex flex-col gap-1">
-          <FieldLabel>Worst cold chain risk</FieldLabel>
+          <FigureLabel>Worst cold chain risk</FigureLabel>
           {manifest.worstColdChainRisk === null ? (
             <span className="font-mono text-sm font-medium tabular-nums text-gray-900 dark:text-white">{ABSENT}</span>
           ) : (

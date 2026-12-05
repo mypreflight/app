@@ -156,7 +156,7 @@ export const FullPlan: Story = {
     await expect(canvas.getByText("Wind").getBoundingClientRect().left).toBe(
       canvas.getByText("Leg burn").getBoundingClientRect().left,
     );
-    await expect(canvas.queryByText("Actual")).toBeNull();
+    await expect(canvas.queryByText("AFOB")).toBeNull();
     await expect(canvas.queryByRole("button", { name: /actual fuel/ })).toBeNull();
 
     await userEvent.click(canvas.getByRole("button", { name: "Previous fix" }));
@@ -201,12 +201,13 @@ export const FoldingSections: Story = {
 
     await expect(canvas.getAllByRole("rowheader").map((level) => level.textContent)).toEqual([
       "FL380",
+      "FL370plan",
       "FL340",
       "FL300",
       "FL240",
       "FL180",
-      "10,000 ft",
-      "0 ft",
+      "10,000ft",
+      "0ft",
     ]);
 
     await userEvent.click(canvas.getByRole("button", { name: "Fuel · Flight plan" }));
@@ -284,8 +285,8 @@ export const ReportingFuelInCruise: Story = {
     const body = within(document.body);
     const report = canvas.getByRole("button", { name: "Report actual fuel at 5620N" });
 
-    await expect(canvas.getByText("Actual")).toBeVisible();
-    await expect(canvas.getByText("Time")).toBeVisible();
+    await expect(canvas.getByText("AFOB")).toBeVisible();
+    await expect(canvas.getByText("Report time")).toBeVisible();
 
     const opened = new Date();
     await userEvent.click(report);
@@ -358,7 +359,7 @@ export const RefusesATimeOutsideTheFlight: Story = {
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const outsideTheFlight = `Must be between takeoff (${dateToIcaoTime(TAKEOFF)}Z) and now`;
+    const outsideTheFlight = `Must be between takeoff (${dateToIcaoTime(TAKEOFF)}z) and now`;
 
     await userEvent.click(canvas.getByRole("button", { name: "Report actual fuel at 5620N" }));
 
@@ -445,7 +446,7 @@ export const ReportedFuelInCruise: Story = {
     await expect(section.getByText("36.90")).toHaveClass("text-amber-800");
     await expect(section.getByText("−0.17")).toBeVisible();
     await expect(section.getByText(dateToIcaoTime(REPORTED_AT))).toBeVisible();
-    await expect(section.getByText("Actual").getBoundingClientRect().left).toBe(
+    await expect(section.getByText("AFOB").getBoundingClientRect().left).toBe(
       section.getByText("EFOB").getBoundingClientRect().left,
     );
 
@@ -510,7 +511,7 @@ export const ReportedFuelAfterCruise: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByText("Actual")).toBeVisible();
+    await expect(canvas.getByText("AFOB")).toBeVisible();
     await expect(canvas.getByText("36.90")).toBeVisible();
     await expect(canvas.getByText(dateToIcaoTime(REPORTED_AT))).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /actual fuel/ })).toBeNull();

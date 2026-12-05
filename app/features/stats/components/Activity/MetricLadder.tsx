@@ -3,7 +3,7 @@ import { DeltaBadge } from "~/features/stats/components/Activity/DeltaBadge";
 import { useTweenedNumber } from "~/features/stats/hooks/useTweenedNumber";
 import { compareToPrevious } from "~/features/stats/lib/delta";
 import { METRICS, type Metric, type MetricKey, type MetricReading } from "~/features/stats/lib/metrics";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   readings: Record<MetricKey, MetricReading>;
@@ -28,7 +28,7 @@ function MetricRow({ metric, reading, previousLabel, hasBaselineData, detailed }
   return (
     <div className="flex min-h-10 flex-col justify-center gap-1.5 border-t border-gray-100 py-2.5 first:border-t-0 dark:border-gray-800">
       <div className="flex items-baseline justify-between gap-3">
-        <FieldLabel>{metric.label}</FieldLabel>
+        <FigureLabel>{metric.label}</FigureLabel>
         {reading.available ? (
           <span className="whitespace-nowrap font-mono text-base font-bold tabular-nums text-gray-900 dark:text-white">
             {metric.format(tweened)}

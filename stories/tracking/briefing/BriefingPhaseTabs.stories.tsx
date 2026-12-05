@@ -11,9 +11,9 @@ type TabsArgs = {
 };
 
 const SUMMARIES: Record<BriefingPhase, string> = {
-  [BriefingPhase.Preflight]: "Frankfurt · off-block 09:00Z",
+  [BriefingPhase.Preflight]: "Frankfurt · off-block 09:00z",
   [BriefingPhase.EnRoute]: "Track E · TMI 246 · EGGX",
-  [BriefingPhase.Arrival]: "New York · on-block 17:25Z",
+  [BriefingPhase.Arrival]: "New York · on-block 17:25z",
 };
 
 const meta = {

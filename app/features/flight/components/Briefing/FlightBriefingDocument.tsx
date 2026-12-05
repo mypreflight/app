@@ -17,9 +17,10 @@ import { BriefingDocument } from "~/features/flight/lib/briefingPhase";
 import { layoutMismatch } from "~/features/flight/lib/manifest";
 import type { Flight, SpecialServiceRequest } from "~/features/flight/model";
 import { NotocConfirmationStep } from "~/features/notoc/components/NotocConfirmationStep";
-import { FuelMarginNote } from "~/features/route/components/NavLog/FuelMarginNote";
 import { NavLog } from "~/features/route/components/NavLog/NavLog";
+import { RouteEndCard } from "~/features/route/components/NavLog/RouteEndCard";
 import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
+import { filedProcedure, parseFiledRoute, RouteProcedure } from "~/features/route/lib/filedRoute";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
 import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 
@@ -65,7 +66,7 @@ function documentView(
 ): DocumentView {
   switch (document) {
     case BriefingDocument.NavLog:
-      return { title: "Nav log", body: <NavLogDocument /> };
+      return { title: "Nav log", width: "content", body: <NavLogDocument /> };
     case BriefingDocument.Ofp:
       return { title: "OFP", body: <FlightOfpTab /> };
     case BriefingDocument.RunwayAnalysis:
@@ -94,8 +95,19 @@ function documentView(
 }
 
 function NavLogDocument() {
-  const { insights, loading, selectedOrdinal, select, canReportFuel, takeoffTime, reportFixFuel, margin } =
-    useRouteBriefingState();
+  const {
+    briefing,
+    insights,
+    endpoints,
+    loading,
+    selectedOrdinal,
+    select,
+    canReportFuel,
+    takeoffTime,
+    expectedTakeoffTime,
+    loadedTakeoffFuelKg,
+    reportFixFuel,
+  } = useRouteBriefingState();
 
   if (loading) {
     return <LoadingData />;
@@ -111,17 +123,44 @@ function NavLogDocument() {
     );
   }
 
+  const tokens =
+    briefing === null || endpoints === null
+      ? []
+      : parseFiledRoute(briefing.route, endpoints.departure, endpoints.destination);
+
   return (
     <div className="flex flex-col gap-3">
-      {margin !== null && <FuelMarginNote margin={margin} onSelect={select} />}
-      <NavLog
-        insights={insights}
-        selectedOrdinal={selectedOrdinal}
-        onSelect={select}
-        canReportFuel={canReportFuel}
-        takeoffTime={takeoffTime}
-        onReportFuel={reportFixFuel}
-      />
+      {endpoints !== null && (
+        <div className="flex flex-wrap gap-3">
+          <RouteEndCard
+            end="departure"
+            icao={endpoints.departure.icao}
+            runway={endpoints.departure.runway}
+            procedure={filedProcedure(tokens, RouteProcedure.Sid)}
+          />
+          <RouteEndCard
+            end="arrival"
+            icao={endpoints.destination.icao}
+            runway={endpoints.destination.runway}
+            procedure={filedProcedure(tokens, RouteProcedure.Star)}
+          />
+        </div>
+      )}
+      <div className="overflow-clip rounded-xl border border-gray-200 dark:border-gray-700">
+        <NavLog
+          insights={insights}
+          endpoints={endpoints}
+          expectedTakeoffTime={expectedTakeoffTime}
+          loadedTakeoffFuelKg={loadedTakeoffFuelKg}
+          selectedOrdinal={selectedOrdinal}
+          onSelect={select}
+          canReportFuel={canReportFuel}
+          takeoffTime={takeoffTime}
+          onReportFuel={reportFixFuel}
+          headerClassName="-top-4"
+          sizing="content"
+        />
+      </div>
     </div>
   );
 }

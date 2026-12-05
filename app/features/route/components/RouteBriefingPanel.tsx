@@ -4,7 +4,6 @@ import type { Flight } from "~/features/flight";
 import { ChartLegend } from "~/features/route/components/Chart/ChartLegend";
 import { RouteChart } from "~/features/route/components/Chart/RouteChart";
 import { EtopsPanel } from "~/features/route/components/Etops/EtopsPanel";
-import { FuelMarginNote } from "~/features/route/components/NavLog/FuelMarginNote";
 import { NavLog } from "~/features/route/components/NavLog/NavLog";
 import { OceanicCrossingPanel } from "~/features/route/components/OceanicCrossingPanel";
 import { RoutePlanCard } from "~/features/route/components/RoutePlanCard";
@@ -43,12 +42,14 @@ export function RouteBriefingPanel({ flight, alternatesHref, airportHref, withCh
     error,
     insights,
     summary,
-    margin,
     runways,
+    endpoints,
     selectedOrdinal,
     select,
     canReportFuel,
     takeoffTime,
+    expectedTakeoffTime,
+    loadedTakeoffFuelKg,
     reportFixFuel,
   } = state;
 
@@ -121,20 +122,13 @@ export function RouteBriefingPanel({ flight, alternatesHref, airportHref, withCh
             </Container>
           )}
 
-          <Container
-            padding="none"
-            header={<CardHeader title={`Nav log · ${insights.length} fixes`} />}
-            footer={
-              margin !== null && (
-                <div className="border-t border-gray-200 px-3.5 py-3 dark:border-gray-700">
-                  <FuelMarginNote margin={margin} onSelect={select} />
-                </div>
-              )
-            }
-          >
+          <Container padding="none" header={<CardHeader title={`Nav log · ${insights.length} fixes`} />}>
             <div className="max-h-[30rem] overflow-y-auto">
               <NavLog
                 insights={insights}
+                endpoints={endpoints}
+                expectedTakeoffTime={expectedTakeoffTime}
+                loadedTakeoffFuelKg={loadedTakeoffFuelKg}
                 selectedOrdinal={selectedOrdinal}
                 onSelect={select}
                 canReportFuel={canReportFuel}

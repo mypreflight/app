@@ -1,5 +1,6 @@
 import React from "react";
 import type { CabinLayoutSyncResult } from "~/features/cabin-layout/model";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 
@@ -20,7 +21,7 @@ function changeSummary(result: CabinLayoutSyncResult): string {
 function Count({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{label}</dt>
+      <dt className={FIGURE_LABEL}>{label}</dt>
       <dd className="font-mono text-sm font-bold tabular-nums text-gray-900 dark:text-gray-100">{value}</dd>
     </div>
   );

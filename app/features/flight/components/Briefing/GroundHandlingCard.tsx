@@ -116,7 +116,7 @@ function CountFigure({ count, unit }: { count: GroundHandlingCount; unit: string
 }
 
 function trackEstimate(count: GroundHandlingCount): string | null {
-  return count.estimatedDoneAt === null ? null : `Done about ${dateToIcaoTime(count.estimatedDoneAt)}Z`;
+  return count.estimatedDoneAt === null ? null : `Done about ${dateToIcaoTime(count.estimatedDoneAt)}z`;
 }
 
 function trackDetail(parts: (string | null)[]): string | undefined {

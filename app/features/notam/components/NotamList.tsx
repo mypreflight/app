@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { groupNotams, type Notam, tallyBySeverity, translateNotamSeverity } from "~/features/notam";
 import { NotamRecord } from "~/features/notam/components/NotamRecord";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 const SUMMARY_MIN_RECORDS = 6;
 
@@ -28,7 +29,7 @@ function SeverityTally({ notams }: Props) {
       {tallyBySeverity(notams).map((tally) => (
         <span key={tally.severity} className="flex items-baseline gap-1.5">
           <span className="font-mono text-sm font-bold tabular-nums text-gray-900 dark:text-white">{tally.count}</span>
-          <FieldLabel>{translateNotamSeverity(tally.severity)}</FieldLabel>
+          <FigureLabel>{translateNotamSeverity(tally.severity)}</FigureLabel>
         </span>
       ))}
     </p>

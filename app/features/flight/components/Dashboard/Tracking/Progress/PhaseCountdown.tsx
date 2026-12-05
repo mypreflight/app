@@ -5,7 +5,7 @@ import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracki
 import type { TimeProvenance } from "~/features/flight/lib/blockEvents";
 import { formatTimeInterval } from "~/shared/lib/time";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 function ReferenceTime({ provenance, time }: { provenance: TimeProvenance; time: Date }) {
   return (
@@ -30,7 +30,7 @@ export function PhaseCountdown({ event, target }: Props) {
 
   return (
     <div>
-      <FieldLabel>{overdue ? `${event} overdue` : `Time to ${event.toLowerCase()}`}</FieldLabel>
+      <FigureLabel>{overdue ? `${event} overdue` : `Time to ${event.toLowerCase()}`}</FigureLabel>
       <span
         className={twMerge(
           "mt-1 block font-mono text-3xl font-bold leading-none tabular-nums",

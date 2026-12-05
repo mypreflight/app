@@ -3,7 +3,6 @@ import { twMerge } from "tailwind-merge";
 import type { FlightPathElement, Timesheet } from "~/features/flight";
 import {
   altitudeTicks,
-  formatFlightLevel,
   nearestSample,
   type PlannedPoint,
   type ProfileSample,
@@ -18,6 +17,7 @@ import {
   zoomProfile,
 } from "~/features/flight/lib/verticalProfile";
 import { useElementSize } from "~/shared/hooks/useElementSize";
+import { altitudeParts, altitudeText } from "~/shared/lib/altitude";
 import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 
 const LEFT_GUTTER = 44;
@@ -53,10 +53,10 @@ function linePath(points: [number, number][]): string {
 }
 
 function describeSample(sample: ProfileSample): string {
-  const parts = [`${dateToIcaoTime(new Date(sample.time))}Z`];
+  const parts = [`${dateToIcaoTime(new Date(sample.time))}z`];
 
   if (sample.altitude !== null) {
-    parts.push(`${Math.round(sample.altitude).toLocaleString("en-US")} ft`);
+    parts.push(altitudeText(altitudeParts(sample.altitude, "feet")));
   }
   if (sample.groundSpeed !== null) {
     parts.push(`ground speed ${Math.round(sample.groundSpeed)} kt`);
@@ -383,7 +383,8 @@ export function VerticalProfile({
                 textAnchor="end"
                 className="fill-gray-500 text-xs dark:fill-gray-400"
               >
-                {formatFlightLevel(altitude)}
+                <tspan fontSize="0.8em">FL</tspan>
+                {altitudeParts(altitude, "flightLevel").value}
               </text>
             </g>
           ))}
@@ -434,7 +435,8 @@ export function VerticalProfile({
             )}
           </g>
           <text x={plotLeft} y={height - 3} className="fill-gray-700 text-xs dark:fill-gray-300">
-            {dateToIcaoTime(new Date(visible.start))}Z
+            {dateToIcaoTime(new Date(visible.start))}
+            <tspan fillOpacity={0.6}>z</tspan>
           </text>
           {ticks.map((time) => (
             <g key={time}>
@@ -446,12 +448,14 @@ export function VerticalProfile({
                 className="stroke-gray-300 dark:stroke-gray-700"
               />
               <text x={x(time)} y={height - 3} textAnchor="middle" className="fill-gray-500 text-xs dark:fill-gray-400">
-                {dateToIcaoTime(new Date(time))}Z
+                {dateToIcaoTime(new Date(time))}
+                <tspan fillOpacity={0.6}>z</tspan>
               </text>
             </g>
           ))}
           <text x={plotRight} y={height - 3} textAnchor="end" className="fill-gray-700 text-xs dark:fill-gray-300">
-            {dateToIcaoTime(new Date(visible.end))}Z
+            {dateToIcaoTime(new Date(visible.end))}
+            <tspan fillOpacity={0.6}>z</tspan>
           </text>
           {cursor !== null && (
             <g clipPath={`url(#${clipId})`}>

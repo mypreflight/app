@@ -33,14 +33,14 @@ export function FuelReportList({ fixes }: ListProps) {
               <th scope="col" className={twMerge(COLUMN_HEADING, "text-left")}>
                 Fix
               </th>
-              <th scope="col" className={twMerge(COLUMN_HEADING, "w-14 text-right")}>
-                Time
+              <th scope="col" className={twMerge(COLUMN_HEADING, "w-18 text-right")}>
+                Report time
               </th>
               <th scope="col" className={twMerge(COLUMN_HEADING, "w-20 text-right")}>
-                Actual
+                AFOB
               </th>
               <th scope="col" className={twMerge(COLUMN_HEADING, "w-15 text-right")}>
-                Against EFOB
+                ΔEFOB
               </th>
             </tr>
           </thead>

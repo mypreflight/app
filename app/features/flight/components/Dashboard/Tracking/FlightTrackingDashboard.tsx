@@ -33,7 +33,7 @@ type Props = {
 };
 
 export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) {
-  const { flight, diversion, setFlightId } = useTrackedFlight();
+  const { flight, diversion, loadsheets, setFlightId } = useTrackedFlight();
   const trackingView = useTrackingView(flightId, flight, viewSlug, tabSlug);
   const isTracking = trackingView?.view === TrackingView.Tracking;
   const mapCover = useCoveredHeight<HTMLDivElement, HTMLDivElement>(isTracking);
@@ -56,7 +56,11 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
   }
 
   return (
-    <RouteBriefingProvider flight={flight} canReportFuel={flight.status === FlightStatus.InCruise}>
+    <RouteBriefingProvider
+      flight={flight}
+      loadsheets={loadsheets}
+      canReportFuel={flight.status === FlightStatus.InCruise}
+    >
       <ShellSlotPortal slot={ShellSlot.TopBar}>
         <FlightTopBar flight={flight} diverted={diversion !== null} trackingView={trackingView} />
       </ShellSlotPortal>

@@ -1,6 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   label: string;
@@ -14,7 +14,7 @@ type Props = {
 export function StatBlock({ label, value, unit, meta, mono = true, align = "left" }: Props) {
   return (
     <div className={align === "right" ? "text-right" : undefined}>
-      <FieldLabel>{label}</FieldLabel>
+      <FigureLabel>{label}</FigureLabel>
       <div
         className={twMerge(
           "mt-0.5 text-base font-bold text-gray-900 dark:text-gray-100",

@@ -111,7 +111,7 @@ export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
   ];
 
   return (
-    <RouteBriefingProvider flight={flight}>
+    <RouteBriefingProvider flight={flight} loadsheets={loadsheets}>
       <ShellSlotPortal slot={ShellSlot.TopBar}>
         <FlightHistoryTopBar flight={flight} diverted={diversion !== null} views={views} activeView={view} />
       </ShellSlotPortal>
