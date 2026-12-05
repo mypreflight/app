@@ -5,7 +5,7 @@ import { RotationRouteChain } from "~/features/rotation/components/RotationRoute
 import { RotationStatusBadge } from "~/features/rotation/components/RotationStatusBadge";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   rotation: Rotation;
@@ -14,7 +14,7 @@ type Props = {
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <FieldLabel>{label}</FieldLabel>
+      <FigureLabel>{label}</FigureLabel>
       <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-gray-900 dark:text-gray-100">{value}</div>
     </div>
   );

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { padZero } from "~/shared/lib/time";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { SweepTrack } from "~/shared/ui/Display/SweepTrack";
 
 const READING_LABEL = "Reading OpenStreetMap";
@@ -27,7 +27,7 @@ export function OsmReadProgress({ startedAt, hint }: Props) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
-        <FieldLabel>{READING_LABEL}</FieldLabel>
+        <FigureLabel>{READING_LABEL}</FigureLabel>
         <span className="font-mono text-sm font-bold tabular-nums text-gray-900 dark:text-gray-100">
           {formatElapsed(elapsed)}
         </span>

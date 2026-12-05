@@ -5,6 +5,7 @@ import { combinedProvenance, resolveBlockTime, type TimeProvenance } from "~/fea
 import { NO_LOADSHEETS } from "~/features/flight/lib/loadsheets";
 import { usePublicApi } from "~/shared/api/usePublicApi";
 import { dateToLocalTime } from "~/shared/ui/Date/FormattedLocalTime";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   flight: Flight;
@@ -19,7 +20,7 @@ const TIMES_LABELS: Record<TimeProvenance, string> = {
 function DetailBlock({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="text-xs font-bold uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">{label}</div>
+      <div className={FIGURE_LABEL}>{label}</div>
       <div className="mt-1">{children}</div>
     </div>
   );
@@ -28,7 +29,7 @@ function DetailBlock({ label, children }: { label: string; children: ReactNode }
 function Endpoint({ label, time, code, align }: { label: string; time: string; code: string; align: "start" | "end" }) {
   return (
     <div className={align === "end" ? "text-right" : ""}>
-      <div className="text-xs font-bold uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">{label}</div>
+      <div className={FIGURE_LABEL}>{label}</div>
       <div className={`mt-1 flex items-baseline gap-1.5 ${align === "end" ? "justify-end" : ""}`}>
         <span className="font-mono text-lg font-bold tabular-nums text-gray-900 dark:text-white">{time}</span>
         <span className="text-xs text-gray-500 dark:text-gray-400">{code}</span>

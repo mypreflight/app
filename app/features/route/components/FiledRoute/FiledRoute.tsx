@@ -12,6 +12,7 @@ import {
   type RouteToken,
   RouteTokenKind,
 } from "~/features/route/lib/filedRoute";
+import { ALTITUDE_MARK } from "~/shared/ui/Display/FormattedAltitude";
 
 const PROCEDURE_LABEL: Record<RouteProcedure, string> = {
   [RouteProcedure.Sid]: "SID",
@@ -26,10 +27,9 @@ const STEP_ICON: Record<RouteLevelStep, IconType> = {
 function Figure({ figure }: { figure: RouteFigure }) {
   return (
     <span className="font-mono text-sm font-bold tabular-nums text-gray-700 dark:text-gray-200">
+      {figure.prefix !== undefined && <span className={ALTITUDE_MARK}>{figure.prefix}</span>}
       {figure.value}
-      {figure.unit !== null && (
-        <span className="ms-0.5 text-xs font-normal text-gray-500 dark:text-gray-400">{figure.unit}</span>
-      )}
+      {figure.unit !== null && <span className={twMerge(ALTITUDE_MARK, "ms-px")}>{figure.unit}</span>}
     </span>
   );
 }

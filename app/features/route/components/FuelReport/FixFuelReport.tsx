@@ -34,7 +34,7 @@ export function FixFuelReport({ fix, canReport, takeoffTime, onReport }: Props) 
     <div className={twMerge(FIX_GRID, "items-center")}>
       <dl aria-live="polite" className="col-span-2 grid grid-cols-subgrid gap-y-1.5 min-[360px]:col-span-3">
         <FixFigure
-          label="Actual"
+          label="AFOB"
           value={formatTonnesFromKilograms(actualOnBoard)}
           suffix="t"
           icon={<BelowMinimumIcon fix={fix} />}
@@ -42,13 +42,13 @@ export function FixFuelReport({ fix, canReport, takeoffTime, onReport }: Props) 
         />
         {plannedOnBoard !== null && (
           <FixFigure
-            label="Against EFOB"
+            label="ΔEFOB"
             value={actualOnBoard === null ? ABSENT : formatSignedTonnesFromKilograms(actualOnBoard - plannedOnBoard)}
             suffix="t"
             valueClassName={tone}
           />
         )}
-        <FixFigure label="Time" value={reportedAt} suffix="Z" />
+        <FixFigure label="Report time" value={reportedAt} suffix="z" />
       </dl>
       {canEdit && (
         <>

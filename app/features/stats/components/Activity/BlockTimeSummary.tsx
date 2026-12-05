@@ -3,7 +3,7 @@ import { DeltaBadge } from "~/features/stats/components/Activity/DeltaBadge";
 import { useTweenedNumber } from "~/features/stats/hooks/useTweenedNumber";
 import type { Delta } from "~/features/stats/lib/delta";
 import { formatDuration } from "~/shared/lib/time";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 export type YearOverYear = {
   label: string;
@@ -34,7 +34,7 @@ export function BlockTimeSummary({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <FieldLabel>Block time</FieldLabel>
+      <FigureLabel>Block time</FigureLabel>
 
       <div className="flex flex-wrap items-center gap-3">
         <span className="font-mono text-3xl font-bold leading-none tabular-nums text-gray-900 dark:text-white">

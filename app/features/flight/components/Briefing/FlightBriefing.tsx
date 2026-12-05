@@ -34,7 +34,7 @@ const MINUTE = 60_000;
 const SIMBRIEF_ONLY = "Available for flights planned with SimBrief.";
 
 function zulu(date: Date | null | undefined): string | null {
-  return date === null || date === undefined ? null : `${dateToIcaoTime(date)}Z`;
+  return date === null || date === undefined ? null : `${dateToIcaoTime(date)}z`;
 }
 
 function offBlock(flight: Flight): Date {

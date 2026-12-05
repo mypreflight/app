@@ -84,7 +84,7 @@ export const ZoomedWithKeys: Story = {
     const edgeTimes = () =>
       [...profile.querySelectorAll("text")]
         .map((label) => label.textContent ?? "")
-        .filter((label) => label.endsWith("Z"))
+        .filter((label) => label.endsWith("z"))
         .join(" ");
     const whole = edgeTimes();
 

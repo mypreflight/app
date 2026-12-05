@@ -1,7 +1,7 @@
 import React, { type ReactNode, type Ref } from "react";
 import { LuSparkles } from "react-icons/lu";
 import { CHANGELOG_URL } from "~/shared/pwa/UpdateNotice";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   version: string;
@@ -17,7 +17,7 @@ export function SidebarStatus({ version, readingsRef, children }: Props) {
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5">
-          <FieldLabel>Version</FieldLabel>
+          <FigureLabel>Version</FigureLabel>
           <span className="font-mono text-xs tabular-nums text-gray-700 dark:text-gray-300">{version}</span>
         </span>
         <a

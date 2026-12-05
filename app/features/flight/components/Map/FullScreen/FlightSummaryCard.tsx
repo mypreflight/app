@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { Flight, FlightPathElement } from "~/features/flight";
 import { FlightProgressBar } from "~/features/flight/components/Dashboard/Main/Box/FlightProgressBar";
 import { FlightIdentity } from "~/features/flight/components/FlightIdentity";
@@ -9,6 +9,8 @@ import { toHuman } from "~/i18n/translate";
 import { dateToLocalTime } from "~/shared/ui/Date/FormattedLocalTime";
 import { AirportEndpoint } from "~/shared/ui/Display/AirportEndpoint";
 import { BlurReveal } from "~/shared/ui/Display/BlurReveal";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 import { LabeledDivider } from "~/shared/ui/Layout/LabeledDivider";
 
 type Props = {
@@ -23,7 +25,7 @@ function NextStage({ flight, progress }: { flight: Flight; progress: FlightProgr
 
   return (
     <div className="shrink-0 text-right">
-      <span className="flex items-center justify-end gap-1.5 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+      <span className={`flex items-center justify-end gap-1.5 ${FIGURE_LABEL}`}>
         {showDeparture ? "Est. departure" : "Est. arrival"}
         {delayMinutes > 0 && (
           <span className="inline-flex items-center rounded-full bg-amber-100 px-1.5 py-0.5 font-mono text-xs font-bold normal-case text-amber-700 dark:bg-amber-950 dark:text-amber-400">
@@ -38,18 +40,13 @@ function NextStage({ flight, progress }: { flight: Flight; progress: FlightProgr
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-baseline gap-1.5">
-      <span className="text-xs font-bold uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">{label}</span>
+      <span className={FIGURE_LABEL}>{label}</span>
       <span className="font-mono text-sm font-semibold tabular-nums text-gray-800 dark:text-gray-100">{value}</span>
     </div>
   );
-}
-
-function formatAltitude(altitude: number | undefined): string {
-  if (altitude === undefined) return "—";
-  return `${Math.round(altitude).toLocaleString("en-US")} ft`;
 }
 
 function formatGroundSpeed(groundSpeed: number | undefined): string {
@@ -121,7 +118,16 @@ export function FlightSummaryCard({ flight, path }: Props) {
         <div className="mt-4 flex flex-col gap-3 border-t border-gray-100 pt-3 dark:border-gray-800">
           {isLive && (
             <div className="flex items-center gap-4">
-              <Stat label="ALT" value={formatAltitude(lastPosition?.altitude)} />
+              <Stat
+                label="ALT"
+                value={
+                  lastPosition?.altitude === undefined ? (
+                    "—"
+                  ) : (
+                    <FormattedAltitude feet={lastPosition?.altitude} scale="feet" />
+                  )
+                }
+              />
               <Stat label="GS" value={formatGroundSpeed(lastPosition?.groundSpeed)} />
             </div>
           )}

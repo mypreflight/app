@@ -1,5 +1,6 @@
 import { Button } from "flowbite-react";
 import React from "react";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { Container } from "~/shared/ui/Layout/Container";
 
 type Props = {
@@ -26,9 +27,7 @@ export function RotationCaptainCard({ name, onEdit }: Props) {
         </span>
         <div className="min-w-0 flex-1">
           <span className="block truncate font-semibold text-gray-900 dark:text-white">{name ?? "Unassigned"}</span>
-          <span className="block text-xs font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
-            Captain
-          </span>
+          <span className={`block ${FIGURE_LABEL}`}>Captain</span>
         </div>
         {onEdit && (
           <Button color="gray" outline size="sm" className="shrink-0" onClick={onEdit}>

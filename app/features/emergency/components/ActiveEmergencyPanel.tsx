@@ -15,6 +15,7 @@ import { UpdateEmergencyModal } from "~/features/emergency/components/UpdateEmer
 import { UserName } from "~/features/user/components/UserName";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   emergency: Emergency;
@@ -37,7 +38,7 @@ function threatBadgeColor(level: EmergencyThreatLevel): string {
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-col items-start">
-      <div className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">{label}</div>
+      <div className={FIGURE_LABEL}>{label}</div>
       <div className="mt-1 text-sm text-gray-800 dark:text-gray-100">{value}</div>
     </div>
   );
@@ -122,9 +123,7 @@ export function ActiveEmergencyPanel({ emergency, readOnly = false }: Props) {
 
       {emergency.dangerousGoodsOnBoard.length > 0 && (
         <div className="border-t border-gray-200 px-5 py-3 dark:border-gray-800">
-          <div className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">
-            Dangerous goods on board
-          </div>
+          <div className={FIGURE_LABEL}>Dangerous goods on board</div>
           <div className="mt-1 flex flex-wrap gap-2">
             {emergency.dangerousGoodsOnBoard.map((dg) => (
               <Badge key={dg} color="warning">
@@ -136,7 +135,7 @@ export function ActiveEmergencyPanel({ emergency, readOnly = false }: Props) {
       )}
 
       <div className="border-t border-gray-200 px-5 py-3 dark:border-gray-800">
-        <div className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400">Description</div>
+        <div className={FIGURE_LABEL}>Description</div>
         <p className="mt-1 whitespace-pre-wrap text-sm text-gray-800 dark:text-gray-100">{emergency.freeText}</p>
       </div>
 

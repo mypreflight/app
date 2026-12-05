@@ -2,11 +2,12 @@ import React, { type ReactNode, useEffect, useId, useRef } from "react";
 import { LuX } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 
-export type DrawerWidth = "document" | "split" | "wide";
+export type DrawerWidth = "content" | "document" | "split" | "wide";
 
 const WIDTHS: Record<DrawerWidth, string> = {
+  content: "w-max min-w-[min(100%,26rem)] max-w-full",
   document: "max-w-[45rem]",
-  split: "max-w-[57.5rem]",
+  split: "max-w-[58.5rem]",
   wide: "max-w-5xl",
 };
 

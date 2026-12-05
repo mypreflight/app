@@ -6,7 +6,7 @@ import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracki
 import { type BlockEventKey, resolveBlockTime } from "~/features/flight/lib/blockEvents";
 import { isBeforeOffBlock } from "~/features/flight/lib/flightPhase";
 import { durationMinutes, formatDuration } from "~/shared/lib/time";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 const EVENT_LABELS: Record<BlockEventKey, string> = {
   offBlockTime: "Off-block",
@@ -53,7 +53,7 @@ export function PhaseMetrics({ flight, groundHandling, className }: Props) {
 
   return (
     <div className={className}>
-      <FieldLabel>Block time</FieldLabel>
+      <FigureLabel>Block time</FigureLabel>
       <span className="mt-1 block font-mono text-3xl font-bold leading-none tabular-nums text-gray-900 dark:text-gray-100">
         {durationOrDash(actual?.offBlockTime, actual?.onBlockTime)}
       </span>

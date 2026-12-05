@@ -4,7 +4,7 @@ import { FaCircleExclamation } from "react-icons/fa6";
 import type { DeviceDecision } from "~/features/auth/hooks/useDeviceActivation";
 import { describeAuthClient } from "~/features/auth/lib/describeAuthClient";
 import type { DeviceSignIn } from "~/features/auth/model";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   request: DeviceSignIn;
@@ -54,7 +54,7 @@ export function DeviceApproval({ request, account, deciding, failure, onDecide }
       </p>
 
       <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-4 text-center dark:border-gray-800 dark:bg-gray-800/60">
-        <FieldLabel className="tracking-[0.08em]">Code</FieldLabel>
+        <FigureLabel>Code</FigureLabel>
         <p className="mt-2 font-mono text-3xl font-bold leading-none tracking-[0.12em] tabular-nums text-gray-900 dark:text-white">
           {request.userCode}
         </p>

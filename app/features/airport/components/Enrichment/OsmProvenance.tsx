@@ -4,7 +4,7 @@ import { HiRefresh } from "react-icons/hi";
 import { OsmReadProgress } from "~/features/airport/components/Enrichment/OsmReadProgress";
 import type { AirportOsmProposal } from "~/features/airport/model";
 import { LastLoadedAt } from "~/shared/ui/Date/LastLoadedAt";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   proposal: AirportOsmProposal;
@@ -16,7 +16,7 @@ export function OsmProvenance({ proposal, refreshStartedAt, onRefresh }: Props) 
   return (
     <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 dark:border-gray-800 dark:bg-gray-900/40">
       <div className="min-w-0 flex-1">
-        <FieldLabel>Source</FieldLabel>
+        <FigureLabel>Source</FigureLabel>
         <p className="mt-0.5 text-sm font-medium text-gray-900 dark:text-white">
           {proposal.source}
           {proposal.providerName !== null && (

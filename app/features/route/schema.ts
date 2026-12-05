@@ -28,7 +28,7 @@ function readingTime(takeoffTime: Date | null) {
     return time;
   }
 
-  return time.min(takeoffTime, `Must be between takeoff (${dateToIcaoTime(takeoffTime)}Z) and now`);
+  return time.min(takeoffTime, `Must be between takeoff (${dateToIcaoTime(takeoffTime)}z) and now`);
 }
 
 export function fixFuelReportSchema(takeoffTime: Date | null) {

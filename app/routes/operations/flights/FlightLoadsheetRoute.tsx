@@ -41,7 +41,7 @@ export default function FlightLoadsheetRoute() {
 
   return (
     <div className="mt-3">
-      <RouteBriefingProvider flight={flight}>
+      <RouteBriefingProvider flight={flight} loadsheets={loadsheets}>
         <FuelAndLoadsheetPanel
           flightId={flight.id}
           serviceType={flight.serviceType}

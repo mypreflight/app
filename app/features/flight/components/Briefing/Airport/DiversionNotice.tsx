@@ -31,7 +31,7 @@ export function DiversionNotice({ diversion }: Props) {
 function DiversionFact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-xs font-bold uppercase tracking-wider text-red-700 dark:text-red-400">{label}</dt>
+      <dt className="text-xs text-red-700 dark:text-red-400">{label}</dt>
       <dd className="text-sm text-gray-900 dark:text-gray-100">{children}</dd>
     </div>
   );

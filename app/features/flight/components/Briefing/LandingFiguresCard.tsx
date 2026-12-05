@@ -59,9 +59,7 @@ export function LandingFiguresCard({ destination, lastReport, zeroFuelWeightKg, 
           tone={margin !== null && margin < 0 ? "text-red-700 dark:text-red-400" : undefined}
         />
         <Line label="Estimated landing weight" value={formatTonnesFromKilograms(landingWeight)} />
-        {topOfDescent !== null && (
-          <Line label="Top of descent" value={`${dateToIcaoTime(topOfDescent)}Z`} unit={null} />
-        )}
+        {topOfDescent !== null && <Line label="Top of descent" value={dateToIcaoTime(topOfDescent)} unit="z" />}
       </dl>
     </Container>
   );

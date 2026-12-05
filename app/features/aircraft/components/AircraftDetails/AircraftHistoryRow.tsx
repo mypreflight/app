@@ -7,7 +7,7 @@ import type { FlightHistoryAirport } from "~/features/aircraft";
 import type { FlightStatus } from "~/features/flight";
 import { FlightStatusBadge } from "~/features/flight/components/Flight/FlightStatusBadge";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
-import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 
 export const AIRCRAFT_HISTORY_GRID =
   "grid grid-cols-[94px_74px_1fr_18px] @xl:grid-cols-[112px_88px_minmax(140px,1fr)_192px_34px]";
@@ -49,7 +49,7 @@ export function AircraftHistoryRow({ date, identifier, departure, arrival, statu
           {date ? dateToIcaoDate(date) : "—"}
         </span>
         <span className="mt-0.5 block font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">
-          {date ? `${dateToIcaoTime(date)}Z` : ""}
+          {date ? <FormattedIcaoTime date={date} /> : ""}
         </span>
       </span>
 

@@ -1,14 +1,12 @@
+import type { ReactNode } from "react";
 import type { FlightPathElement } from "~/features/flight";
 import { formatDegrees } from "~/shared/lib/geo";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 
 type Props = {
   point: FlightPathElement | undefined;
 };
-
-function formatAltitude(altitude: number | undefined): string {
-  if (altitude === undefined) return "—";
-  return `${Math.round(altitude).toLocaleString("en-US")} ft`;
-}
 
 function formatGroundSpeed(groundSpeed: number | undefined): string {
   if (groundSpeed === undefined) return "—";
@@ -32,7 +30,10 @@ export function LiveTelemetry({ point }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <Stat label="ALT" value={formatAltitude(point.altitude)} />
+      <Stat
+        label="ALT"
+        value={point.altitude === undefined ? "—" : <FormattedAltitude feet={point.altitude} scale="feet" />}
+      />
       <Stat label="GS" value={formatGroundSpeed(point.groundSpeed)} />
       <Stat label="TRK" value={formatTrack(point.track)} />
       <Stat label="V/S" value={formatVerticalRate(point.verticalRate)} />
@@ -40,10 +41,10 @@ export function LiveTelemetry({ point }: Props) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <span className="flex items-baseline gap-1 whitespace-nowrap">
-      <span className="text-xs font-bold uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">{label}</span>
+      <span className={FIGURE_LABEL}>{label}</span>
       <span className="font-mono text-xs font-semibold tabular-nums text-gray-800 dark:text-gray-100">{value}</span>
     </span>
   );

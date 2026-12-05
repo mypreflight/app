@@ -14,7 +14,7 @@ import { RotationMap } from "~/features/rotation/components/RotationMap";
 import { RotationRouteRibbon } from "~/features/rotation/components/RotationRouteRibbon";
 import { RotationStatusBadge } from "~/features/rotation/components/RotationStatusBadge";
 import { useRotationEditing } from "~/features/rotation/hooks/useRotationEditing";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { Container } from "~/shared/ui/Layout/Container";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
@@ -38,7 +38,7 @@ function readyHint(rotation: Rotation): string {
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline gap-1.5">
-      <FieldLabel className="inline-block">{label}</FieldLabel>
+      <FigureLabel>{label}</FigureLabel>
       <span className="font-mono text-sm font-bold tabular-nums text-gray-900 dark:text-white">{value}</span>
     </div>
   );

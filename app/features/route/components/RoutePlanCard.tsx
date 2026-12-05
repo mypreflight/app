@@ -1,21 +1,16 @@
-import React from "react";
+import React, { type ReactNode } from "react";
 import type { Flight } from "~/features/flight";
 import { resolveBlockTime } from "~/features/flight/lib/blockEvents";
 import { FiledRoute } from "~/features/route/components/FiledRoute/FiledRoute";
 import { RouteTiming } from "~/features/route/components/RouteTiming";
 import { useFiledRouteTokens } from "~/features/route/hooks/useFiledRouteTokens";
-import {
-  ABSENT,
-  formatAltitude,
-  formatDistance,
-  formatElapsed,
-  formatTonnesFromKilograms,
-} from "~/features/route/lib/routeFigures";
+import { ABSENT, formatDistance, formatElapsed, formatTonnesFromKilograms } from "~/features/route/lib/routeFigures";
 import type { RouteSummary } from "~/features/route/lib/routeInsights";
 import { summariseTiming } from "~/features/route/lib/routeTiming";
 import type { PlannedRoute } from "~/features/route/model";
 import type { AssignedRunways } from "~/features/runway/hooks/useAssignedRunways";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
+import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
 import { StatBlock } from "~/shared/ui/Display/StatBlock";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
@@ -30,13 +25,13 @@ type Props = {
 };
 
 function cruiseLevelLabel(levelsFeet: number[]): string {
-  return levelsFeet.length > 1 ? "Initial crz alt" : "Cruise alt";
+  return levelsFeet.length > 1 ? "Initial cruise altitude" : "Cruise altitude";
 }
 
-function cruiseLevelValue(levelsFeet: number[]): string {
+function cruiseLevelValue(levelsFeet: number[]): ReactNode {
   const initial = levelsFeet[0];
 
-  return initial === undefined ? ABSENT : formatAltitude(initial);
+  return initial === undefined ? ABSENT : <FormattedAltitude feet={initial} />;
 }
 
 export function RoutePlanCard({ flight, route, summary, runways, selectedOrdinal, onSelect }: Props) {
@@ -70,7 +65,7 @@ export function RoutePlanCard({ flight, route, summary, runways, selectedOrdinal
 
       {tokens.length > 0 && (
         <div className="border-t border-gray-200 pt-4 dark:border-gray-800">
-          <FieldLabel>Route</FieldLabel>
+          <FigureLabel>Route</FigureLabel>
           <div className="mt-2">
             <FiledRoute tokens={tokens} selectedOrdinal={selectedOrdinal} onSelect={onSelect} />
           </div>

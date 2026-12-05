@@ -39,7 +39,7 @@ Solo-first, community optional. One simmer can run the whole operation alone; th
 
 ## Brand Personality
 
-Precise and professional. Instrument-panel confidence: trustworthy, legible under density, calm authority. The voice is that of real aviation operations documentation — terse, exact, unit-aware (tons, UTC/`Z` times, IATA/ICAO codes), never chatty. Three words: **precise, professional, dependable**.
+Precise and professional. Instrument-panel confidence: trustworthy, legible under density, calm authority. The voice is that of real aviation operations documentation — terse, exact, unit-aware (tons, UTC/`z` times, IATA/ICAO codes), never chatty. Three words: **precise, professional, dependable**.
 
 ## Anti-references
 

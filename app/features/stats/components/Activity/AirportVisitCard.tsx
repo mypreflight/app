@@ -3,7 +3,7 @@ import { FaTowerObservation } from "react-icons/fa6";
 import { AirportShape } from "~/features/airport/components/Airport/AirportShape";
 import type { Airport } from "~/features/airport/model";
 import { formatDayDate } from "~/features/stats/lib/heatmap";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { OptionAvatarFrame } from "~/shared/ui/Form/AdvancedSelect/OptionAvatarFrame";
 
 type Props = {
@@ -41,7 +41,7 @@ export function AirportVisitCard({ icaoCode, airport, firstVisitAt }: Props) {
       </div>
 
       <span className="shrink-0 text-end">
-        <FieldLabel>First visit</FieldLabel>
+        <FigureLabel>First visit</FigureLabel>
         <span className="mt-0.5 block whitespace-nowrap font-mono text-xs tabular-nums text-gray-700 dark:text-gray-200">
           {formatDayDate(new Date(firstVisitAt))}
         </span>

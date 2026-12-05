@@ -4,6 +4,7 @@ import { type AirportOnFlight, AirportOnFlightType } from "~/features/flight";
 import { translateAirportOnFlightType } from "~/features/flight/i18n";
 import { UserRole } from "~/features/user";
 import { AirportIdentity } from "~/shared/ui/Display/AirportIdentity";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 import { ContainerEmptyState } from "~/shared/ui/Layout/ContainerEmptyState";
@@ -22,9 +23,7 @@ type Props = {
 function AlternateAirportRow({ airport, canOpenAirport }: { airport: AirportOnFlight; canOpenAirport: boolean }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">
-        {translateAirportOnFlightType(airport.type)}
-      </span>
+      <span className={FIGURE_LABEL}>{translateAirportOnFlightType(airport.type)}</span>
       <AirportIdentity
         iataCode={airport.iataCode}
         name={airport.name}

@@ -42,5 +42,5 @@ export const WithDocuments: Story = {
 };
 
 export const TitleOnly: Story = {
-  args: { title: "Preflight briefing", summary: "Frankfurt · off-block 09:00Z" },
+  args: { title: "Preflight briefing", summary: "Frankfurt · off-block 09:00z" },
 };

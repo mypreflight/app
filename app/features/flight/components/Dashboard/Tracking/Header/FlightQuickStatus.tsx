@@ -5,7 +5,7 @@ import { twMerge } from "tailwind-merge";
 import { useAdsbData } from "~/features/adsb/hooks/useAdsbData";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { AdsbSignal, AocStatus, adsbSignal, aocStatus } from "~/features/flight/lib/quickStatus";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Reading = {
   label: string;
@@ -51,7 +51,7 @@ function StatusReading({ label, description, reading, stacked }: StatusReadingPr
       )}
     >
       <dt title={description}>
-        <FieldLabel>{label}</FieldLabel>
+        <FigureLabel>{label}</FigureLabel>
         <span className="sr-only">{description}</span>
       </dt>
       <dd className="contents">
