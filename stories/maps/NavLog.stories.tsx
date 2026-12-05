@@ -216,6 +216,62 @@ export const ReportedAfterCruise: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "SAX" }));
 
     await expect(canvas.getByText("14:05")).toBeVisible();
+
+    const report = within(canvasElement.querySelector("#nav-log-fix-4") as HTMLElement);
+
+    await expect(report.getByText(/0\.13/)).toHaveClass("text-amber-800");
+  },
+};
+
+const WITH_WIND_LEVELS: PlannedRouteFix = {
+  ...FIX,
+  fir: "EGGX",
+  wind: {
+    direction: 267,
+    speed: 71,
+    levels: [
+      { altitude: 0, direction: 267, speed: 21, oat: 22 },
+      { altitude: 10_000, direction: 272, speed: 36, oat: 2 },
+      { altitude: 18_000, direction: 276, speed: 47, oat: -14 },
+      { altitude: 24_000, direction: 279, speed: 55, oat: -26 },
+      { altitude: 30_000, direction: 282, speed: 64, oat: -37 },
+      { altitude: 34_000, direction: 284, speed: 70, oat: -45 },
+      { altitude: 38_000, direction: 286, speed: 75, oat: -50 },
+    ],
+  },
+};
+
+export const UnfoldedWithWindLevels: Story = {
+  args: { insights: buildFixInsights([WITH_WIND_LEVELS]) },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "An unfolded fix reads like the fix card: its figures in the card's columns, the FIR with its name, and the wind and temperature by level in the card's table, highest first, split into two side by side when the row has room.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "CMK" }));
+
+    await expect(await canvas.findByText("SHANWICK OCEANIC")).toBeVisible();
+
+    const detail = canvasElement.querySelector("#nav-log-fix-3") as HTMLElement;
+    const halves = within(detail).getAllByRole("table");
+
+    await expect(
+      halves.map((half) =>
+        within(half)
+          .getAllByRole("rowheader")
+          .map((level) => level.textContent),
+      ),
+    ).toEqual([
+      ["FL380", "FL340", "FL300", "FL240"],
+      ["FL180", "10,000ft", "0ft"],
+    ]);
+    await expect(halves[1].getBoundingClientRect().top).toBe(halves[0].getBoundingClientRect().top);
   },
 };
 

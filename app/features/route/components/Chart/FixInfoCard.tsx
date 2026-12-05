@@ -3,7 +3,8 @@ import { flushSync } from "react-dom";
 import { FaArrowLeft, FaArrowRight, FaChevronDown, FaLocationCrosshairs, FaXmark } from "react-icons/fa6";
 import { twMerge } from "tailwind-merge";
 import { useFirName } from "~/features/airspace/hooks/useFirName";
-import { FIX_GRID, FIXED_FIGURE, FIXED_SUFFIX, FixFigure } from "~/features/route/components/Chart/FixFigure";
+import { FIX_GRID, FixFigure } from "~/features/route/components/Chart/FixFigure";
+import { WindLevels } from "~/features/route/components/Chart/WindLevels";
 import { FixFuelReport } from "~/features/route/components/FuelReport/FixFuelReport";
 import { fixName } from "~/features/route/lib/fixName";
 import {
@@ -16,7 +17,7 @@ import {
   formatWind,
 } from "~/features/route/lib/routeFigures";
 import type { FixInsight } from "~/features/route/lib/routeInsights";
-import type { PlannedRouteWindLevel, ReportFixFuel } from "~/features/route/model";
+import type { ReportFixFuel } from "~/features/route/model";
 import type { AltitudeScale } from "~/shared/lib/altitude";
 import { formatCoordinates } from "~/shared/lib/formatGeo";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
@@ -83,39 +84,6 @@ function FixSection({ title, source, defaultOpen = true, hidden, children }: Sec
 
 function FixHeightFigure({ label, feet, scale }: { label: string; feet: number | null; scale: AltitudeScale }) {
   return <FixFigure label={label} value={feet === null ? ABSENT : <FormattedAltitude feet={feet} scale={scale} />} />;
-}
-
-function WindLevels({ levels }: { levels: PlannedRouteWindLevel[] }) {
-  const highestFirst = [...levels].sort((a, b) => b.altitude - a.altitude);
-
-  return (
-    <table className="w-full">
-      <thead className="sr-only">
-        <tr>
-          <th scope="col">Level</th>
-          <th scope="col">Wind</th>
-          <th scope="col">Temperature</th>
-        </tr>
-      </thead>
-      <tbody>
-        {highestFirst.map((level) => (
-          <tr key={level.altitude}>
-            <th
-              scope="row"
-              className="py-px text-left font-mono text-xs font-normal tabular-nums text-gray-500 dark:text-gray-400"
-            >
-              <FormattedAltitude feet={level.altitude} />
-            </th>
-            <td className={twMerge(FIXED_FIGURE, "py-px text-right")}>{formatWind(level.direction, level.speed)}</td>
-            <td className={twMerge(FIXED_FIGURE, "w-[9ch] py-px text-right")}>
-              {formatCelsius(level.oat)}
-              <span className={FIXED_SUFFIX}>°C</span>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
 }
 
 type HeaderButtonProps = {

@@ -237,10 +237,12 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   built like the fix card: `FixFuelReport` across the whole line (AFOB, ΔEFOB, Report time and the Report button at the
   right end), then `FixFigure`s on `FIX_GRID` with the fix card's names (MFOB, ISA dev), so their columns line up under
   the report line. It leaves out what the row already shows (leg distance, burn to here, stage), and each figure carries
-  its unit beside it, not in its label. The first and last fix read as the airport with its assigned runway, `KBOS22L`,
-  when they are the flight's departure and destination (`endpoints` in the route briefing state), and as the ICAO code
-  alone while no runway is assigned; the maps and the fix card keep the plain code. A cruise fix where the plan starts a
-  step climb carries `(S/C)` (`stepClimbToFeet` from `buildFixInsights`), the fix the filed route puts the new level on
+  its unit beside it, not in its label. The FIR carries its name (`useFirName`), and the wind and temperature by level
+  use the fix card's `WindLevels` table, highest first, split into two halves that sit side by side when the row has
+  room and stack on a phone. The first and last fix read as the airport with its assigned runway, `KBOS22L`, when they
+  are the flight's departure and destination (`endpoints` in the route briefing state), and as the ICAO code alone while
+  no runway is assigned; the maps and the fix card keep the plain code. A cruise fix where the plan starts a step climb
+  carries `(S/C)` (`stepClimbToFeet` from `buildFixInsights`), the fix the filed route puts the new level on
   (`MALOT/M082F370`). Time, distance, fuel and burn cells hold two lines, the larger one above: ETO over ETE, distance
   flown over the leg's distance, AFOB over EFOB, ABRN over PBRN. ETO is `timeOverFix`: the minute of
   `expectedTakeoffTime` (actual once airborne, the planned time before, from `resolveBlockTime`) plus the ETE rounded as
