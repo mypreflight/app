@@ -55,6 +55,7 @@ const config: StorybookConfig = {
               "Passengers summary card",
               "Crew card",
               "Ground handling card",
+              "Fuel card",
               "Fuel reports",
               "Airport weather card",
             ],

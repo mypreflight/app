@@ -1,6 +1,7 @@
 import React from "react";
 import { HiInformationCircle } from "react-icons/hi2";
 import { BuildUpLine, BuildUpSplitLine, formatTons } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
+import { plannedLandingFuel } from "~/features/flight/model/calculation/fuelSummary.calculation";
 import type { FuelBreakdown, Timesheet } from "~/features/flight/model/flight.model";
 import { durationMinutes, formatCompactDuration } from "~/shared/lib/time";
 
@@ -36,6 +37,7 @@ export function FuelPlan({ fuel, timesheet }: Props) {
   const shownAdditions = additions.filter((entry): entry is [string, number] => Boolean(entry[1]));
   const contingencyNote =
     typeof fuel.contingencyType === "string" ? shortenContingencyRule(fuel.contingencyType) : undefined;
+  const landing = plannedLandingFuel(fuel);
   const planAlternate = fuel.block - fuel.taxi - fuel.trip - fuel.alternate;
 
   const schedule = timesheet ? (timesheet.estimated ?? timesheet.scheduled) : undefined;
@@ -47,16 +49,17 @@ export function FuelPlan({ fuel, timesheet }: Props) {
 
   const enRoute = (
     <Section title="En-route & reserves">
-      <BuildUpLine label="Taxi" value={fuel.taxi} duration={scheduledTime(schedule?.takeoffTime)} />
-      <BuildUpLine label="Trip" value={fuel.trip} duration={scheduledTime(schedule?.onBlockTime)} />
+      <BuildUpLine tight label="Taxi" value={fuel.taxi} duration={scheduledTime(schedule?.takeoffTime)} />
+      <BuildUpLine tight label="Trip" value={fuel.trip} duration={scheduledTime(schedule?.onBlockTime)} />
       <BuildUpLine
+        tight
         label="Contingency"
         value={fuel.contingencyAmount}
         note={contingencyNote}
         duration={burnTime(fuel.contingencyAmount)}
       />
-      <BuildUpLine label="Alternate" value={fuel.alternate} duration={burnTime(fuel.alternate)} />
-      <BuildUpLine label="Final reserve" value={fuel.reserve} duration={burnTime(fuel.reserve)} />
+      <BuildUpLine tight label="Alternate" value={fuel.alternate} duration={burnTime(fuel.alternate)} />
+      <BuildUpLine tight label="Final reserve" value={fuel.reserve} duration={burnTime(fuel.reserve)} />
     </Section>
   );
 
@@ -64,7 +67,7 @@ export function FuelPlan({ fuel, timesheet }: Props) {
     shownAdditions.length > 0 ? (
       <Section title="Additional fuel">
         {shownAdditions.map(([label, value]) => (
-          <BuildUpLine key={label} label={label} value={value} duration={burnTime(value)} addition />
+          <BuildUpLine tight key={label} label={label} value={value} duration={burnTime(value)} addition />
         ))}
       </Section>
     ) : null;
@@ -76,17 +79,11 @@ export function FuelPlan({ fuel, timesheet }: Props) {
 
   const totals = (
     <div>
-      {takeoffEntries.length > 0 && <BuildUpSplitLine label="Takeoff fuel" entries={takeoffEntries} />}
-      <BuildUpLine label="Block fuel" value={fuel.block} duration={burnTime(fuel.block)} total />
-      {typeof fuel.planLanding === "number" && (
-        <BuildUpLine
-          label="Planned fuel at destination"
-          value={fuel.planLanding}
-          duration={burnTime(fuel.planLanding)}
-        />
-      )}
+      {takeoffEntries.length > 0 && <BuildUpSplitLine tight label="Takeoff fuel" entries={takeoffEntries} />}
+      <BuildUpLine tight label="Block fuel" value={fuel.block} duration={burnTime(fuel.block)} total />
+      <BuildUpLine tight label="Planned fuel at destination" value={landing} duration={burnTime(landing)} />
       {fuel.alternate > 0 && (
-        <BuildUpLine label="Planned fuel at alternate" value={planAlternate} duration={burnTime(planAlternate)} />
+        <BuildUpLine tight label="Planned fuel at alternate" value={planAlternate} duration={burnTime(planAlternate)} />
       )}
     </div>
   );
@@ -123,7 +120,7 @@ function TankGauge({ block, capacity }: { block: number; capacity: number }) {
         <div className="h-full rounded-full bg-indigo-500" style={{ width: `${percent}%` }} />
       </div>
       <div className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
-        {percent}% · {formatTons(block)} of {formatTons(capacity)} t tanks
+        {percent}% · {formatTons(block)} of {formatTons(capacity)}t tanks
       </div>
     </div>
   );

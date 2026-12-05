@@ -1,11 +1,9 @@
 import { Button } from "flowbite-react";
 import React, { useState } from "react";
 import { HiInformationCircle, HiPencil } from "react-icons/hi";
-import { FuelPlan } from "~/features/flight/components/FuelAndLoadsheet/FuelPlan";
-import { FuelReports } from "~/features/flight/components/FuelAndLoadsheet/FuelReports";
 import { LoadsheetFigures } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetFigures";
 import { type LoadsheetVariant, VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
-import type { FlightServiceType, Loadsheet, Timesheet } from "~/features/flight/model/flight.model";
+import type { FlightServiceType, Loadsheet } from "~/features/flight/model/flight.model";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { CardToolbar } from "~/shared/ui/Layout/CardToolbar";
 import { Container } from "~/shared/ui/Layout/Container";
@@ -15,7 +13,7 @@ type Props = {
   serviceType: FlightServiceType;
   preliminary: Loadsheet | null;
   final: Loadsheet | null;
-  timesheet: Timesheet;
+  fuel: React.ReactNode;
   canEditPreliminary?: boolean;
   onEditPreliminary?: () => void;
   arrangement?: "row" | "cards";
@@ -27,7 +25,7 @@ export function FuelAndLoadsheetPanel({
   serviceType,
   preliminary,
   final,
-  timesheet,
+  fuel,
   canEditPreliminary,
   onEditPreliminary,
   arrangement = "row",
@@ -37,10 +35,8 @@ export function FuelAndLoadsheetPanel({
   const hasFinal = final !== null;
   const defaultVariant: LoadsheetVariant = hasFinal ? "final" : "preliminary";
 
-  const [fuelVariant, setFuelVariant] = useState<LoadsheetVariant>(defaultVariant);
   const [loadVariant, setLoadVariant] = useState<LoadsheetVariant>(defaultVariant);
 
-  const fuelLoadsheet = fuelVariant === "final" ? final : preliminary;
   const loadLoadsheet = loadVariant === "final" ? final : preliminary;
   const hasAny = hasPreliminary || hasFinal;
   const showEditPreliminary =
@@ -50,20 +46,7 @@ export function FuelAndLoadsheetPanel({
 
   const cards = (
     <>
-      <Container className={isRow ? "lg:col-span-1" : undefined} header={<CardHeader title="Fuel" />}>
-        {hasAny && (
-          <CardToolbar>
-            <VariantSwitch
-              value={fuelVariant}
-              onChange={setFuelVariant}
-              hasPreliminary={hasPreliminary}
-              hasFinal={hasFinal}
-            />
-          </CardToolbar>
-        )}
-        {fuelLoadsheet ? <FuelPlan fuel={fuelLoadsheet.fuel} timesheet={timesheet} /> : <EmptyState />}
-        <FuelReports />
-      </Container>
+      {fuel}
 
       <Container
         className={isRow ? "@container lg:col-span-2" : "@container"}

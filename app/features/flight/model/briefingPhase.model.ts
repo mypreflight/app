@@ -9,6 +9,7 @@ export const BRIEFING_PHASES: BriefingPhase[] = [BriefingPhase.Preflight, Briefi
 export enum BriefingDocument {
   NavLog = "nav-log",
   Ofp = "ofp",
+  Fuel = "fuel",
   RunwayAnalysis = "runway-analysis",
   Notoc = "notoc",
   Pil = "pil",

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { LuChevronRight, LuCircleEqual } from "react-icons/lu";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
@@ -20,6 +20,7 @@ import {
   TINTED_TITLE,
 } from "~/features/flight/components/Briefing/tintedCard";
 import { type LoadsheetVariant, VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
+import { useLoadsheetVariant } from "~/features/flight/hooks/useLoadsheetVariant";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
 import {
   cabinCounts,
@@ -47,8 +48,6 @@ const CHANGE_SIZES = {
 
 const LEAD_SCENE = "pointer-events-none absolute end-0 bottom-0 hidden h-15 @[20rem]/passengers:block";
 
-type Choice = { finalId: string; variant: LoadsheetVariant };
-
 const CAPTIONS: Record<LoadsheetVariant, string> = {
   preliminary: "on the preliminary loadsheet",
   final: "on the final loadsheet",
@@ -64,13 +63,10 @@ type Props = {
 };
 
 export function PassengersSummaryCard({ serviceType, loadsheets, passengers, href }: Props) {
-  const [choice, setChoice] = useState<Choice | null>(null);
+  const { variant, loadsheet, choose } = useLoadsheetVariant(loadsheets);
   const { preliminary, final } = loadsheets;
   const hasPreliminary = preliminary !== null;
   const hasFinal = final !== null;
-  const variant: LoadsheetVariant =
-    final === null ? "preliminary" : choice?.finalId === final.id ? choice.variant : "final";
-  const loadsheet = variant === "final" ? final : preliminary;
 
   const cargo = serviceType === FlightServiceType.Cargo;
 
@@ -89,12 +85,6 @@ export function PassengersSummaryCard({ serviceType, loadsheets, passengers, hre
 
   const cabinsAboard = useMemo(() => cabinCounts(passengers).map(({ cabin }) => cabin), [passengers]);
 
-  const choose = (next: LoadsheetVariant) => {
-    if (final !== null) {
-      setChoice({ finalId: final.id, variant: next });
-    }
-  };
-
   if (cargo && loadsheet === null) {
     return null;
   }
@@ -105,7 +95,13 @@ export function PassengersSummaryCard({ serviceType, loadsheets, passengers, hre
         <h2 className={TINTED_TITLE}>{occupantsLabel(serviceType)}</h2>
         {(hasPreliminary || hasFinal) && (
           <div className="relative z-10">
-            <VariantSwitch value={variant} onChange={choose} hasPreliminary={hasPreliminary} hasFinal={hasFinal} />
+            <VariantSwitch
+              size="sm"
+              value={variant}
+              onChange={choose}
+              hasPreliminary={hasPreliminary}
+              hasFinal={hasFinal}
+            />
           </div>
         )}
       </div>

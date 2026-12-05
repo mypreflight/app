@@ -10,13 +10,14 @@ type FigureProps = {
   unit?: string;
   className?: string;
   format?: (value: number) => string;
+  tight?: boolean;
 };
 
-export function Figure({ value, unit = "t", className, format = formatTons }: FigureProps) {
+export function Figure({ value, unit = "t", className, format = formatTons, tight = false }: FigureProps) {
   return (
     <span className={twMerge("font-mono tabular-nums text-sm text-gray-700 dark:text-gray-300", className)}>
       {format(value)}
-      <span className="ms-0.5 text-xs font-normal opacity-60">{unit}</span>
+      <span className={twMerge("text-xs font-normal opacity-60", !tight && "ms-0.5")}>{unit}</span>
     </span>
   );
 }
@@ -31,9 +32,21 @@ type Props = {
   total?: boolean;
   addition?: boolean;
   format?: (value: number) => string;
+  tight?: boolean;
 };
 
-export function BuildUpLine({ label, value, note, unit = "t", duration, subtotal, total, addition, format }: Props) {
+export function BuildUpLine({
+  label,
+  value,
+  note,
+  unit = "t",
+  duration,
+  subtotal,
+  total,
+  addition,
+  format,
+  tight,
+}: Props) {
   return (
     <div
       className={twMerge(
@@ -62,6 +75,7 @@ export function BuildUpLine({ label, value, note, unit = "t", duration, subtotal
           value={value}
           unit={unit}
           format={format}
+          tight={tight}
           className={twMerge(
             addition && "text-gray-500 dark:text-gray-400",
             subtotal && "font-bold text-gray-800 dark:text-gray-100",
@@ -83,7 +97,7 @@ type SplitEntry = {
   value: number;
 };
 
-export function BuildUpSplitLine({ label, entries }: { label: string; entries: SplitEntry[] }) {
+export function BuildUpSplitLine({ label, entries, tight }: { label: string; entries: SplitEntry[]; tight?: boolean }) {
   return (
     <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-gray-200 py-0.5 pt-1.5 dark:border-gray-800">
       <span className="text-xs font-semibold text-gray-700 dark:text-gray-200">{label}</span>
@@ -91,7 +105,7 @@ export function BuildUpSplitLine({ label, entries }: { label: string; entries: S
         {entries.map(({ caption, value }) => (
           <span key={caption} className="flex items-baseline gap-1.5">
             <span className="text-xs text-gray-500 dark:text-gray-400">{caption}</span>
-            <Figure value={value} className="font-bold text-gray-800 dark:text-gray-100" />
+            <Figure value={value} tight={tight} className="font-bold text-gray-800 dark:text-gray-100" />
           </span>
         ))}
       </span>

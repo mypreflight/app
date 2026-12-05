@@ -442,11 +442,23 @@ from the shared classes in `app/features/flight/components/Briefing/tintedCard.t
 - **When a figure leads:** a card about a count rather than a person, such as Passengers (`PassengersSummaryCard`), leads
   with the figure instead of a portrait: the total in Data type at 30px over a caption that says where it comes from ("on
   the final loadsheet"), with the illustration at the row's end. A card that reads a loadsheet puts the Preliminary and
-  Final switch at the right of its header row, raised above the opener's overlay so it stays its own control; it opens
-  on the final once one is issued. Its tiles hold one figure each, the count in Data type with its share beside it in
+  Final switch at the right of its header row, at its small size (`VariantSwitch size="sm"`: 2px by 8px buttons, 4px
+  corners, `tracking-wide`), raised above the opener's overlay so it stays its own control; it opens on the final once
+  one is issued, and its panel opens on whichever loadsheet the card shows. Its tiles hold one figure each, the count in Data type with its share beside it in
   mono caption ("Economy 212 72%"), shares rounded so they add up to 100, and the cabin's seat at the tile's end. They
   stay two to a row at every width, a long cabin name wrapping rather than the tiles stacking, and an odd last tile
   spans the row.
+- **Fuel card** (`FuelCard` in `app/features/flight/components/Fuel/`): block fuel leads, in Data type at 30px with a
+  muted 14px "t" set tight against it (no gap between figure and unit anywhere on the card or its panel), over "Block
+  fuel on the final loadsheet". The refueller stands at the row's start, not its end, with 16px to the figure. Below a
+  Hairline rule, three fact rows: a 16px icon centred on its row, a caption Muted label taking the spare width and the
+  figure at the right in 14px Data type with a 12px muted unit: "Fuel endurance ~9:26h" (block fuel at the plan's
+  average flow, the row left out when the plan has no flow), "Planned landing fuel 10.1t" (the plan's landing figure,
+  else block less taxi and trip) and "Final reserve 2.9t", the alternate's code after the label ("(KBOS as alternate)")
+  when the flight has one, and every code when it has several ("(KBOS, KEWR as alternates)"), since the flight keeps
+  them in code order and not the plan's. The footer names when the shown loadsheet was issued, "Plan issued 09:42z" on the
+  preliminary and "Final issued 12:18z" on the final, with the date before the time when it was not today, and opens
+  the "Fuel plan". Before a loadsheet the card says "No loadsheet has been issued yet." and opens nothing.
 - **Nothing to split:** when a loadsheet carries no split by cabin, the tiles give way to a box of the same height (one
   row of tiles, or two from three cabins), its 12px corners drawn in a dashed `gray-300` (dark `gray-700`) over Paper at
   40%, holding the flight's seats side by side at 60% opacity and "No cabin split on this loadsheet." below them, all
@@ -500,9 +512,14 @@ kinds of one thing. Both are decoration: `aria-hidden`, and never the only place
   for each supernumerary up to three, side by side on one Plate. It has no cabin tiles, no empty split box and no
   footer link, because a freighter has no cabins and no passenger list, and its border stays put on hover. The jump
   seat is drawn for 60px; its harness does not read at tile size, so it never stands in for a cabin seat.
+- **Refueller:** the Fuel card draws an airport fuel truck from the side (`RefuellerIllustration`, colours in
+  `--body-*`, `--box-*`, `--shade`, `--shade-deep`, `--ink`, `--hub`, `--lamp` and `--plate`): a domed tank with seams,
+  a stripe, manlids, a top rail and a hazard diamond, a hose-reel cabinet at the rear, a pump cabinet, a cab with a dark
+  window, and three wheels, on one Plate. It is drawn whenever the card has a loadsheet, the same at every figure.
 - **Room:** it sits at the end of the lead row, inside it, 60px tall and at least 16px clear of the rows above and below. It
   appears only from 20rem of card content width (a container query on the card, `@container/crew`,
-  `@container/passengers`). The text beside it gets a fixed reserve as wide as the scene (`pe-26` for the crew, `pe-30`
+  `@container/passengers`). The refueller leads its row instead and shows from 19rem of content width
+  (`@container/fuel`), where the 132px truck and the block fuel figure both fit. The text beside it gets a fixed reserve as wide as the scene (`pe-26` for the crew, `pe-30`
   for the travellers) and wraps, up to three lines, rather than being cut short.
 
 ### Side Panels
@@ -514,7 +531,12 @@ documents, such as the nav log.
   leaves. Back closes it at once. With reduced motion it only fades, in over 200ms and out over 150ms. Focus moves to the
   panel as it opens and returns to the opener, or the element standing in for it on a shared link, once it closes.
 - **Width:** a `content` panel is as wide as what it holds, and at least 26rem.
-- **Tint:** a panel opened from a tinted card takes the Panel wash: the crew list and the passenger information list.
+- **Tint:** a panel opened from a tinted card takes the Panel wash: the crew list, the passenger information list and
+  the fuel plan.
+- **Fuel plan:** the switch at its small size with the issue line at the right, then four Tiles on tint, two to a row:
+  Block fuel ("At off-block", with the change marker on a final), Takeoff fuel ("After taxi"), Planned landing fuel
+  ("at KJFK") and Fuel endurance ("at 7.60t/h average flow"), each figure 16px Data type. Below them one tile holds the
+  Fuel Build-up and, in flight, the fuel reports.
 - **Anatomy:** a summary first, as Tiles on tint holding a `StatBlock` each ("Crew 4 + 16", "Souls on board 355"); then
   sections headed in Label type, ruled apart by a Hairline; then rows of 40px faces, each with the name and a role line
   ("First officer · Relief pilot"). A long list of equals, such as the flight attendants, packs into two columns of 28px
@@ -522,7 +544,8 @@ documents, such as the nav log.
 
 ### Rollout
 Moved to tinted cards: the Crew card, on the Preflight briefing, the Operations loadsheet and flight history; the
-Passengers card, on the Preflight briefing. Every other
+Passengers card, on the Preflight briefing; the Fuel card, on the Preflight briefing, the Operations loadsheet and
+flight history, where the fuel plan moved from the card into its side panel. Every other
 card moves as it is reworked and stays flat until then. Add each card here when it moves.
 
 ### Inputs / Fields
@@ -541,7 +564,8 @@ card moves as it is reworked and stays flat until then. Add each card here when 
 ### Signature: The Fuel Build-up
 The fuel and weight build-up (`FuelPlan`) is the system's defining pattern: a vertical ladder of Roboto Mono figures —
 taxi, trip, contingency, reserves, then a **subtotal**, additions and the **total** — with hairline-ruled subtotals, a
-running total and a slim tank-capacity gauge in Signal Indigo Mark. It embodies The Flight Plan: the derivation is
+running total and a slim tank-capacity gauge in Signal Indigo Mark. It lives in the Fuel card's side panel, the fuel
+plan. It embodies The Flight Plan: the derivation is
 visible, so the operator can verify every tonne at a glance.
 
 ## Do's and Don'ts
