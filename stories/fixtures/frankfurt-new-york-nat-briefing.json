@@ -21,7 +21,15 @@
             "airportId": "2f1c5a84-6d3b-4e77-9a12-8c5b3e9d4f60",
             "ordinal": 1
           }
-        ]
+        ],
+        "fuel": {
+          "estimatedOnBoard": null,
+          "minimumOnBoard": null,
+          "critical": null,
+          "diversionBurn": null,
+          "diversionSeconds": null,
+          "diversionAltitude": null
+        }
       },
       {
         "kind": "equal_time",
@@ -43,7 +51,15 @@
             "airportId": "8b47e2d1-3f96-4c58-b0a7-6d2e9f1c4a83",
             "ordinal": 2
           }
-        ]
+        ],
+        "fuel": {
+          "estimatedOnBoard": 26161,
+          "minimumOnBoard": 24022,
+          "critical": 19820,
+          "diversionBurn": 16340,
+          "diversionSeconds": 10320,
+          "diversionAltitude": 10000
+        }
       },
       {
         "kind": "exit",
@@ -61,7 +77,15 @@
             "airportId": "8b47e2d1-3f96-4c58-b0a7-6d2e9f1c4a83",
             "ordinal": 1
           }
-        ]
+        ],
+        "fuel": {
+          "estimatedOnBoard": null,
+          "minimumOnBoard": null,
+          "critical": null,
+          "diversionBurn": null,
+          "diversionSeconds": null,
+          "diversionAltitude": null
+        }
       }
     ],
     "airports": [
@@ -2238,6 +2262,117 @@
             "longitude": -52
           }
         ]
+      }
+    ]
+  },
+  "fuelPlan": {
+    "costIndex": 30,
+    "initialAltitude": 36000,
+    "stepClimbs": [
+      {
+        "ident": "54N020W",
+        "altitude": 37000
+      },
+      {
+        "ident": "TOPPS",
+        "altitude": 40000
+      }
+    ],
+    "averageWindComponent": -55,
+    "routeDistanceNm": 3421,
+    "airDistanceNm": 3874,
+    "alternates": [
+      {
+        "airportId": "a7d3e9c1-5b2f-4e68-9c14-3f8b6d2a7e01",
+        "ordinal": 1,
+        "distanceNm": 187,
+        "airDistanceNm": 205,
+        "cruiseAltitude": 25000,
+        "timeSeconds": 2520,
+        "burnKg": 3546,
+        "averageWindComponent": -22
+      },
+      {
+        "airportId": "d4b8f2a6-1c9e-4b37-8a5d-7e2c9f3b6a14",
+        "ordinal": 2,
+        "distanceNm": 112,
+        "airDistanceNm": 119,
+        "cruiseAltitude": 19000,
+        "timeSeconds": 1860,
+        "burnKg": 2860,
+        "averageWindComponent": -14
+      }
+    ],
+    "impacts": [
+      {
+        "kind": "level_minus_6000",
+        "timeSeconds": 29498,
+        "timeDifferenceSeconds": -180,
+        "tripBurnKg": 44880,
+        "burnDifferenceKg": 2110,
+        "rampFuelKg": 53871,
+        "initialAltitude": 30000,
+        "costIndex": 30
+      },
+      {
+        "kind": "level_minus_4000",
+        "timeSeconds": 29558,
+        "timeDifferenceSeconds": -120,
+        "tripBurnKg": 44010,
+        "burnDifferenceKg": 1240,
+        "rampFuelKg": 52957,
+        "initialAltitude": 32000,
+        "costIndex": 30
+      },
+      {
+        "kind": "level_minus_2000",
+        "timeSeconds": 29618,
+        "timeDifferenceSeconds": -60,
+        "tripBurnKg": 43320,
+        "burnDifferenceKg": 550,
+        "rampFuelKg": 52233,
+        "initialAltitude": 34000,
+        "costIndex": 30
+      },
+      {
+        "kind": "cost_index_higher",
+        "timeSeconds": 29318,
+        "timeDifferenceSeconds": -360,
+        "tripBurnKg": 43190,
+        "burnDifferenceKg": 420,
+        "rampFuelKg": 52096,
+        "initialAltitude": 36000,
+        "costIndex": 50
+      },
+      {
+        "kind": "cost_index_lower",
+        "timeSeconds": 30098,
+        "timeDifferenceSeconds": 420,
+        "tripBurnKg": 42460,
+        "burnDifferenceKg": -310,
+        "rampFuelKg": 51329,
+        "initialAltitude": 36000,
+        "costIndex": 10
+      },
+      {
+        "kind": "zero_fuel_weight_plus_1000",
+        "timeSeconds": 29678,
+        "timeDifferenceSeconds": 0,
+        "tripBurnKg": 43000,
+        "burnDifferenceKg": 230,
+        "rampFuelKg": 51897,
+        "initialAltitude": 36000,
+        "costIndex": 30
+      },
+      {
+        "kind": "zero_fuel_weight_minus_1000",
+        "timeSeconds": 29678,
+        "timeDifferenceSeconds": 0,
+        "tripBurnKg": 42550,
+        "burnDifferenceKg": -220,
+        "rampFuelKg": 51424,
+        "initialAltitude": 36000,
+        "costIndex": 30
       }
     ]
   }

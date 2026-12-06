@@ -73,13 +73,18 @@ function FuelReportRow({ fix, report }: { fix: PlannedRouteFix; report: PlannedR
         <span className={tone}>
           <BelowMinimumIcon fix={fix} />
         </span>
-        <Figure value={actualOnBoard / 1000} className={tone} />
+        <Figure tight value={actualOnBoard / 1000} className={tone} />
       </td>
       <td className="py-0.5 text-right leading-5">
         {plannedOnBoard === null ? (
           <span className="font-mono text-sm text-gray-500 dark:text-gray-400">{ABSENT}</span>
         ) : (
-          <Figure value={actualOnBoard - plannedOnBoard} format={formatSignedTonnesFromKilograms} className={tone} />
+          <Figure
+            tight
+            value={actualOnBoard - plannedOnBoard}
+            format={formatSignedTonnesFromKilograms}
+            className={tone}
+          />
         )}
       </td>
     </tr>

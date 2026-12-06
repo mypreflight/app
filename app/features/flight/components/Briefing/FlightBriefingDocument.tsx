@@ -10,6 +10,7 @@ import { FlightDelaysTab } from "~/features/flight/components/Dashboard/Tabs/Tab
 import { FlightEmergenciesDiversionsTab } from "~/features/flight/components/Dashboard/Tabs/Tab/FlightEmergenciesDiversionsTab";
 import { FlightOfpTab } from "~/features/flight/components/Dashboard/Tabs/Tab/FlightOfpTab";
 import { FlightRunwayAnalysisTab } from "~/features/flight/components/Dashboard/Tabs/Tab/FlightRunwayAnalysisTab";
+import { FuelPlanPanel } from "~/features/flight/components/Fuel/FuelPlanPanel";
 import { FlightEventsTimeline } from "~/features/flight/components/Overview/FlightEventsTimeline";
 import { FlightTimesheets } from "~/features/flight/components/Overview/FlightTimesheets";
 import { useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
@@ -75,6 +76,8 @@ function documentView(
       return { title: "Nav log", width: "content", body: <NavLogDocument /> };
     case BriefingDocument.Ofp:
       return { title: "OFP", body: <FlightOfpTab /> };
+    case BriefingDocument.Fuel:
+      return { title: "Fuel plan", width: "content", className: TINTED_PANEL, body: <FuelDocument flight={flight} /> };
     case BriefingDocument.RunwayAnalysis:
       return { title: "Runway analysis", body: <FlightRunwayAnalysisTab /> };
     case BriefingDocument.Notoc:
@@ -99,6 +102,12 @@ function documentView(
     case BriefingDocument.Emergencies:
       return { title: "Emergencies and diversions", width: "wide", body: <FlightEmergenciesDiversionsTab /> };
   }
+}
+
+function FuelDocument({ flight }: { flight: Flight }) {
+  const { loadsheets } = useTrackedFlight();
+
+  return <FuelPlanPanel flight={flight} loadsheets={loadsheets} />;
 }
 
 function NavLogDocument() {

@@ -41,6 +41,7 @@ export function FlightRecords({ trackingView }: Props) {
         entry(BriefingDocument.Crew, "Crew"),
         entry(BriefingDocument.Pil, occupantsLabel(flight.serviceType), passengers ? undefined : NO_PASSENGERS),
         entry(BriefingDocument.Cargo, "Cargo"),
+        entry(BriefingDocument.Fuel, "Fuel"),
       ]}
       records={[
         entry(BriefingDocument.Timesheet, "Timesheet"),

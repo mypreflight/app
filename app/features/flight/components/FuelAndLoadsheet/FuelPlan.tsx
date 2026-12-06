@@ -1,6 +1,11 @@
 import React from "react";
 import { HiInformationCircle } from "react-icons/hi2";
-import { BuildUpLine, BuildUpSplitLine, formatTons } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
+import { BuildUpLine } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
+import {
+  minimumTakeoffFuel,
+  plannedLandingFuel,
+  plannedTakeoffFuel,
+} from "~/features/flight/model/calculation/fuelSummary.calculation";
 import type { FuelBreakdown, Timesheet } from "~/features/flight/model/flight.model";
 import { durationMinutes, formatCompactDuration } from "~/shared/lib/time";
 
@@ -13,9 +18,10 @@ function shortenContingencyRule(rule: string): string {
 type Props = {
   fuel: FuelBreakdown | null;
   timesheet?: Timesheet;
+  alternate?: string;
 };
 
-export function FuelPlan({ fuel, timesheet }: Props) {
+export function FuelPlan({ fuel, timesheet, alternate }: Props) {
   if (!fuel) {
     return (
       <div className="flex items-center gap-3 rounded-lg border border-dashed border-gray-300 bg-gray-50/40 px-4 py-5 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-400">
@@ -25,84 +31,78 @@ export function FuelPlan({ fuel, timesheet }: Props) {
     );
   }
 
-  const additions: [string, number | undefined][] = [
-    ["Extra", fuel.extra],
+  const required: [string, number | undefined][] = [
+    ["ETOPS", fuel.etops],
     ["MEL", fuel.mel],
+  ];
+  const additions: [string, number | undefined][] = [
     ["ATC", fuel.atc],
     ["Weather", fuel.wxx],
-    ["ETOPS", fuel.etops],
+    ["Extra", fuel.extra],
     ["Tankering", fuel.tankering],
   ];
-  const shownAdditions = additions.filter((entry): entry is [string, number] => Boolean(entry[1]));
+  const shown = (entries: [string, number | undefined][]) =>
+    entries.filter((entry): entry is [string, number] => Boolean(entry[1]));
+  const shownRequired = shown(required);
+  const shownAdditions = shown(additions);
   const contingencyNote =
     typeof fuel.contingencyType === "string" ? shortenContingencyRule(fuel.contingencyType) : undefined;
-  const planAlternate = fuel.block - fuel.taxi - fuel.trip - fuel.alternate;
+  const landing = plannedLandingFuel(fuel);
+  const planAlternate = landing - fuel.alternate;
+  const minimum = minimumTakeoffFuel(fuel);
+  const takeoff = plannedTakeoffFuel(fuel);
 
   const schedule = timesheet ? (timesheet.estimated ?? timesheet.scheduled) : undefined;
   const flow = fuel.averageFuelFlow ?? 0;
   const burnTime = (tons: number): string | undefined =>
     timesheet ? (flow > 0 ? formatCompactDuration((tons / flow) * 60) : NO_ESTIMATE) : undefined;
-  const scheduledTime = (end: Date | undefined): string | undefined =>
-    schedule && end ? formatCompactDuration(durationMinutes(schedule.offBlockTime, end)) : undefined;
+  const between = (start: Date | undefined, end: Date | undefined): string | undefined =>
+    start && end ? formatCompactDuration(durationMinutes(start, end)) : undefined;
 
-  const enRoute = (
-    <Section title="En-route & reserves">
-      <BuildUpLine label="Taxi" value={fuel.taxi} duration={scheduledTime(schedule?.takeoffTime)} />
-      <BuildUpLine label="Trip" value={fuel.trip} duration={scheduledTime(schedule?.onBlockTime)} />
+  return (
+    <Section title="Fuel breakdown">
       <BuildUpLine
+        tight
+        label="Trip"
+        value={fuel.trip}
+        duration={between(schedule?.takeoffTime, schedule?.arrivalTime)}
+      />
+      <BuildUpLine
+        tight
         label="Contingency"
         value={fuel.contingencyAmount}
         note={contingencyNote}
         duration={burnTime(fuel.contingencyAmount)}
       />
-      <BuildUpLine label="Alternate" value={fuel.alternate} duration={burnTime(fuel.alternate)} />
-      <BuildUpLine label="Final reserve" value={fuel.reserve} duration={burnTime(fuel.reserve)} />
-    </Section>
-  );
-
-  const additional =
-    shownAdditions.length > 0 ? (
-      <Section title="Additional fuel">
-        {shownAdditions.map(([label, value]) => (
-          <BuildUpLine key={label} label={label} value={value} duration={burnTime(value)} addition />
-        ))}
-      </Section>
-    ) : null;
-
-  const takeoffEntries = [
-    { caption: "minimal", value: fuel.minTakeoff },
-    { caption: "planned", value: fuel.planTakeoff },
-  ].filter((entry): entry is { caption: string; value: number } => typeof entry.value === "number");
-
-  const totals = (
-    <div>
-      {takeoffEntries.length > 0 && <BuildUpSplitLine label="Takeoff fuel" entries={takeoffEntries} />}
-      <BuildUpLine label="Block fuel" value={fuel.block} duration={burnTime(fuel.block)} total />
-      {typeof fuel.planLanding === "number" && (
-        <BuildUpLine
-          label="Planned fuel at destination"
-          value={fuel.planLanding}
-          duration={burnTime(fuel.planLanding)}
-        />
-      )}
+      <BuildUpLine
+        tight
+        label="Alternate"
+        value={fuel.alternate}
+        note={alternate}
+        duration={burnTime(fuel.alternate)}
+      />
+      <BuildUpLine tight label="Final reserve" value={fuel.reserve} duration={burnTime(fuel.reserve)} />
+      {shownRequired.map(([label, value]) => (
+        <BuildUpLine tight key={label} label={label} value={value} duration={burnTime(value)} />
+      ))}
+      <BuildUpLine tight subtotal label="Minimum takeoff fuel" value={minimum} duration={burnTime(minimum)} />
+      {shownAdditions.map(([label, value]) => (
+        <BuildUpLine tight key={label} label={label} value={value} duration={burnTime(value)} addition />
+      ))}
+      <BuildUpLine tight subtotal label="Takeoff fuel" value={takeoff} duration={burnTime(takeoff)} />
+      <BuildUpLine
+        tight
+        addition
+        label="Taxi"
+        value={fuel.taxi}
+        duration={between(schedule?.offBlockTime, schedule?.takeoffTime)}
+      />
+      <BuildUpLine tight label="Block fuel" value={fuel.block} duration={burnTime(fuel.block)} total />
+      <BuildUpLine tight label="Planned fuel at destination" value={landing} duration={burnTime(landing)} />
       {fuel.alternate > 0 && (
-        <BuildUpLine label="Planned fuel at alternate" value={planAlternate} duration={burnTime(planAlternate)} />
+        <BuildUpLine tight label="Planned fuel at alternate" value={planAlternate} duration={burnTime(planAlternate)} />
       )}
-    </div>
-  );
-
-  const gauge =
-    typeof fuel.maxTanks === "number" && fuel.maxTanks > 0 ? (
-      <TankGauge block={fuel.block} capacity={fuel.maxTanks} />
-    ) : null;
-
-  return (
-    <div className="flex flex-col gap-3">
-      {enRoute}
-      {additional}
-      {totals}
-      {gauge}
-    </div>
+    </Section>
   );
 }
 
@@ -111,20 +111,6 @@ export function Section({ title, children }: { title: string; children: React.Re
     <div>
       <h3 className="mb-1 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">{title}</h3>
       {children}
-    </div>
-  );
-}
-
-function TankGauge({ block, capacity }: { block: number; capacity: number }) {
-  const percent = Math.min(100, Math.round((block / capacity) * 100));
-  return (
-    <div className="mt-1">
-      <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
-        <div className="h-full rounded-full bg-indigo-500" style={{ width: `${percent}%` }} />
-      </div>
-      <div className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
-        {percent}% · {formatTons(block)} of {formatTons(capacity)} t tanks
-      </div>
     </div>
   );
 }

@@ -111,7 +111,7 @@ export const transpolarBriefing: EtopsBriefing = {
   oceanicCrossing: { routing: OceanicRouting.Random, trackId: null, direction: null, tracks: [] },
 };
 
-function etopsAirport(
+export function etopsAirport(
   id: string,
   icaoCode: string,
   iataCode: string,
@@ -209,3 +209,48 @@ export function routeBriefingState(briefing: EtopsBriefing, airports = new Map<s
     select: fn(),
   };
 }
+
+type FueledWaypoint = Waypoint & { altitude: number; elapsedSeconds: number; used: number | null };
+
+const SHORT_HAUL_TAKEOFF_FUEL = 5_560;
+const SHORT_HAUL_MARGIN = 560;
+
+const SHORT_HAUL_NAVLOG: FueledWaypoint[] = [
+  { ident: "KBOS", latitude: 42.36, longitude: -71.01, altitude: 20, elapsedSeconds: 0, used: null },
+  { ident: "PUT", latitude: 41.95, longitude: -71.84, altitude: 19_000, elapsedSeconds: 420, used: 600 },
+  { ident: "TOC", latitude: 41.85, longitude: -72.1, altitude: 33_000, elapsedSeconds: 960, used: 1_150 },
+  { ident: "HFD", latitude: 41.64, longitude: -72.55, altitude: 33_000, elapsedSeconds: 1_260, used: 1_420 },
+  { ident: "CMK", latitude: 41.28, longitude: -73.58, altitude: 33_000, elapsedSeconds: 1_680, used: 2_050 },
+  { ident: "TOD", latitude: 40.9, longitude: -74.2, altitude: 33_000, elapsedSeconds: 1_980, used: 2_400 },
+  { ident: "SAX", latitude: 41.07, longitude: -74.54, altitude: 24_000, elapsedSeconds: 2_100, used: 2_480 },
+  { ident: "ARD", latitude: 40.25, longitude: -74.91, altitude: 11_000, elapsedSeconds: 2_520, used: 2_700 },
+  { ident: "KPHL", latitude: 39.87, longitude: -75.24, altitude: 36, elapsedSeconds: 2_880, used: 2_900 },
+];
+
+function fueledFix(waypoint: FueledWaypoint, index: number): PlannedRouteFix {
+  const plannedOnBoard = waypoint.used === null ? null : SHORT_HAUL_TAKEOFF_FUEL - waypoint.used;
+
+  return {
+    ...plannedFix(waypoint, index, SHORT_HAUL_NAVLOG),
+    altitude: waypoint.altitude,
+    elapsedSeconds: waypoint.elapsedSeconds,
+    distanceNm: index === 0 ? null : 45,
+    fuel: {
+      flow: null,
+      leg: null,
+      used: waypoint.used,
+      plannedOnBoard,
+      minimumOnBoard: plannedOnBoard === null ? null : plannedOnBoard - SHORT_HAUL_MARGIN,
+    },
+  };
+}
+
+export const shortHaulBriefing: EtopsBriefing = {
+  etops: null,
+  route: {
+    route: "PUT HFD CMK SAX ARD",
+    atcRoute: null,
+    fixes: SHORT_HAUL_NAVLOG.map(fueledFix),
+  },
+  oceanicCrossing: { routing: OceanicRouting.Random, trackId: null, direction: null, tracks: [] },
+};

@@ -4,6 +4,7 @@ import { useLoaderData, useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
 import type { Loadsheet } from "~/features/flight";
 import { FlightCrewCard } from "~/features/flight/components/Crew/CrewCard";
+import { FlightFuelCard } from "~/features/flight/components/Fuel/FuelCard";
 import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoadsheet/FuelAndLoadsheetPanel";
 import { UpdatePreliminaryLoadsheetModal } from "~/features/flight/components/Modal/UpdatePreliminaryLoadsheetModal";
 import { loadsheetPassengers } from "~/features/flight/model/calculation/loadsheets.calculation";
@@ -50,7 +51,7 @@ export default function FlightLoadsheetRoute() {
           serviceType={flight.serviceType}
           preliminary={loadsheets.preliminary}
           final={loadsheets.final}
-          timesheet={flight.timesheet}
+          fuel={<FlightFuelCard flight={flight} loadsheets={loadsheets} className="lg:col-span-1" />}
           canEditPreliminary={canEditPreliminary}
           onEditPreliminary={() => setEditing(true)}
           crew={

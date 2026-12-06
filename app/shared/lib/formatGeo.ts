@@ -25,6 +25,18 @@ export function formatPositionDdm(lat: number, lon: number): [string, string] {
   return [degreesMinutes(lat, 2, "N", "S"), degreesMinutes(lon, 3, "E", "W")];
 }
 
+function wholeMinutes(value: number, degreeDigits: number, positive: string, negative: string): string {
+  const totalMinutes = Math.round(Math.abs(value) * 60);
+  const degrees = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes - degrees * 60;
+
+  return `${String(degrees).padStart(degreeDigits, "0")}${String(minutes).padStart(2, "0")}${value >= 0 ? positive : negative}`;
+}
+
+export function formatIcaoPosition(lat: number, lon: number): string {
+  return `${wholeMinutes(lat, 2, "N", "S")} ${wholeMinutes(lon, 3, "E", "W")}`;
+}
+
 export function getUtcOffset(timezone: string, date: Date = new Date()): string {
   try {
     const formatter = new Intl.DateTimeFormat("en-US", {

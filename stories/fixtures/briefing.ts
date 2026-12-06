@@ -1,5 +1,6 @@
 import { fn } from "storybook/test";
 import type { AirportWeatherReport } from "~/features/airport";
+import { Continent } from "~/features/airport/model/airport.model";
 import type { CabinSeatMap } from "~/features/cabin-layout/model/cabinLayout.model";
 import { type Flight, FlightStatus, type ManifestPassenger } from "~/features/flight";
 import type { TrackedFlightContextType } from "~/features/flight/hooks/useTrackedFlight";
@@ -23,7 +24,7 @@ import manifest from "./frankfurt-new-york-nat-manifest.json";
 import seatMap from "./frankfurt-new-york-nat-seat-map.json";
 import runways from "./frankfurt-runways.json";
 import weather from "./frankfurt-weather.json";
-import { routeBriefingState } from "./routes";
+import { etopsAirport, routeBriefingState } from "./routes";
 
 export const natBriefing = briefing as unknown as EtopsBriefing;
 export const natManifest = manifest as unknown as ManifestPassenger[];
@@ -35,6 +36,40 @@ export const natLoadsheets = latestLoadsheets(
 );
 
 const REPORTED_ON_BOARD = [35_050, 32_310, 27_780, 23_580, 19_550, 18_160];
+
+export const natAirports = new Map(
+  [
+    etopsAirport("2f1c5a84-6d3b-4e77-9a12-8c5b3e9d4f60", "EINN", "SNN", "Shannon", Continent.Europe, 52.7019, -8.9248),
+    etopsAirport(
+      "8b47e2d1-3f96-4c58-b0a7-6d2e9f1c4a83",
+      "CYQX",
+      "YQX",
+      "Gander",
+      Continent.NorthAmerica,
+      48.9369,
+      -54.5681,
+    ),
+    etopsAirport("c39d6f52-84a1-4b73-9e6c-1f8a3d7b5e29", "EIKN", "NOC", "Knock", Continent.Europe, 53.9103, -8.8185),
+    etopsAirport(
+      "a7d3e9c1-5b2f-4e68-9c14-3f8b6d2a7e01",
+      "KBOS",
+      "BOS",
+      "Boston Logan",
+      Continent.NorthAmerica,
+      42.3643,
+      -71.0052,
+    ),
+    etopsAirport(
+      "d4b8f2a6-1c9e-4b37-8a5d-7e2c9f3b6a14",
+      "KPHL",
+      "PHL",
+      "Philadelphia",
+      Continent.NorthAmerica,
+      39.8719,
+      -75.2411,
+    ),
+  ].map((airport) => [airport.id, airport]),
+);
 const MINUTE = 60_000;
 
 export function natFlight(status = FlightStatus.InCruise): Flight {
@@ -64,7 +99,7 @@ export function natRouteState(flight: Flight, reports = 0): RouteBriefingState {
   const plan = takeoffTime === null ? natBriefing : natBriefingWithReports(takeoffTime, reports);
 
   return {
-    ...routeBriefingState(plan),
+    ...routeBriefingState(plan, natAirports),
     takeoffTime,
     canReportFuel: flight.status === FlightStatus.InCruise,
     reportFixFuel: fn(async () => {}),

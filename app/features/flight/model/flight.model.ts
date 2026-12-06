@@ -243,6 +243,10 @@ export class Flight {
     return this.airports.find((airport) => airport.type === AirportOnFlightType.Destination) as AirportOnFlight;
   }
 
+  get destinationAlternates(): AirportOnFlight[] {
+    return this.airports.filter((airport) => airport.type === AirportOnFlightType.DestinationAlternate);
+  }
+
   airportsOfTypes(types: AirportOnFlightType[]): AirportOnFlight[] {
     return this.airports.filter((airport) => types.includes(airport.type));
   }
