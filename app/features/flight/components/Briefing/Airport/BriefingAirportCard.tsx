@@ -1,8 +1,11 @@
 import React, { type ReactNode, useState } from "react";
+import { LuTriangleAlert } from "react-icons/lu";
+import { Link } from "react-router";
+import { twMerge } from "tailwind-merge";
 import { useAuth } from "~/app-state/useAuth";
 import { useToast } from "~/app-state/useToast";
 import { type AirportWeatherReport, resolveWeatherSource } from "~/features/airport";
-import { AirportWeatherReports } from "~/features/airport/components/Weather/AirportWeatherReports";
+import { ControlTowerIllustration } from "~/features/airport/components/Airport/ControlTowerIllustration";
 import { useAirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
 import type { AtisEnd } from "~/features/airport/model/atis.model";
@@ -11,12 +14,17 @@ import { windComponents } from "~/features/airport/model/calculation/wind.calcul
 import { atisLetter } from "~/features/airport/model/mapper/atis.mapper";
 import { metarWind } from "~/features/airport/model/mapper/wind.mapper";
 import type { Wind } from "~/features/airport/model/wind.model";
-import {
-  AssignButton,
-  RunwaySection,
-  StandSection,
-} from "~/features/flight/components/Briefing/Airport/AirportGroundSections";
+import { AssignButton, RunwayTile, StandTile } from "~/features/flight/components/Briefing/Airport/AirportGroundTiles";
+import { BriefingWeatherTiles } from "~/features/flight/components/Briefing/Airport/BriefingWeatherTiles";
 import { DiversionNotice } from "~/features/flight/components/Briefing/Airport/DiversionNotice";
+import {
+  TINTED_CARD,
+  TINTED_FIGURE,
+  TINTED_MUTED,
+  TINTED_STILL,
+  TINTED_TILE,
+  TINTED_TITLE,
+} from "~/features/flight/components/Briefing/tintedCard";
 import { SelectParkingPositionModal } from "~/features/flight/components/Modal/SelectParkingPositionModal";
 import { SelectRunwayModal } from "~/features/flight/components/Modal/SelectRunwayModal";
 import { type EndpointAssignments, useEndpointAssignments } from "~/features/flight/hooks/useEndpointAssignments";
@@ -28,12 +36,11 @@ import {
   canChangeDepartureParkingPosition,
   canChangeDepartureRunway,
 } from "~/features/flight/model/policy/flight.policy";
+import { standAircraft } from "~/features/parking-position/model/calculation/standAircraft.calculation";
 import type { Runway } from "~/features/runway";
 import { AtisElsewhereChip, AtisUseChip, WindChip } from "~/features/runway/components/RunwayChips";
 import { useRunwayDesignators } from "~/features/runway/hooks/useRunwayDesignators";
 import { useApi } from "~/shared/api/useApi";
-import { AirportIdentity } from "~/shared/ui/Display/AirportIdentity";
-import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 
 export type AirportEnd = AtisEnd;
@@ -174,10 +181,11 @@ export function BriefingAirportCard({ end }: Props) {
   };
 
   const stand = (
-    <StandSection
+    <StandTile
       key="stand"
       stand={loadable(assignments, "parkingPosition")}
       terminal={assignments.status === "ready" ? assignments.terminal : null}
+      aircraft={standAircraft(flight.aircraft.airframe)}
       lock={parkingPositionLock}
       action={
         canChangeParkingPosition ? (
@@ -191,7 +199,7 @@ export function BriefingAirportCard({ end }: Props) {
     />
   );
   const runway = (
-    <RunwaySection
+    <RunwayTile
       key="runway"
       title={`${kind} runway`}
       chips={runwayChips({
@@ -212,36 +220,50 @@ export function BriefingAirportCard({ end }: Props) {
   );
 
   return (
-    <Container padding="condensed" header={<CardHeader title={TITLES[end]} />}>
-      {activeDiversion !== null && <DiversionNotice diversion={activeDiversion} />}
-
-      <div className={activeDiversion === null ? undefined : "line-through decoration-2 opacity-60"}>
-        <AirportIdentity
-          iataCode={airport.iataCode}
-          name={airport.name}
-          city={airport.city.name}
-          country={airport.country.name}
-          shape={airport.shape}
-          href={`/airports-library/${airport.id}`}
-        />
+    <Container padding="spacious" className={twMerge("@container/airport", TINTED_CARD, TINTED_STILL)}>
+      <div className="flex min-h-7 items-center">
+        <h2 className={TINTED_TITLE}>{TITLES[end]}</h2>
       </div>
 
-      <div className="@container border-t border-gray-200 pt-3 dark:border-gray-800">
-        <div className="grid grid-cols-1 @2xl:grid-cols-2">
-          <div className="min-w-0 pb-4 @2xl:pe-5 @2xl:pb-0">
-            <AirportWeatherReports weather={weather} atis={atis} />
-          </div>
-          <div className="min-w-0 border-t border-gray-200 pt-3 @2xl:border-s @2xl:border-t-0 @2xl:ps-5 @2xl:pt-0 dark:border-gray-800">
-            {assignments.status === "failed" ? (
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                The runway and stand could not be loaded. Reload the page to try again.
-              </p>
-            ) : (
-              <div className="flex flex-col divide-y divide-gray-200 dark:divide-gray-800">
-                {end === "departure" ? [stand, runway] : [runway, stand]}
-              </div>
-            )}
-          </div>
+      {activeDiversion !== null && <DiversionNotice diversion={activeDiversion} />}
+
+      <div className="relative @[20rem]/airport:flex @[20rem]/airport:min-h-17 @[20rem]/airport:items-center @[20rem]/airport:pe-32">
+        <p
+          className={twMerge(
+            "flex min-w-0 flex-col gap-1.5",
+            activeDiversion !== null && "line-through decoration-2 opacity-60",
+          )}
+        >
+          <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+            <Link
+              to={`/airports-library/${airport.id}`}
+              viewTransition
+              className={twMerge(TINTED_FIGURE, "text-3xl/none hover:text-indigo-600 dark:hover:text-indigo-400")}
+            >
+              {airport.iataCode}
+            </Link>
+            <span className="text-base text-gray-900 dark:text-white">{airport.name}</span>
+          </span>
+          <span className={TINTED_MUTED}>
+            {airport.city.name}, {airport.country.name} · <span className="font-mono">{airport.icaoCode}</span>
+          </span>
+        </p>
+        <ControlTowerIllustration className="pointer-events-none absolute end-0 bottom-0 hidden h-15 @[20rem]/airport:block" />
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-3 @2xl/airport:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <BriefingWeatherTiles weather={weather} atis={atis} />
+        <div className="flex min-w-0 flex-col gap-3">
+          {assignments.status === "failed" ? (
+            <p className={twMerge(TINTED_TILE, TINTED_MUTED, "flex-row items-center gap-2 p-3 text-sm")}>
+              <LuTriangleAlert aria-hidden={true} className="size-4 shrink-0" />
+              The runway and stand could not be loaded. Reload the page to try again.
+            </p>
+          ) : end === "departure" ? (
+            [stand, runway]
+          ) : (
+            [runway, stand]
+          )}
         </div>
       </div>
 

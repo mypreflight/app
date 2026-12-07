@@ -302,7 +302,7 @@ in columns. Headings are bold rather than semibold; hierarchy comes from size an
 ### Named Rules
 **The Tailwind Scale Rule.** Every font size is a step of Tailwind's own scale: `text-xs` (12px) up to `text-9xl`, or
 its `--text-*` variable in CSS. No custom sizes, no arbitrary values such as `text-[13px]`, and nothing below 12px,
-save `text-2xs` (11px), which only the two-row runway chips use. When
+save `text-2xs` (11px), which only the two-row chips (`StackedChip`) use. When
 a label needs to read smaller, tighten or lighten it, or enlarge the figure beside it, rather than leave the scale. A
 size that only a library accepts as a number, such as a chart axis or a map label, takes the scale's pixel value, and
 a map label that grows with zoom starts and ends on a step.
@@ -409,6 +409,19 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press �
 - **State:** the semantic quartet, plus gray and indigo. A delay badge always reads as words — "+12m late" — never a bare
   number.
 
+### Stacked Chips
+- **Style** (`StackedChip` in `app/shared/ui/Display/`): a label row over a value row, at least 72px wide, with 8px
+  corners and a 1px edge in the tone. The label is `text-2xs` bold caps in `gray-500` on `gray-50` (dark `gray-400` on
+  `gray-800`), 20px tall; the value is 24px tall below a rule in the same edge, `text-2xs` bold, figures in 12px mono,
+  on the tone's tint: green (`green-100` with `green-700`) when the runway agrees with the ATIS, amber (`amber-100` with
+  `amber-700`) for a tailwind, an ATIS that names other runways or a noise window, and white with `gray-700` otherwise.
+  The ATIS letter sits in a 14px `gray-700` square beside the label. Every word is trimmed to its cap height, so the
+  letters sit centred.
+- **Reading:** both rows are `aria-hidden`; a screen reader hears one sentence (`spoken`), such as "Wind: tailwind 8
+  knots, crosswind 1 from the right".
+- **Use:** the runway's ATIS and wind chips (`RunwayChips`), on the Airport card and in the runway picker, and the
+  stand's noise window.
+
 ### Cards / Containers
 - **Corner Style:** 16px.
 - **Background:** Paper, or Night Paper in dark mode, with a 1px Hairline or Night Band edge and no shadow.
@@ -466,6 +479,21 @@ from the shared classes in `app/features/flight/components/Briefing/tintedCard.t
   them in code order and not the plan's. The footer names when the shown loadsheet was issued, "Plan issued 09:42z" on the
   preliminary and "Final issued 12:18z" on the final, with the date before the time when it was not today, and opens
   the "Fuel plan". Before a loadsheet the card says "No loadsheet has been issued yet." and opens nothing.
+- **Airport card** (`BriefingAirportCard` in `app/features/flight/components/Briefing/Airport/`): one per end of the
+  flight, two briefing columns wide. It opens nothing, so it has no footer and its border stays put on hover
+  (`TINTED_STILL`). The airport leads: its IATA code in Data type at 30px, linked to the Airports library, the name at
+  16px beside it, "City, Country · ICAO" in caption Muted under them, and the control tower at the row's end. Every part
+  below is a Tile on tint, 12px apart. From 42rem of card width the weather takes the left column and the stand and
+  runway the right (1.1 to 1); below that they stack. METAR and TAF share a tile under the weather source switch, and
+  the ATIS has its own under its source switch when there are two; both switches take the tinted look (`SourceSwitch
+  tone="tinted"`: a `gray-100` track, the chosen source on white in Signal Indigo). The Parking stand and runway tiles
+  come in the order the aircraft meets them, the runway first at arrival. Each has its title in Label type with Set or
+  Change as a small Alternative button, then its drawing at 96 by 128px beside a caption line ("Stand B42 · Gate ·
+  Terminal 1", "Runway 07C · Asphalt · HIRL") and four facts two to a row, each value in 14px over a Figure label:
+  Boarding, Guidance, Parking and Fuel for the stand, Heading, Length, Width and Elevation for the runway. Below a
+  Hairline rule the stand lists its noise window as a Stacked chip with its note, its services, its de-icing and
+  terminal notes, and its operators and position; the runway lists its ATIS and wind chips. An empty slot keeps the
+  dashed outline and "Not assigned", with since when it can no longer change.
 - **Nothing to split:** when a loadsheet carries no split by cabin, the tiles give way to a box of the same height (one
   row of tiles, or two from three cabins), its 12px corners drawn in a dashed `gray-300` (dark `gray-700`) over Paper at
   40%, holding the flight's seats side by side at 60% opacity and "No cabin split on this loadsheet." below them, all
@@ -501,7 +529,7 @@ kinds of one thing. Both are decoration: `aria-hidden`, and never the only place
   shirts (`gray-100` to `gray-300`), uniforms and seats in `gray-500` to `gray-600`, travellers' tops in `gray-400` to
   `gray-500` (a step lighter for the figures behind), details in `gray-700`. In dark mode every step moves down the
   scale, and travellers dress darker than their seats so each one stays readable. Gradients are two stops at most one step apart. No radial highlights, photos, 3D renders, fades or drop
-  shadows.
+  shadows, save the ground drawings' exception below.
 - **The plate:** the figures stand in a rounded Plate and rise out of its top edge. The plate's bottom edge is where they
   end, so nothing fades into the card. Overlapping figures are parted by a transparent gap around the front one, cut
   with a mask rather than painted, so the tint shows through it.
@@ -523,11 +551,43 @@ kinds of one thing. Both are decoration: `aria-hidden`, and never the only place
   `--body-*`, `--box-*`, `--shade`, `--shade-deep`, `--ink`, `--hub`, `--lamp` and `--plate`): a domed tank with seams,
   a stripe, manlids, a top rail and a hazard diamond, a hose-reel cabinet at the rear, a pump cabinet, a cab with a dark
   window, and three wheels, on one Plate. It is drawn whenever the card has a loadsheet, the same at every figure.
-- **Room:** it sits at the end of the lead row, inside it, 60px tall and at least 16px clear of the rows above and below. It
+- **Control tower:** the Airport card draws a tower beside a low terminal (`ControlTowerIllustration`, colours in
+  `--wall-*`, `--cab-*`, `--trim`, `--frame`, `--ink`, `--beacon` and `--plate`), the same at every airport.
+- **Parking stand:** the stand tile draws the stand from above (`StandIllustration`; the scene from `standScene` in
+  `parking-position/model/calculation/`) on a 96 by 128px Plate with 12px corners. Its grays sit in `--g0` to
+  `--g800`, named after their light step; in dark mode each moves two steps down, so the aircraft stays the lightest
+  thing on a darker apron. It draws only what the stand and flight say:
+  - **Surroundings:** a terminal facing a gate stand, or alongside a taxi-through one; a service road and a light mast
+    at a remote stand; the lead-in line from the taxi lane, and the exit ahead of the nose with an arrow on a
+    taxi-through stand. An angled stand turns the aircraft 22°.
+  - **Aircraft:** at true scale, parked on the stand. `standAircraft` picks the silhouette from the airframe's type
+    code first: a high-wing turboprop with propellers, a rear-engine regional jet with a T-tail, an E-Jet, the 757 as a
+    single-aisle twin, and four-engine 747 (with its upper deck), A340 and A380 shapes. Any other type is the wide-body
+    twin when its weight category is heavy or super, and the single-aisle twin otherwise. Each aircraft fills the tile,
+    so a larger one is drawn at a smaller scale and the equipment shrinks with it.
+  - **Boarding:** an air bridge to the front door, only at a gate; stairs at the front door, or at the rear one when a
+    bridge serves the front; a bus, a painted walkway to the terminal door, or both.
+  - **Guidance and fuel:** VDGS on the façade or a pole, a marshaller, a hydrant dispenser or a fuel truck at the right
+    wing. The marshaller and the VDGS keep their size at every scale, and the marshaller is drawn at 1.7 times life
+    size, so both read on a phone.
+- **Runway threshold:** the runway tile draws the threshold as painted, in perspective from the approach
+  (`RunwayThresholdIllustration`; the marking from `thresholdMarking` in `runway/model/calculation/`), on the same
+  96 by 128px Plate, colours in `--surface-*`, `--soil-*`, `--paint`, `--lamp`, `--lamp-ring` and `--plate`. It draws
+  as many threshold bars as the width calls for (4 below 23m, then 6, 8, 12, and 16 from 60m), the designator's digits
+  and its L, C or R, the side stripes, the centreline, an aiming point from 800m of length, and edge and threshold
+  lights unless the lighting is unknown. A displaced threshold adds its bar and an arrow on the pavement before it.
+  Grass and gravel carry no paint.
+- **The ground drawings' exception:** the stand and runway drawings are the only illustrations with shading. The stand
+  casts flat shadows (the aircraft, its equipment and the bridge in `gray-500` at 22%, offset down and right), and the
+  runway fades into its Plate over the top 26px. Without them the plan and the perspective read flat at 96px. The
+  knowledge base's design rules allow both for these two drawings ("Ground drawings"). No other illustration takes
+  either.
+- **Room:** the stand and runway drawings sit in their tiles at every width, 96 by 128px, and the facts beside them
+  wrap. The lead illustration sits at the end of the lead row, inside it, 60px tall and at least 16px clear of the rows above and below. It
   appears only from 20rem of card content width (a container query on the card, `@container/crew`,
-  `@container/passengers`). The refueller leads its row instead and shows from 19rem of content width
+  `@container/passengers`, `@container/airport`). The refueller leads its row instead and shows from 19rem of content width
   (`@container/fuel`), where the 132px truck and the block fuel figure both fit. The text beside it gets a fixed reserve as wide as the scene (`pe-26` for the crew, `pe-30`
-  for the travellers) and wraps, up to three lines, rather than being cut short.
+  for the travellers, `pe-32` for the control tower) and wraps, up to three lines, rather than being cut short.
 
 ### Side Panels
 A card's full list opens in a side panel (`BriefingDocumentDrawer`), the same panel that holds the briefing's long
@@ -567,7 +627,8 @@ documents, such as the nav log.
 ### Rollout
 Moved to tinted cards: the Crew card, on the Preflight briefing, the Operations loadsheet and flight history; the
 Passengers card, on the Preflight briefing; the Fuel card, on the Preflight briefing, the Operations loadsheet and
-flight history, where the fuel plan moved from the card into its side panel. Every other
+flight history, where the fuel plan moved from the card into its side panel; the Airport card, Departure on the
+Preflight briefing and Arrival on the Arrival briefing. Every other
 card moves as it is reworked and stays flat until then. Add each card here when it moves.
 
 ### Inputs / Fields

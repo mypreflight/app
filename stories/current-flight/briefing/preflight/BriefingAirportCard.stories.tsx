@@ -205,7 +205,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "One end of the flight in the briefing, two briefing columns wide: the airport, then its weather (METAR and TAF from the chosen source, with each TAF change group on its own line, and the ATIS for that end, SayIntentions AI or the newest real one, switchable when both exist) beside its terminal, parking stand and runway. Beside the assigned runway, an ATIS chip with the information letter says whether that ATIS uses it (green ARR, DEP or both) or names the runways it uses instead (amber), and a wind chip gives the METAR wind along and across it: down for headwind, up for tailwind in amber, the side arrow for the crosswind. Departure lists them from the stand out to the runway, arrival from the runway in to the stand. Set and Change open the existing pickers while the flight's status still allows it. The columns stack when the card is narrower than 42rem. LH82, Frankfurt to New York.",
+          "One end of the flight in the briefing, two briefing columns wide, as a tinted card with nothing to open, so its border stays put on hover. The airport leads, its IATA code large and linked to the Airports library, with a control tower drawn at the row's end from 20rem of card width. Below it the weather sits in two tiles, METAR and TAF from the chosen source (each TAF change group on its own line) under the weather source switch, and the ATIS for that end under its own switch when both SayIntentions AI and a real one exist. Beside them the parking stand and runway tiles, each with a drawing. The stand is drawn from above with the flight's aircraft parked on it, its four facts beside it (boarding, guidance, parking, fuel) and its services, noise window, operators and position below. The runway is drawn as its threshold is painted, with heading, length, width and elevation beside it, and under it an ATIS chip with the information letter that says whether that ATIS uses the runway (green ARR, DEP or both) or names the runways it uses instead (amber), and a wind chip with the METAR wind along and across it: down for headwind, up for tailwind in amber, the side arrow for the crosswind. Departure lists them from the stand out to the runway, arrival from the runway in to the stand. Set and Change open the existing pickers while the flight's status still allows it. The columns stack when the card is narrower than 42rem. LH82, Frankfurt to New York, on an A330-900.",
       },
     },
   },
@@ -330,7 +330,12 @@ export const LoadFailed: Story = {
 export const Phone: Story = {
   decorators: [onFlight({ status: FlightStatus.Ready }), atWidth(360)],
   parameters: {
-    docs: { description: { story: "On a phone the ground column follows the weather." } },
+    docs: {
+      description: {
+        story:
+          "On a phone the stand and runway tiles follow the weather, and the control tower leaves; the stand and runway drawings stay, with their facts wrapping beside them.",
+      },
+    },
   },
 };
 

@@ -67,7 +67,7 @@ function Reports({ reports, atis }: { reports: AirportWeatherReport[]; atis: Ati
   );
 }
 
-function CodedReport({ report }: { report: AirportWeatherReport }) {
+export function CodedReport({ report }: { report: AirportWeatherReport }) {
   const lines = report.informationType === WeatherInformationType.Taf ? tafLines(report.content) : [report.content];
 
   return (
@@ -110,7 +110,7 @@ function AtisReports({ choice }: { choice: AtisChoice }) {
   );
 }
 
-function AtisReport({ report }: { report: AirportWeatherReport }) {
+export function AtisReport({ report }: { report: AirportWeatherReport }) {
   return (
     <PanelSection
       title={translateWeatherInformationType(report.informationType)}
@@ -137,7 +137,7 @@ function UpdatedAt({ report, withSource = false }: { report: AirportWeatherRepor
   );
 }
 
-function WeatherNote({ icon: Icon, children }: { icon: IconType; children: ReactNode }) {
+export function WeatherNote({ icon: Icon, children }: { icon: IconType; children: ReactNode }) {
   return (
     <p className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
       <Icon aria-hidden={true} className="size-4 shrink-0" />
