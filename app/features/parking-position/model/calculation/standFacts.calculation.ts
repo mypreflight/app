@@ -9,7 +9,7 @@ import {
   ParkingSpotType,
   StairsBoarding,
 } from "~/features/parking-position/model/parkingPosition.model";
-import type { StandFactGroup } from "~/features/parking-position/model/standFacts.model";
+import type { StandFactGroup, StandSummary } from "~/features/parking-position/model/standFacts.model";
 
 const stairsText: Record<StairsBoarding, string> = {
   [StairsBoarding.No]: "No stairs",
@@ -51,6 +51,37 @@ const deicingText: Record<DeicingCapability, string> = {
   [DeicingCapability.Mandatory]: "De-icing mandatory",
 };
 
+const boardingStairsText: Record<StairsBoarding, string> = {
+  [StairsBoarding.No]: "",
+  [StairsBoarding.WithBusTransport]: "stairs with bus",
+  [StairsBoarding.WithPassengerWalking]: "stairs with walk",
+  [StairsBoarding.WithBusOrPassengerWalking]: "stairs with bus or walk",
+};
+
+const guidanceText: Record<ParkingAssistance, string> = {
+  [ParkingAssistance.None]: "None",
+  [ParkingAssistance.Vdgs]: "VDGS",
+  [ParkingAssistance.Marshaller]: "Marshaller",
+  [ParkingAssistance.VdgsOrMarshaller]: "VDGS or marshaller",
+};
+
+const fuellingText: Record<FuelingOption, string> = {
+  [FuelingOption.None]: "None",
+  [FuelingOption.Truck]: "Truck",
+  [FuelingOption.Hydrant]: "Hydrant",
+};
+
+function boardingText(stand: ParkingPosition): string {
+  const bridge = stand.bridge === BridgeAvailability.Yes;
+  const stairs = boardingStairsText[stand.stairs];
+
+  if (bridge) {
+    return stairs === "" ? "Air bridge" : `Air bridge and ${stairs}`;
+  }
+
+  return stairs === "" ? "None" : stairs.charAt(0).toUpperCase() + stairs.slice(1);
+}
+
 function groundUnitText(unit: string, value: GroundUnitAvailability): string {
   const suffix: Record<GroundUnitAvailability, string> = {
     [GroundUnitAvailability.No]: "",
@@ -90,4 +121,20 @@ export function standFactGroups(stand: ParkingPosition): StandFactGroup[] {
       ],
     },
   ];
+}
+
+export function standSummary(stand: ParkingPosition): StandSummary {
+  return {
+    facts: [
+      { label: "Boarding", value: boardingText(stand) },
+      { label: "Guidance", value: guidanceText[stand.assistance] },
+      { label: "Parking", value: positionText[stand.type] },
+      { label: "Fuel", value: fuellingText[stand.fuelingOptions] },
+    ],
+    services: [
+      stand.gpu === GroundUnitAvailability.No ? null : groundUnitText("GPU", stand.gpu),
+      stand.pca === GroundUnitAvailability.No ? null : groundUnitText("PCA", stand.pca),
+      stand.deicing === DeicingCapability.No ? null : deicingText[stand.deicing],
+    ].filter((service): service is string => service !== null),
+  };
 }

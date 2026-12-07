@@ -16,6 +16,7 @@ import {
   TINTED_FOOTER,
   TINTED_MUTED,
   TINTED_OPENER,
+  TINTED_STILL,
   TINTED_TILE,
   TINTED_TITLE,
 } from "~/features/flight/components/Briefing/tintedCard";
@@ -53,8 +54,6 @@ const CAPTIONS: Record<LoadsheetVariant, string> = {
   final: "on the final loadsheet",
 };
 
-const STILL = "hover:border-gray-200 dark:hover:border-gray-800";
-
 type Props = {
   serviceType: FlightServiceType;
   loadsheets: Loadsheets;
@@ -90,7 +89,7 @@ export function PassengersSummaryCard({ serviceType, loadsheets, passengers, hre
   }
 
   return (
-    <Container padding="spacious" className={twMerge("@container/passengers", TINTED_CARD, cargo && STILL)}>
+    <Container padding="spacious" className={twMerge("@container/passengers", TINTED_CARD, cargo && TINTED_STILL)}>
       <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h2 className={TINTED_TITLE}>{occupantsLabel(serviceType)}</h2>
         {(hasPreliminary || hasFinal) && (

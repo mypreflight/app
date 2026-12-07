@@ -1,6 +1,8 @@
 export const TINTED_CARD =
   "relative gap-4 bg-linear-160 from-white to-indigo-50/70 transition-colors hover:border-gray-300 dark:from-gray-900 dark:to-indigo-950/40 dark:hover:border-gray-700";
 
+export const TINTED_STILL = "hover:border-gray-200 dark:hover:border-gray-800";
+
 export const TINTED_TILE =
   "flex min-w-0 flex-col rounded-xl border border-gray-200/80 bg-white/80 dark:border-gray-800 dark:bg-gray-900/60";
 

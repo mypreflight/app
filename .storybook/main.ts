@@ -51,6 +51,8 @@ const config: StorybookConfig = {
             "Preflight",
             [
               "Airport card",
+              "Stand drawing",
+              "Runway drawing",
               "Runway picker",
               "Passengers summary card",
               "Crew card",
