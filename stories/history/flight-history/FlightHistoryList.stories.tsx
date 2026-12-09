@@ -149,7 +149,7 @@ export const WithACancelledFlight: Story = {
     withApi({
       flightService: {
         fetchCancellation: async () => ({
-          reason: FlightCancellationReason.SimulatorCrashed,
+          reason: FlightCancellationReason.MyPreflightProblem,
           note: null,
           statusAtCancellation: FlightStatus.BoardingFinished,
           cancelledBy: FlightCanceller.Pilot,
@@ -162,16 +162,22 @@ export const WithACancelledFlight: Story = {
   parameters: {
     docs: {
       description: {
-        story: "A cancelled flight in the list: marked Cancelled beside its number, with its reason after the route.",
+        story:
+          "A cancelled flight in the list: its number and route as on any row, then a line of its own marked Cancelled with the reason, cut short when it runs past the row. Shown with the longest reason.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(
-      () => expect(canvas.getByRole("link", { name: /AA4908.*cancelled: Simulator crashed or froze/ })).toBeVisible(),
+      () =>
+        expect(
+          canvas.getByRole("link", { name: /AA4908.*cancelled: Problem with MyPreflight or the Transponder/ }),
+        ).toBeVisible(),
       { timeout: 3000 },
     );
-    await expect(canvas.getByText("· Simulator crashed or froze")).toBeVisible();
+    await expect(canvas.getByText("Problem with MyPreflight or the Transponder")).toBeVisible();
+    const flightNumber = canvas.getByText("AA4908");
+    await expect(flightNumber.scrollWidth).toBeLessThanOrEqual(flightNumber.clientWidth);
   },
 };
