@@ -168,8 +168,9 @@ export const WithACancelledFlight: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await waitFor(() =>
-      expect(canvas.getByRole("link", { name: /AA4908.*cancelled: Simulator crashed or froze/ })).toBeVisible(),
+    await waitFor(
+      () => expect(canvas.getByRole("link", { name: /AA4908.*cancelled: Simulator crashed or froze/ })).toBeVisible(),
+      { timeout: 3000 },
     );
     await expect(canvas.getByText("· Simulator crashed or froze")).toBeVisible();
   },

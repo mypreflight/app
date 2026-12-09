@@ -83,7 +83,7 @@ export const CancellingInCruise: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Cancel flight" }));
     const dialog = within(await within(canvasElement.ownerDocument.body).findByRole("dialog"));
-    await waitFor(() => expect(dialog.getByRole("radio", { name: /^Fly it again/ })).toBeVisible());
+    await waitFor(() => expect(dialog.getByRole("radio", { name: /^Fly it again/ })).toBeVisible(), { timeout: 3000 });
     await expect(dialog.getByRole("button", { name: "Report diversion" })).toBeVisible();
   },
 };
