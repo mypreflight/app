@@ -59,7 +59,6 @@ const config: StorybookConfig = {
               "Ground handling card",
               "Fuel card",
               "Fuel reports",
-              "Airport weather card",
             ],
             "En route",
             ["Fix fuel reports card", "Oceanic crossing", "ETOPS"],
