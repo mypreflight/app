@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams, useViewTransitionState } from "react-router";
 import { type BriefingPhase, DOCUMENT_PARAM } from "~/features/flight/model/briefingPhase.model";
+import { hasFlightEnded } from "~/features/flight/model/calculation/flight.calculation";
 import { automaticTrackingView } from "~/features/flight/model/calculation/trackingView.calculation";
-import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { resolveTrackingLocation, trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
 import { type TrackingLocation, TrackingView } from "~/features/flight/model/trackingView.model";
 
@@ -16,7 +17,7 @@ export type TrackingViewState = TrackingLocation & {
 };
 
 function canonicalPath(flight: Flight, location: TrackingLocation): string {
-  return flight.status === FlightStatus.Closed
+  return hasFlightEnded(flight.status)
     ? `/flight-history/${flight.id}`
     : trackFlightPath(flight.id, location.view, location.phase, location.document);
 }

@@ -3,7 +3,7 @@ import React from "react";
 import { translateStatus } from "~/features/flight/i18n";
 import { type FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
 
-type BadgeColor = "success" | "info" | "indigo" | "gray";
+type BadgeColor = "success" | "info" | "indigo" | "gray" | "warning";
 
 const statusColor: Record<FlightStatus, BadgeColor> = {
   [FlightStatus.Created]: "indigo",
@@ -18,6 +18,7 @@ const statusColor: Record<FlightStatus, BadgeColor> = {
   [FlightStatus.OffboardingStarted]: "success",
   [FlightStatus.OffboardingFinished]: "success",
   [FlightStatus.Closed]: "gray",
+  [FlightStatus.Cancelled]: "warning",
 };
 
 type Props = {

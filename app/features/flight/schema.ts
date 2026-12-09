@@ -1,5 +1,11 @@
-import { array, date, number, type ObjectSchema, object, ref, string } from "yup";
-import type { CreateFlightFormData } from "~/features/flight/form";
+import { array, date, mixed, number, type ObjectSchema, object, ref, string } from "yup";
+import type { CancelFlightFormData, CreateFlightFormData } from "~/features/flight/form";
+import {
+  CANCELLATION_NOTE_MAX_LENGTH,
+  CancelledLegChoice,
+  FlightCancellationReason,
+  STATED_CANCELLATION_REASONS,
+} from "~/features/flight/model/cancellation.model";
 import type { FilledSchedule } from "~/features/flight/model/flight.model";
 
 export const newFlightIdentitySchema: ObjectSchema<CreateFlightFormData["identity"]> = object({
@@ -168,3 +174,29 @@ export const updatePreliminaryLoadsheetSchema = object().shape({
   averageFuelFlow: optionalNonNegativeTons(),
   maxTanks: optionalNonNegativeTons(),
 });
+
+const CHOOSE_REASON = "Choose why the flight is cancelled";
+const CHOOSE_LEG = "Choose whether to fly it again";
+
+export function cancelFlightSchema(asksToFlyAgain: boolean): ObjectSchema<CancelFlightFormData> {
+  return object({
+    reason: mixed<CancelFlightFormData["reason"]>()
+      .oneOf([...STATED_CANCELLATION_REASONS], CHOOSE_REASON)
+      .required(CHOOSE_REASON),
+    note: string()
+      .defined()
+      .default("")
+      .trim()
+      .max(CANCELLATION_NOTE_MAX_LENGTH, `Keep the note to ${CANCELLATION_NOTE_MAX_LENGTH} characters`)
+      .test(
+        "note-required-for-other",
+        "Say why the flight is cancelled",
+        (note, context) => context.parent.reason !== FlightCancellationReason.Other || note.length > 0,
+      ),
+    choice: asksToFlyAgain
+      ? mixed<CancelFlightFormData["choice"]>()
+          .oneOf(Object.values(CancelledLegChoice), CHOOSE_LEG)
+          .required(CHOOSE_LEG)
+      : mixed<CancelFlightFormData["choice"]>().defined().default(""),
+  });
+}

@@ -3,11 +3,13 @@ import { LuHistory } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import type { Diversion } from "~/features/diversion";
 import { ArrivalPunctualityBadge } from "~/features/flight/components/Dashboard/History/Header/ArrivalPunctualityBadge";
+import { CancellationBanner } from "~/features/flight/components/Dashboard/History/Header/CancellationBanner";
 import { DiversionBanner } from "~/features/flight/components/Dashboard/Tracking/Header/DiversionBanner";
 import { TrackingRoute } from "~/features/flight/components/Dashboard/Tracking/Header/TrackingRoute";
 import { FlightStatusBadge } from "~/features/flight/components/Flight/FlightStatusBadge";
 import { FlightIdentity } from "~/features/flight/components/FlightIdentity";
-import type { Flight } from "~/features/flight/model/flight.model";
+import type { FlightCancellation } from "~/features/flight/model/cancellation.model";
+import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { Container } from "~/shared/ui/Layout/Container";
 import { Breadcrumbs } from "~/shared/ui/Section/Breadcrumbs";
@@ -16,12 +18,13 @@ import { ViewSwitch, type ViewSwitchOption } from "~/shared/ui/Tabs/ViewSwitch";
 type Props = {
   flight: Flight;
   diversion: Diversion | null;
+  cancellation?: FlightCancellation | null;
   views: ViewSwitchOption[];
   activeView: string;
   className?: string;
 };
 
-export function FlightHistoryHeader({ flight, diversion, views, activeView, className }: Props) {
+export function FlightHistoryHeader({ flight, diversion, cancellation = null, views, activeView, className }: Props) {
   const { airframe } = flight.aircraft;
   const flownOn = flight.timesheet.actual?.offBlockTime ?? flight.timesheet.scheduled.offBlockTime;
 
@@ -38,7 +41,7 @@ export function FlightHistoryHeader({ flight, diversion, views, activeView, clas
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <span className="flex items-center gap-1.5 text-sm text-gray-600 dark:text-gray-300">
             <LuHistory aria-hidden={true} className="size-4 shrink-0 text-gray-500 dark:text-gray-400" />
-            Flown
+            {flight.status === FlightStatus.Cancelled ? "Planned" : "Flown"}
             <span className="font-bold text-gray-900 dark:text-white">
               <FormattedIcaoDate date={flownOn} />
             </span>
@@ -80,6 +83,7 @@ export function FlightHistoryHeader({ flight, diversion, views, activeView, clas
         />
       </div>
       {diversion && <DiversionBanner diversion={diversion} label="Diverted to" />}
+      {cancellation && <CancellationBanner cancellation={cancellation} />}
     </Container>
   );
 }

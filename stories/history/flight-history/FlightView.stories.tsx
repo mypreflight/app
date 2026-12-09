@@ -1,10 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
+import { expect, within } from "storybook/test";
 import { type Flight, type FlightPathElement, FlightStatus, type Loadsheets } from "~/features/flight";
 import { FlightHistoryHeader } from "~/features/flight/components/Dashboard/History/Header/FlightHistoryHeader";
 import { HistoryMapBox } from "~/features/flight/components/Dashboard/History/Map/HistoryMapBox";
 import { FlightRecordCard } from "~/features/flight/components/Dashboard/History/Record/FlightRecordCard";
 import { HistoryFlightContext } from "~/features/flight/hooks/useHistoryFlight";
+import {
+  type FlightCancellation,
+  FlightCancellationReason,
+  FlightCanceller,
+} from "~/features/flight/model/cancellation.model";
 import { HistoryView } from "~/features/flight/model/historyView.model";
 import { historyFlightPath } from "~/features/flight/model/mapper/historyView.mapper";
 import { RouteBriefingContext, type RouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
@@ -18,9 +24,10 @@ type Props = {
   track: FlightPathElement[];
   loadsheets: Loadsheets;
   route: RouteBriefingState | null;
+  cancellation?: FlightCancellation | null;
 };
 
-function FlightView({ flight, track, loadsheets, route }: Props) {
+function FlightView({ flight, track, loadsheets, route, cancellation = null }: Props) {
   const cover = useCoveredHeight<HTMLDivElement, HTMLDivElement>(true);
   const views = [
     { key: HistoryView.History, label: "History", to: historyFlightPath(flight.id) },
@@ -28,13 +35,19 @@ function FlightView({ flight, track, loadsheets, route }: Props) {
   ];
 
   return (
-    <HistoryFlightContext.Provider value={historyFlight(flight, track, loadsheets)}>
+    <HistoryFlightContext.Provider value={historyFlight(flight, track, loadsheets, cancellation)}>
       <RouteBriefingContext.Provider value={route}>
         <div className="relative h-[56rem] overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-gray-950">
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10">
             <div className="mx-auto max-w-7xl p-6 *:pointer-events-auto">
               <div ref={cover.coverRef} className="flex flex-col gap-3">
-                <FlightHistoryHeader flight={flight} diversion={null} views={views} activeView={HistoryView.History} />
+                <FlightHistoryHeader
+                  flight={flight}
+                  diversion={null}
+                  cancellation={cancellation}
+                  views={views}
+                  activeView={HistoryView.History}
+                />
                 <FlightRecordCard flight={flight} loadsheets={loadsheets} />
               </div>
             </div>
@@ -55,6 +68,11 @@ function closedFlight(options: Parameters<typeof flightFixture>[0], fuelBurned: 
 const polarFlight = closedFlight({ route: "polar", delayMinutes: 12, blockDeltaMinutes: 18 }, 112.84);
 const shortFlight = closedFlight({ route: "short", delayMinutes: -3 }, 6.92);
 const unrecordedFlight = closedFlight({ route: "short" }, null);
+const cancelledFlight = flightFixture({ route: "short", status: FlightStatus.Cancelled });
+const closedBeforeOnBlock = closedFlight({ route: "short", delayMinutes: 4 }, null);
+if (closedBeforeOnBlock.timesheet.actual) {
+  closedBeforeOnBlock.timesheet.actual.onBlockTime = null;
+}
 
 const meta = {
   title: "History/Flight history/Flight view",
@@ -131,5 +149,55 @@ export const NoTrack: Story = {
           "No ADS-B track was recorded and no loadsheet was saved: the profile says so and fuel reads Not recorded.",
       },
     },
+  },
+};
+
+export const ClosedBeforeOnBlock: Story = {
+  args: {
+    flight: closedBeforeOnBlock,
+    track: flownTrack(closedBeforeOnBlock),
+    loadsheets: loadsheetsWithTrip(7.1, 9.6),
+    route: null,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A flight MyPreflight closed a day after nothing more was done while taxiing in: landed, but no on-block time, so no block time, punctuality or fuel burned.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("Flown")).toBeVisible();
+  },
+};
+
+export const Cancelled: Story = {
+  args: {
+    flight: cancelledFlight,
+    track: [],
+    loadsheets: { preliminary: null, final: null },
+    route: null,
+    cancellation: {
+      reason: FlightCancellationReason.SimulatorCrashed,
+      note: "Froze during pushback.",
+      statusAtCancellation: FlightStatus.BoardingFinished,
+      cancelledBy: FlightCanceller.Pilot,
+      cancelledAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
+      replacementFlightId: null,
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A flight cancelled before off-block, as its captain sees it: Planned instead of Flown, no block times or track, and the reason with the note under the header.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Planned")).toBeVisible();
+    await expect(canvas.getByText("Froze during pushback.")).toBeVisible();
   },
 };

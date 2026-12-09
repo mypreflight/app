@@ -20,14 +20,17 @@ const meta = {
     ],
     canDeclareEmergency: true,
     canReportDiversion: true,
+    mayCancelFlight: true,
+    canCancelFlight: true,
     onDeclareEmergency: fn(),
     onReportDiversion: fn(),
+    onCancelFlight: fn(),
   },
   parameters: {
     docs: {
       description: {
         component:
-          "The flight page's bottom bar on both views from `md` up, and the end of the page below it: the panels for who and what is on board and the fuel plan, the flight's records, and the two abnormal actions. Declare emergency and Report diversion open today's forms, and only between off-block and on-block.",
+          "The flight page's bottom bar on both views from `md` up, and the end of the page below it: the panels for who and what is on board and the fuel plan, the flight's records, and the actions for when a flight doesn't go to plan. Declare emergency and Report diversion open today's forms, and only between off-block and on-block. Cancel flight shows only to the captain and Operations, and opens from check-in until landing.",
       },
     },
   },
@@ -46,8 +49,25 @@ export const InFlight: Story = {
 
 export const BeforeOffBlock: Story = {
   args: { canDeclareEmergency: false, canReportDiversion: false },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Report diversion" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel flight" }));
+    await expect(args.onCancelFlight).toHaveBeenCalled();
+  },
+};
+
+export const AfterLanding: Story = {
+  args: { canDeclareEmergency: false, canReportDiversion: false, canCancelFlight: false },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("button", { name: "Report diversion" })).toBeDisabled();
+    await expect(within(canvasElement).getByRole("button", { name: "Cancel flight" })).toBeDisabled();
+  },
+};
+
+export const ForAnotherPilot: Story = {
+  args: { mayCancelFlight: false },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole("button", { name: "Cancel flight" })).toBeNull();
   },
 };
 

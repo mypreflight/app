@@ -117,6 +117,7 @@
   "isFlightDiverted": false,
   "hasFlightPath": false,
   "isOffBlockDelayed": false,
+  "isPlannedByOperations": true,
   "actualFuelBurned": null,
   "pilot": null,
   "hasNotoc": true

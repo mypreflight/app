@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ShellSlot, ShellSlotPortal } from "~/app-state/useShellSlots";
+import { CancellationBanner } from "~/features/flight/components/Dashboard/History/Header/CancellationBanner";
 import { FlightHistoryHeader } from "~/features/flight/components/Dashboard/History/Header/FlightHistoryHeader";
 import { FlightHistoryTopBar } from "~/features/flight/components/Dashboard/History/Header/FlightHistoryTopBar";
 import { HistoryMapBox } from "~/features/flight/components/Dashboard/History/Map/HistoryMapBox";
@@ -60,7 +61,7 @@ type Props = {
 };
 
 export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
-  const { flight, diversion, loadsheets, loadFailed } = useHistoryFlight();
+  const { flight, diversion, cancellation, loadsheets, loadFailed } = useHistoryFlight();
   const entry = useFlightHistoryEntry();
   const [isEntering] = useState(entry?.handoff?.flightId === flightId);
   const navigate = useNavigate();
@@ -122,6 +123,7 @@ export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
             <FlightHistoryHeader
               flight={flight}
               diversion={diversion}
+              cancellation={cancellation}
               views={views}
               activeView={view}
               className="md:hidden"
@@ -129,6 +131,11 @@ export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
             {diversion && (
               <div className="max-md:hidden">
                 <DiversionBanner diversion={diversion} label="Diverted to" />
+              </div>
+            )}
+            {cancellation && (
+              <div className="max-md:hidden">
+                <CancellationBanner cancellation={cancellation} />
               </div>
             )}
             <FlightRecordCard

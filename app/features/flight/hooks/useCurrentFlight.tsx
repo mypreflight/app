@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useAuth } from "~/app-state/useAuth";
-import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
+import { hasFlightEnded } from "~/features/flight/model/calculation/flight.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 
 type CurrentFlightContextValue = {
@@ -31,7 +32,7 @@ export function CurrentFlightProvider({ children }: { children: ReactNode }) {
           return;
         }
         const flight = await flightService.fetchById(currentFlightId);
-        setCurrentFlight(flight.status === FlightStatus.Closed ? null : flight);
+        setCurrentFlight(hasFlightEnded(flight.status) ? null : flight);
         setFailed(false);
       } catch (error) {
         console.error("Cannot fetch current flight", error);
