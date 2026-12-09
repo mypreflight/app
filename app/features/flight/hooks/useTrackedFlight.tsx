@@ -30,6 +30,7 @@ import type {
 import { NO_GROUND_HANDLING } from "~/features/flight/model/groundHandling.model";
 import { NO_LOADSHEETS } from "~/features/flight/model/loadsheets.model";
 import type { TransponderStatus } from "~/features/flight/model/transponderStatus.model";
+import type { CancelFlightRequest } from "~/features/flight/request";
 import type { GsxSettingsResponse } from "~/features/user/request";
 import { useApi } from "~/shared/api/useApi";
 
@@ -153,6 +154,7 @@ export type TrackedFlightContextType = {
   startOffboarding: () => Promise<void>;
   finishOffboarding: () => Promise<void>;
   close: (actualFuelBurned: number) => Promise<void>;
+  cancel: (body: CancelFlightRequest) => Promise<void>;
   declareEmergency: (body: DeclareEmergencyRequest) => Promise<void>;
   updateEmergency: (emergencyId: string, body: UpdateEmergencyRequest) => Promise<void>;
   resolveEmergency: (emergencyId: string) => Promise<void>;
@@ -192,6 +194,7 @@ export const TrackedFlightContext = createContext<TrackedFlightContextType>({
   startOffboarding: async () => {},
   finishOffboarding: async () => {},
   close: async () => {},
+  cancel: async () => {},
   declareEmergency: async () => {},
   updateEmergency: async () => {},
   resolveEmergency: async () => {},
@@ -389,6 +392,15 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     [flightService, state.flightId, loadFlight],
   );
 
+  const cancel = useCallback(
+    async (body: CancelFlightRequest) => {
+      if (!state.flightId) return;
+      await flightService.cancel(state.flightId, body);
+      await loadFlight();
+    },
+    [flightService, state.flightId, loadFlight],
+  );
+
   const declareEmergency = useCallback(
     async (body: DeclareEmergencyRequest) => {
       if (!state.flightId) return;
@@ -501,6 +513,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       startOffboarding,
       finishOffboarding,
       close,
+      cancel,
       declareEmergency,
       updateEmergency,
       resolveEmergency,
@@ -539,6 +552,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       startOffboarding,
       finishOffboarding,
       close,
+      cancel,
       declareEmergency,
       updateEmergency,
       resolveEmergency,

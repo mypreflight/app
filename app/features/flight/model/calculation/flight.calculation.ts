@@ -18,6 +18,10 @@ export function isInFlightStatus(status: FlightStatus): boolean {
   return inFlightStatuses.includes(status);
 }
 
+export function hasFlightEnded(status: FlightStatus): boolean {
+  return status === FlightStatus.Closed || status === FlightStatus.Cancelled;
+}
+
 export function shouldPollForAdsbData(status: FlightStatus, hasLivePosition = false): boolean {
   return hasLivePosition && liveTrackableStatuses.includes(status);
 }

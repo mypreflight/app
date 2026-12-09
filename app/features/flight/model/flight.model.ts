@@ -18,6 +18,7 @@ export enum FlightStatus {
   OffboardingStarted = "offboarding_started",
   OffboardingFinished = "offboarding_finished",
   Closed = "closed",
+  Cancelled = "cancelled",
 }
 
 export type StatusWindow = {
@@ -39,6 +40,7 @@ export enum FlightPhase {
   Upcoming = "upcoming",
   Ongoing = "ongoing",
   Finished = "finished",
+  Closed = "closed",
 }
 
 export enum FlightListSort {
@@ -208,6 +210,7 @@ export class Flight {
   hasActiveEmergency: boolean;
   isFlightDiverted: boolean;
   hasFlightPath: boolean;
+  isPlannedByOperations: boolean;
   actualFuelBurned: number | null;
   createdAt: Date;
 
@@ -231,6 +234,7 @@ export class Flight {
     this.hasActiveEmergency = flight.hasActiveEmergency ?? false;
     this.isFlightDiverted = flight.isFlightDiverted ?? false;
     this.hasFlightPath = flight.hasFlightPath;
+    this.isPlannedByOperations = flight.isPlannedByOperations;
     this.actualFuelBurned = flight.actualFuelBurned ?? null;
     this.createdAt = new Date(flight.createdAt);
   }
@@ -301,6 +305,8 @@ export enum FlightEventType {
   OffboardingWasStarted = "flight.offboarding-started",
   OffboardingWasFinished = "flight.offboarding-finished",
   FlightWasClosed = "flight.closed",
+  FlightWasCancelled = "flight.cancelled",
+  ReplacementFlightWasScheduled = "flight.replacement-scheduled",
   FlightTrackWasSaved = "flight.track-saved",
   EmergencyWasDeclared = "flight.emergency-declared",
   EmergencyWasUpdated = "flight.emergency-updated",

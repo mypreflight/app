@@ -304,6 +304,7 @@ export function trackedFlight(
     startOffboarding: fn(async () => {}),
     finishOffboarding: fn(async () => {}),
     close: fn(async () => {}),
+    cancel: fn(async () => {}),
     declareEmergency: fn(async () => {}),
     updateEmergency: fn(async () => {}),
     resolveEmergency: fn(async () => {}),

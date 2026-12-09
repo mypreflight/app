@@ -45,6 +45,8 @@ import {
 import { translateChangeRequestResource, translateChangeRequestStatus } from "~/features/change-request/i18n";
 import {
   translateAirportOnFlightType,
+  translateCancellationReason,
+  translateCanceller,
   translateEventType,
   translateGroundServiceSource,
   translatePassengerStatus,
@@ -78,6 +80,8 @@ export const toHuman = {
     client: translateAuthClient,
   },
   flight: {
+    cancellationReason: translateCancellationReason,
+    canceller: translateCanceller,
     eventType: translateEventType,
     groundServiceSource: translateGroundServiceSource,
     passengerStatus: translatePassengerStatus,

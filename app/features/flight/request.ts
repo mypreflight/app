@@ -1,6 +1,11 @@
 import type { Aircraft } from "~/features/aircraft";
 import type { CabinClass } from "~/features/cabin-layout/model/cabinLayout.model";
 import type {
+  FlightCancellationReason,
+  FlightCanceller,
+  StatedCancellationReason,
+} from "~/features/flight/model/cancellation.model";
+import type {
   AirportOnFlight,
   AirportOnFlightType,
   FlightCrew,
@@ -69,6 +74,7 @@ export type CreateFlightRequest = Omit<
   | "arrivalParkingPositionId"
   | "arrivalRunwayId"
   | "hasFlightPath"
+  | "isPlannedByOperations"
   | "actualFuelBurned"
   | "serviceType"
 > & {
@@ -77,6 +83,21 @@ export type CreateFlightRequest = Omit<
 
 export type CloseFlightRequest = {
   actualFuelBurned: number;
+};
+
+export type CancelFlightRequest = {
+  reason: StatedCancellationReason;
+  note: string | null;
+  flyAgain: boolean;
+};
+
+export type ApiFlightCancellationResponse = {
+  reason: FlightCancellationReason;
+  note: string | null;
+  statusAtCancellation: FlightStatus;
+  cancelledBy: FlightCanceller;
+  cancelledAt: string;
+  replacementFlightId: string | null;
 };
 
 export type ReportFixFuelRequest = {
@@ -149,6 +170,7 @@ export type ApiFlightResponse = {
   hasActiveEmergency?: boolean;
   isFlightDiverted?: boolean;
   hasFlightPath: boolean;
+  isPlannedByOperations: boolean;
   actualFuelBurned: number | null;
   createdAt: string;
 };

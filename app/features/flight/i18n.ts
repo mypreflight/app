@@ -1,3 +1,4 @@
+import { FlightCancellationReason, FlightCanceller } from "~/features/flight/model/cancellation.model";
 import {
   AirportOnFlightType,
   FlightEventType,
@@ -82,6 +83,8 @@ export function translateEventType(
     [FlightEventType.OffboardingWasStarted]: `${offboarding} started`,
     [FlightEventType.OffboardingWasFinished]: offboardingFinished,
     [FlightEventType.FlightWasClosed]: "Flight closed",
+    [FlightEventType.FlightWasCancelled]: "Flight cancelled",
+    [FlightEventType.ReplacementFlightWasScheduled]: "Put back on the schedule",
     [FlightEventType.FlightTrackWasSaved]: "Flight track saved",
     [FlightEventType.EmergencyWasDeclared]: "Emergency declared",
     [FlightEventType.EmergencyWasUpdated]: "Emergency updated",
@@ -115,6 +118,7 @@ export function translateStatus(
     [FlightStatus.OffboardingStarted]: `${offboarding} in progress`,
     [FlightStatus.OffboardingFinished]: offboardingFinished,
     [FlightStatus.Closed]: "Closed",
+    [FlightStatus.Cancelled]: "Cancelled",
   };
 
   return statuses[status];
@@ -150,6 +154,7 @@ export function translateShortStatus(
     [FlightStatus.OffboardingStarted]: offboarding,
     [FlightStatus.OffboardingFinished]: offboarding,
     [FlightStatus.Closed]: "Closed",
+    [FlightStatus.Cancelled]: "Cancelled",
   };
 
   return statuses[status];
@@ -218,4 +223,32 @@ export function translateSpecialServiceRequest(request: SpecialServiceRequest): 
   };
 
   return labels[request];
+}
+
+export function translateCancellationReason(reason: FlightCancellationReason): string {
+  const reasons: Record<FlightCancellationReason, string> = {
+    [FlightCancellationReason.SimulatorCrashed]: "Simulator crashed or froze",
+    [FlightCancellationReason.WrongPlanImported]: "Wrong plan imported",
+    [FlightCancellationReason.PlanNeedsChanges]: "Plan needs changes",
+    [FlightCancellationReason.ChangeOfPlans]: "Change of plans",
+    [FlightCancellationReason.Weather]: "Weather",
+    [FlightCancellationReason.AircraftProblem]: "Aircraft problem",
+    [FlightCancellationReason.MyPreflightProblem]: "Problem with MyPreflight or the Transponder",
+    [FlightCancellationReason.TryingOut]: "Just trying MyPreflight out",
+    [FlightCancellationReason.Other]: "Other",
+    [FlightCancellationReason.NotBoardedWithin24Hours]: "Not boarded within 24 hours",
+    [FlightCancellationReason.LeftUnfinished]: "Left unfinished",
+  };
+
+  return reasons[reason];
+}
+
+export function translateCanceller(canceller: FlightCanceller): string {
+  const cancellers: Record<FlightCanceller, string> = {
+    [FlightCanceller.Pilot]: "the pilot",
+    [FlightCanceller.Operations]: "Operations",
+    [FlightCanceller.System]: "MyPreflight",
+  };
+
+  return cancellers[canceller];
 }

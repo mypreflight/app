@@ -62,8 +62,11 @@ export const WithABottomBar: Story = {
             records={[{ document: BriefingDocument.Timesheet, label: "Timesheet", href: "#timesheet" }]}
             canDeclareEmergency={false}
             canReportDiversion={false}
+            mayCancelFlight={true}
+            canCancelFlight={true}
             onDeclareEmergency={() => {}}
             onReportDiversion={() => {}}
+            onCancelFlight={() => {}}
           />
         </ShellSlotPortal>
       </>

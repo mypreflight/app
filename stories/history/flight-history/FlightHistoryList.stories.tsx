@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useState } from "react";
-import { fn } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import { type Flight, FlightStatus } from "~/features/flight";
 import { FlightHistoryPanel } from "~/features/flight/components/List/History/FlightHistoryPanel";
 import { FlightHistoryStage } from "~/features/flight/components/List/History/FlightHistoryStage";
@@ -10,7 +10,9 @@ import {
   type HistoryListStatus,
 } from "~/features/flight/hooks/useFlightHistoryStage";
 import { historyTrack } from "~/features/flight/model/calculation/historyOverview.calculation";
+import { FlightCancellationReason, FlightCanceller } from "~/features/flight/model/cancellation.model";
 import { flightFixture, flownTrack } from "../../fixtures/flights";
+import { withApi } from "../../support/api";
 
 function closedFlight(route: "short" | "longHaul" | "polar", id: string, flightNumber: string): Flight {
   const flight = flightFixture({ route, status: FlightStatus.Closed });
@@ -22,11 +24,15 @@ function closedFlight(route: "short" | "longHaul" | "polar", id: string, flightN
 const shortFlight = closedFlight("short", "history-short", "AA4905");
 const longHaulFlight = closedFlight("longHaul", "history-long-haul", "LH400");
 const unrecordedFlight = closedFlight("polar", "history-unrecorded", "CX845");
+const cancelledFlight = flightFixture({ route: "short", status: FlightStatus.Cancelled });
+cancelledFlight.id = "history-cancelled";
+cancelledFlight.flightNumber = "AA4908";
 const FLIGHTS = [shortFlight, longHaulFlight, unrecordedFlight];
 const TRACKS = new Map([
   [shortFlight.id, historyTrack(shortFlight, flownTrack(shortFlight))],
   [longHaulFlight.id, historyTrack(longHaulFlight, flownTrack(longHaulFlight))],
   [unrecordedFlight.id, historyTrack(unrecordedFlight, null)],
+  [cancelledFlight.id, historyTrack(cancelledFlight, null)],
 ]);
 const PANEL_INSET = 376;
 
@@ -135,4 +141,37 @@ export const NoFlights: Story = {
 
 export const LoadFailed: Story = {
   args: { status: "failed", flights: [] },
+};
+
+export const WithACancelledFlight: Story = {
+  args: { status: "ready", flights: [cancelledFlight, ...FLIGHTS], hovered: null },
+  decorators: [
+    withApi({
+      flightService: {
+        fetchCancellation: async () => ({
+          reason: FlightCancellationReason.SimulatorCrashed,
+          note: null,
+          statusAtCancellation: FlightStatus.BoardingFinished,
+          cancelledBy: FlightCanceller.Pilot,
+          cancelledAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
+          replacementFlightId: null,
+        }),
+      },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story: "A cancelled flight in the list: marked Cancelled beside its number, with its reason after the route.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(
+      () => expect(canvas.getByRole("link", { name: /AA4908.*cancelled: Simulator crashed or froze/ })).toBeVisible(),
+      { timeout: 3000 },
+    );
+    await expect(canvas.getByText("· Simulator crashed or froze")).toBeVisible();
+  },
 };

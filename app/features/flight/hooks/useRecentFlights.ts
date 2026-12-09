@@ -22,7 +22,7 @@ export function useRecentFlights(): Response {
     flightService
       .fetchAllFlights({
         captain: "me",
-        phase: FlightPhase.Finished,
+        phase: FlightPhase.Closed,
         sort: FlightListSort.ActualOnBlockTime,
         order: FlightListOrder.Descending,
         limit: RECENT_FLIGHTS,
