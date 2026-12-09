@@ -23,6 +23,7 @@ type Props = {
 
 const ACTIONS_WINDOW = "Available only between off-block and on-block.";
 const CANCEL_WINDOW = "Available only from check-in until landing.";
+const GROUP_LABEL = "me-1 @min-[65rem]:@max-[74rem]:sr-only";
 
 export function BriefingRecordsStrip({
   onBoard,
@@ -39,7 +40,7 @@ export function BriefingRecordsStrip({
   return (
     <section
       aria-label="On board, records and abnormal situations"
-      className={twMerge("flex flex-wrap items-center gap-x-1.5 gap-y-2", className)}
+      className={twMerge("@container flex flex-wrap items-center gap-x-1.5 gap-y-2", className)}
     >
       <Group label="On board" entries={onBoard} />
       <span className="mx-2 h-5 w-px bg-gray-200 max-sm:hidden dark:bg-gray-800" aria-hidden={true} />
@@ -73,7 +74,7 @@ export function BriefingRecordsStrip({
 function Group({ label, entries }: { label: string; entries: BriefingDocumentEntry[] }) {
   return (
     <>
-      <FieldLabel className="me-1">{label}</FieldLabel>
+      <FieldLabel className={GROUP_LABEL}>{label}</FieldLabel>
       {entries.map((entry) => (
         <BriefingDocumentLink key={entry.document} entry={entry} size="xs" />
       ))}

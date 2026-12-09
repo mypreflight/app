@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
+import React from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { BriefingRecordsStrip } from "~/features/flight/components/Briefing/BriefingRecordsStrip";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
@@ -40,6 +41,12 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+const atLaptopBarWidth: Decorator = (Story) => (
+  <div style={{ width: 1144 }}>
+    <Story />
+  </div>
+);
+
 export const InFlight: Story = {
   play: async ({ canvasElement, args }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Declare emergency" }));
@@ -80,5 +87,25 @@ export const WithAnEmergencyOnRecord: Story = {
       { document: BriefingDocument.Emergencies, label: "Emergencies and diversions", href: "#emergencies" },
     ],
     canDeclareEmergency: false,
+  },
+};
+
+export const OnALaptop: Story = {
+  decorators: [atLaptopBarWidth],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The bar at 1,440 px with the sidebar open, 1,144 px wide. While the bar is 65rem to 74rem wide, the On board and Records labels are read out but not shown, so the documents and all three actions keep to one row. Narrower, the bar wraps with its labels; wider, it has room for them.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const controls = [...canvas.getAllByRole("link"), ...canvas.getAllByRole("button")];
+    const rows = new Set(controls.map((control) => Math.round(control.getBoundingClientRect().top)));
+    await expect(rows.size).toBe(1);
+    await expect(canvas.getByText("On board")).toBeInTheDocument();
+    await expect(canvas.getByText("Records")).toBeInTheDocument();
   },
 };

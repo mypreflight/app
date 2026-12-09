@@ -56,31 +56,31 @@ export const FlightHistoryPanelRow = memo(function FlightHistoryPanelRow({
           <OperatorFin operator={flight.operator} />
         </span>
         <span className="min-w-0">
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate font-mono text-sm font-bold text-gray-900 dark:text-white">
-              {flight.flightNumber}
-            </span>
-            {cancelled && (
-              <Badge color="warning" size="xs" aria-hidden={true}>
-                Cancelled
-              </Badge>
-            )}
+          <span className="block truncate font-mono text-sm font-bold text-gray-900 dark:text-white">
+            {flight.flightNumber}
           </span>
           <span className="mt-0.5 flex min-w-0 items-center gap-1.5 font-mono text-xs text-gray-600 dark:text-gray-300">
             {departureAirport.iataCode}
             <FaArrowRight aria-hidden={true} size={9} className="shrink-0 text-gray-500 dark:text-gray-400" />
             {destinationAirport.iataCode}
-            {reason && (
-              <span aria-hidden={true} className="min-w-0 truncate font-sans text-gray-500 dark:text-gray-400">
-                · {reason}
-              </span>
-            )}
           </span>
         </span>
         <span className="self-start pt-0.5 font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">
           {flownOn}
         </span>
         <HiChevronRight aria-hidden={true} className="size-4 shrink-0 text-gray-500 dark:text-gray-400" />
+        {cancelled && (
+          <span aria-hidden={true} className="col-span-3 col-start-2 mt-1.5 flex min-w-0 items-center gap-1.5">
+            <Badge color="warning" size="xs">
+              Cancelled
+            </Badge>
+            {reason && (
+              <span title={reason} className="min-w-0 truncate text-xs text-gray-500 dark:text-gray-400">
+                {reason}
+              </span>
+            )}
+          </span>
+        )}
       </Link>
     </li>
   );
