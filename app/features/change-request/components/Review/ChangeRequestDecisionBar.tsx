@@ -118,7 +118,11 @@ export function ChangeRequestDecisionBar({ detail, onDecided, onStale }: Props) 
   ) => {
     try {
       const decided = await changeRequestService.reject(detail.id, rejectChangeRequestFormDataToRequest(values));
-      success(`Proposal rejected. ${detail.requestedBy.name} will see your reason.`);
+      success(
+        detail.requestedBy === null
+          ? "Proposal rejected. GSX won't propose these fields again."
+          : `Proposal rejected. ${detail.requestedBy.name} will see your reason.`,
+      );
       onDecided(decided);
     } catch (reason) {
       if (!handleStale(reason)) {
@@ -139,7 +143,7 @@ export function ChangeRequestDecisionBar({ detail, onDecided, onStale }: Props) 
       {isRejecting ? (
         <Formik<RejectChangeRequestFormData>
           initialValues={initRejectChangeRequestData()}
-          validationSchema={rejectChangeRequestSchema()}
+          validationSchema={rejectChangeRequestSchema(detail.isFromGsx)}
           onSubmit={reject}
         >
           {({ isSubmitting }) => (
@@ -155,7 +159,7 @@ export function ChangeRequestDecisionBar({ detail, onDecided, onStale }: Props) 
               <FocusFirstError />
               <ManagedTextareaBlock
                 field={REASON_FIELD}
-                label={`Reason for ${detail.requestedBy.name}`}
+                label={detail.requestedBy === null ? "Reason" : `Reason for ${detail.requestedBy.name}`}
                 placeholder="What is wrong with the proposed values?"
               />
               <div className="flex flex-wrap justify-end gap-2">

@@ -98,8 +98,17 @@ export function ChangeRequestHeadline({ detail, airport, canOpenAirports }: Prop
       <TargetAirport detail={detail} airport={airport} size={isAirport ? "lg" : "md"} />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="text-sm text-gray-600 dark:text-gray-300">
-          Proposed by <UserName user={detail.requestedBy} /> on <FormattedIcaoDate date={detail.createdAt} />{" "}
-          <FormattedIcaoTime date={detail.createdAt} />
+          {detail.requestedBy === null ? (
+            <>
+              Reported by <span className="font-semibold text-gray-800 dark:text-gray-100">GSX</span> through a pilot's
+              Transponder on
+            </>
+          ) : (
+            <>
+              Proposed by <UserName user={detail.requestedBy} /> on
+            </>
+          )}{" "}
+          <FormattedIcaoDate date={detail.createdAt} /> <FormattedIcaoTime date={detail.createdAt} />
         </p>
         {canOpenAirports && airportHref && (
           <DetailLinkButton to={airportHref}>{isAirport ? "Open airport" : "Open in airport"}</DetailLinkButton>

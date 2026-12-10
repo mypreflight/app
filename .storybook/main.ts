@@ -86,6 +86,8 @@ const config: StorybookConfig = {
         ["Flight history", ["List", "Top bar", "Flight view", "Vertical profile", "Route chart"]],
         "Account",
         ["Signed-in devices", "GSX settings"],
+        "Change requests",
+        ["Queue row", "Headline"],
         "Sign-in",
         "App shell",
         ["Shell bars", "Top bar", "Account menu", "Theme mode switch", "Sidebar status", "Bottom bar", "Update notice"],

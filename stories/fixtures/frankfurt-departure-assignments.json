@@ -36,6 +36,7 @@
     "noiseSensitivityStartTime": null,
     "noiseSensitivityEndTime": null,
     "fuelingOptions": "hydrant",
+    "maxWingspan": 65,
     "coordinates": {
       "latitude": 50.047131,
       "longitude": 8.574266
