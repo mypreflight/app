@@ -38,6 +38,10 @@ export function isDiversionEvent(type: FlightEventType): boolean {
   return type === FlightEventType.DiversionWasReported || type === FlightEventType.DiversionWasUpdated;
 }
 
+export function leavesFlightUnchanged(type: FlightEventType): boolean {
+  return type === FlightEventType.TurnaroundServiceWasChanged;
+}
+
 export function groundServiceSourceOf(event: FlightEvent): GroundServiceSource | null {
   const source = event.payload?.source;
 

@@ -317,6 +317,7 @@ export enum FlightEventType {
   DelayReportWasFiled = "flight.delay-report-filed",
   DelayReportWasAccepted = "flight.delay-report-accepted",
   DelayReportWasRejected = "flight.delay-report-rejected",
+  TurnaroundServiceWasChanged = "flight.turnaround-service-changed",
 }
 
 export type FlightEvent = {
