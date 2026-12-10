@@ -14,6 +14,7 @@ export type TransponderStatus = {
   flightId: string;
   simulator: SimulatorConnection;
   gsx: GsxConnection;
+  localFeedPort: number | null;
   seenAt: Date;
 };
 
