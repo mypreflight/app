@@ -13,6 +13,10 @@ export function changeRequestHeadline(request: ChangeRequest): ChangeRequestHead
   };
 }
 
+export function proposerOf(request: ChangeRequest): string {
+  return request.requestedBy?.name ?? "GSX";
+}
+
 export function describeChangeRequestTarget(request: ChangeRequest): string {
   const { noun, label } = changeRequestHeadline(request);
 

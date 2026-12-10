@@ -96,6 +96,15 @@ export function ParkingPositionFormFields({ airportLocation, terminals }: Props)
               label="Assistance"
               options={parkingAssistanceOptions}
             />
+            <ManagedFloatingInputBlock
+              className="col-span-12 sm:col-span-4"
+              field="maxWingspan"
+              label="Max wingspan"
+              unit="m"
+              type="number"
+              inputMode="numeric"
+              required={false}
+            />
           </div>
         </FormFieldGroup>
 

@@ -146,8 +146,8 @@ Storybook 11 (`@storybook/react-vite`) documents components in isolation. Config
 
 - **Sidebar:** it follows the app, not `app/`. Each component sits where a pilot meets it on screen: `Home` (the
   dashboard), `Current flight` (the flight page: top bar, Tracking, Briefing with its Preflight, En route and Arrival
-  pages, Records, Documents), `History` (Flight history), `Account`, `Sign-in`, `App shell` (the bars, the sidebar's
-  foot, the update notice) and `Shared`. A component that appears in several places sits in the first one a pilot
+  pages, Records, Documents), `History` (Flight history), `Account`, `Change requests` (the review queue Operations
+  works through), `Sign-in`, `App shell` (the bars, the sidebar's foot, the update notice) and `Shared`. A component that appears in several places sits in the first one a pilot
   reaches. Folders mirror the title in kebab case (`Current flight/Briefing/Preflight/Airport card` is
   `stories/current-flight/briefing/preflight/BriefingAirportCard.stories.tsx`). `storySorts` in `.storybook/main.ts`
   lists every group and component in the app's order: phases by the flight's lifecycle, documents in `BriefingDocument`
