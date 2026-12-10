@@ -8,6 +8,11 @@ import {
   PassengerStatus,
   SpecialServiceRequest,
 } from "~/features/flight/model/flight.model";
+import {
+  TurnaroundService,
+  type TurnaroundServiceChange,
+  TurnaroundServiceState,
+} from "~/features/flight/model/turnaroundService.model";
 
 type HandlingWording = {
   onboarding: string;
@@ -46,6 +51,13 @@ export function translateAirportOnFlightType(type: AirportOnFlightType): string 
 }
 
 export function translateGroundServiceSource(source: GroundServiceSource, eventType: FlightEventType): string {
+  if (
+    eventType === FlightEventType.DepartureParkingPositionWasChanged ||
+    eventType === FlightEventType.ArrivalParkingPositionWasChanged
+  ) {
+    return source === GroundServiceSource.Gsx ? "Taken from GSX" : "Set manually";
+  }
+
   const step = eventType === FlightEventType.OffboardingWasFinished ? "Finished" : "Started";
   const sources: Record<GroundServiceSource, string> = {
     [GroundServiceSource.Manual]: `${step} manually`,
@@ -95,9 +107,38 @@ export function translateEventType(
     [FlightEventType.DelayReportWasFiled]: "Delay report filed",
     [FlightEventType.DelayReportWasAccepted]: "Delay report accepted",
     [FlightEventType.DelayReportWasRejected]: "Delay report rejected",
+    [FlightEventType.TurnaroundServiceWasChanged]: "Ground service changed",
   };
 
   return eventNames[eventType] ?? eventType;
+}
+
+export function translateTurnaroundService(service: TurnaroundService): string {
+  const services: Record<TurnaroundService, string> = {
+    [TurnaroundService.Refueling]: "Refuelling",
+    [TurnaroundService.Catering]: "Catering",
+    [TurnaroundService.Jetway]: "Jetway",
+    [TurnaroundService.Stairs]: "Stairs",
+    [TurnaroundService.Gpu]: "Ground power",
+    [TurnaroundService.Deicing]: "De-icing",
+    [TurnaroundService.Water]: "Water service",
+    [TurnaroundService.Lavatory]: "Toilet service",
+    [TurnaroundService.Cleaning]: "Cleaning",
+    [TurnaroundService.Pushback]: "Pushback",
+  };
+
+  return services[service];
+}
+
+export function translateTurnaroundServiceChange(change: TurnaroundServiceChange): string {
+  const states: Record<TurnaroundServiceState, string> = {
+    [TurnaroundServiceState.Requested]: "requested",
+    [TurnaroundServiceState.Performing]: "started",
+    [TurnaroundServiceState.Completed]: "finished",
+    [TurnaroundServiceState.Bypassed]: "skipped",
+  };
+
+  return `${translateTurnaroundService(change.service)} ${states[change.state]}`;
 }
 
 export function translateStatus(

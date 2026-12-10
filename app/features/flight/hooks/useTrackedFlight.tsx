@@ -17,7 +17,7 @@ import type { Emergency } from "~/features/emergency";
 import type { DeclareEmergencyRequest, UpdateEmergencyRequest } from "~/features/emergency/request";
 import { type FlightConnectionStatus, subscribeToFlightEvents } from "~/features/flight/events.socket";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
-import { isEmergencyEvent } from "~/features/flight/model/calculation/flight.calculation";
+import { isEmergencyEvent, leavesFlightUnchanged } from "~/features/flight/model/calculation/flight.calculation";
 import type {
   FilledSchedule,
   Flight,
@@ -269,7 +269,9 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       onEvent: (event) => {
         dispatch({ type: "PREPEND_TRACKED_FLIGHT_EVENT", payload: event });
         markRefreshed();
-        loadFlight({ silent: true });
+        if (!leavesFlightUnchanged(event.type)) {
+          loadFlight({ silent: true });
+        }
       },
       onGroundHandling: (handling) => dispatch({ type: "MERGE_GROUND_HANDLING", payload: handling }),
       onTransponderStatus: (status) => dispatch({ type: "SET_TRANSPONDER_STATUS", payload: status }),

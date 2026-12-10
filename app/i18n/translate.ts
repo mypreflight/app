@@ -55,6 +55,8 @@ import {
   translateSpecialServiceRequest,
   translateStatus,
   translateStatusNextAction,
+  translateTurnaroundService,
+  translateTurnaroundServiceChange,
 } from "~/features/flight/i18n";
 import {
   translateHandlingRemark,
@@ -86,6 +88,8 @@ export const toHuman = {
     groundServiceSource: translateGroundServiceSource,
     passengerStatus: translatePassengerStatus,
     specialServiceRequest: translateSpecialServiceRequest,
+    turnaroundService: translateTurnaroundService,
+    turnaroundServiceChange: translateTurnaroundServiceChange,
     status: {
       next: translateStatusNextAction,
       phase: translatePhase,
