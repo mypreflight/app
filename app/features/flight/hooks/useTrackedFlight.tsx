@@ -8,6 +8,7 @@ import React, {
   useReducer,
   useRef,
 } from "react";
+import { useAuth } from "~/app-state/useAuth";
 import { useDataRefresh } from "~/app-state/useDataRefresh";
 import type { DelayRequest } from "~/features/delay";
 import type { RejectDelayReportRequest, ReportDelayRequest } from "~/features/delay/request";
@@ -17,7 +18,12 @@ import type { Emergency } from "~/features/emergency";
 import type { DeclareEmergencyRequest, UpdateEmergencyRequest } from "~/features/emergency/request";
 import { type FlightConnectionStatus, subscribeToFlightEvents } from "~/features/flight/events.socket";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
+import { useLocalGroundFeed } from "~/features/flight/hooks/useLocalGroundFeed";
 import { isEmergencyEvent, leavesFlightUnchanged } from "~/features/flight/model/calculation/flight.calculation";
+import {
+  isGroundHandlingRunning,
+  withLocalGroundFeed,
+} from "~/features/flight/model/calculation/localGroundFeed.calculation";
 import type {
   FilledSchedule,
   Flight,
@@ -29,10 +35,12 @@ import type {
 } from "~/features/flight/model/flight.model";
 import { NO_GROUND_HANDLING } from "~/features/flight/model/groundHandling.model";
 import { NO_LOADSHEETS } from "~/features/flight/model/loadsheets.model";
-import type { TransponderStatus } from "~/features/flight/model/transponderStatus.model";
+import { canReadLocalGroundFeed } from "~/features/flight/model/policy/localGroundFeed.policy";
+import { TRANSPONDER_CLOCK_TICK_MS, type TransponderStatus } from "~/features/flight/model/transponderStatus.model";
 import type { CancelFlightRequest } from "~/features/flight/request";
 import type { GsxSettingsResponse } from "~/features/user/request";
 import { useApi } from "~/shared/api/useApi";
+import { useNow } from "~/shared/hooks/useNow";
 
 function sortNewestFirst(events: FlightEvent[]): FlightEvent[] {
   return [...events].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
@@ -295,6 +303,23 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     };
   }, [state.flightId, loadFlight, openSubscription]);
 
+  const { user } = useAuth();
+  const now = useNow(TRANSPONDER_CLOCK_TICK_MS);
+  const captainId = state.flight?.pilot?.id ?? null;
+  const viewerIsCaptain = user !== null && captainId !== null && user.id === captainId;
+  const readsLocalFeed = canReadLocalGroundFeed(
+    viewerIsCaptain,
+    state.transponderStatus,
+    state.flightId,
+    isGroundHandlingRunning(state.groundHandling),
+    now,
+  );
+  const localFeed = useLocalGroundFeed(readsLocalFeed ? (state.transponderStatus?.localFeedPort ?? null) : null);
+  const groundHandling = useMemo(
+    () => withLocalGroundFeed(state.groundHandling, localFeed, state.flightId),
+    [state.groundHandling, localFeed, state.flightId],
+  );
+
   const emergencyEventIds = state.events
     .filter((event) => isEmergencyEvent(event.type))
     .map((event) => event.id)
@@ -497,7 +522,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       diversion: state.diversion,
       delayRequest: state.delayRequest,
       gsxSettings: state.gsxSettings,
-      groundHandling: state.groundHandling,
+      groundHandling,
       transponderStatus: state.transponderStatus,
       loading: state.loading,
       connectionStatus: state.connectionStatus,
@@ -536,7 +561,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       state.diversion,
       state.delayRequest,
       state.gsxSettings,
-      state.groundHandling,
+      groundHandling,
       state.transponderStatus,
       state.loading,
       state.connectionStatus,

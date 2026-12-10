@@ -51,6 +51,7 @@ export type ApiTransponderStatusResponse = {
   flightId: string;
   simulator: SimulatorConnection;
   gsx: GsxConnection;
+  localFeedPort?: number | null;
   ageSeconds: number;
 };
 
