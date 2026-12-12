@@ -6,7 +6,6 @@ import type { DelayReport } from "~/features/delay/model/delay.model";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { apiErrorMessage } from "~/shared/lib/handleFormikApiError";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   report: DelayReport;
@@ -34,9 +33,7 @@ export function RemoveDelayReportConfirmModal({ report, close }: Props) {
 
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Delay report" action="Remove" />
-      </ModalHeader>
+      <ModalHeader>Remove delay report</ModalHeader>
       <ModalBody>
         <p className="text-sm text-gray-700 dark:text-gray-300">
           This removes the {report.delayMinutes}-minute allocation for{" "}

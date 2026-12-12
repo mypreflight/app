@@ -3,7 +3,6 @@ import React from "react";
 import { HiOutlineTrash } from "react-icons/hi";
 import type { Terminal } from "~/features/terminal/model/terminal.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   terminal: Terminal;
@@ -15,9 +14,7 @@ type Props = {
 export function RemoveTerminalModal({ terminal, remove, cancel, isPending = false }: Props) {
   return (
     <Modal size="md" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Terminal" action="Remove" />
-      </ModalHeader>
+      <ModalHeader>Remove terminal</ModalHeader>
       <ModalBody>
         <p>
           Remove terminal <span className="font-mono font-bold">{terminal.shortName}</span> ({terminal.fullName})?

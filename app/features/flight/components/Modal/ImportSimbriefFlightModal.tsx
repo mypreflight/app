@@ -15,7 +15,6 @@ import { SimbriefPlanTile } from "~/features/user/components/SimbriefPlanTile";
 import { SimbriefPlanTileLoader } from "~/features/user/components/SimbriefPlanTileLoader";
 import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   simbriefUserId: string;
@@ -89,10 +88,7 @@ export function ImportSimbriefFlightModal({ simbriefUserId, prefetchedPlan = nul
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={pending ? undefined : close}>
       <ModalHeader>
-        <ModalTitle
-          context="SimBrief import"
-          action={latest.status === "ready" ? latest.plan.callsign : "Latest plan"}
-        />
+        {latest.status === "ready" ? `Import ${latest.plan.callsign} from SimBrief` : "Import from SimBrief"}
       </ModalHeader>
       <ModalBody>
         {latest.status === "loading" && <SimbriefPlanTileLoader />}

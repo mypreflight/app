@@ -340,11 +340,28 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   from `fuelReportTone`: a pale amber below EFOB, a pale green above it, and red with `BelowMinimumIcon` below MFOB. The
   modal focuses its field by passing a ref as `initialFocus`, because the app's default of `-1` takes focus back from
   `autoFocus`, and that blur shows the required error on opening. A tab index is no use there: the modal's close button
-  only exists where `dismissible` is set, so not in Storybook.
-- **Floating panels:** the fix card and Map options open and close through `useFloatingPanel` and `.floating-panel`. They
-  grow from the point nearest what opened them and retreat to it, like modals but quicker (220 ms in, 150 ms out), and
-  only fade under reduced motion. The panel stays mounted until its opacity transition ends, so a test that closes one
-  has to wait for it to leave the DOM.
+  only exists where `dismissible` is set.
+- **Modals:** every modal takes its look and motion from the theme's modal slots, the `.modal-*` rules in
+  `utilities.css` and `installModalEntrance`, so a modal needs no props for them. The header band is a sky for dawn,
+  day, dusk or night at the departure airport of the tracked flight (`useModalSkyTimezone` in `useTrackedFlight`), or at
+  the user's own time elsewhere; `data-sky` on the `Modal` pins one. A modal's title is one phrase in `ModalHeader` that
+  says what it does, such as "Cancel flight", "Remove gate" or "Select departure runway", with no prefix: no object
+  type, place or section in front of it. `ModalActions` marks the tray `data-tone="danger"` for a red confirm, which
+  turns the band red with no sky, and `data-pending` while it waits, which runs a line along the band's foot. Cancel
+  shows Esc only where `dismissible` is set. A routine confirm shows and takes ⌘↵ (Ctrl↵ off Apple devices); a red one
+  never does. The panel grows out of the control pressed last (within 4 s) over 420 ms. This is the motion the design
+  rules set for the whole product. When a modal leaves the DOM, an inert, `aria-hidden` copy of it (`.modal-ghost`)
+  folds back into that control for about 380 ms, or fades where it stands when the control has gone; under reduced
+  motion both only fade. A copy holds no map, because MapLibre drops its canvas before the copy is made, so a modal that
+  held a canvas at the last press folds with its body covered from the first frame. The copy has no ids, roles, `for` or
+  `name`. Role queries skip it, and Storybook's preview has Testing Library ignore it in text queries, because it can
+  outlive its story. Storybook's `ThemeProvider` passes the app's modal props (`initialFocus: -1`, `dismissible`): the
+  entrance focuses the panel itself, and floating-ui's own initial focus would otherwise land later, in the middle of a
+  test's typing.
+- **Floating panels:** the fix card and Map options open and close through `useFloatingPanel` and `.floating-panel`.
+  They grow from the point nearest what opened them and retreat to it (220 ms in, 150 ms out), and only fade under
+  reduced motion. The panel stays mounted until its opacity transition ends, so a test that closes one has to wait for
+  it to leave the DOM.
 - **Oceanic crossing panel:** the levels the plan flies on its track (the altitudes of `oceanicFixes`) are marked in the
   track's own Levels row and on its row of the track message, through `FormattedFlightLevels`' `planned`. A mark keeps
   its row's levels in line with the rows around it and reads "360 plan" to screen readers. Levels the track doesn't

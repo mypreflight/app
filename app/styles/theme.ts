@@ -43,21 +43,23 @@ export default function theme(): DeepPartial<FlowbiteTheme> {
         },
       },
       content: {
+        base: "modal-shell",
         inner:
-          "modal-panel rounded-xl border border-gray-200 bg-white text-gray-800 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300",
+          "modal-panel rounded-xl border border-gray-200 bg-white text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300",
       },
       header: {
-        base: "flex items-center justify-between gap-4 rounded-t-xl border-b border-gray-200 bg-gray-50 px-6 py-3 dark:border-gray-800 dark:bg-gray-900",
-        title: "min-w-0 text-base leading-tight text-gray-900 dark:text-white",
+        base: "modal-header relative -mx-px -mt-px flex flex-none items-center justify-between gap-4 overflow-hidden rounded-t-xl border-b-0 py-4 ps-6 pe-3 text-gray-900 dark:text-white",
+        title: "flex min-h-8 min-w-0 items-center text-xl/7 font-bold text-gray-900 dark:text-white",
         close: {
-          base: "ms-auto inline-flex cursor-pointer items-center justify-center rounded-lg bg-transparent p-1.5 text-sm text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:size-11 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white",
+          base: "ms-auto inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-transparent p-1.5 text-sm text-gray-700 transition-colors hover:bg-black/5 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 pointer-coarse:size-11 dark:text-white/85 dark:hover:bg-white/12 dark:hover:text-white dark:focus-visible:ring-white",
         },
       },
       body: {
         base: "modal-body flex-1 overflow-auto overscroll-contain px-6 py-5 text-gray-800 dark:text-gray-200",
       },
       footer: {
-        base: "modal-actions flex items-center justify-end gap-2 rounded-b-xl border-t border-gray-200 bg-gray-50 px-6 py-3 dark:border-gray-800 dark:bg-gray-900",
+        base: "modal-actions @container flex flex-wrap items-center justify-end gap-2 rounded-b-[11px] border-t-0 bg-gray-100 px-6 py-4 pointer-coarse:px-5 pointer-coarse:py-3 dark:bg-gray-950",
+        popup: "border-t-0",
       },
     },
     tabs: {

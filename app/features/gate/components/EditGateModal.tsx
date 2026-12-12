@@ -45,8 +45,7 @@ export function EditGateModal({ airport, gate, terminals, parkingPositions, clos
 
   return (
     <FormModal<CreateGateFormData>
-      context="Gate"
-      title={`Edit ${gate.name}`}
+      title={`Edit gate ${gate.name}`}
       submitLabel="Save changes"
       initialValues={gateToFormData(gate)}
       validationSchema={createGateSchema}

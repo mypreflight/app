@@ -16,7 +16,6 @@ import { ManagedGroupedSelectBlock } from "~/shared/ui/Form/Managed/ManagedGroup
 import { ManagedInputBlock } from "~/shared/ui/Form/Managed/ManagedInputBlock";
 import { ManagedTextareaBlock } from "~/shared/ui/Form/Managed/ManagedTextareaBlock";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   maxMinutes: number;
@@ -49,9 +48,7 @@ export function FileDelayReportModal({ maxMinutes, close }: Props) {
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Delay report" action="File" />
-      </ModalHeader>
+      <ModalHeader>File delay report</ModalHeader>
       <ModalBody>
         <Formik<FileDelayReportFormData>
           initialValues={initFileDelayReportData()}

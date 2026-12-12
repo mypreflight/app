@@ -92,6 +92,7 @@ const config: StorybookConfig = {
         "App shell",
         ["Shell bars", "Top bar", "Account menu", "Theme mode switch", "Sidebar status", "Bottom bar", "Update notice"],
         "Shared",
+        ["Modal", "Quantity"],
       ],
     },
   ],

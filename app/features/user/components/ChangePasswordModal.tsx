@@ -10,7 +10,6 @@ import { useApi } from "~/shared/api/useApi";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ManagedInputBlock } from "~/shared/ui/Form/Managed/ManagedInputBlock";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   close: () => void;
@@ -55,9 +54,7 @@ export function ChangePasswordModal({ close, onChanged, onUnavailable }: Props) 
 
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Account" action="Change password" />
-      </ModalHeader>
+      <ModalHeader>Change password</ModalHeader>
       <Formik<ChangePasswordFormData>
         initialValues={initChangePasswordData()}
         validationSchema={changePasswordSchema}

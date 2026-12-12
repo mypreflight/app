@@ -10,7 +10,6 @@ import { closeFlightSchema } from "~/features/flight/schema";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   onClose: () => void;
@@ -39,9 +38,7 @@ export function CloseFlightModal({ onClose }: Props) {
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={onClose}>
-      <ModalHeader>
-        <ModalTitle context="Flight" action="Close" />
-      </ModalHeader>
+      <ModalHeader>Close flight</ModalHeader>
       <ModalBody>
         <Formik<FlatCloseFlightFormData>
           initialValues={initCloseFlightData()}

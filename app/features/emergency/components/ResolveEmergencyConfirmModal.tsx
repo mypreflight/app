@@ -5,7 +5,6 @@ import type { Emergency } from "~/features/emergency/model/emergency.model";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { apiErrorMessage } from "~/shared/lib/handleFormikApiError";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   emergency: Emergency;
@@ -33,9 +32,7 @@ export function ResolveEmergencyConfirmModal({ emergency, close }: Props) {
 
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Emergency" action="Resolve" />
-      </ModalHeader>
+      <ModalHeader>Resolve emergency</ModalHeader>
       <ModalBody>
         <p className="text-sm text-gray-700 dark:text-gray-300">
           This stops the active emergency on the flight. The record stays in history with the time and your name

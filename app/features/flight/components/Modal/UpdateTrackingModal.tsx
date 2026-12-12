@@ -2,7 +2,6 @@ import { Modal, ModalBody, ModalHeader, Radio } from "flowbite-react";
 import React, { useState } from "react";
 import { type Flight, Tracking } from "~/features/flight/model/flight.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   flight: Flight;
@@ -39,9 +38,7 @@ export function UpdateTrackingModal({ flight, update, cancel }: Props) {
 
   return (
     <Modal size="sm" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Flight" action="Change visibility" />
-      </ModalHeader>
+      <ModalHeader>Change flight visibility</ModalHeader>
       <ModalBody className="text-gray-900 dark:text-gray-100">
         <div className="space-y-3">
           {trackingOptions.map((option) => {

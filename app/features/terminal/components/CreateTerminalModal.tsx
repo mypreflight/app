@@ -39,8 +39,7 @@ export function CreateTerminalModal({ airport, close }: Props) {
 
   return (
     <FormModal<CreateTerminalFormData>
-      context="Terminal"
-      title="Add"
+      title="Add terminal"
       submitLabel="Create terminal"
       initialValues={initCreateTerminalData()}
       validationSchema={createTerminalSchema}

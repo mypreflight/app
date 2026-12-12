@@ -39,8 +39,7 @@ export function CreateOperatorModal({ close, onCreated }: Props) {
 
   return (
     <FormModal<CreateOperatorFormData>
-      context="Operator"
-      title="Create new"
+      title="Create operator"
       submitLabel="Create operator"
       initialValues={initCreateOperatorData()}
       validationSchema={createOperatorSchema}

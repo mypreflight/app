@@ -5,7 +5,6 @@ import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
 import { compartmentsOf, positionCountOf } from "~/features/cargo-hold/model/calculation/cargoHold.calculation";
 import type { HoldVariant } from "~/features/cargo-hold/model/cargoHold.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   aircraft: Aircraft;
@@ -67,9 +66,7 @@ export function AssignHoldVariantModal({ aircraft, variants, assign, cancel }: P
 
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Cargo hold" action="Change layout" />
-      </ModalHeader>
+      <ModalHeader>Change cargo hold layout</ModalHeader>
       <ModalBody>
         <p className="mb-3 text-sm text-gray-600 dark:text-gray-300">
           Choose the hold layout for {aircraft.registration} aircraft below.

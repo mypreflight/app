@@ -13,7 +13,6 @@ import { updatePreliminaryLoadsheetSchema } from "~/features/flight/schema";
 import { Form } from "~/shared/ui/Form/Form";
 import { FormDensityProvider } from "~/shared/ui/Form/formDensity";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 export type LoadsheetStep = "load" | "fuel" | "notoc";
 
@@ -94,9 +93,7 @@ export function LoadsheetFormModal({
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Loadsheet" action={action[step]} />
-      </ModalHeader>
+      <ModalHeader>{action[step]}</ModalHeader>
       <ModalBody>
         <FormDensityProvider density="compact">
           <Form<FlatLoadsheetFormData>
@@ -129,11 +126,7 @@ export function LoadsheetFormModal({
       <ModalActions
         key={step}
         note={`Step ${index + 1} of ${steps.length}`}
-        cancel={
-          index === 0
-            ? { onClick: cancel }
-            : { label: "Back", onClick: () => setStep(steps[index - 1]), animateExit: false }
-        }
+        cancel={index === 0 ? { onClick: cancel } : { label: "Back", onClick: () => setStep(steps[index - 1]) }}
         confirm={{
           label: isLast ? confirmLabel : "Continue",
           disabled: !canContinue,

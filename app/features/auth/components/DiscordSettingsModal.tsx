@@ -5,7 +5,6 @@ import { DiscordMessagesDrawer } from "~/features/auth/components/DiscordMessage
 import type { DiscordMessages } from "~/features/auth/hooks/useDiscordMessages";
 import { joinServerFeature } from "~/features/auth/model/discordFeature.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   messages: DiscordMessages;
@@ -21,9 +20,7 @@ export function DiscordSettingsModal({ messages, close, onContinue }: Props) {
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Account" action="Discord settings" />
-      </ModalHeader>
+      <ModalHeader>Discord settings</ModalHeader>
       <ModalBody>
         <div className="space-y-3">
           <p className="text-pretty text-sm text-gray-600 dark:text-gray-400">{intro}</p>
