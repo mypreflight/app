@@ -9,7 +9,6 @@ import { useApi } from "~/shared/api/useApi";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ManagedInputBlock } from "~/shared/ui/Form/Managed/ManagedInputBlock";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   close: () => void;
@@ -49,9 +48,7 @@ export function ChangeEmailModal({ close, onRequested, onUnavailable }: Props) {
 
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Account" action="Change email" />
-      </ModalHeader>
+      <ModalHeader>Change email</ModalHeader>
       <Formik<ChangeEmailFormData>
         initialValues={initChangeEmailData()}
         validationSchema={changeEmailSchema}

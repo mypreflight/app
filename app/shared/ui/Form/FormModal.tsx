@@ -5,10 +5,8 @@ import type { ObjectSchema } from "yup";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { FormDensityProvider } from "~/shared/ui/Form/formDensity";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props<T extends FormikValues> = {
-  context: string;
   title: string;
   submitLabel: string;
   initialValues: T;
@@ -20,7 +18,6 @@ type Props<T extends FormikValues> = {
 };
 
 export function FormModal<T extends FormikValues>({
-  context,
   title,
   submitLabel,
   initialValues,
@@ -32,9 +29,7 @@ export function FormModal<T extends FormikValues>({
 }: Props<T>) {
   return (
     <Modal size={size} show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context={context} action={title} />
-      </ModalHeader>
+      <ModalHeader>{title}</ModalHeader>
       <Formik<T>
         initialValues={initialValues}
         validationSchema={validationSchema}

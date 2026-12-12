@@ -39,8 +39,7 @@ export function UpdateAirportModal({ airport, close }: Props) {
 
   return (
     <FormModal<CreateAirportFormData>
-      context="Airport"
-      title="Update details"
+      title="Update airport details"
       submitLabel="Save changes"
       initialValues={airportToFormData(airport)}
       validationSchema={createAirportSchema}

@@ -8,7 +8,6 @@ import { createRotationSchema } from "~/features/rotation/schema";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ManagedFloatingInputBlock } from "~/shared/ui/Form/Managed/ManagedFloatingInputBlock";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   name: string;
@@ -26,9 +25,7 @@ export function EditRotationModal({ name, pilotId, onSave, onClose }: Props) {
 
   return (
     <Modal show size="lg" onClose={onClose}>
-      <ModalHeader>
-        <ModalTitle context="Rotation" action="Edit" />
-      </ModalHeader>
+      <ModalHeader>Edit rotation</ModalHeader>
       <Formik<CreateRotationRequest>
         initialValues={{ name, pilotId }}
         validationSchema={createRotationSchema}

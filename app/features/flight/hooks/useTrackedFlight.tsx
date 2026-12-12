@@ -41,6 +41,7 @@ import type { CancelFlightRequest } from "~/features/flight/request";
 import type { GsxSettingsResponse } from "~/features/user/request";
 import { useApi } from "~/shared/api/useApi";
 import { useNow } from "~/shared/hooks/useNow";
+import { useModalSkyTimezone } from "~/shared/lib/modalSky";
 
 function sortNewestFirst(events: FlightEvent[]): FlightEvent[] {
   return [...events].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
@@ -591,6 +592,8 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       rejectDelayReport,
     ],
   );
+
+  useModalSkyTimezone(state.flight?.departureAirport.timezone);
 
   return <TrackedFlightContext.Provider value={value}>{children}</TrackedFlightContext.Provider>;
 };

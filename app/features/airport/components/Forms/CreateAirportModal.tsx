@@ -37,8 +37,7 @@ export function CreateAirportModal({ close, onCreated }: Props) {
 
   return (
     <FormModal<CreateAirportFormData>
-      context="Airport"
-      title="Create new"
+      title="Create airport"
       submitLabel="Create airport"
       initialValues={initCreateAirportData()}
       validationSchema={createAirportSchema}

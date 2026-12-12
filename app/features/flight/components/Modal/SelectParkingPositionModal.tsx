@@ -13,7 +13,6 @@ import type { Terminal } from "~/features/terminal";
 import { useApi } from "~/shared/api/useApi";
 import { FilterInput } from "~/shared/ui/Filter/FilterInput";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   airport: Airport;
@@ -113,9 +112,7 @@ export function SelectParkingPositionModal({ airport, currentSelectionId = null,
 
   return (
     <Modal size="6xl" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context={airport.city.name} action="Select parking stand" />
-      </ModalHeader>
+      <ModalHeader>Select parking stand</ModalHeader>
       <ModalBody className="text-gray-900 dark:text-gray-100">
         {state.status === "loading" && (
           <div className="flex justify-center py-6">

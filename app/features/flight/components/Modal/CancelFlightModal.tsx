@@ -21,7 +21,6 @@ import { ManagedSelectBlock } from "~/shared/ui/Form/Managed/ManagedSelectBlock"
 import { ManagedTextareaBlock } from "~/shared/ui/Form/Managed/ManagedTextareaBlock";
 import { RequiredMark } from "~/shared/ui/Form/RequiredMark";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   close: () => void;
@@ -123,9 +122,7 @@ export function CancelFlightModal({ close, onCancelled, onReportDiversion }: Pro
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Flight" action="Cancel" />
-      </ModalHeader>
+      <ModalHeader>Cancel flight</ModalHeader>
       <ModalBody>
         <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
           The flight ends here, and the aircraft and the pilot are back at {flight.departureAirport.iataCode}. It stays

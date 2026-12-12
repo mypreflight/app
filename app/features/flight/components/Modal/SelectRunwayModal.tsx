@@ -22,7 +22,6 @@ import { useApi } from "~/shared/api/useApi";
 import { formatDegrees } from "~/shared/lib/geo";
 import { dateToZuluStamp } from "~/shared/ui/Date/zuluStamp";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   airport: Airport;
@@ -105,12 +104,7 @@ export function SelectRunwayModal({
 
   return (
     <Modal size="6xl" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle
-          context={airport.city.name}
-          action={kind === "departure" ? "Select departure runway" : "Select arrival runway"}
-        />
-      </ModalHeader>
+      <ModalHeader>{kind === "departure" ? "Select departure runway" : "Select arrival runway"}</ModalHeader>
       <ModalBody className="text-gray-900 dark:text-gray-100">
         {state.status === "loading" && (
           <div className="flex justify-center py-6">

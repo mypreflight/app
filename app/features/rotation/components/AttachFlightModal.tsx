@@ -4,7 +4,6 @@ import { type Flight, FlightPhase } from "~/features/flight";
 import { canAttachFlight } from "~/features/rotation/model/policy/rotation.policy";
 import type { RotationLeg } from "~/features/rotation/model/rotation.model";
 import { useApi } from "~/shared/api/useApi";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   operatorId: string;
@@ -50,9 +49,7 @@ export function AttachFlightModal({ operatorId, leg, onAttach, onClose }: Props)
 
   return (
     <Modal show onClose={onClose}>
-      <ModalHeader>
-        <ModalTitle context="Leg" action={`Attach flight to ${leg.departure.iataCode} → ${leg.arrival.iataCode}`} />
-      </ModalHeader>
+      <ModalHeader>{`Attach flight to ${leg.departure.iataCode} → ${leg.arrival.iataCode}`}</ModalHeader>
       <ModalBody className="text-gray-900 dark:text-gray-100">
         {loading ? (
           <p className="text-sm text-gray-500 dark:text-gray-400">Loading matching flights…</p>

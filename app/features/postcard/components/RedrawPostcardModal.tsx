@@ -4,7 +4,6 @@ import { useToast } from "~/app-state/useToast";
 import type { PlacedPostcard } from "~/features/postcard/model/postcard.model";
 import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   postcard: PlacedPostcard;
@@ -48,9 +47,7 @@ export function RedrawPostcardModal({ postcard, close, onReplaced }: Props) {
 
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context={postcard.city.name} action="Replace art" />
-      </ModalHeader>
+      <ModalHeader>{`Replace art for ${postcard.city.name}`}</ModalHeader>
       <ModalBody>
         <p className="text-sm text-gray-700 dark:text-gray-300">
           {holders(postcard.heldBy)}{" "}

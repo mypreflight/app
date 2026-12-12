@@ -55,8 +55,7 @@ export function CreateParkingPositionModal({ airport, terminals, duplicateOf, cl
 
   return (
     <FormModal<CreateParkingPositionFormData>
-      context="Parking stand"
-      title={duplicateOf ? `Duplicate ${duplicateOf.name}` : "Add"}
+      title={duplicateOf ? `Duplicate stand ${duplicateOf.name}` : "Add parking stand"}
       submitLabel="Create parking stand"
       initialValues={initialValues}
       validationSchema={createParkingPositionSchema}

@@ -365,8 +365,7 @@ export const ReportingFuelInCruise: Story = {
 
     await waitFor(() => expect(input).toHaveFocus());
     await expect(dialog.queryByText("Fuel on board is required")).toBeNull();
-    await expect(dialog.getByText("Fuel Report")).toBeInTheDocument();
-    await expect(dialog.getByText("5620N fix")).toBeInTheDocument();
+    await expect(dialog.getByText("Fuel report at 5620N")).toBeInTheDocument();
     await waitFor(() => expect(dialog.getByText("Flight plan EFOB")).toBeVisible());
     await expect([dateToIcaoTime(opened), dateToIcaoTime(new Date())]).toContain(
       (dialog.getByRole("textbox", { name: "Time" }) as HTMLInputElement).value,
@@ -523,7 +522,7 @@ export const ReportedFuelInCruise: Story = {
 
     const firstOpen = await openedDialog();
 
-    await expect(firstOpen.getByText("5620N fix")).toBeInTheDocument();
+    await expect(firstOpen.getByText("Fuel report at 5620N")).toBeInTheDocument();
     await expect(firstOpen.getByRole("spinbutton", { name: "Fuel on board" })).toHaveValue(36.9);
     await expect(firstOpen.getByRole("textbox", { name: "Time" })).toHaveValue(dateToIcaoTime(REPORTED_AT));
 

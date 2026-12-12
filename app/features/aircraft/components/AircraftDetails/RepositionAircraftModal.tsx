@@ -9,7 +9,6 @@ import { useApi } from "~/shared/api/useApi";
 import { AdvancedSelect } from "~/shared/ui/Form/AdvancedSelect/AdvancedSelect";
 import { Form } from "~/shared/ui/Form/Form";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   aircraft: Aircraft;
@@ -30,9 +29,7 @@ export function RepositionAircraftModal({ aircraft, reposition, cancel }: Props)
 
   return (
     <Modal size="sm" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Aircraft" action="Reposition" />
-      </ModalHeader>
+      <ModalHeader>Reposition aircraft</ModalHeader>
       <ModalBody>
         {aircraft.lastAirport && (
           <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">

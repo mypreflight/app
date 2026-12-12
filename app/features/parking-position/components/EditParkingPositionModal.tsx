@@ -52,8 +52,7 @@ export function EditParkingPositionModal({ airport, parkingPosition, terminals, 
 
   return (
     <FormModal<CreateParkingPositionFormData>
-      context="Parking stand"
-      title={`Edit ${standName(parkingPosition.name)}`}
+      title={`Edit stand ${standName(parkingPosition.name)}`}
       submitLabel="Save changes"
       initialValues={parkingPositionToFormData(parkingPosition)}
       validationSchema={createParkingPositionSchema}
