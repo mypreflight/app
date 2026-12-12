@@ -1173,6 +1173,28 @@ button:not(:disabled),
   }
 }
 
+.drawer-scrim {
+  animation: drawer-scrim-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.drawer-scrim[data-drawer-closing] {
+  pointer-events: none;
+  animation: drawer-scrim-out 150ms ease-out both;
+}
+
+@keyframes drawer-scrim-in {
+  from {
+    background-color: rgb(var(--modal-scrim-color) / 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@keyframes drawer-scrim-out {
+  to {
+    background-color: rgb(var(--modal-scrim-color) / 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
 .drawer-panel {
   box-shadow:
     0 10px 15px -3px rgb(0 0 0 / 0.1),
