@@ -26,6 +26,8 @@ type Props = {
   confirmLabel: string;
   confirmTrailing?: React.ReactNode;
   cancelLabel?: string;
+  size?: "lg" | "xl";
+  readOnly?: boolean;
   requiresConfirmation?: boolean;
   notoc?: React.ReactNode;
   initialValues?: FlatLoadsheetFormData;
@@ -48,6 +50,8 @@ export function LoadsheetFormModal({
   confirmLabel,
   confirmTrailing,
   cancelLabel,
+  size = "lg",
+  readOnly = false,
   requiresConfirmation = false,
   notoc,
   initialValues,
@@ -66,7 +70,7 @@ export function LoadsheetFormModal({
 
   const index = steps.indexOf(step);
   const isLast = index === steps.length - 1;
-  const locked = requiresConfirmation && confirmed[step];
+  const locked = (readOnly && step !== "notoc") || (requiresConfirmation && confirmed[step]);
   const canContinue = !requiresConfirmation || confirmed[step];
 
   const fieldsOf = (current: LoadsheetStep) => (current === "load" ? LOAD_STEP_FIELDS : FUEL_STEP_FIELDS);
@@ -94,7 +98,7 @@ export function LoadsheetFormModal({
   const onConfirm = (value: boolean) => setConfirmed({ ...confirmed, [step]: value });
 
   return (
-    <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={cancel}>
+    <Modal size={size} className="text-gray-800 dark:text-white" show onClose={cancel}>
       <ModalHeader>{action[step]}</ModalHeader>
       <ModalBody>
         <FormDensityProvider density="compact">

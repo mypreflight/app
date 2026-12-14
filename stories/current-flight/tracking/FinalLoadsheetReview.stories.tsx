@@ -79,10 +79,10 @@ const meta = {
 Opens from Finish boarding on the Tracking page's next step, for the captain, once boarding has started and the flight
 has a preliminary loadsheet. It shows the latest one as the final loadsheet from the airline's operations.
 
-- **Accept** confirms the figures as they stand. The pilot then crosschecks the notification to captain, and that
-  revision becomes the final loadsheet, issued by whoever issued it.
-- **Edit** opens the loadsheet form pre-filled with that revision. What the pilot confirms there becomes the final,
-  issued by the pilot.
+- **Accept** goes through the three crosschecked steps, payload, final fuel and notification to captain, with each
+  figure as issued and locked. That revision becomes the final loadsheet, issued by whoever issued it.
+- **Edit** goes through the same three steps with the figures pre-filled from that revision and open to change. What the
+  pilot confirms becomes the final, issued by the pilot.
 `,
       },
     },

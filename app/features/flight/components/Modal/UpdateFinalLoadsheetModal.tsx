@@ -20,9 +20,11 @@ type Props = {
   cancel: () => void;
 };
 
+type Mode = "review" | "accept" | "edit";
+
 export function UpdateFinalLoadsheetModal({ flight, preliminary, update, cancel }: Props) {
   const cabin = useFlightCabin(flight);
-  const [editing, setEditing] = useState(preliminary === null);
+  const [mode, setMode] = useState<Mode>(preliminary === null ? "edit" : "review");
 
   const isCargo = flight.serviceType === FlightServiceType.Cargo;
   const capacity = useMemo(
@@ -32,21 +34,24 @@ export function UpdateFinalLoadsheetModal({ flight, preliminary, update, cancel 
   );
   const seated = preliminary === null ? EMPTY_LOADSHEET : seatedLoadsheet(preliminary, capacity);
 
-  if (preliminary !== null && !editing) {
+  if (preliminary !== null && mode === "review") {
     return (
       <FinalLoadsheetReviewModal
         flight={flight}
         loadsheet={preliminary}
         seated={seated}
-        accept={() => update(null)}
-        edit={() => setEditing(true)}
+        accept={() => setMode("accept")}
+        edit={() => setMode("edit")}
         cancel={cancel}
       />
     );
   }
 
+  const accepting = mode === "accept";
+
   return (
     <LoadsheetFormModal
+      key={mode}
       action={{ load: "Confirm payload", fuel: "Confirm final fuel", notoc: "Confirm notification to captain" }}
       formId="updateFinalLoadsheetForm"
       loadsheet={seated}
@@ -54,13 +59,15 @@ export function UpdateFinalLoadsheetModal({ flight, preliminary, update, cancel 
       timesheet={flight.timesheet}
       capacity={capacity}
       serviceType={flight.serviceType}
+      size="xl"
+      readOnly={accepting}
       requiresConfirmation
       notoc={<NotocConfirmationStep flight={flight} />}
       confirmLabel={isCargo ? "Finish loading" : "Finish boarding"}
       confirmTrailing={<span className="font-mono font-bold">{flight.flightNumberWithoutSpaces}</span>}
       cancelLabel={preliminary === null ? undefined : "Back"}
-      submit={update}
-      cancel={preliminary === null ? cancel : () => setEditing(false)}
+      submit={(loadsheet) => update(accepting ? null : loadsheet)}
+      cancel={preliminary === null ? cancel : () => setMode("review")}
     />
   );
 }
