@@ -14,7 +14,7 @@ const SKELETON_SIZE = {
   md: "h-6 w-11",
 } as const;
 
-export function GsxSwitch({ label, describedBy, checked, disabled = false, sizing, onChange }: Props) {
+export function SettingSwitch({ label, describedBy, checked, disabled = false, sizing, onChange }: Props) {
   if (checked === null) {
     return (
       <span

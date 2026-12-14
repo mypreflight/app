@@ -68,3 +68,9 @@ export type GsxSettingsResponse = {
 };
 
 export type UpdateGsxSettingsRequest = Partial<GsxSettingsResponse>;
+
+export type SimbriefSettingsResponse = {
+  refusePlansAboveSeatCapacity: boolean;
+};
+
+export type UpdateSimbriefSettingsRequest = Partial<SimbriefSettingsResponse>;

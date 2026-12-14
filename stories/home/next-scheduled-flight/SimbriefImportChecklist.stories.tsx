@@ -11,7 +11,8 @@ const plan: SimbriefFlight = {
   destination: { icaoCode: "KJFK", iataCode: "JFK", city: "New York", name: "NEW YORK JFK" },
   scheduledOffBlockTime: "2026-01-05T09:00:00.000Z",
   scheduledOnBlockTime: "2026-01-05T17:25:00.000Z",
-  aircraft: { registration: "D-AIMC", type: "A339", name: "A330-900" },
+  aircraft: { registration: "D-AIMC", type: "A339", name: "A330-900", seats: null },
+  passengers: 348,
   generatedAt: "2026-01-05T06:12:00.000Z",
 };
 

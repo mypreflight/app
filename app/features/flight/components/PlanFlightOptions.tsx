@@ -5,6 +5,9 @@ import { HiPlus } from "react-icons/hi";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "~/app-state/useAuth";
 import { useToast } from "~/app-state/useToast";
+import { ImportSimbriefFlightModal } from "~/features/flight/components/Modal/ImportSimbriefFlightModal";
+import { awaitsSeatAcceptance } from "~/features/flight/model/calculation/simbriefImportFailure.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { describeSimbriefImportFailure } from "~/features/flight/model/mapper/simbriefImportFailure.mapper";
 import { useApi } from "~/shared/api/useApi";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
@@ -16,16 +19,26 @@ export function PlanFlightOptions() {
   const navigate = useNavigate();
   const { success, error } = useToast();
   const [importing, setImporting] = useState(false);
+  const [decidingOnSeats, setDecidingOnSeats] = useState(false);
 
-  const hasSimbriefId = Boolean(user?.simbriefUserId);
+  const simbriefUserId = user?.simbriefUserId ?? null;
+  const hasSimbriefId = Boolean(simbriefUserId);
+
+  const openFlight = (flight: Flight) => {
+    success(`Flight ${flight.flightNumber} imported from SimBrief`);
+    navigate(`/flights/${flight.id}/overview`);
+  };
 
   const handleImport = async () => {
     setImporting(true);
     try {
-      const flight = await flightService.importFlightFromSimbrief();
-      success(`Flight ${flight.flightNumber} imported from SimBrief`);
-      navigate(`/flights/${flight.id}/overview`);
+      openFlight(await flightService.importFlightFromSimbrief());
     } catch (err) {
+      if (awaitsSeatAcceptance(err)) {
+        setDecidingOnSeats(true);
+        return;
+      }
+
       console.error("Failed to import flight from SimBrief", err);
       error(describeSimbriefImportFailure(err));
     } finally {
@@ -72,6 +85,14 @@ export function PlanFlightOptions() {
           Create new
         </Button>
       </Container>
+      {decidingOnSeats && simbriefUserId !== null && (
+        <ImportSimbriefFlightModal
+          simbriefUserId={simbriefUserId}
+          checksIn={false}
+          imported={openFlight}
+          close={() => setDecidingOnSeats(false)}
+        />
+      )}
     </div>
   );
 }

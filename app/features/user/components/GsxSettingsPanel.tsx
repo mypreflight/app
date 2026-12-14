@@ -1,6 +1,6 @@
 import { FaCircleExclamation } from "react-icons/fa6";
 import { GsxAutomationSetting } from "~/features/user/components/GsxAutomationSetting";
-import { GsxSwitch } from "~/features/user/components/GsxSwitch";
+import { SettingSwitch } from "~/features/user/components/SettingSwitch";
 import type { GsxSettingsControl } from "~/features/user/hooks/useGsxSettings";
 import { gsxAutomations, gsxIntegration, gsxLoadFailureMessage } from "~/features/user/model/gsxSettings.model";
 import { RecordNote } from "~/shared/ui/Record/RecordNote";
@@ -44,7 +44,7 @@ export function GsxSettingsPanel({ gsx }: Props) {
       label={gsxIntegration.label}
       keepActionBeside
       action={
-        <GsxSwitch
+        <SettingSwitch
           label={gsxIntegration.label}
           checked={settings === null ? null : integrationEnabled}
           sizing="md"

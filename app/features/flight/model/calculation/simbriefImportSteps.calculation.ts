@@ -13,8 +13,8 @@ function routeDetail(plan: SimbriefFlight | null): string | null {
   return plan === null ? null : `${airportCode(plan.origin)} → ${airportCode(plan.destination)}`;
 }
 
-export function simbriefImportSteps(plan: SimbriefFlight | null): SimbriefImportStep[] {
-  return [
+export function simbriefImportSteps(plan: SimbriefFlight | null, checksIn = true): SimbriefImportStep[] {
+  const steps: SimbriefImportStep[] = [
     {
       stage: "flightPlan",
       label: "Retrieving the OFP from SimBrief",
@@ -29,6 +29,8 @@ export function simbriefImportSteps(plan: SimbriefFlight | null): SimbriefImport
     { stage: "cargo", label: "Building the cargo manifest", detail: null, paceMs: 900 },
     { stage: "checkIn", label: "Checking you in", detail: null, paceMs: null },
   ];
+
+  return checksIn ? steps : steps.filter((step) => step.stage !== "checkIn");
 }
 
 export function simbriefImportStepIndex(steps: SimbriefImportStep[], stage: SimbriefImportStage | null): number | null {

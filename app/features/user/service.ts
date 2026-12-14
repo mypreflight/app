@@ -11,10 +11,12 @@ import type {
   LinkDiscordAccountResponse,
   ListUsersResponse,
   RequestEmailChangeRequest,
+  SimbriefSettingsResponse,
   UnlinkAccountRequest,
   UpdateDiscordSettingsRequest,
   UpdateGsxSettingsRequest,
   UpdateOwnProfileRequest,
+  UpdateSimbriefSettingsRequest,
   VerifySimbriefUserResponse,
 } from "~/features/user/request";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
@@ -92,6 +94,17 @@ export class UserService extends AbstractAuthorizedApiService {
 
   async updateGsxSettings(settings: UpdateGsxSettingsRequest) {
     return this.fetchWithAuth<GsxSettingsResponse>("/api/v1/user/me/gsx-settings", {
+      method: "PATCH",
+      body: JSON.stringify(settings),
+    });
+  }
+
+  async fetchSimbriefSettings() {
+    return this.fetchWithAuth<SimbriefSettingsResponse>("/api/v1/user/me/simbrief-settings");
+  }
+
+  async updateSimbriefSettings(settings: UpdateSimbriefSettingsRequest) {
+    return this.fetchWithAuth<SimbriefSettingsResponse>("/api/v1/user/me/simbrief-settings", {
       method: "PATCH",
       body: JSON.stringify(settings),
     });
