@@ -13,9 +13,28 @@ const latestPlan: SimbriefAccount = {
     destination: { icaoCode: "KJFK", iataCode: "JFK", city: "New York", name: "NEW YORK JFK" },
     scheduledOffBlockTime: "2026-01-05T09:00:00.000Z",
     scheduledOnBlockTime: "2026-01-05T17:25:00.000Z",
-    aircraft: { registration: "D-AIMC", type: "A339", name: "A330-900" },
+    aircraft: { registration: "D-AIMC", type: "A339", name: "A330-900", seats: null },
+    passengers: 348,
     generatedAt: "2026-01-05T06:12:00.000Z",
   },
+};
+
+const planAboveSeats: SimbriefAccount = {
+  ...latestPlan,
+  latestFlight: {
+    ...latestPlan.latestFlight,
+    aircraft: { ...latestPlan.latestFlight.aircraft, seats: 288 },
+  },
+};
+
+const acceptsPlansAboveSeats = async () => ({ refusePlansAboveSeatCapacity: false });
+
+const refusesPlansAboveSeats = async () => ({ refusePlansAboveSeatCapacity: true });
+
+const awaitingSeatAcceptance = {
+  statusCode: 409,
+  message:
+    "The SimBrief plan carries 348 passengers, but the cabin of its aircraft seats 288. Accept the plan to import it with 288 passengers on the passenger list and its weights as planned.",
 };
 
 const meta = {
@@ -23,7 +42,7 @@ const meta = {
   component: ImportSimbriefFlightModal,
   decorators: [
     withApi({
-      userService: { verifySimbriefUser: async () => latestPlan },
+      userService: { verifySimbriefUser: async () => latestPlan, fetchSimbriefSettings: acceptsPlansAboveSeats },
     }),
   ],
   args: {
@@ -250,5 +269,121 @@ export const ImportRefused: Story = {
     await expect(await body.findByRole("alert")).toHaveTextContent("MyPreflight doesn’t have this plan’s airline yet.");
     await expect(body.getByText("Verifying the operator and aircraft").closest("li")).toHaveTextContent("failed");
     await expect(args.imported).not.toHaveBeenCalled();
+  },
+};
+
+const acceptedImport = fn(async () => flightFixture());
+
+export const PlanAboveSeats: Story = {
+  decorators: [
+    withApi({
+      userService: { verifySimbriefUser: async () => planAboveSeats, fetchSimbriefSettings: acceptsPlansAboveSeats },
+      flightService: { importFlightFromSimbrief: acceptedImport },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "SimBrief planned 348 passengers, but the cabin layout of D-AIMC seats 288. The pilot either rejects the plan, to generate it again in SimBrief, or accepts it: the passenger list then stops at 288 while the weights stay as planned, so the flight flies the plan they generated.",
+      },
+    },
+  },
+  play: async ({ args }) => {
+    const body = within(document.body);
+
+    await expect(await body.findByText("348 passengers, 288 seats")).toBeInTheDocument();
+    await expect(body.getByRole("button", { name: "Reject plan" })).toBeEnabled();
+
+    await userEvent.click(body.getByRole("button", { name: "Accept and check in" }));
+
+    await waitFor(() => expect(args.imported).toHaveBeenCalled(), { timeout: 3000 });
+    await expect(acceptedImport).toHaveBeenCalledWith(true);
+  },
+};
+
+export const PlanAboveSeatsRefused: Story = {
+  decorators: [
+    withApi({
+      userService: { verifySimbriefUser: async () => planAboveSeats, fetchSimbriefSettings: refusesPlansAboveSeats },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The same plan for a pilot who refuses plans with more passengers than seats in their account. Nothing can be imported; the modal says how many passengers to plan in SimBrief and links to the setting.",
+      },
+    },
+  },
+  play: async () => {
+    const body = within(document.body);
+
+    await expect(await body.findByRole("alert")).toHaveTextContent("your settings refuse such plans");
+    await expect(body.getByRole("link", { name: "Change this in your account" })).toBeInTheDocument();
+    await expect(body.getByRole("button", { name: "Accept and check in" })).toBeDisabled();
+    await expect(body.getByRole("button", { name: "Cancel" })).toBeEnabled();
+  },
+};
+
+let previewAsks = 0;
+
+const previewFindingSeats = async () => {
+  previewAsks += 1;
+
+  return previewAsks === 1 ? latestPlan : planAboveSeats;
+};
+
+export const SeatsFoundAtImport: Story = {
+  beforeEach: () => {
+    previewAsks = 0;
+  },
+  decorators: [
+    withApi({
+      userService: { verifySimbriefUser: previewFindingSeats, fetchSimbriefSettings: acceptsPlansAboveSeats },
+      flightService: { importFlightFromSimbrief: async () => Promise.reject(awaitingSeatAcceptance) },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The preview knew no seats for the aircraft, but the import found more passengers than seats: Operations gave it a cabin layout in the meantime. The stages give way to the plan again, now with the choice to accept or reject it.",
+      },
+    },
+  },
+  play: async () => {
+    const body = within(document.body);
+
+    await body.findByText("D-AIMC");
+    await userEvent.click(body.getByRole("button", { name: "Import and check in" }));
+
+    await expect(await body.findByText("348 passengers, 288 seats")).toBeInTheDocument();
+    await expect(body.queryByRole("list", { name: "Import progress" })).not.toBeInTheDocument();
+    await expect(body.getByRole("button", { name: "Accept and check in" })).toBeEnabled();
+  },
+};
+
+export const AboveSeatsForOperations: Story = {
+  args: { checksIn: false },
+  decorators: [
+    withApi({
+      userService: { verifySimbriefUser: async () => planAboveSeats },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Operations import with one click from the flights list, and this modal opens only when the plan carries more passengers than seats. They have no setting to refuse such plans, so they always choose, and accepting creates the flight without checking anyone in.",
+      },
+    },
+  },
+  play: async () => {
+    const body = within(document.body);
+
+    await expect(await body.findByText("348 passengers, 288 seats")).toBeInTheDocument();
+    await expect(body.getByRole("button", { name: "Accept and import" })).toBeEnabled();
+    await expect(body.queryByText("You’ll be checked in with the plan’s estimated times.")).not.toBeInTheDocument();
   },
 };

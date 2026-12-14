@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { GsxPassengerFlowDrawing } from "~/features/user/components/GsxPassengerFlowDrawing";
-import { GsxSwitch } from "~/features/user/components/GsxSwitch";
+import { SettingSwitch } from "~/features/user/components/SettingSwitch";
 import type { GsxPassengerFlow } from "~/features/user/model/gsxSettings.model";
 
 type Props = {
@@ -30,7 +30,7 @@ export function GsxAutomationSetting({ flow, label, description, checked, integr
         </div>
 
         <div className="shrink-0">
-          <GsxSwitch
+          <SettingSwitch
             label={label}
             describedBy={descriptionId}
             checked={checked}

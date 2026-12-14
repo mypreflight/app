@@ -38,7 +38,15 @@ const refusals: Refusal[] = [
     message: "Close your current flight before importing another plan.",
     stage: "flightPlan",
   },
+  {
+    reported: "your settings refuse a plan with more passengers than seats",
+    message:
+      "This plan carries more passengers than the aircraft seats, and your settings refuse such plans. Plan it again in SimBrief with no more passengers than seats.",
+    stage: "aircraft",
+  },
 ];
+
+const awaitsSeatAcceptanceReport = "accept the plan to import it";
 
 export function reportedMessage(failure: FailureReason): string | null {
   return typeof failure.message === "string" ? failure.message : null;
@@ -48,6 +56,14 @@ export function findRefusal(failure: FailureReason): Refusal | null {
   const reported = reportedMessage(failure)?.trim().toLowerCase();
 
   return refusals.find((refusal) => reported?.includes(refusal.reported)) ?? null;
+}
+
+export function awaitsSeatAcceptance(reason: unknown): boolean {
+  const failure = (reason ?? {}) as FailureReason;
+
+  return (
+    failure.statusCode === 409 && Boolean(reportedMessage(failure)?.toLowerCase().includes(awaitsSeatAcceptanceReport))
+  );
 }
 
 export function simbriefImportFailureStage(reason: unknown): SimbriefImportStage | null {

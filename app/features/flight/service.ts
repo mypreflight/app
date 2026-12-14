@@ -253,9 +253,10 @@ export class FlightService extends AbstractAuthorizedApiService {
     });
   }
 
-  async importFlightFromSimbrief(): Promise<Flight> {
+  async importFlightFromSimbrief(acceptAboveSeatCapacity = false): Promise<Flight> {
     const response = await this.fetchWithAuth<ApiFlightResponse>("/api/v1/flight/create-with-simbrief", {
       method: "POST",
+      ...(acceptAboveSeatCapacity && { body: JSON.stringify({ acceptAboveSeatCapacity }) }),
     });
 
     return new Flight(response);
