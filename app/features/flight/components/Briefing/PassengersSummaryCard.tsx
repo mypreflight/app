@@ -20,7 +20,7 @@ import {
   TINTED_TILE,
   TINTED_TITLE,
 } from "~/features/flight/components/Briefing/tintedCard";
-import { ManifestRegeneratedNotice } from "~/features/flight/components/Cabin/ManifestRegeneratedNotice";
+import { NewManifestVersionNotice } from "~/features/flight/components/Cabin/NewManifestVersionNotice";
 import { type LoadsheetVariant, VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import { useLoadsheetVariant } from "~/features/flight/hooks/useLoadsheetVariant";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
@@ -56,6 +56,7 @@ const CAPTIONS: Record<LoadsheetVariant, string> = {
 };
 
 type Props = {
+  flightId: string;
   serviceType: FlightServiceType;
   loadsheets: Loadsheets;
   passengers: ManifestPassenger[];
@@ -63,7 +64,7 @@ type Props = {
   href: string;
 };
 
-export function PassengersSummaryCard({ serviceType, loadsheets, passengers, regeneratedAt, href }: Props) {
+export function PassengersSummaryCard({ flightId, serviceType, loadsheets, passengers, regeneratedAt, href }: Props) {
   const { variant, loadsheet, choose } = useLoadsheetVariant(loadsheets);
   const { preliminary, final } = loadsheets;
   const hasPreliminary = preliminary !== null;
@@ -107,7 +108,7 @@ export function PassengersSummaryCard({ serviceType, loadsheets, passengers, reg
         )}
       </div>
 
-      {regeneratedAt !== null && <ManifestRegeneratedNotice at={regeneratedAt} />}
+      {regeneratedAt !== null && <NewManifestVersionNotice flightId={flightId} issuedAt={regeneratedAt} />}
 
       <div className="relative @[20rem]/passengers:flex @[20rem]/passengers:min-h-17 @[20rem]/passengers:items-center @[20rem]/passengers:pe-30">
         <p className="flex flex-col gap-1.5">

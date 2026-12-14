@@ -50,6 +50,7 @@ const meta = {
   component: PassengersSummaryCard,
   decorators: [atWidth(380)],
   args: {
+    flightId: "lh82",
     serviceType: FlightServiceType.Passenger,
     loadsheets: natLoadsheets,
     passengers: natManifest,
@@ -97,23 +98,32 @@ export const PreliminaryLoadsheet: Story = {
   },
 };
 
-export const ManifestRegenerated: Story = {
+export const NewManifestVersion: Story = {
   args: {
     regeneratedAt: "2026-12-14T09:42:00.000Z",
+  },
+  beforeEach: () => {
+    window.localStorage.removeItem("manifest-version-seen:lh82");
+    return () => window.localStorage.removeItem("manifest-version-seen:lh82");
   },
   parameters: {
     docs: {
       description: {
         story:
-          "Operations regenerated the preliminary loadsheet after the pilot checked in, so the manifest was drawn again: the card says so, and when, above the figures.",
+          "Operations issued a new version of the passenger manifest after the pilot checked in: the card says so, and when, above the figures, until the pilot dismisses it. A later version brings it back.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByText("Passenger manifest regenerated")).toBeInTheDocument();
+    await expect(canvas.getByText("New manifest version available")).toBeInTheDocument();
     await expect(canvas.getByText(/after\s+check-in/)).toBeInTheDocument();
+    await expect(canvas.getByText("348")).toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Dismiss New manifest version available" }));
+
+    await expect(canvas.queryByText("New manifest version available")).not.toBeInTheDocument();
     await expect(canvas.getByText("348")).toBeInTheDocument();
   },
 };

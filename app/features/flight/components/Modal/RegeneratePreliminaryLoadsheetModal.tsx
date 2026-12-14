@@ -43,8 +43,8 @@ export function RegeneratePreliminaryLoadsheetModal({
         )}
         {pilotCheckedIn && (
           <p>
-            The pilot has checked in. Their briefing will say the passenger manifest was regenerated, and names, seats
-            and special requests will change.
+            The pilot has checked in. Their briefing will tell them a new version of the passenger manifest is
+            available, as names, seats and special requests may change.
           </p>
         )}
       </ModalBody>

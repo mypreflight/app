@@ -47,6 +47,7 @@ export function PreflightBriefing({ documentHref }: Props) {
         <BriefingAirportCard end="departure" />
         {passengers !== null && (
           <PassengersSummaryCard
+            flightId={flight.id}
             serviceType={flight.serviceType}
             loadsheets={loadsheets}
             passengers={passengers}
