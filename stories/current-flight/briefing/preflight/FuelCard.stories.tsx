@@ -33,6 +33,7 @@ const flight = {
   timesheet: nat.timesheet,
   destinationAirport: nat.destinationAirport,
   destinationAlternates: [alternate("KBOS")],
+  pilot: null,
 };
 
 const seeded = natLoadsheets.preliminary as FlightLoadsheet;

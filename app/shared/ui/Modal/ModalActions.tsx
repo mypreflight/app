@@ -7,6 +7,12 @@ type CancelAction = {
   onClick: () => void;
 };
 
+type SecondaryAction = {
+  label: string;
+  onClick: () => void;
+  icon?: IconType;
+};
+
 type ConfirmAction = {
   label: string;
   onClick?: () => void;
@@ -20,6 +26,7 @@ type ConfirmAction = {
 
 type Props = {
   cancel: CancelAction;
+  secondary?: SecondaryAction;
   confirm: ConfirmAction;
   pending?: boolean;
   pendingLabel?: string;
@@ -53,7 +60,7 @@ function Keys({ keys, onFill = false }: { keys: string[]; onFill?: boolean }) {
   );
 }
 
-export function ModalActions({ cancel, confirm, pending = false, pendingLabel, note }: Props) {
+export function ModalActions({ cancel, secondary, confirm, pending = false, pendingLabel, note }: Props) {
   const { dismissible } = useModalContext();
   const footerRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
@@ -96,6 +103,13 @@ export function ModalActions({ cancel, confirm, pending = false, pendingLabel, n
         <span>{cancelLabel}</span>
         {dismissible && <Keys keys={["Esc"]} />}
       </Button>
+
+      {secondary && (
+        <Button color="alternative" onClick={secondary.onClick} disabled={pending} className="gap-1.5">
+          {secondary.icon && <secondary.icon className="size-4 shrink-0" aria-hidden={true} />}
+          <span>{secondary.label}</span>
+        </Button>
+      )}
 
       <Button
         ref={confirmRef}

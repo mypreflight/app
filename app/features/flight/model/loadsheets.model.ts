@@ -1,5 +1,10 @@
 import type { Loadsheet, Loadsheets } from "~/features/flight/model/flight.model";
 
+export enum LoadsheetIssuer {
+  Operations = "operations",
+  Pilot = "pilot",
+}
+
 export const NO_LOADSHEETS: Loadsheets = { preliminary: null, final: null };
 
 export const EMPTY_LOADSHEET: Loadsheet = {

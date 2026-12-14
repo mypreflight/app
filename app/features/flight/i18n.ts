@@ -76,6 +76,7 @@ export function translateEventType(
   const eventNames: Record<FlightEventType, string> = {
     [FlightEventType.FlightWasCreated]: "Flight plan registered",
     [FlightEventType.PreliminaryLoadsheetWasUpdated]: "Preliminary loadsheet updated",
+    [FlightEventType.PassengerManifestWasRegenerated]: "New passenger manifest version",
     [FlightEventType.ScheduledTimesheetWasUpdated]: "Scheduled timesheet updated",
     [FlightEventType.PredictedTimesheetWasUpdated]: "Predicted timesheet updated",
     [FlightEventType.DepartureParkingPositionWasChanged]: "Departure parking stand changed",

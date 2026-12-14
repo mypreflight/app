@@ -48,7 +48,7 @@ export function FinishBoardingButton({ tone }: FlightProgressButtonProps) {
     }
   };
 
-  const handleFinishBoarding = async (loadsheet: Loadsheet): Promise<void> => {
+  const handleFinishBoarding = async (loadsheet: Loadsheet | null): Promise<void> => {
     const released = await readManifest();
 
     await finishBoarding(loadsheet)

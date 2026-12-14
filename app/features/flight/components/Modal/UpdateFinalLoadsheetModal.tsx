@@ -1,70 +1,56 @@
-import React, { useEffect, useState } from "react";
+import React, { useMemo, useState } from "react";
+import { FinalLoadsheetReviewModal } from "~/features/flight/components/Modal/FinalLoadsheetReviewModal";
 import { LoadsheetFormModal } from "~/features/flight/components/Modal/LoadsheetFormModal";
-import type { FlatLoadsheetFormData } from "~/features/flight/form";
-import { useCabinCapacity } from "~/features/flight/hooks/useCabinCapacity";
-import { type Flight, FlightServiceType, type Loadsheet } from "~/features/flight/model/flight.model";
+import { capacityOf } from "~/features/flight/hooks/useCabinCapacity";
+import { useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
+import { seatedLoadsheet } from "~/features/flight/model/calculation/loadsheets.calculation";
+import {
+  type Flight,
+  type FlightLoadsheet,
+  FlightServiceType,
+  type Loadsheet,
+} from "~/features/flight/model/flight.model";
 import { EMPTY_LOADSHEET } from "~/features/flight/model/loadsheets.model";
-import { loadsheetToFlatLoadsheet } from "~/features/flight/model/mapper/flatForm.mapper";
 import { NotocConfirmationStep } from "~/features/notoc/components/NotocConfirmationStep";
-import { useApi } from "~/shared/api/useApi";
 
 type Props = {
   flight: Flight;
-  preliminary: Loadsheet | null;
-  update: (loadsheet: Loadsheet) => void;
+  preliminary: FlightLoadsheet | null;
+  update: (loadsheet: Loadsheet | null) => void;
   cancel: () => void;
 };
 
 export function UpdateFinalLoadsheetModal({ flight, preliminary, update, cancel }: Props) {
-  const base = preliminary ?? EMPTY_LOADSHEET;
-  const { flightService } = useApi();
-  const capacity = useCabinCapacity(flight);
-  const [initialValues, setInitialValues] = useState<FlatLoadsheetFormData | null>(null);
+  const cabin = useFlightCabin(flight);
+  const [editing, setEditing] = useState(preliminary === null);
 
   const isCargo = flight.serviceType === FlightServiceType.Cargo;
-  const carriesPassengers = !isCargo && flight.aircraft.cabinLayout !== null;
+  const capacity = useMemo(
+    () =>
+      cabin.status === "ready" && cabin.seatMap !== null ? capacityOf(cabin.manifest.cabinLayout, cabin.seatMap) : null,
+    [cabin],
+  );
+  const seated = preliminary === null ? EMPTY_LOADSHEET : seatedLoadsheet(preliminary, capacity);
 
-  useEffect(() => {
-    if (!carriesPassengers) {
-      setInitialValues(loadsheetToFlatLoadsheet(base));
-      return;
-    }
-
-    let cancelled = false;
-
-    flightService
-      .fetchManifestByFlightId(flight.id)
-      .then((manifest) => {
-        if (!cancelled) {
-          setInitialValues({
-            ...loadsheetToFlatLoadsheet(base),
-            passengers: manifest.passengerCount,
-            passengersByCabin: manifest.passengersByCabin,
-          });
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setInitialValues(loadsheetToFlatLoadsheet(base));
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [flightService, flight.id, base, carriesPassengers]);
-
-  if (initialValues === null) {
-    return null;
+  if (preliminary !== null && !editing) {
+    return (
+      <FinalLoadsheetReviewModal
+        flight={flight}
+        loadsheet={preliminary}
+        seated={seated}
+        accept={() => update(null)}
+        edit={() => setEditing(true)}
+        cancel={cancel}
+      />
+    );
   }
 
   return (
     <LoadsheetFormModal
       action={{ load: "Confirm payload", fuel: "Confirm final fuel", notoc: "Confirm notification to captain" }}
       formId="updateFinalLoadsheetForm"
-      loadsheet={base}
+      loadsheet={seated}
       reference={preliminary}
-      initialValues={initialValues}
       timesheet={flight.timesheet}
       capacity={capacity}
       serviceType={flight.serviceType}
@@ -72,8 +58,9 @@ export function UpdateFinalLoadsheetModal({ flight, preliminary, update, cancel 
       notoc={<NotocConfirmationStep flight={flight} />}
       confirmLabel={isCargo ? "Finish loading" : "Finish boarding"}
       confirmTrailing={<span className="font-mono font-bold">{flight.flightNumberWithoutSpaces}</span>}
+      cancelLabel={preliminary === null ? undefined : "Back"}
       submit={update}
-      cancel={cancel}
+      cancel={preliminary === null ? cancel : () => setEditing(false)}
     />
   );
 }

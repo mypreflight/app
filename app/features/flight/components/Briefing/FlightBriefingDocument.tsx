@@ -18,7 +18,7 @@ import { useFlightCrew } from "~/features/flight/hooks/useFlightCrew";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
 import { loadsheetPassengers } from "~/features/flight/model/calculation/loadsheets.calculation";
-import { layoutMismatch } from "~/features/flight/model/calculation/manifest.calculation";
+import { layoutMismatch, manifestVersion } from "~/features/flight/model/calculation/manifest.calculation";
 import type { Flight, SpecialServiceRequest } from "~/features/flight/model/flight.model";
 import { NotocConfirmationStep } from "~/features/notoc/components/NotocConfirmationStep";
 import { NavLog } from "~/features/route/components/NavLog/NavLog";
@@ -190,8 +190,8 @@ function PilDocument({
   request: SpecialServiceRequest | null;
   onRequestChange: (request: SpecialServiceRequest | null) => void;
 }) {
-  const { loadsheets } = useTrackedFlight();
-  const cabin = useFlightCabin(flight, undefined, loadsheets.preliminary?.revision ?? null);
+  const { loadsheets, events } = useTrackedFlight();
+  const cabin = useFlightCabin(flight, undefined, manifestVersion(loadsheets, events));
 
   if (cabin.status === "loading") {
     return <LoadingData />;

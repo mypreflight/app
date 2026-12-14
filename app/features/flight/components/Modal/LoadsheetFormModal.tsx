@@ -25,6 +25,7 @@ type Props = {
   capacity: CabinCapacity | null;
   confirmLabel: string;
   confirmTrailing?: React.ReactNode;
+  cancelLabel?: string;
   requiresConfirmation?: boolean;
   notoc?: React.ReactNode;
   initialValues?: FlatLoadsheetFormData;
@@ -46,6 +47,7 @@ export function LoadsheetFormModal({
   capacity,
   confirmLabel,
   confirmTrailing,
+  cancelLabel,
   requiresConfirmation = false,
   notoc,
   initialValues,
@@ -126,7 +128,11 @@ export function LoadsheetFormModal({
       <ModalActions
         key={step}
         note={`Step ${index + 1} of ${steps.length}`}
-        cancel={index === 0 ? { onClick: cancel } : { label: "Back", onClick: () => setStep(steps[index - 1]) }}
+        cancel={
+          index === 0
+            ? { label: cancelLabel, onClick: cancel }
+            : { label: "Back", onClick: () => setStep(steps[index - 1]) }
+        }
         confirm={{
           label: isLast ? confirmLabel : "Continue",
           disabled: !canContinue,

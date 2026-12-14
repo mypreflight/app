@@ -38,7 +38,14 @@ const config: StorybookConfig = {
         [
           "Top bar",
           "Tracking",
-          ["Flight phase card", "Lifecycle track", "Next step panel", "Fix info card", "Vertical profile"],
+          [
+            "Flight phase card",
+            "Lifecycle track",
+            "Next step panel",
+            "Final loadsheet review",
+            "Fix info card",
+            "Vertical profile",
+          ],
           "Briefing",
           [
             "Flight briefing",
