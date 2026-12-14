@@ -8,12 +8,21 @@ import tripleSevenSeatMap from "../../fixtures/boston-philadelphia-777-seat-map.
 import { natManifest, natSeatMap } from "../../fixtures/briefing";
 import { atWidth, onCard } from "../../support/frames";
 
-function Stateful({ passengers, seatMap }: { passengers: ManifestPassenger[]; seatMap: CabinSeatMap | null }) {
+function Stateful({
+  passengers,
+  seatMap,
+  regeneratedAt = null,
+}: {
+  passengers: ManifestPassenger[];
+  seatMap: CabinSeatMap | null;
+  regeneratedAt?: string | null;
+}) {
   const [request, setRequest] = useState<SpecialServiceRequest | null>(null);
   const manifest = {
     flightId: "lh82",
     cabinLayout: natSeatMap.layoutId,
     cabinLayoutRevision: natSeatMap.revision,
+    regeneratedAt,
     passengerCount: passengers.length,
     passengersByCabin: {},
     passengers,
@@ -86,6 +95,24 @@ export const EveryPassenger: Story = {
     await expect(canvas.getByText(String(natManifest.length))).toBeInTheDocument();
     await expect(requestSelect(canvas)).toHaveDisplayValue("All passengers");
     await expect(canvasElement.querySelector("[data-seat]")).not.toBeVisible();
+  },
+};
+
+export const RegeneratedAfterCheckIn: Story = {
+  args: { regeneratedAt: "2026-12-14T09:42:00.000Z" },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Operations regenerated the preliminary loadsheet after the pilot checked in, so the list opens by saying the manifest was drawn again, and when.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText("Passenger manifest regenerated")).toBeInTheDocument();
+    await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
   },
 };
 
@@ -268,6 +295,7 @@ export const RequestFromTheLinkNobodyHas: Story = {
           flightId: "lh82",
           cabinLayout: natSeatMap.layoutId,
           cabinLayoutRevision: natSeatMap.revision,
+          regeneratedAt: null,
           passengerCount: args.passengers.length,
           passengersByCabin: {},
           passengers: args.passengers,

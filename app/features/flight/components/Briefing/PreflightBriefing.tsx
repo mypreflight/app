@@ -32,7 +32,7 @@ function aboard(flight: Flight, cabin: FlightCabin, loadsheets: Loadsheets): Man
 
 export function PreflightBriefing({ documentHref }: Props) {
   const { flight, loadsheets, groundHandling } = useTrackedFlight();
-  const cabin = useFlightCabin(flight);
+  const cabin = useFlightCabin(flight, undefined, loadsheets.preliminary?.revision ?? null);
 
   if (flight === null) {
     return null;
@@ -50,6 +50,7 @@ export function PreflightBriefing({ documentHref }: Props) {
             serviceType={flight.serviceType}
             loadsheets={loadsheets}
             passengers={passengers}
+            regeneratedAt={cabin.status === "ready" ? cabin.manifest.regeneratedAt : null}
             href={documentHref(BriefingDocument.Pil)}
           />
         )}

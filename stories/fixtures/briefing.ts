@@ -141,6 +141,7 @@ export const natApi: ServiceStubs = {
       flightId,
       cabinLayout: "lh-74h",
       cabinLayoutRevision: 1,
+      regeneratedAt: null,
       passengerCount: natManifest.length,
       passengersByCabin: {},
       passengers: natManifest,

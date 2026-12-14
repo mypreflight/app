@@ -53,6 +53,7 @@ const meta = {
     serviceType: FlightServiceType.Passenger,
     loadsheets: natLoadsheets,
     passengers: natManifest,
+    regeneratedAt: null,
     href: "#pil",
   },
   argTypes: {
@@ -93,6 +94,27 @@ export const PreliminaryLoadsheet: Story = {
     await expect(cabins.getByText("67%")).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Final" })).toBeDisabled();
     await expect(canvas.getByRole("link", { name: "Passenger list" })).toHaveAttribute("href", "/#pil");
+  },
+};
+
+export const ManifestRegenerated: Story = {
+  args: {
+    regeneratedAt: "2026-12-14T09:42:00.000Z",
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Operations regenerated the preliminary loadsheet after the pilot checked in, so the manifest was drawn again: the card says so, and when, above the figures.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText("Passenger manifest regenerated")).toBeInTheDocument();
+    await expect(canvas.getByText(/after\s+check-in/)).toBeInTheDocument();
+    await expect(canvas.getByText("348")).toBeInTheDocument();
   },
 };
 

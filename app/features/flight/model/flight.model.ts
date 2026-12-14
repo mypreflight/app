@@ -175,6 +175,7 @@ export type FlightManifest = {
   flightId: string;
   cabinLayout: string;
   cabinLayoutRevision: number;
+  regeneratedAt: string | null;
   passengerCount: number;
   passengersByCabin: Partial<Record<CabinClass, number>>;
   passengers: ManifestPassenger[];

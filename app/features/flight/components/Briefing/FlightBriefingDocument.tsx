@@ -190,7 +190,8 @@ function PilDocument({
   request: SpecialServiceRequest | null;
   onRequestChange: (request: SpecialServiceRequest | null) => void;
 }) {
-  const cabin = useFlightCabin(flight);
+  const { loadsheets } = useTrackedFlight();
+  const cabin = useFlightCabin(flight, undefined, loadsheets.preliminary?.revision ?? null);
 
   if (cabin.status === "loading") {
     return <LoadingData />;
