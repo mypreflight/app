@@ -33,7 +33,7 @@ function InteractivePanel({ settings: initial, loadFailed, saveFailure, onChange
 }
 
 const meta = {
-  title: "Account/Plans with more passengers than seats",
+  title: "Account/SimBrief pax validation",
   render: (args) => (
     <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
       <InteractivePanel {...args} />
@@ -69,12 +69,12 @@ export const AskEachTime: Story = {
   },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    const toggle = canvas.getByRole("switch", { name: "Refuse plans with more passengers than seats" });
+    const toggle = canvas.getByRole("switch", { name: "SimBrief pax validation" });
 
     await userEvent.click(toggle);
 
     await expect(args.onChange).toHaveBeenCalledWith(true);
-    await expect(canvas.getByText(/Such a plan is refused at import/)).toBeInTheDocument();
+    await expect(canvas.getByText(/A plan with more is refused at import/)).toBeInTheDocument();
   },
 };
 

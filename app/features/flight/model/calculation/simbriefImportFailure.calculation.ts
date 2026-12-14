@@ -41,7 +41,7 @@ const refusals: Refusal[] = [
   {
     reported: "your settings refuse a plan with more passengers than seats",
     message:
-      "This plan carries more passengers than the aircraft seats, and your settings refuse such plans. Plan it again in SimBrief with no more passengers than seats.",
+      "Your flight plan in SimBrief defines more passengers than the real aircraft carries, and you turned on SimBrief pax validation. Go to SimBrief, edit the flight plan to reduce the number of passengers, and import it here again.",
     stage: "aircraft",
   },
 ];

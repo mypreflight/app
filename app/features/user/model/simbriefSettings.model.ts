@@ -3,11 +3,11 @@ export const simbriefSeatsSectionId = "simbrief-seats";
 export const simbriefSeatsSettingsPath = `/me/account#${simbriefSeatsSectionId}`;
 
 export const simbriefSeatsSetting = {
-  label: "Refuse plans with more passengers than seats",
+  label: "SimBrief pax validation",
   noteWhenOff:
-    "SimBrief plans against a generic cabin, so a plan can carry more passengers than your aircraft seats. When one does, the import asks whether to take it anyway: the passenger list stops at the seats, and the weights stay as planned.",
+    "Checks that your SimBrief plan carries no more passengers than your aircraft seats. While it’s off, you can still accept such a plan: the passenger list stops at the seats, and the weights stay as planned.",
   noteWhenOn:
-    "SimBrief plans against a generic cabin, so a plan can carry more passengers than your aircraft seats. Such a plan is refused at import, and you plan it again in SimBrief.",
+    "Checks that your SimBrief plan carries no more passengers than your aircraft seats. A plan with more is refused at import until you edit it in SimBrief.",
 } as const;
 
 export const simbriefSettingsLoadFailureMessage =

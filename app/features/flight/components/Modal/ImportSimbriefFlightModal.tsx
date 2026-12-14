@@ -6,7 +6,6 @@ import { SimbriefImportChecklist } from "~/features/flight/components/Modal/Simb
 import { useSimbriefImportProgress } from "~/features/flight/hooks/useSimbriefImportProgress";
 import {
   awaitsSeatAcceptance,
-  reportedMessage,
   simbriefImportFailureStage,
 } from "~/features/flight/model/calculation/simbriefImportFailure.calculation";
 import {
@@ -15,12 +14,11 @@ import {
 } from "~/features/flight/model/calculation/simbriefImportSteps.calculation";
 import type { Flight } from "~/features/flight/model/flight.model";
 import { describeSimbriefImportFailure } from "~/features/flight/model/mapper/simbriefImportFailure.mapper";
-import type { FailureReason } from "~/features/flight/model/simbriefImportFailure.model";
 import type { PlanAboveSeats, SimbriefAccount, SimbriefFlight } from "~/features/user";
 import { SimbriefPlanTile } from "~/features/user/components/SimbriefPlanTile";
 import { SimbriefPlanTileLoader } from "~/features/user/components/SimbriefPlanTileLoader";
 import { planAboveSeats } from "~/features/user/model/calculation/simbriefPlan.calculation";
-import { simbriefSeatsSettingsPath } from "~/features/user/model/simbriefSettings.model";
+import { simbriefSeatsSetting, simbriefSeatsSettingsPath } from "~/features/user/model/simbriefSettings.model";
 import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 
@@ -35,55 +33,64 @@ type Props = {
 type LatestPlan = { status: "loading" } | { status: "ready"; plan: SimbriefFlight } | { status: "failed" };
 
 const alertLook =
-  "mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-pretty text-sm text-red-700 dark:border-red-900 dark:bg-red-900/40 dark:text-red-300";
+  "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-pretty text-sm text-red-700 dark:border-red-900 dark:bg-red-900/40 dark:text-red-300";
 
 const noticeLook =
   "mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-pretty text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200";
 
 function FailureAlert({ children }: { children: React.ReactNode }) {
   return (
-    <p role="alert" className={alertLook}>
+    <p role="alert" className={`mt-4 ${alertLook}`}>
       <FaCircleExclamation aria-hidden className="mt-0.5 shrink-0" />
       <span>{children}</span>
     </p>
   );
 }
 
-function SeatsHeading({ aboveSeats }: { aboveSeats: PlanAboveSeats }) {
+function SeatsHeading() {
+  return <p className="font-semibold">Too many passengers for this aircraft</p>;
+}
+
+function SeatsFacts({ aboveSeats }: { aboveSeats: PlanAboveSeats | null }) {
+  if (aboveSeats === null) {
+    return <p>Your flight plan in SimBrief defines more passengers than the real aircraft carries.</p>;
+  }
+
+  const { passengers, registration, seats } = aboveSeats;
+
   return (
-    <p className="font-semibold">
-      {aboveSeats.passengers} passengers, {aboveSeats.seats} seats
+    <p>
+      Your flight plan in SimBrief defines <strong>{passengers}</strong> passengers, while the real{" "}
+      {registration !== null && (
+        <>
+          <strong>{registration}</strong>{" "}
+        </>
+      )}
+      aircraft carries a maximum of <strong>{seats}</strong> passengers.
     </p>
   );
 }
 
-function aircraftOf(aboveSeats: PlanAboveSeats): string {
-  return aboveSeats.registration ?? "the aircraft";
-}
-
-function SeatsNotice({ aboveSeats }: { aboveSeats: PlanAboveSeats }) {
-  const { seats } = aboveSeats;
-
+function SeatsNotice({ aboveSeats }: { aboveSeats: PlanAboveSeats | null }) {
   return (
     <div role="status" className={noticeLook}>
       <FaTriangleExclamation aria-hidden className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
       <div className="space-y-1.5">
-        <SeatsHeading aboveSeats={aboveSeats} />
+        <SeatsHeading />
+        <SeatsFacts aboveSeats={aboveSeats} />
+        <p>Reject it, edit the flight plan in SimBrief to reduce the number of passengers, and import it here again.</p>
         <p>
-          This plan carries more passengers than {aircraftOf(aboveSeats)} seats. Accept it, and the passenger list stops
-          at {seats} while payload, zero fuel weight and fuel stay as SimBrief planned them.
+          Or accept it as it is: the passenger list stops at{" "}
+          {aboveSeats === null ? (
+            "the aircraft’s seats"
+          ) : (
+            <>
+              <strong>{aboveSeats.seats}</strong> passengers
+            </>
+          )}
+          , while payload, zero fuel weight and fuel stay exactly as planned in SimBrief.
         </p>
-        <p>Or reject it, and plan it again in SimBrief with no more than {seats} passengers.</p>
       </div>
-    </div>
-  );
-}
-
-function ReportedSeatsNotice({ message }: { message: string }) {
-  return (
-    <div role="status" className={noticeLook}>
-      <FaTriangleExclamation aria-hidden className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
-      <p>{message}</p>
     </div>
   );
 }
@@ -93,14 +100,16 @@ function SeatsRefusal({ aboveSeats }: { aboveSeats: PlanAboveSeats }) {
     <div role="alert" className={alertLook}>
       <FaCircleExclamation aria-hidden className="mt-0.5 shrink-0" />
       <div className="space-y-1.5">
-        <SeatsHeading aboveSeats={aboveSeats} />
+        <SeatsHeading />
+        <SeatsFacts aboveSeats={aboveSeats} />
+        <p>Go to SimBrief, edit the flight plan to reduce the number of passengers, and import it here again.</p>
         <p>
-          This plan carries more passengers than {aircraftOf(aboveSeats)} seats, and your settings refuse such plans.
-          Plan it again in SimBrief with no more than {aboveSeats.seats} passengers, then import it.
+          You cannot proceed because you turned on{" "}
+          <Link to={simbriefSeatsSettingsPath} className="font-semibold underline underline-offset-2">
+            {simbriefSeatsSetting.label}
+          </Link>
+          . You can always turn it off, but such a flight isn’t realistic.
         </p>
-        <Link to={simbriefSeatsSettingsPath} className="inline-block font-medium underline underline-offset-2">
-          Change this in your account
-        </Link>
       </div>
     </div>
   );
@@ -118,6 +127,14 @@ function cancelLabelFor(accepting: boolean, refused: boolean): string {
   return accepting && !refused ? "Reject plan" : "Cancel";
 }
 
+function titleFor(latest: LatestPlan, cannotImport: boolean): string {
+  if (cannotImport) {
+    return "Cannot import this flight";
+  }
+
+  return latest.status === "ready" ? `Import ${latest.plan.callsign} from SimBrief` : "Import from SimBrief";
+}
+
 export function ImportSimbriefFlightModal({
   simbriefUserId,
   prefetchedPlan = null,
@@ -128,13 +145,13 @@ export function ImportSimbriefFlightModal({
   const { userService, flightService } = useApi();
   const [latest, setLatest] = useState<LatestPlan>({ status: "loading" });
   const [refusesAboveSeats, setRefusesAboveSeats] = useState(false);
-  const [reportedAboveSeats, setReportedAboveSeats] = useState<string | null>(null);
+  const [reportedAboveSeats, setReportedAboveSeats] = useState(false);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const plan = latest.status === "ready" ? latest.plan : null;
   const aboveSeats = planAboveSeats(plan);
   const refused = aboveSeats !== null && refusesAboveSeats;
-  const accepting = aboveSeats !== null || reportedAboveSeats !== null;
+  const accepting = aboveSeats !== null || reportedAboveSeats;
   const steps = useMemo(() => simbriefImportSteps(plan, checksIn), [plan, checksIn]);
   const { progress, start, finish, fail, reset } = useSimbriefImportProgress(steps);
 
@@ -175,7 +192,7 @@ export function ImportSimbriefFlightModal({
     };
   }, [userService, checksIn]);
 
-  const askToAccept = async (reason: unknown) => {
+  const askToAccept = async () => {
     const account = await userService.verifySimbriefUser(simbriefUserId).catch(() => null);
 
     reset();
@@ -185,7 +202,7 @@ export function ImportSimbriefFlightModal({
       return;
     }
 
-    setReportedAboveSeats(reportedMessage(reason as FailureReason));
+    setReportedAboveSeats(true);
   };
 
   const importPlan = async () => {
@@ -199,7 +216,7 @@ export function ImportSimbriefFlightModal({
       await imported(flight);
     } catch (reason) {
       if (awaitsSeatAcceptance(reason)) {
-        await askToAccept(reason);
+        await askToAccept();
         setPending(false);
         return;
       }
@@ -219,41 +236,38 @@ export function ImportSimbriefFlightModal({
 
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={pending ? undefined : close}>
-      <ModalHeader>
-        {latest.status === "ready" ? `Import ${latest.plan.callsign} from SimBrief` : "Import from SimBrief"}
-      </ModalHeader>
+      <ModalHeader>{titleFor(latest, refused || failure !== null)}</ModalHeader>
       <ModalBody>
-        {latest.status === "loading" && <SimbriefPlanTileLoader />}
-        {latest.status === "ready" && <SimbriefPlanTile plan={latest.plan} />}
-        {latest.status === "failed" && (
-          <p className="text-pretty text-sm text-gray-600 dark:text-gray-400">
-            Your latest plan couldn’t be previewed. You can still import it.
-          </p>
-        )}
+        {refused && aboveSeats !== null ? (
+          <SeatsRefusal aboveSeats={aboveSeats} />
+        ) : (
+          <>
+            {latest.status === "loading" && <SimbriefPlanTileLoader />}
+            {latest.status === "ready" && <SimbriefPlanTile plan={latest.plan} />}
+            {latest.status === "failed" && (
+              <p className="text-pretty text-sm text-gray-600 dark:text-gray-400">
+                Your latest plan couldn’t be previewed. You can still import it.
+              </p>
+            )}
 
-        {aboveSeats !== null && refused && <SeatsRefusal aboveSeats={aboveSeats} />}
-        {aboveSeats !== null && !refused && <SeatsNotice aboveSeats={aboveSeats} />}
-        {aboveSeats === null && reportedAboveSeats !== null && <ReportedSeatsNotice message={reportedAboveSeats} />}
+            {accepting && <SeatsNotice aboveSeats={aboveSeats} />}
 
-        {progress.phase === "idle" && checksIn && !refused && (
-          <p className="mt-4 text-pretty text-sm text-gray-600 dark:text-gray-400">
-            You’ll be checked in with the plan’s estimated times.
-          </p>
-        )}
-        {progress.phase !== "idle" && (
-          <SimbriefImportChecklist
-            steps={steps}
-            progress={progress}
-            className="mt-4 border-t border-gray-200 pt-3 dark:border-gray-800"
-          />
-        )}
+            {progress.phase !== "idle" && (
+              <SimbriefImportChecklist
+                steps={steps}
+                progress={progress}
+                className="mt-4 border-t border-gray-200 pt-3 dark:border-gray-800"
+              />
+            )}
 
-        {failure !== null && <FailureAlert>{failure}</FailureAlert>}
+            {failure !== null && <FailureAlert>{failure}</FailureAlert>}
+          </>
+        )}
       </ModalBody>
       <ModalActions
         cancel={{ label: cancelLabelFor(accepting, refused), onClick: close }}
         confirm={{
-          label: confirmLabelFor(checksIn, accepting),
+          label: confirmLabelFor(checksIn, accepting && !refused),
           icon: FaFileImport,
           onClick: importPlan,
           disabled: refused,

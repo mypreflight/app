@@ -158,7 +158,6 @@ export const Importing: Story = {
 
     await expect(current).toHaveTextContent("Retrieving the OFP from SimBrief");
     await expect(current).toHaveTextContent("DLH80");
-    await expect(body.queryByText("You’ll be checked in with the plan’s estimated times.")).not.toBeInTheDocument();
     await expect(body.getByRole("button", { name: "Cancel" })).toBeDisabled();
   },
 };
@@ -204,7 +203,7 @@ export const ImportFailed: Story = {
     docs: {
       description: {
         story:
-          "The server failed without saying at which stage. The modal doesn't guess one: the stages give way to the note again, the alert says what happened, and the import can be retried.",
+          "The server failed without saying at which stage. The modal doesn't guess one: the stages give way to the plan again, the title says the flight cannot be imported, the alert says what happened, and the import can be retried.",
       },
     },
   },
@@ -216,7 +215,7 @@ export const ImportFailed: Story = {
 
     await expect(await body.findByRole("alert")).toHaveTextContent("The import failed on our side.");
     await expect(body.queryByRole("list", { name: "Import progress" })).not.toBeInTheDocument();
-    await expect(body.getByText("You’ll be checked in with the plan’s estimated times.")).toBeInTheDocument();
+    await expect(body.getByRole("dialog", { name: "Cannot import this flight" })).toBeInTheDocument();
     await expect(body.getByRole("button", { name: "Import and check in" })).toBeEnabled();
   },
 };
@@ -285,14 +284,17 @@ export const PlanAboveSeats: Story = {
     docs: {
       description: {
         story:
-          "SimBrief planned 348 passengers, but the cabin layout of D-AIMC seats 288. The pilot either rejects the plan, to generate it again in SimBrief, or accepts it: the passenger list then stops at 288 while the weights stay as planned, so the flight flies the plan they generated.",
+          "SimBrief planned 348 passengers, but the cabin layout of D-AIMC seats 288. The pilot either rejects the plan, to edit it in SimBrief, or accepts it as it is: the passenger list then stops at 288 while payload, zero fuel weight and fuel stay as planned.",
       },
     },
   },
   play: async ({ args }) => {
     const body = within(document.body);
 
-    await expect(await body.findByText("348 passengers, 288 seats")).toBeInTheDocument();
+    await expect(await body.findByRole("status")).toHaveTextContent(
+      "Or accept it as it is: the passenger list stops at 288 passengers",
+    );
+    await expect(body.getByRole("status")).toHaveTextContent("Too many passengers for this aircraft");
     await expect(body.getByRole("button", { name: "Reject plan" })).toBeEnabled();
 
     await userEvent.click(body.getByRole("button", { name: "Accept and check in" }));
@@ -312,16 +314,27 @@ export const PlanAboveSeatsRefused: Story = {
     docs: {
       description: {
         story:
-          "The same plan for a pilot who refuses plans with more passengers than seats in their account. Nothing can be imported; the modal says how many passengers to plan in SimBrief and links to the setting.",
+          "The same plan for a pilot who turned on SimBrief pax validation. Nothing can be imported: the dialog says it cannot import the flight, gives both numbers, sends the pilot to SimBrief and links to the setting.",
       },
     },
   },
   play: async () => {
     const body = within(document.body);
 
-    await expect(await body.findByRole("alert")).toHaveTextContent("your settings refuse such plans");
-    await expect(body.getByRole("link", { name: "Change this in your account" })).toBeInTheDocument();
-    await expect(body.getByRole("button", { name: "Accept and check in" })).toBeDisabled();
+    await expect(await body.findByRole("dialog", { name: "Cannot import this flight" })).toBeInTheDocument();
+    await expect(await body.findByRole("alert")).toHaveTextContent(
+      "Your flight plan in SimBrief defines 348 passengers, while the real D-AIMC aircraft carries a maximum of 288 passengers.",
+    );
+    await expect(body.getByRole("alert")).toHaveTextContent(
+      "You cannot proceed because you turned on SimBrief pax validation.",
+    );
+    await expect(body.getByRole("alert")).toHaveTextContent("Too many passengers for this aircraft");
+    await expect(body.getByRole("link", { name: "SimBrief pax validation" })).toHaveAttribute(
+      "href",
+      "/me/account#simbrief-seats",
+    );
+    await expect(body.queryByText("FRA")).not.toBeInTheDocument();
+    await expect(body.getByRole("button", { name: "Import and check in" })).toBeDisabled();
     await expect(body.getByRole("button", { name: "Cancel" })).toBeEnabled();
   },
 };
@@ -358,7 +371,9 @@ export const SeatsFoundAtImport: Story = {
     await body.findByText("D-AIMC");
     await userEvent.click(body.getByRole("button", { name: "Import and check in" }));
 
-    await expect(await body.findByText("348 passengers, 288 seats")).toBeInTheDocument();
+    await expect(await body.findByRole("status")).toHaveTextContent(
+      "Or accept it as it is: the passenger list stops at 288 passengers",
+    );
     await expect(body.queryByRole("list", { name: "Import progress" })).not.toBeInTheDocument();
     await expect(body.getByRole("button", { name: "Accept and check in" })).toBeEnabled();
   },
@@ -382,8 +397,9 @@ export const AboveSeatsForOperations: Story = {
   play: async () => {
     const body = within(document.body);
 
-    await expect(await body.findByText("348 passengers, 288 seats")).toBeInTheDocument();
+    await expect(await body.findByRole("status")).toHaveTextContent(
+      "Or accept it as it is: the passenger list stops at 288 passengers",
+    );
     await expect(body.getByRole("button", { name: "Accept and import" })).toBeEnabled();
-    await expect(body.queryByText("You’ll be checked in with the plan’s estimated times.")).not.toBeInTheDocument();
   },
 };
