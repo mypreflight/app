@@ -47,11 +47,10 @@ export function PreflightBriefing({ documentHref }: Props) {
         <BriefingAirportCard end="departure" />
         {passengers !== null && (
           <PassengersSummaryCard
-            flightId={flight.id}
             serviceType={flight.serviceType}
             loadsheets={loadsheets}
             passengers={passengers}
-            regeneratedAt={cabin.status === "ready" ? cabin.manifest.regeneratedAt : null}
+            manifest={cabin.status === "ready" ? cabin.manifest : null}
             href={documentHref(BriefingDocument.Pil)}
           />
         )}

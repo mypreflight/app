@@ -31,6 +31,7 @@ import {
   supernumeraryLoad,
 } from "~/features/flight/model/calculation/passengerInformation.calculation";
 import {
+  type FlightManifest,
   FlightServiceType,
   type Loadsheet,
   type Loadsheets,
@@ -55,16 +56,17 @@ const CAPTIONS: Record<LoadsheetVariant, string> = {
   final: "on the final loadsheet",
 };
 
+type ManifestIssue = Pick<FlightManifest, "flightId" | "revision" | "regeneratedAt">;
+
 type Props = {
-  flightId: string;
   serviceType: FlightServiceType;
   loadsheets: Loadsheets;
   passengers: ManifestPassenger[];
-  regeneratedAt: string | null;
+  manifest: ManifestIssue | null;
   href: string;
 };
 
-export function PassengersSummaryCard({ flightId, serviceType, loadsheets, passengers, regeneratedAt, href }: Props) {
+export function PassengersSummaryCard({ serviceType, loadsheets, passengers, manifest, href }: Props) {
   const { variant, loadsheet, choose } = useLoadsheetVariant(loadsheets);
   const { preliminary, final } = loadsheets;
   const hasPreliminary = preliminary !== null;
@@ -108,7 +110,9 @@ export function PassengersSummaryCard({ flightId, serviceType, loadsheets, passe
         )}
       </div>
 
-      {regeneratedAt !== null && <NewManifestVersionNotice flightId={flightId} issuedAt={regeneratedAt} />}
+      {manifest !== null && manifest.regeneratedAt !== null && (
+        <NewManifestVersionNotice flightId={manifest.flightId} issuedAt={manifest.regeneratedAt} />
+      )}
 
       <div className="relative @[20rem]/passengers:flex @[20rem]/passengers:min-h-17 @[20rem]/passengers:items-center @[20rem]/passengers:pe-30">
         <p className="flex flex-col gap-1.5">
@@ -139,6 +143,12 @@ export function PassengersSummaryCard({ flightId, serviceType, loadsheets, passe
 
       {!cargo && (
         <div className={TINTED_FOOTER}>
+          {manifest !== null && (
+            <span className={twMerge(TINTED_MUTED, "min-w-0 truncate")}>
+              Manifest revision{" "}
+              <span className="font-mono font-semibold text-gray-900 dark:text-white">{manifest.revision}</span>
+            </span>
+          )}
           <Link
             to={href}
             state={OPENED_FROM_BRIEFING}
