@@ -53,6 +53,7 @@ const meta = {
     serviceType: FlightServiceType.Passenger,
     loadsheets: natLoadsheets,
     passengers: natManifest,
+    manifest: { flightId: "lh82", revision: 1, regeneratedAt: null },
     href: "#pil",
   },
   argTypes: {
@@ -63,7 +64,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Passengers in the preflight briefing, as a tinted card: the total leads, travellers in their seats sit at the end of its row, and a tile per cabin gives the count and its share. The switch reads the preliminary or the final loadsheet; it opens on the final once boarding has finished, where every figure shows how far it moved from the preliminary (+4, −3) or a mark that it did not. A loadsheet issued without a cabin split shows the split its passengers were seated to, and one recorded before the split was kept shows the total alone. The whole card opens the passenger information list. On a cargo flight the card counts supernumeraries from the loadsheet alone, drawn as jump seats, with no cabins and no list to open.",
+          "Passengers in the preflight briefing, as a tinted card: the total leads, travellers in their seats sit at the end of its row, and a tile per cabin gives the count and its share. The switch reads the preliminary or the final loadsheet; it opens on the final once boarding has finished, where every figure shows how far it moved from the preliminary (+4, −3) or a mark that it did not. A loadsheet issued without a cabin split shows the split its passengers were seated to, and one recorded before the split was kept shows the total alone. The whole card opens the passenger information list, and its footer always gives the manifest's revision: 1 for the first, one more each time operations change the preliminary loadsheet. On a cargo flight the card counts supernumeraries from the loadsheet alone, drawn as jump seats, with no cabins and no list to open.",
       },
     },
   },
@@ -93,6 +94,38 @@ export const PreliminaryLoadsheet: Story = {
     await expect(cabins.getByText("67%")).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Final" })).toBeDisabled();
     await expect(canvas.getByRole("link", { name: "Passenger list" })).toHaveAttribute("href", "/#pil");
+    await expect(canvas.getByText(/Manifest revision/)).toHaveTextContent("Manifest revision 1");
+  },
+};
+
+export const NewManifestVersion: Story = {
+  args: {
+    manifest: { flightId: "lh82", revision: 2, regeneratedAt: "2026-12-14T09:42:00.000Z" },
+  },
+  beforeEach: () => {
+    window.localStorage.removeItem("manifest-version-seen:lh82");
+    return () => window.localStorage.removeItem("manifest-version-seen:lh82");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Operations issued a new version of the passenger manifest after the pilot checked in: the card says so, and when, above the figures, until the pilot dismisses it, and the footer reads revision 2. A later version brings it back.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText("New manifest version available")).toBeInTheDocument();
+    await expect(canvas.getByText(/after\s+check-in/)).toBeInTheDocument();
+    await expect(canvas.getByText("348")).toBeInTheDocument();
+    await expect(canvas.getByText(/Manifest revision/)).toHaveTextContent("Manifest revision 2");
+
+    await userEvent.click(canvas.getByRole("button", { name: "Dismiss New manifest version available" }));
+
+    await expect(canvas.queryByText("New manifest version available")).not.toBeInTheDocument();
+    await expect(canvas.getByText("348")).toBeInTheDocument();
   },
 };
 

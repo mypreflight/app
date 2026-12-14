@@ -1,6 +1,7 @@
 import { Button } from "flowbite-react";
 import React, { useState } from "react";
 import { HiInformationCircle, HiPencil } from "react-icons/hi";
+import { LuRefreshCw } from "react-icons/lu";
 import { LoadsheetFigures } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetFigures";
 import { type LoadsheetVariant, VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import type { FlightServiceType, Loadsheet } from "~/features/flight/model/flight.model";
@@ -16,6 +17,7 @@ type Props = {
   fuel: React.ReactNode;
   canEditPreliminary?: boolean;
   onEditPreliminary?: () => void;
+  onRegeneratePreliminary?: () => void;
   arrangement?: "row" | "cards";
   crew?: React.ReactNode;
 };
@@ -28,6 +30,7 @@ export function FuelAndLoadsheetPanel({
   fuel,
   canEditPreliminary,
   onEditPreliminary,
+  onRegeneratePreliminary,
   arrangement = "row",
   crew,
 }: Props) {
@@ -41,6 +44,7 @@ export function FuelAndLoadsheetPanel({
   const hasAny = hasPreliminary || hasFinal;
   const showEditPreliminary =
     loadVariant === "preliminary" && Boolean(canEditPreliminary) && Boolean(onEditPreliminary);
+  const showRegeneratePreliminary = showEditPreliminary && hasPreliminary && Boolean(onRegeneratePreliminary);
 
   const isRow = arrangement === "row";
 
@@ -74,7 +78,13 @@ export function FuelAndLoadsheetPanel({
         )}
 
         {showEditPreliminary && (
-          <div className="mt-auto flex justify-end border-t border-gray-200 pt-3 dark:border-gray-800">
+          <div className="mt-auto flex justify-end gap-2 border-t border-gray-200 pt-3 dark:border-gray-800">
+            {showRegeneratePreliminary && (
+              <Button color="gray" outline size="xs" onClick={onRegeneratePreliminary}>
+                <LuRefreshCw className="me-1.5" />
+                Regenerate
+              </Button>
+            )}
             <Button color="gray" outline size="xs" onClick={onEditPreliminary}>
               <HiPencil className="me-1.5" />
               {hasPreliminary ? "Update" : "Fill"}

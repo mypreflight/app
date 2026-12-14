@@ -158,6 +158,12 @@ export class FlightService extends AbstractAuthorizedApiService {
     });
   }
 
+  async regeneratePreliminaryLoadsheet(id: string): Promise<void> {
+    return this.fetchWithAuth<void>(`/api/v1/flight/${id}/loadsheet/preliminary/regenerate`, {
+      method: "POST",
+    });
+  }
+
   async markAsReady(id: string): Promise<void> {
     return this.fetchWithAuth<void>(`/api/v1/flight/${id}/mark-as-ready`, {
       method: "POST",

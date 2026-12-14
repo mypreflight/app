@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { IconType } from "react-icons";
+import { LuX } from "react-icons/lu";
 
 type NoticeTone = "info" | "warning" | "neutral";
 
@@ -28,12 +29,24 @@ type NoticePanelProps = {
   description: ReactNode;
   children?: ReactNode;
   action?: ReactNode;
+  onDismiss?: () => void;
 };
 
-export function NoticePanel({ tone, icon: Icon, title, description, children, action }: NoticePanelProps) {
+export function NoticePanel({ tone, icon: Icon, title, description, children, action, onDismiss }: NoticePanelProps) {
   const classes = toneClasses[tone];
   return (
-    <div className={`rounded-xl border p-3 ${classes.container}`}>
+    <div className={`relative rounded-xl border p-3 ${onDismiss ? "pe-11" : ""} ${classes.container}`}>
+      {onDismiss && (
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label={`Dismiss ${title}`}
+          title="Dismiss"
+          className="absolute end-1.5 top-1.5 z-10 flex size-8 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-900/5 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:size-11 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white"
+        >
+          <LuX className="size-4" aria-hidden={true} />
+        </button>
+      )}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div className="min-w-0">
           <div className={`flex items-center gap-2 text-sm font-bold ${classes.header}`}>
