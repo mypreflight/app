@@ -436,15 +436,33 @@ The service worker answers every navigation with its precached `index.html` unti
 happens when every tab is closed, when a hidden tab applies the waiting update, or from the installed app's update
 notice (`app/shared/pwa/UpdatePrompt.tsx`, `UpdateNotice`: a card centred at the bottom with What's new, which opens
 the website changelog, and Reload). After a deploy the old shell still points at the previous build's hashed
-chunks, and GitHub Pages no longer serves them. When a route module fails to import, React Router calls
-`window.location.reload()` with no guard, the stale shell is served again, and the page reloads forever. Chrome also
+chunks. The precache holds only the shell, the CSS and a few static files; JS chunks are cached as they are first
+loaded (`app-chunks`, kept 30 days), so the old shell needs the server for every chunk it hasn't loaded under this
+worker. A deploy replaces the whole GitHub Pages site, so the release keeps the chunks of recent builds on it (see
+"Previous builds' chunks" below). When a chunk is missing anyway, two things go wrong. A shell whose boot chunks
+(`root-*`, `manifest-*`, `entry.client-*`) fail never reaches React Router: nothing reloads it, and the page stays
+the background colour and nothing else. A route module that fails to import makes React Router call
+`window.location.reload()` with no guard; the stale shell is served again, and the page reloads forever. Chrome also
 keeps postponing the update check while the page navigates, so the new version never gets to wait, let alone activate.
 
-`public/sw-recovery.js` breaks that loop. It is a classic script in the head of `root.tsx`, precached with the shell, and
-counts boots in `sessionStorage`: on the fourth boot within 10 seconds it unregisters the service worker and reloads from
-the network, which serves the current build; the app registers the new worker again. Never remove it, and keep it in the
-precache `globPatterns`. It cannot rescue a browser whose cached shell predates the script; closing every MyPreflight tab
-does.
+`public/sw-recovery.js` gets out of both. It is a classic script in the head of `root.tsx`, precached with the shell. It
+listens, in the capture phase, for a script or stylesheet under `/assets/` that fails to load, and when a worker
+controls the page and the file answers 404, it unregisters the worker and reloads from the network, which serves the
+current build; the app registers the new worker again. The 404 check keeps it from dropping the worker while offline. It
+also counts boots in `sessionStorage` and does the same on the fourth boot within 10 seconds, because a route module's
+dynamic import fails without an element to listen on. Never remove it, and keep it in the precache `globPatterns`. It
+cannot rescue a browser whose cached shell predates the script; closing every MyPreflight tab does.
+
+**Previous builds' chunks.** Before the upload, `release.yaml` runs `bin/keep_previous_chunks.mjs`, which reads
+`chunk-history.json` from the live site (every JS and CSS file a deploy shipped, with when it last shipped), downloads
+the ones shipped in the last 30 days that this build doesn't have into `build/client/assets`, and writes the history
+anew. A shell held by the worker or by the browser's HTTP cache (Pages answers everything with `max-age=600`), and a
+tab left open across a deploy, then find their chunks and keep working until the update notice moves them on. It runs
+after `npm run build`, so Workbox's `**/*.css` glob never precaches an old stylesheet. With no history on the live site
+it starts from the chunks the live `index.html` and React Router manifest name. It fails the deploy when the live site
+answers anything but the file or a 404, so a history is never dropped silently. The 30 days match `app-chunks`; a
+shell older than that is the recovery script's job. Each deploy adds about 1 MB, so the site carries roughly 60 MB of
+old chunks against the 1 GB Pages limit.
 
 A stale shell also lacks every route added since it was cached, so a link to a new page, such as the Transponder's
 `/activate`, lands on the 404 page; a reload doesn't help, because the old worker keeps serving the old shell. The 404
@@ -530,7 +548,7 @@ Discord OAuth is a full-page redirect, unlike Google's in-page identity token, s
 ## CI/CD
 
 - **PR** (`integrity.yaml`): install → lint → typecheck → build → Storybook build → Playwright Chromium → story tests. It does not pass `VITE_DISCORD_CLIENT_ID`, so Discord surfaces are absent from PR builds; `release.yaml` does pass it.
-- **Push to main** (`release.yaml`): build → git tag from `package.json` version → GitHub release → deploy to GitHub Pages (`./build/client`)
+- **Push to main** (`release.yaml`): build → keep the previous builds' chunks (`bin/keep_previous_chunks.mjs`, see "Service Worker Updates") → git tag from `package.json` version → GitHub release → deploy to GitHub Pages (`./build/client`)
 - Versions: title every PR as a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) (`feat: …`, `fix(scope): …`, `feat!: …`) and never edit `version` in `package.json`. The `version` check sets it on the PR from `main` and the title: `feat` raises the minor version, a `!` before the colon the major version, and every other type (`build`, `chore`, `ci`, `docs`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`) the patch version. Any other title fails the check. It commits to the PR branch, and after each merge to `main` the `update-pull-requests` workflow merges `main` into every open PR, so pull before you push. PRs are squashed under their title.
 
 ### Deployment Domain
