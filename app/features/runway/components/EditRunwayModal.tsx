@@ -41,8 +41,7 @@ export function EditRunwayModal({ airport, runway, close }: Props) {
 
   return (
     <FormModal<CreateRunwayFormData>
-      context="Runway"
-      title={`Edit ${runway.designator}`}
+      title={`Edit runway ${runway.designator}`}
       submitLabel="Save changes"
       initialValues={runwayToFormData(runway)}
       validationSchema={createRunwaySchema}

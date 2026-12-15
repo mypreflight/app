@@ -1,8 +1,10 @@
 import { Button, Tooltip } from "flowbite-react";
 import React from "react";
+import { FaBan } from "react-icons/fa6";
 import { LuArrowRight, LuExternalLink, LuEye, LuLink, LuPackage, LuTrash2, LuUsers } from "react-icons/lu";
 import { useToast } from "~/app-state/useToast";
 import { type Flight, FlightServiceType, FlightSource, Tracking } from "~/features/flight/model/flight.model";
+import { canCancelFlight } from "~/features/flight/model/policy/cancellation.policy";
 import { canChangeServiceType, canReleaseFlight, canRemoveFlight } from "~/features/flight/model/policy/flight.policy";
 import { toHuman } from "~/i18n/translate";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
@@ -15,6 +17,7 @@ type Props = {
   hasPreliminaryLoadsheet: boolean;
   onRelease: () => void;
   onRemove: () => void;
+  onCancel: () => void;
   onUpdateTracking: () => void;
   onUpdateServiceType: () => void;
 };
@@ -24,12 +27,14 @@ export function FlightHeader({
   hasPreliminaryLoadsheet,
   onRelease,
   onRemove,
+  onCancel,
   onUpdateTracking,
   onUpdateServiceType,
 }: Props) {
   const { success } = useToast();
   const canRelease = canReleaseFlight(flight.status, hasPreliminaryLoadsheet);
   const canRemove = canRemoveFlight(flight.status);
+  const canCancel = canCancelFlight(flight.status);
   const canUpdateServiceType = canChangeServiceType(flight.status);
   const ServiceTypeIcon = flight.serviceType === FlightServiceType.Cargo ? LuPackage : LuUsers;
   const isTrackingDisabled = flight.tracking === Tracking.Disabled;
@@ -123,6 +128,12 @@ export function FlightHeader({
               <LuExternalLink className="size-4" />
             </Button>
           </Tooltip>
+          {canCancel && (
+            <Button color="alternative" size="sm" onClick={onCancel}>
+              <FaBan className="me-1.5 size-3.5" aria-hidden={true} />
+              Cancel flight
+            </Button>
+          )}
           {canRemove && (
             <Tooltip content="Remove flight">
               <Button

@@ -88,8 +88,8 @@ export function BriefingDocumentDrawer({
       <div
         aria-hidden={true}
         onClick={close}
-        data-modal-closing={closing ? "" : undefined}
-        className="modal-scrim fixed inset-0 z-40"
+        data-drawer-closing={closing ? "" : undefined}
+        className="modal-scrim drawer-scrim fixed inset-0 z-40"
       />
       <div
         ref={panelRef}

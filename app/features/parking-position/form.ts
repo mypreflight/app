@@ -30,6 +30,7 @@ export type CreateParkingPositionFormData = {
   noiseSensitivityStartTime: string;
   noiseSensitivityEndTime: string;
   fuelingOptions: FuelingOption;
+  maxWingspan: string;
   coordinates: Coordinates | null;
 };
 
@@ -52,6 +53,7 @@ export function initCreateParkingPositionData(terminalId = ""): CreateParkingPos
     noiseSensitivityStartTime: "",
     noiseSensitivityEndTime: "",
     fuelingOptions: FuelingOption.None,
+    maxWingspan: "",
     coordinates: null,
   };
 }

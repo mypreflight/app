@@ -3,7 +3,6 @@ import React from "react";
 import { HiOutlineTrash } from "react-icons/hi";
 import type { Runway } from "~/features/runway/model/runway.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   runway: Runway;
@@ -15,9 +14,7 @@ type Props = {
 export function RemoveRunwayModal({ runway, remove, cancel, isPending = false }: Props) {
   return (
     <Modal size="md" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Runway" action="Remove" />
-      </ModalHeader>
+      <ModalHeader>Remove runway</ModalHeader>
       <ModalBody>
         <p>
           Remove runway <span className="font-mono font-bold">{runway.designator}</span>?

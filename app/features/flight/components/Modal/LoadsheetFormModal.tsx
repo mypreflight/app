@@ -13,7 +13,6 @@ import { updatePreliminaryLoadsheetSchema } from "~/features/flight/schema";
 import { Form } from "~/shared/ui/Form/Form";
 import { FormDensityProvider } from "~/shared/ui/Form/formDensity";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 export type LoadsheetStep = "load" | "fuel" | "notoc";
 
@@ -26,6 +25,9 @@ type Props = {
   capacity: CabinCapacity | null;
   confirmLabel: string;
   confirmTrailing?: React.ReactNode;
+  cancelLabel?: string;
+  size?: "lg" | "xl";
+  readOnly?: boolean;
   requiresConfirmation?: boolean;
   notoc?: React.ReactNode;
   initialValues?: FlatLoadsheetFormData;
@@ -47,6 +49,9 @@ export function LoadsheetFormModal({
   capacity,
   confirmLabel,
   confirmTrailing,
+  cancelLabel,
+  size = "lg",
+  readOnly = false,
   requiresConfirmation = false,
   notoc,
   initialValues,
@@ -65,7 +70,7 @@ export function LoadsheetFormModal({
 
   const index = steps.indexOf(step);
   const isLast = index === steps.length - 1;
-  const locked = requiresConfirmation && confirmed[step];
+  const locked = (readOnly && step !== "notoc") || (requiresConfirmation && confirmed[step]);
   const canContinue = !requiresConfirmation || confirmed[step];
 
   const fieldsOf = (current: LoadsheetStep) => (current === "load" ? LOAD_STEP_FIELDS : FUEL_STEP_FIELDS);
@@ -93,10 +98,8 @@ export function LoadsheetFormModal({
   const onConfirm = (value: boolean) => setConfirmed({ ...confirmed, [step]: value });
 
   return (
-    <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Loadsheet" action={action[step]} />
-      </ModalHeader>
+    <Modal size={size} className="text-gray-800 dark:text-white" show onClose={cancel}>
+      <ModalHeader>{action[step]}</ModalHeader>
       <ModalBody>
         <FormDensityProvider density="compact">
           <Form<FlatLoadsheetFormData>
@@ -131,8 +134,8 @@ export function LoadsheetFormModal({
         note={`Step ${index + 1} of ${steps.length}`}
         cancel={
           index === 0
-            ? { onClick: cancel }
-            : { label: "Back", onClick: () => setStep(steps[index - 1]), animateExit: false }
+            ? { label: cancelLabel, onClick: cancel }
+            : { label: "Back", onClick: () => setStep(steps[index - 1]) }
         }
         confirm={{
           label: isLast ? confirmLabel : "Continue",

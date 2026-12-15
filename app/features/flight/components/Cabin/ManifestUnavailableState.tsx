@@ -32,7 +32,7 @@ const NOTICES: Record<ManifestGap, Notice> = {
     icon: FaHourglassHalf,
     title: "Passengers are not seated yet",
     description:
-      "The manifest is generated from the preliminary loadsheet. It appears here as soon as operations fill one in, and is regenerated whenever they change it.",
+      "The manifest is generated from the preliminary loadsheet. It appears here as soon as operations issue one, and a new version follows whenever they change it.",
   },
   "no-layout": {
     tone: "neutral",

@@ -7,7 +7,6 @@ import { canRedrawPostcard } from "~/features/postcard/model/policy/postcard.pol
 import { type PlacedPostcard, PostcardStatus } from "~/features/postcard/model/postcard.model";
 import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   postcard: PlacedPostcard;
@@ -20,9 +19,7 @@ export function PostcardArtModal({ postcard, close, onReplace }: Props) {
 
   return (
     <Modal size="2xl" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context={postcard.country.name} action={postcard.city.name} />
-      </ModalHeader>
+      <ModalHeader>{postcard.city.name}</ModalHeader>
       <ModalBody>
         <div className="mx-auto max-h-[60vh] w-fit overflow-hidden rounded-xl">
           <PostcardArt postcard={postcard} className="max-h-[60vh] w-auto" />

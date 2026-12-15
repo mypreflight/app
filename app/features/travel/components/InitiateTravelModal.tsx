@@ -10,7 +10,6 @@ import { useApi } from "~/shared/api/useApi";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   close: () => void;
@@ -47,9 +46,7 @@ export function InitiateTravelModal({ close, onTravelCreated, currentAirportId }
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Travel" action="Initiate" />
-      </ModalHeader>
+      <ModalHeader>Initiate travel</ModalHeader>
       <ModalBody>
         <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
           Initiate a company travel when your next flight departs from a different airport than the one where your last

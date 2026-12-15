@@ -11,7 +11,6 @@ import type { FilledSchedule, Flight } from "~/features/flight/model/flight.mode
 import { updateScheduleSchema } from "~/features/flight/schema";
 import { Form } from "~/shared/ui/Form/Form";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   flight: Flight;
@@ -42,9 +41,7 @@ export function ReportPredictedTimesModal({ flight, save, close }: Props) {
 
   return (
     <Modal size="xl" className="text-gray-800 dark:text-white" show onClose={pending ? undefined : close}>
-      <ModalHeader>
-        <ModalTitle context="FMC times" action="Update" />
-      </ModalHeader>
+      <ModalHeader>Update FMC times</ModalHeader>
       <ModalBody>
         <p className="mb-5 flex items-start gap-2 rounded-lg bg-gray-50 px-3 py-2.5 text-pretty text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-300">
           <FaCircleInfo aria-hidden className="mt-0.5 shrink-0" />

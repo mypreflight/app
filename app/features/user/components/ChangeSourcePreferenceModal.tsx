@@ -5,7 +5,6 @@ import { useAuth } from "~/app-state/useAuth";
 import { SOURCE_PREFERENCES, type SourcePreference } from "~/features/user/model/sourcePreferences.model";
 import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   preference: SourcePreference;
@@ -40,9 +39,7 @@ export function ChangeSourcePreferenceModal({ preference, current, close, onChan
 
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context={copy.context} action="Change" />
-      </ModalHeader>
+      <ModalHeader>{copy.changeLabel}</ModalHeader>
       <ModalBody className="text-gray-900 dark:text-gray-100">
         <p className="mb-4 text-pretty text-sm text-gray-600 dark:text-gray-400">{copy.intro}</p>
 

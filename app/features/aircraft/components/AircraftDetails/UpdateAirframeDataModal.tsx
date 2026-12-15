@@ -13,7 +13,6 @@ import { AdvancedSelect } from "~/shared/ui/Form/AdvancedSelect/AdvancedSelect";
 import { Form } from "~/shared/ui/Form/Form";
 import { ManagedFloatingInputBlock } from "~/shared/ui/Form/Managed/ManagedFloatingInputBlock";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   aircraft: Aircraft;
@@ -35,9 +34,7 @@ export function UpdateAirframeDataModal({ aircraft, save, cancel }: Props) {
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Aircraft" action="Update airframe data" />
-      </ModalHeader>
+      <ModalHeader>Update airframe data</ModalHeader>
       <ModalBody>
         <Form<AircraftFormValues>
           id={FORM_ID}

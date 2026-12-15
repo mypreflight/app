@@ -13,7 +13,6 @@ import { useApi } from "~/shared/api/useApi";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ManagedInputBlock } from "~/shared/ui/Form/Managed/ManagedInputBlock";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   current: string | null;
@@ -77,9 +76,7 @@ export function ChangeSimbriefIdModal({ current, close, onSaved }: Props) {
 
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="SimBrief" action={current === null ? "Connect" : "Change ID"} />
-      </ModalHeader>
+      <ModalHeader>{current === null ? "Connect SimBrief" : "Change SimBrief ID"}</ModalHeader>
       <Formik<ChangeSimbriefIdFormData>
         initialValues={initChangeSimbriefIdData(current)}
         validationSchema={changeSimbriefIdSchema}

@@ -25,7 +25,7 @@ type GapItem = { kind: "gap"; key: string };
 type RailItem = NodeItem | ConnItem | GapItem;
 
 function legState(rotation: Rotation, leg: RotationLeg, activeLegId?: string | null): LegState {
-  if (leg.isFlown) {
+  if (leg.isSettled) {
     return "done";
   }
   if (activeLegId) {

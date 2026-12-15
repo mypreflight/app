@@ -1,4 +1,8 @@
-import type { ChangeRequestResource, ChangeRequestStatus } from "~/features/change-request/model/changeRequest.model";
+import type {
+  ChangeRequestResource,
+  ChangeRequestSource,
+  ChangeRequestStatus,
+} from "~/features/change-request/model/changeRequest.model";
 
 export type ApiChangeRequestParticipant = {
   id: string;
@@ -23,7 +27,8 @@ export type ApiChangeRequestResponse = {
   targetId: string;
   changes: Record<string, unknown>;
   status: ChangeRequestStatus;
-  requestedBy: ApiChangeRequestParticipant;
+  source: ChangeRequestSource;
+  requestedBy: ApiChangeRequestParticipant | null;
   decidedBy: ApiChangeRequestParticipant | null;
   rejectionReason: string | null;
   decidedAt: string | null;

@@ -1,3 +1,4 @@
+import { hasFlightEnded } from "~/features/flight/model/calculation/flight.calculation";
 import { FlightStatus } from "~/features/flight/model/flight.model";
 import type { Crumb } from "~/shared/ui/Section/Breadcrumbs";
 
@@ -8,7 +9,7 @@ export function flightListCrumb(status: FlightStatus): Crumb {
     return { label: "Flight plans", to: "/flights" };
   }
 
-  if (status === FlightStatus.Closed) {
+  if (hasFlightEnded(status)) {
     return { label: "Flight history", to: "/finished-flights" };
   }
 

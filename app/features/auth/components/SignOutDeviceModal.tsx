@@ -4,7 +4,6 @@ import { FaCircleExclamation } from "react-icons/fa6";
 import type { AuthSession } from "~/features/auth/model/auth.model";
 import { describeSignOutConsequence, describeSignOutFailure } from "~/features/auth/model/mapper/authSessions.mapper";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   session: AuthSession;
@@ -35,9 +34,7 @@ export function SignOutDeviceModal({ session, signOut, close, onSignedOut }: Pro
 
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Account" action="Sign out device" />
-      </ModalHeader>
+      <ModalHeader>Sign out device</ModalHeader>
       <ModalBody>
         <p className="text-pretty text-sm text-gray-600 dark:text-gray-300">{describeSignOutConsequence(session)}</p>
 

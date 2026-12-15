@@ -39,8 +39,7 @@ export function CreateRunwayModal({ airport, close }: Props) {
 
   return (
     <FormModal<CreateRunwayFormData>
-      context="Runway"
-      title="Add"
+      title="Add runway"
       submitLabel="Create runway"
       initialValues={initCreateRunwayData()}
       validationSchema={createRunwaySchema}

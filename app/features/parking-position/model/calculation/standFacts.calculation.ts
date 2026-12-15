@@ -92,6 +92,22 @@ function groundUnitText(unit: string, value: GroundUnitAvailability): string {
   return value === GroundUnitAvailability.No ? `No ${unit}` : `${unit}${suffix[value]}`;
 }
 
+export function maxWingspanText(stand: ParkingPosition): string | null {
+  const maxWingspan = stand.maxWingspan ?? null;
+
+  return maxWingspan === null ? null : `Wingspan up to ${maxWingspan} m`;
+}
+
+function sizeGroups(stand: ParkingPosition): StandFactGroup[] {
+  const maxWingspan = stand.maxWingspan ?? null;
+
+  if (maxWingspan === null) {
+    return [];
+  }
+
+  return [{ label: "Wingspan", facts: [{ text: `Up to ${maxWingspan} m`, available: true }] }];
+}
+
 export function standFactGroups(stand: ParkingPosition): StandFactGroup[] {
   const hasBridge = stand.bridge === BridgeAvailability.Yes;
 
@@ -111,6 +127,7 @@ export function standFactGroups(stand: ParkingPosition): StandFactGroup[] {
         { text: assistanceText[stand.assistance], available: stand.assistance !== ParkingAssistance.None },
       ],
     },
+    ...sizeGroups(stand),
     {
       label: "Services",
       facts: [

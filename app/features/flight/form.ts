@@ -1,4 +1,5 @@
 import type { CabinClass } from "~/features/cabin-layout/model/cabinLayout.model";
+import type { CancelledLegChoice, StatedCancellationReason } from "~/features/flight/model/cancellation.model";
 
 export type DestinationAlternateEntry = {
   id: string;
@@ -93,4 +94,14 @@ export type FlatCloseFlightFormData = {
 
 export function initCloseFlightData(): FlatCloseFlightFormData {
   return { actualFuelBurned: "" };
+}
+
+export type CancelFlightFormData = {
+  reason: StatedCancellationReason | "";
+  note: string;
+  choice: CancelledLegChoice | "";
+};
+
+export function initCancelFlightData(): CancelFlightFormData {
+  return { reason: "", note: "", choice: "" };
 }

@@ -15,7 +15,6 @@ import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ManagedTextareaBlock } from "~/shared/ui/Form/Managed/ManagedTextareaBlock";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   report: DelayReport;
@@ -48,9 +47,7 @@ export function RejectDelayReportModal({ report, close }: Props) {
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Delay report" action="Reject" />
-      </ModalHeader>
+      <ModalHeader>Reject delay report</ModalHeader>
       <ModalBody>
         <p className="mb-4 text-sm text-gray-700 dark:text-gray-300">
           This sends the {report.delayMinutes}-minute allocation for{" "}

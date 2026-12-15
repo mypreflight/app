@@ -5,7 +5,7 @@ import { ChangeRequestKindIcon } from "~/features/change-request/components/Chan
 import { ChangeRequestStatusBadge } from "~/features/change-request/components/ChangeRequestStatusBadge";
 import type { ChangeRequest } from "~/features/change-request/model/changeRequest.model";
 import { summarizeChangedFields } from "~/features/change-request/model/mapper/changeRequestFields.mapper";
-import { changeRequestHeadline } from "~/features/change-request/model/mapper/changeRequestHeadline.mapper";
+import { changeRequestHeadline, proposerOf } from "~/features/change-request/model/mapper/changeRequestHeadline.mapper";
 import { formatWaitingTime } from "~/features/change-request/model/mapper/changeRequestQueue.mapper";
 
 type Props = {
@@ -75,7 +75,7 @@ export function ChangeRequestQueueRow({ request, competingCount, href, isSelecte
             {summarizeChangedFields(request.resource, request.changedFieldNames)}
           </span>
           <span className="flex min-w-0 items-baseline gap-1 text-xs text-gray-600 dark:text-gray-400">
-            <span className="truncate">{request.requestedBy.name}</span>
+            <span className="truncate">{proposerOf(request)}</span>
             {competingCount > 0 && (
               <span className="shrink-0">
                 · <span className="font-mono tabular-nums">{competingCount}</span> more on this record

@@ -59,6 +59,7 @@ export type SimbriefAircraft = {
   registration: string | null;
   type: string | null;
   name: string | null;
+  seats: number | null;
 };
 
 export type SimbriefFlight = {
@@ -68,7 +69,14 @@ export type SimbriefFlight = {
   scheduledOffBlockTime: string | null;
   scheduledOnBlockTime: string | null;
   aircraft: SimbriefAircraft;
+  passengers: number | null;
   generatedAt: string | null;
+};
+
+export type PlanAboveSeats = {
+  registration: string | null;
+  passengers: number;
+  seats: number;
 };
 
 export type SimbriefAccount = {

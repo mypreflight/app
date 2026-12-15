@@ -5,7 +5,6 @@ import { Confetti } from "~/features/postcard/components/Ceremony/Confetti";
 import { PostcardPresentation } from "~/features/postcard/components/Ceremony/PostcardPresentation";
 import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   postcards: CollectedPostcard[];
@@ -34,9 +33,7 @@ export function PostcardCeremony({ postcards, close, onPresented }: Props) {
     <>
       <Confetti />
       <Modal size="2xl" className="text-gray-800 dark:text-white" show onClose={close}>
-        <ModalHeader>
-          <ModalTitle context={postcard.country.name} action={postcard.city.name} />
-        </ModalHeader>
+        <ModalHeader>{postcard.city.name}</ModalHeader>
         <ModalBody>
           <p role="status" aria-live="polite" className="sr-only">
             {postcard.city.name}, {postcard.country.name}

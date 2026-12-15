@@ -2,7 +2,6 @@ import { Modal, ModalBody, ModalHeader, Radio } from "flowbite-react";
 import React, { useState } from "react";
 import { type Flight, FlightServiceType } from "~/features/flight/model/flight.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   flight: Flight;
@@ -34,9 +33,7 @@ export function UpdateServiceTypeModal({ flight, update, cancel }: Props) {
 
   return (
     <Modal size="sm" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Service type" action="Change" />
-      </ModalHeader>
+      <ModalHeader>Change service type</ModalHeader>
       <ModalBody className="text-gray-900 dark:text-gray-100">
         <div className="space-y-3">
           {serviceTypeOptions.map((option) => {

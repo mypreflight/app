@@ -8,7 +8,6 @@ import {
   type FlightLoadsheet,
   FlightStatus,
   type FuelBreakdown,
-  LoadsheetKind,
 } from "~/features/flight/model/flight.model";
 import { RouteBriefingContext } from "~/features/route/hooks/useRouteBriefing";
 import { natFlight, natLoadsheets, natRouteState, takeoffOf } from "../../../fixtures/briefing";
@@ -33,6 +32,7 @@ const flight = {
   timesheet: nat.timesheet,
   destinationAirport: nat.destinationAirport,
   destinationAlternates: [alternate("KBOS")],
+  pilot: null,
 };
 
 const seeded = natLoadsheets.preliminary as FlightLoadsheet;
@@ -47,11 +47,12 @@ const finalFuel: FuelBreakdown = { ...planFuel, block: 52.415, extra: 0.76 };
 const final: FlightLoadsheet = {
   ...preliminary,
   id: "final",
-  kind: LoadsheetKind.Final,
-  revision: 1,
+  revision: 3,
+  isFinal: true,
   blockFuel: 52.415,
   fuel: finalFuel,
   issuedAt: new Date(Date.now() - 20 * MINUTE),
+  finalisedAt: new Date(Date.now() - 20 * MINUTE),
 };
 
 const shortHaul = flightFixture({ route: "short", status: FlightStatus.BoardingFinished });

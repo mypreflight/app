@@ -43,8 +43,7 @@ export function CreateGateModal({ airport, terminals, parkingPositions, close }:
 
   return (
     <FormModal<CreateGateFormData>
-      context="Gate"
-      title="Add"
+      title="Add gate"
       submitLabel="Create gate"
       initialValues={initCreateGateData(terminals[0]?.id ?? "")}
       validationSchema={createGateSchema}

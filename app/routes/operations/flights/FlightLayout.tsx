@@ -3,10 +3,12 @@ import React, { useEffect, useState } from "react";
 import { Outlet, useLoaderData, useNavigate, useRevalidator } from "react-router";
 import { useDataRefresh } from "~/app-state/useDataRefresh";
 import { useToast } from "~/app-state/useToast";
-import { type FlightServiceType, FlightSource, type Tracking } from "~/features/flight";
+import { type FlightServiceType, FlightSource, FlightStatus, type Tracking } from "~/features/flight";
 import { EmergencyInProgressAlert } from "~/features/flight/components/Header/EmergencyInProgressAlert";
+import { FlightCancellationNotice } from "~/features/flight/components/Header/FlightCancellationNotice";
 import { FlightHeader } from "~/features/flight/components/Header/FlightHeader";
 import { FlightTabs } from "~/features/flight/components/Header/FlightTabs";
+import { CancelFlightModal } from "~/features/flight/components/Modal/CancelFlightModal";
 import { ReleaseFlightModal } from "~/features/flight/components/Modal/ReleaseFlightModal";
 import { RemoveFlightModal } from "~/features/flight/components/Modal/RemoveFlightModal";
 import { UpdateServiceTypeModal } from "~/features/flight/components/Modal/UpdateServiceTypeModal";
@@ -36,6 +38,7 @@ function FlightLayoutContent() {
 
   const [releasePending, setReleasePending] = useState(false);
   const [removePending, setRemovePending] = useState(false);
+  const [cancelPending, setCancelPending] = useState(false);
   const [trackingPending, setTrackingPending] = useState(false);
   const [serviceTypePending, setServiceTypePending] = useState(false);
 
@@ -109,10 +112,16 @@ function FlightLayoutContent() {
           hasPreliminaryLoadsheet={loadsheets.preliminary !== null}
           onRelease={() => setReleasePending(true)}
           onRemove={() => setRemovePending(true)}
+          onCancel={() => setCancelPending(true)}
           onUpdateTracking={() => setTrackingPending(true)}
           onUpdateServiceType={() => setServiceTypePending(true)}
         />
       </div>
+      {flight.status === FlightStatus.Cancelled && (
+        <div className="mb-3">
+          <FlightCancellationNotice flightId={flight.id} />
+        </div>
+      )}
       <FlightTabs
         id={flight.id}
         showPlanTabs={flight.source === FlightSource.SimBrief}
@@ -123,6 +132,9 @@ function FlightLayoutContent() {
 
       {releasePending && (
         <ReleaseFlightModal flight={flight} release={handleRelease} cancel={() => setReleasePending(false)} />
+      )}
+      {cancelPending && (
+        <CancelFlightModal close={() => setCancelPending(false)} onCancelled={() => revalidator.revalidate()} />
       )}
       {removePending && (
         <RemoveFlightModal flight={flight} remove={handleRemove} cancel={() => setRemovePending(false)} />

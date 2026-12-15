@@ -38,8 +38,7 @@ export function UpdateOperatorModal({ operator, close }: Props) {
 
   return (
     <FormModal<CreateOperatorFormData>
-      context="Operator"
-      title="Update"
+      title="Update operator"
       submitLabel="Save changes"
       initialValues={operatorToFormData(operator)}
       validationSchema={createOperatorSchema}

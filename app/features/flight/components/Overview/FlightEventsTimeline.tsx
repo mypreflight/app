@@ -11,6 +11,7 @@ import {
   type FlightServiceType,
   GroundServiceSource,
 } from "~/features/flight/model/flight.model";
+import { turnaroundServiceChangeOf } from "~/features/flight/model/mapper/turnaroundService.mapper";
 import { UserName } from "~/features/user/components/UserName";
 import { toHuman } from "~/i18n/translate";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
@@ -104,7 +105,7 @@ export function FlightEventsTimeline({ events, serviceType }: Props) {
                     : "text-sm font-medium text-gray-900 dark:text-white"
                 }
               >
-                {toHuman.flight.eventType(event.type, serviceType)}
+                <EventTitle event={event} serviceType={serviceType} />
               </div>
               <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs text-gray-500 dark:text-gray-400">
                 <span className="font-mono">
@@ -121,12 +122,35 @@ export function FlightEventsTimeline({ events, serviceType }: Props) {
                   )}
                 </span>
                 <GroundServiceSourceNote event={event} />
+                <TurnaroundServiceNote event={event} />
               </div>
             </li>
           ))}
         </ol>
       )}
     </Container>
+  );
+}
+
+function EventTitle({ event, serviceType }: { event: FlightEvent; serviceType: FlightServiceType }) {
+  const change = turnaroundServiceChangeOf(event);
+
+  return change === null
+    ? toHuman.flight.eventType(event.type, serviceType)
+    : toHuman.flight.turnaroundServiceChange(change);
+}
+
+function TurnaroundServiceNote({ event }: { event: FlightEvent }) {
+  const change = turnaroundServiceChangeOf(event);
+
+  if (change === null) {
+    return null;
+  }
+
+  return (
+    <span className="basis-full">
+      {change.operator === null ? "Reported by GSX" : `${change.operator} · reported by GSX`}
+    </span>
   );
 }
 

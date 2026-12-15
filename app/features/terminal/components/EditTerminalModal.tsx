@@ -41,8 +41,7 @@ export function EditTerminalModal({ airport, terminal, close }: Props) {
 
   return (
     <FormModal<CreateTerminalFormData>
-      context="Terminal"
-      title={`Edit ${terminal.shortName}`}
+      title={`Edit terminal ${terminal.shortName}`}
       submitLabel="Save changes"
       initialValues={terminalToFormData(terminal)}
       validationSchema={createTerminalSchema}

@@ -1,6 +1,7 @@
 import { type Aircraft, AircraftState, type FlightHistoryEntry } from "~/features/aircraft/model/aircraft.model";
 import type { AircraftStatusView } from "~/features/aircraft/model/aircraftStatus.model";
 import { FlightStatus } from "~/features/flight";
+import { hasFlightEnded } from "~/features/flight/model/calculation/flight.calculation";
 
 export function entryTime(entry: FlightHistoryEntry): number {
   const timesheet = entry.actualTimesheet;
@@ -15,7 +16,7 @@ function mostRecent(entries: FlightHistoryEntry[]): FlightHistoryEntry | null {
 }
 
 function activeFlight(history: FlightHistoryEntry[]): FlightHistoryEntry | null {
-  return mostRecent(history.filter((entry) => entry.status !== FlightStatus.Closed));
+  return mostRecent(history.filter((entry) => !hasFlightEnded(entry.status)));
 }
 
 function lastClosedFlight(history: FlightHistoryEntry[]): FlightHistoryEntry | null {

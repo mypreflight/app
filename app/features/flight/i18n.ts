@@ -1,3 +1,4 @@
+import { FlightCancellationReason, FlightCanceller } from "~/features/flight/model/cancellation.model";
 import {
   AirportOnFlightType,
   FlightEventType,
@@ -7,6 +8,11 @@ import {
   PassengerStatus,
   SpecialServiceRequest,
 } from "~/features/flight/model/flight.model";
+import {
+  TurnaroundService,
+  type TurnaroundServiceChange,
+  TurnaroundServiceState,
+} from "~/features/flight/model/turnaroundService.model";
 
 type HandlingWording = {
   onboarding: string;
@@ -45,6 +51,13 @@ export function translateAirportOnFlightType(type: AirportOnFlightType): string 
 }
 
 export function translateGroundServiceSource(source: GroundServiceSource, eventType: FlightEventType): string {
+  if (
+    eventType === FlightEventType.DepartureParkingPositionWasChanged ||
+    eventType === FlightEventType.ArrivalParkingPositionWasChanged
+  ) {
+    return source === GroundServiceSource.Gsx ? "Taken from GSX" : "Set manually";
+  }
+
   const step = eventType === FlightEventType.OffboardingWasFinished ? "Finished" : "Started";
   const sources: Record<GroundServiceSource, string> = {
     [GroundServiceSource.Manual]: `${step} manually`,
@@ -63,6 +76,7 @@ export function translateEventType(
   const eventNames: Record<FlightEventType, string> = {
     [FlightEventType.FlightWasCreated]: "Flight plan registered",
     [FlightEventType.PreliminaryLoadsheetWasUpdated]: "Preliminary loadsheet updated",
+    [FlightEventType.PassengerManifestWasRegenerated]: "New passenger manifest version",
     [FlightEventType.ScheduledTimesheetWasUpdated]: "Scheduled timesheet updated",
     [FlightEventType.PredictedTimesheetWasUpdated]: "Predicted timesheet updated",
     [FlightEventType.DepartureParkingPositionWasChanged]: "Departure parking stand changed",
@@ -82,6 +96,8 @@ export function translateEventType(
     [FlightEventType.OffboardingWasStarted]: `${offboarding} started`,
     [FlightEventType.OffboardingWasFinished]: offboardingFinished,
     [FlightEventType.FlightWasClosed]: "Flight closed",
+    [FlightEventType.FlightWasCancelled]: "Flight cancelled",
+    [FlightEventType.ReplacementFlightWasScheduled]: "Put back on the schedule",
     [FlightEventType.FlightTrackWasSaved]: "Flight track saved",
     [FlightEventType.EmergencyWasDeclared]: "Emergency declared",
     [FlightEventType.EmergencyWasUpdated]: "Emergency updated",
@@ -92,9 +108,38 @@ export function translateEventType(
     [FlightEventType.DelayReportWasFiled]: "Delay report filed",
     [FlightEventType.DelayReportWasAccepted]: "Delay report accepted",
     [FlightEventType.DelayReportWasRejected]: "Delay report rejected",
+    [FlightEventType.TurnaroundServiceWasChanged]: "Ground service changed",
   };
 
   return eventNames[eventType] ?? eventType;
+}
+
+export function translateTurnaroundService(service: TurnaroundService): string {
+  const services: Record<TurnaroundService, string> = {
+    [TurnaroundService.Refueling]: "Refuelling",
+    [TurnaroundService.Catering]: "Catering",
+    [TurnaroundService.Jetway]: "Jetway",
+    [TurnaroundService.Stairs]: "Stairs",
+    [TurnaroundService.Gpu]: "Ground power",
+    [TurnaroundService.Deicing]: "De-icing",
+    [TurnaroundService.Water]: "Water service",
+    [TurnaroundService.Lavatory]: "Toilet service",
+    [TurnaroundService.Cleaning]: "Cleaning",
+    [TurnaroundService.Pushback]: "Pushback",
+  };
+
+  return services[service];
+}
+
+export function translateTurnaroundServiceChange(change: TurnaroundServiceChange): string {
+  const states: Record<TurnaroundServiceState, string> = {
+    [TurnaroundServiceState.Requested]: "requested",
+    [TurnaroundServiceState.Performing]: "started",
+    [TurnaroundServiceState.Completed]: "finished",
+    [TurnaroundServiceState.Bypassed]: "skipped",
+  };
+
+  return `${translateTurnaroundService(change.service)} ${states[change.state]}`;
 }
 
 export function translateStatus(
@@ -115,6 +160,7 @@ export function translateStatus(
     [FlightStatus.OffboardingStarted]: `${offboarding} in progress`,
     [FlightStatus.OffboardingFinished]: offboardingFinished,
     [FlightStatus.Closed]: "Closed",
+    [FlightStatus.Cancelled]: "Cancelled",
   };
 
   return statuses[status];
@@ -150,6 +196,7 @@ export function translateShortStatus(
     [FlightStatus.OffboardingStarted]: offboarding,
     [FlightStatus.OffboardingFinished]: offboarding,
     [FlightStatus.Closed]: "Closed",
+    [FlightStatus.Cancelled]: "Cancelled",
   };
 
   return statuses[status];
@@ -218,4 +265,32 @@ export function translateSpecialServiceRequest(request: SpecialServiceRequest): 
   };
 
   return labels[request];
+}
+
+export function translateCancellationReason(reason: FlightCancellationReason): string {
+  const reasons: Record<FlightCancellationReason, string> = {
+    [FlightCancellationReason.SimulatorCrashed]: "Simulator crashed or froze",
+    [FlightCancellationReason.WrongPlanImported]: "Wrong plan imported",
+    [FlightCancellationReason.PlanNeedsChanges]: "Plan needs changes",
+    [FlightCancellationReason.ChangeOfPlans]: "Change of plans",
+    [FlightCancellationReason.Weather]: "Weather",
+    [FlightCancellationReason.AircraftProblem]: "Aircraft problem",
+    [FlightCancellationReason.MyPreflightProblem]: "Problem with MyPreflight or the Transponder",
+    [FlightCancellationReason.TryingOut]: "Just trying MyPreflight out",
+    [FlightCancellationReason.Other]: "Other",
+    [FlightCancellationReason.NotBoardedWithin24Hours]: "Not boarded within 24 hours",
+    [FlightCancellationReason.LeftUnfinished]: "Left unfinished",
+  };
+
+  return reasons[reason];
+}
+
+export function translateCanceller(canceller: FlightCanceller): string {
+  const cancellers: Record<FlightCanceller, string> = {
+    [FlightCanceller.Pilot]: "the pilot",
+    [FlightCanceller.Operations]: "Operations",
+    [FlightCanceller.System]: "MyPreflight",
+  };
+
+  return cancellers[canceller];
 }

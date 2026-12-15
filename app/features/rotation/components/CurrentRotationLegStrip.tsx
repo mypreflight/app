@@ -20,7 +20,7 @@ function markerClass(state: LegLifecycle): string {
 }
 
 function legState(leg: RotationLeg, activeLegId: string | null): LegLifecycle {
-  if (leg.isFlown) {
+  if (leg.isSettled) {
     return "done";
   }
   return leg.id === activeLegId ? "active" : "upcoming";

@@ -1,12 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { FlightStatus } from "~/features/flight";
 import { FlightRecords } from "~/features/flight/components/Briefing/FlightRecords";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
 import { TrackingView } from "~/features/flight/model/trackingView.model";
+import { UserRole } from "~/features/user/model/user.model";
 import { briefingView, natApi, natFlight, trackingMapView } from "../../fixtures/briefing";
 import { withApi } from "../../support/api";
+import { signedInAs } from "../../support/auth";
 import { NAT_STATUSES, type NatArgs, onNatFlight } from "../../support/briefing";
 import { withBottomBar } from "../../support/shell";
 
@@ -22,7 +24,7 @@ function Records({ status, view, document }: RecordsArgs) {
 const meta = {
   title: "Current flight/Records/Flight records",
   component: Records,
-  decorators: [onNatFlight, withApi(natApi), withBottomBar],
+  decorators: [onNatFlight, withApi(natApi), withBottomBar, signedInAs(UserRole.Operations)],
   args: {
     status: FlightStatus.InCruise,
     reports: 0,
@@ -38,7 +40,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The flight page's bottom bar on both views: Load, Records, Declare emergency and Report diversion, at the end of the page below `md`. Its documents open in the side panel over the view the pilot is on, so the Tracking map stays behind the timesheet. LH82, seeded.",
+          "The flight page's bottom bar on both views: Load, Records, Declare emergency, Report diversion and Cancel flight, at the end of the page below `md`. Its documents open in the side panel over the view the pilot is on, so the Tracking map stays behind the timesheet. LH82, seeded.",
       },
     },
   },
@@ -74,5 +76,14 @@ export const TimesheetOpenOverTheMap: Story = {
   },
   play: async ({ canvasElement }) => {
     await expect(await within(canvasElement.ownerDocument.body).findByRole("dialog")).toBeVisible();
+  },
+};
+
+export const CancellingInCruise: Story = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Cancel flight" }));
+    const dialog = within(await within(canvasElement.ownerDocument.body).findByRole("dialog"));
+    await waitFor(() => expect(dialog.getByRole("radio", { name: /^Fly it again/ })).toBeVisible(), { timeout: 3000 });
+    await expect(dialog.getByRole("button", { name: "Report diversion" })).toBeVisible();
   },
 };

@@ -3,7 +3,6 @@ import React from "react";
 import { HiOutlineTrash } from "react-icons/hi";
 import type { Gate } from "~/features/gate/model/gate.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   gate: Gate;
@@ -15,9 +14,7 @@ type Props = {
 export function RemoveGateModal({ gate, remove, cancel, isPending = false }: Props) {
   return (
     <Modal size="md" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Gate" action="Remove" />
-      </ModalHeader>
+      <ModalHeader>Remove gate</ModalHeader>
       <ModalBody>
         <p>
           Remove gate <span className="font-mono font-bold">{gate.name}</span>?

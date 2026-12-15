@@ -11,7 +11,6 @@ import { usePublicApi } from "~/shared/api/usePublicApi";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   diversion: Diversion;
@@ -44,9 +43,7 @@ export function UpdateDiversionModal({ diversion, close }: Props) {
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Diversion" action="Update" />
-      </ModalHeader>
+      <ModalHeader>Update diversion</ModalHeader>
       <ModalBody>
         <Formik<ReportDiversionFormData>
           initialValues={diversionToFormData(diversion)}

@@ -7,7 +7,6 @@ import { LayoutMatch } from "~/features/cabin-layout/model/cabinLayout.model";
 import { toHuman } from "~/i18n/translate";
 import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   aircraft: Aircraft;
@@ -131,9 +130,7 @@ export function AssignCabinLayoutModal({ aircraft, operatorId, airlineIata, assi
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Cabin layout" action={assignedId ? "Change" : "Assign"} />
-      </ModalHeader>
+      <ModalHeader>{assignedId ? "Change cabin layout" : "Assign cabin layout"}</ModalHeader>
       <ModalBody className="flex flex-col gap-4">
         <section className="flex flex-col gap-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">

@@ -58,6 +58,7 @@ const FIELD_SPECS: Record<ChangeRequestResource, Record<string, ChangeRequestFie
     noiseSensitivityStartTime: { label: "Curfew start", format: "time" },
     noiseSensitivityEndTime: { label: "Curfew end", format: "time" },
     fuelingOptions: { label: "Fueling", format: "text", translate: optionLabel(fuelingOptionsList) },
+    maxWingspan: { label: "Max wingspan", format: "number", unit: "m" },
     coordinates: { label: "Location", format: "point" },
   },
   [ChangeRequestResource.Gate]: {

@@ -39,8 +39,11 @@ export const OnTheFlightBriefing: Story = {
         ]}
         canDeclareEmergency={true}
         canReportDiversion={true}
+        mayCancelFlight={true}
+        canCancelFlight={true}
         onDeclareEmergency={fn()}
         onReportDiversion={fn()}
+        onCancelFlight={fn()}
       />
     </AppBottomBar>
   ),

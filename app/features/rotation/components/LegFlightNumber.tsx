@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
-import { FlightStatus } from "~/features/flight";
 import type { RotationLeg } from "~/features/rotation/model/rotation.model";
 
 type Props = {
@@ -13,7 +12,7 @@ function flightPath(leg: RotationLeg): string | null {
   if (!leg.flight) {
     return null;
   }
-  return leg.flight.status === FlightStatus.Closed ? `/flight-history/${leg.flight.id}` : `/track/${leg.flight.id}`;
+  return leg.isSettled ? `/flight-history/${leg.flight.id}` : `/track/${leg.flight.id}`;
 }
 
 export function LegFlightNumber({ leg, className }: Props) {

@@ -1,6 +1,11 @@
 import type { Aircraft } from "~/features/aircraft";
 import type { CabinClass } from "~/features/cabin-layout/model/cabinLayout.model";
 import type {
+  FlightCancellationReason,
+  FlightCanceller,
+  StatedCancellationReason,
+} from "~/features/flight/model/cancellation.model";
+import type {
   AirportOnFlight,
   AirportOnFlightType,
   FlightCrew,
@@ -9,7 +14,6 @@ import type {
   FuelBreakdown,
   GroundHandlingService,
   GroundHandlingState,
-  LoadsheetKind,
   Pilot,
   Tracking,
 } from "~/features/flight/model/flight.model";
@@ -46,6 +50,7 @@ export type ApiTransponderStatusResponse = {
   flightId: string;
   simulator: SimulatorConnection;
   gsx: GsxConnection;
+  localFeedPort?: number | null;
   ageSeconds: number;
 };
 
@@ -69,6 +74,7 @@ export type CreateFlightRequest = Omit<
   | "arrivalParkingPositionId"
   | "arrivalRunwayId"
   | "hasFlightPath"
+  | "isPlannedByOperations"
   | "actualFuelBurned"
   | "serviceType"
 > & {
@@ -79,6 +85,21 @@ export type CloseFlightRequest = {
   actualFuelBurned: number;
 };
 
+export type CancelFlightRequest = {
+  reason: StatedCancellationReason;
+  note: string | null;
+  flyAgain: boolean;
+};
+
+export type ApiFlightCancellationResponse = {
+  reason: FlightCancellationReason;
+  note: string | null;
+  statusAtCancellation: FlightStatus;
+  cancelledBy: FlightCanceller;
+  cancelledAt: string;
+  replacementFlightId: string | null;
+};
+
 export type ReportFixFuelRequest = {
   actualOnBoard: number;
   reportedAt: string;
@@ -86,10 +107,11 @@ export type ReportFixFuelRequest = {
 
 export type ApiFlightLoadsheetResponse = {
   id: string;
-  kind: LoadsheetKind;
   revision: number;
+  isFinal: boolean;
   issuedById: string | null;
   issuedAt: string;
+  finalisedAt: string | null;
   flightCrew: FlightCrew;
   passengers: number;
   passengersByCabin: Partial<Record<CabinClass, number>> | null;
@@ -149,6 +171,7 @@ export type ApiFlightResponse = {
   hasActiveEmergency?: boolean;
   isFlightDiverted?: boolean;
   hasFlightPath: boolean;
+  isPlannedByOperations: boolean;
   actualFuelBurned: number | null;
   createdAt: string;
 };

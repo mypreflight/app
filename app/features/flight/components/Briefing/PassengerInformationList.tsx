@@ -16,6 +16,7 @@ import { seatKey } from "~/features/cabin-layout/model/calculation/seatIndex.cal
 import { CABIN_SHORT_LABELS } from "~/features/cabin-layout/model/seatAppearance.model";
 import type { SeatAddress } from "~/features/cabin-layout/model/seatIndex.model";
 import { CabinOccupancyPanel } from "~/features/flight/components/Cabin/CabinOccupancyPanel";
+import { NewManifestVersionNotice } from "~/features/flight/components/Cabin/NewManifestVersionNotice";
 import { SegmentedControl } from "~/features/flight/components/Map/Element/SegmentedControl";
 import { newerSeatMapRevision } from "~/features/flight/model/calculation/manifest.calculation";
 import {
@@ -104,6 +105,9 @@ export function PassengerInformationList({ manifest, seatMap, mismatch, request,
 
   return (
     <div ref={ref} className="flex flex-col gap-4 md:h-full">
+      {manifest.regeneratedAt !== null && (
+        <NewManifestVersionNotice flightId={manifest.flightId} issuedAt={manifest.regeneratedAt} />
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 grow basis-72 items-start justify-between gap-3">
           <div className="min-w-0">

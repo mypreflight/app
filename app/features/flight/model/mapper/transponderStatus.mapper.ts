@@ -6,6 +6,7 @@ export function parseTransponderStatus(response: ApiTransponderStatusResponse, r
     flightId: response.flightId,
     simulator: response.simulator,
     gsx: response.gsx,
+    localFeedPort: response.localFeedPort ?? null,
     seenAt: new Date(receivedAt.getTime() - response.ageSeconds * 1000),
   };
 }

@@ -8,12 +8,22 @@ import tripleSevenSeatMap from "../../fixtures/boston-philadelphia-777-seat-map.
 import { natManifest, natSeatMap } from "../../fixtures/briefing";
 import { atWidth, onCard } from "../../support/frames";
 
-function Stateful({ passengers, seatMap }: { passengers: ManifestPassenger[]; seatMap: CabinSeatMap | null }) {
+function Stateful({
+  passengers,
+  seatMap,
+  regeneratedAt = null,
+}: {
+  passengers: ManifestPassenger[];
+  seatMap: CabinSeatMap | null;
+  regeneratedAt?: string | null;
+}) {
   const [request, setRequest] = useState<SpecialServiceRequest | null>(null);
   const manifest = {
     flightId: "lh82",
     cabinLayout: natSeatMap.layoutId,
     cabinLayoutRevision: natSeatMap.revision,
+    regeneratedAt,
+    revision: regeneratedAt === null ? 1 : 2,
     passengerCount: passengers.length,
     passengersByCabin: {},
     passengers,
@@ -86,6 +96,32 @@ export const EveryPassenger: Story = {
     await expect(canvas.getByText(String(natManifest.length))).toBeInTheDocument();
     await expect(requestSelect(canvas)).toHaveDisplayValue("All passengers");
     await expect(canvasElement.querySelector("[data-seat]")).not.toBeVisible();
+  },
+};
+
+export const NewVersionAfterCheckIn: Story = {
+  args: { regeneratedAt: "2026-12-14T09:42:00.000Z" },
+  beforeEach: () => {
+    window.localStorage.removeItem("manifest-version-seen:lh82");
+    return () => window.localStorage.removeItem("manifest-version-seen:lh82");
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Operations issued a new version of the passenger manifest after the pilot checked in, so the list opens by saying so, and when, until the pilot dismisses it.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText("New manifest version available")).toBeInTheDocument();
+    await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Dismiss New manifest version available" }));
+
+    await expect(canvas.queryByText("New manifest version available")).not.toBeInTheDocument();
   },
 };
 
@@ -268,6 +304,8 @@ export const RequestFromTheLinkNobodyHas: Story = {
           flightId: "lh82",
           cabinLayout: natSeatMap.layoutId,
           cabinLayoutRevision: natSeatMap.revision,
+          regeneratedAt: null,
+          revision: 1,
           passengerCount: args.passengers.length,
           passengersByCabin: {},
           passengers: args.passengers,

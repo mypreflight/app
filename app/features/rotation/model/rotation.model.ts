@@ -46,6 +46,14 @@ export class RotationLeg {
   get isFlown(): boolean {
     return this.flight?.status === FlightStatus.Closed;
   }
+
+  get isCancelled(): boolean {
+    return this.flight?.status === FlightStatus.Cancelled;
+  }
+
+  get isSettled(): boolean {
+    return this.isFlown || this.isCancelled;
+  }
 }
 
 export class Rotation {
@@ -127,7 +135,7 @@ export class Rotation {
   }
 
   get nextLeg(): RotationLeg | null {
-    return this.legs.find((leg) => !leg.isFlown) ?? null;
+    return this.legs.find((leg) => !leg.isSettled) ?? null;
   }
 
   activeLeg(currentFlightId?: string | null): RotationLeg | null {
@@ -141,7 +149,7 @@ export class Rotation {
   }
 
   legStatus(leg: RotationLeg): LegLifecycle {
-    if (leg.isFlown) {
+    if (leg.isSettled) {
       return "done";
     }
     if (leg.id === this.nextLeg?.id) {

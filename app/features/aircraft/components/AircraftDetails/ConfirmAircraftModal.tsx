@@ -3,7 +3,6 @@ import React from "react";
 import { HiCheck } from "react-icons/hi";
 import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   aircraft: Aircraft;
@@ -16,9 +15,7 @@ type Props = {
 export function ConfirmAircraftModal({ aircraft, operatorName, pending, confirm, cancel }: Props) {
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context={aircraft.registration} action="Confirm correctness" />
-      </ModalHeader>
+      <ModalHeader>{`Confirm ${aircraft.registration}`}</ModalHeader>
       <ModalBody>
         <div className="space-y-3 text-sm text-gray-600 dark:text-gray-300">
           <p>

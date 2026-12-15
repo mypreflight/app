@@ -5,7 +5,7 @@ import type { Airport } from "~/features/airport";
 import { StandPickerMap } from "~/features/flight/components/Modal/StandPickerMap";
 import { gateLocationOptions, NoiseSensitivity, type ParkingPosition } from "~/features/parking-position";
 import { groupParkingPositionsByTerminal } from "~/features/parking-position/model/calculation/parkingPositionGroups.calculation";
-import { standFactGroups } from "~/features/parking-position/model/calculation/standFacts.calculation";
+import { maxWingspanText, standFactGroups } from "~/features/parking-position/model/calculation/standFacts.calculation";
 import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import type { TerminalParkingPositionGroup } from "~/features/parking-position/model/parkingPositionGroups.model";
 import type { Runway } from "~/features/runway";
@@ -13,7 +13,6 @@ import type { Terminal } from "~/features/terminal";
 import { useApi } from "~/shared/api/useApi";
 import { FilterInput } from "~/shared/ui/Filter/FilterInput";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   airport: Airport;
@@ -113,9 +112,7 @@ export function SelectParkingPositionModal({ airport, currentSelectionId = null,
 
   return (
     <Modal size="6xl" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context={airport.city.name} action="Select parking stand" />
-      </ModalHeader>
+      <ModalHeader>Select parking stand</ModalHeader>
       <ModalBody className="text-gray-900 dark:text-gray-100">
         {state.status === "loading" && (
           <div className="flex justify-center py-6">
@@ -199,7 +196,7 @@ function guidanceSummary(parkingPosition: ParkingPosition): string {
   const noise = parkingPosition.noiseSensitivity === NoiseSensitivity.Yes ? "Noise sensitive" : null;
   const offMap = parkingPosition.coordinates ? null : "Not on map";
 
-  return [guidance, noise, offMap].filter(Boolean).join(" · ");
+  return [guidance, maxWingspanText(parkingPosition), noise, offMap].filter(Boolean).join(" · ");
 }
 
 type StandOptionProps = {

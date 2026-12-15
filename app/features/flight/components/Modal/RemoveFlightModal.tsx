@@ -2,7 +2,6 @@ import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import type { Flight } from "~/features/flight/model/flight.model";
 import { formatDate } from "~/shared/lib/time";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   flight: Flight;
@@ -13,9 +12,7 @@ type Props = {
 export function RemoveFlightModal({ flight, remove, cancel }: Props) {
   return (
     <Modal show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Flight" action="Remove" />
-      </ModalHeader>
+      <ModalHeader>Remove flight</ModalHeader>
       <ModalBody className="text-gray-900 dark:text-gray-100">
         <p>
           Remove flight <span className="font-bold">{flight.flightNumber} </span>

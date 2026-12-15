@@ -15,7 +15,6 @@ import { usePublicApi } from "~/shared/api/usePublicApi";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   close: () => void;
@@ -62,9 +61,7 @@ export function ReportDiversionModal({ close }: Props) {
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Diversion" action="Report" />
-      </ModalHeader>
+      <ModalHeader>Report diversion</ModalHeader>
       <ModalBody>
         <Formik<ReportDiversionFormData>
           initialValues={initReportDiversionData()}

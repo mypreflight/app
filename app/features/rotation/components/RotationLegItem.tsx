@@ -57,7 +57,7 @@ export function RotationLegItem({
   action,
   linkFlightNumber = false,
 }: Props) {
-  const done = leg.isFlown;
+  const done = leg.isSettled;
   const arrivalDayOffset = dayDifference(startOfUtcDay(leg.offBlockTime), startOfUtcDay(leg.onBlockTime));
   const canDetach = canAttach && canDetachFlight(leg);
 

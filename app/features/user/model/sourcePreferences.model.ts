@@ -17,7 +17,6 @@ export type SourceOption = {
 export type SourcePreferenceCopy = {
   label: string;
   changeLabel: string;
-  context: string;
   explanation: string;
   changed: string;
   intro: string;
@@ -30,7 +29,6 @@ export const SOURCE_PREFERENCES: Record<SourcePreference, SourcePreferenceCopy> 
   defaultWeatherSource: {
     label: "Airport weather source",
     changeLabel: "Change weather source",
-    context: "Weather source",
     explanation:
       "Airport weather opens on this provider. Say Intentions publishes ATIS alongside METAR and TAF; AviationWeather publishes METAR and TAF only.",
     changed: "Weather source changed. Airport weather now opens on this provider.",
@@ -56,7 +54,6 @@ export const SOURCE_PREFERENCES: Record<SourcePreference, SourcePreferenceCopy> 
   defaultAtisSource: {
     label: "ATIS source",
     changeLabel: "Change ATIS source",
-    context: "ATIS source",
     explanation:
       "Each airport's ATIS, and the runways it puts in use, open on this source. When it has no ATIS for an airport, the briefing shows the other one.",
     changed: "ATIS source changed. Each airport's ATIS now opens on this source.",

@@ -7,7 +7,6 @@ import { initLegFormData, type LegFormData } from "~/features/rotation/form";
 import { legSchema } from "~/features/rotation/schema";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   airports: Airport[];
@@ -25,9 +24,7 @@ export function AddLegModal({ airports, defaultDepartureId, onAdd, onClose }: Pr
 
   return (
     <Modal show onClose={onClose}>
-      <ModalHeader>
-        <ModalTitle context="Leg" action="Add" />
-      </ModalHeader>
+      <ModalHeader>Add leg</ModalHeader>
       <Formik<LegFormData>
         initialValues={initLegFormData(defaultDepartureId)}
         validationSchema={legSchema}

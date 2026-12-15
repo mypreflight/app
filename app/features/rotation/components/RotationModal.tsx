@@ -11,7 +11,6 @@ import { useApi } from "~/shared/api/useApi";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ManagedFloatingInputBlock } from "~/shared/ui/Form/Managed/ManagedFloatingInputBlock";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   operatorId: string;
@@ -34,9 +33,7 @@ export function RotationModal({ operatorId, onClose }: Props) {
 
   return (
     <Modal show size="lg" onClose={onClose}>
-      <ModalHeader>
-        <ModalTitle context="Rotation" action="Create new" />
-      </ModalHeader>
+      <ModalHeader>Create rotation</ModalHeader>
       <Formik<CreateRotationRequest>
         initialValues={{ name: "", pilotId: "" }}
         validationSchema={createRotationSchema}

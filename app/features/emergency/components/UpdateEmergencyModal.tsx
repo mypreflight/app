@@ -10,7 +10,6 @@ import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   emergency: Emergency;
@@ -38,9 +37,7 @@ export function UpdateEmergencyModal({ emergency, close }: Props) {
 
   return (
     <Modal size="lg" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Emergency" action="Update" />
-      </ModalHeader>
+      <ModalHeader>Update emergency</ModalHeader>
       <ModalBody>
         <Formik<DeclareEmergencyFormData>
           initialValues={emergencyToFormData(emergency)}

@@ -1,6 +1,13 @@
 import React, { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import type { Diversion } from "~/features/diversion";
-import type { Flight, FlightEvent, FlightPathElement, Loadsheets } from "~/features/flight/model/flight.model";
+import type { FlightCancellation } from "~/features/flight/model/cancellation.model";
+import {
+  type Flight,
+  type FlightEvent,
+  type FlightPathElement,
+  FlightStatus,
+  type Loadsheets,
+} from "~/features/flight/model/flight.model";
 import { NO_LOADSHEETS } from "~/features/flight/model/loadsheets.model";
 import { useApi } from "~/shared/api/useApi";
 
@@ -9,6 +16,7 @@ export type HistoryFlightContextType = {
   loadsheets: Loadsheets;
   events: FlightEvent[];
   diversion: Diversion | null;
+  cancellation: FlightCancellation | null;
   flightPath: FlightPathElement[];
   pathLoadFailed: boolean;
   loading: boolean;
@@ -31,6 +39,7 @@ export function HistoryFlightProvider({ flightId, initialFlight = null, initialP
   const [loadsheets, setLoadsheets] = useState<Loadsheets>(NO_LOADSHEETS);
   const [events, setEvents] = useState<FlightEvent[]>([]);
   const [diversion, setDiversion] = useState<Diversion | null>(null);
+  const [cancellation, setCancellation] = useState<FlightCancellation | null>(null);
   const [flightPath, setFlightPath] = useState<FlightPathElement[]>(seededPath ?? []);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -47,9 +56,12 @@ export function HistoryFlightProvider({ flightId, initialFlight = null, initialP
       .then(async (f) => {
         if (cancelled) return;
         setFlight(f);
-        const [e, d, l, p] = await Promise.all([
+        const [e, d, c, l, p] = await Promise.all([
           flightService.fetchEventsByFlightId(flightId),
           f.isFlightDiverted ? diversionService.getByFlight(flightId) : Promise.resolve(null),
+          f.status === FlightStatus.Cancelled
+            ? flightService.fetchCancellation(flightId).catch(() => null)
+            : Promise.resolve(null),
           flightService.fetchLoadsheets(flightId),
           seededPath !== null
             ? Promise.resolve(seededPath)
@@ -64,6 +76,7 @@ export function HistoryFlightProvider({ flightId, initialFlight = null, initialP
         if (cancelled) return;
         setEvents(e);
         setDiversion(d);
+        setCancellation(c);
         setLoadsheets(l);
         setFlightPath(p);
       })
@@ -81,7 +94,7 @@ export function HistoryFlightProvider({ flightId, initialFlight = null, initialP
 
   return (
     <HistoryFlightContext.Provider
-      value={{ flight, loadsheets, events, diversion, flightPath, pathLoadFailed, loading, loadFailed }}
+      value={{ flight, loadsheets, events, diversion, cancellation, flightPath, pathLoadFailed, loading, loadFailed }}
     >
       {children}
     </HistoryFlightContext.Provider>

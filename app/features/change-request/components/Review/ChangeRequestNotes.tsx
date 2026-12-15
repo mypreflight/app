@@ -3,6 +3,7 @@ import { LuGitCompareArrows, LuTriangleAlert } from "react-icons/lu";
 import { Link } from "react-router";
 import type { ChangeRequest } from "~/features/change-request/model/changeRequest.model";
 import { summarizeChangedFields } from "~/features/change-request/model/mapper/changeRequestFields.mapper";
+import { proposerOf } from "~/features/change-request/model/mapper/changeRequestHeadline.mapper";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 
 type CompetingProps = {
@@ -32,7 +33,7 @@ export function CompetingRequestsNote({ competing, hrefFor }: CompetingProps) {
                 preventScrollReset
                 className="font-medium text-indigo-600 hover:underline focus-visible:outline-2 focus-visible:outline-indigo-500 dark:text-indigo-400"
               >
-                {request.requestedBy.name}: {summarizeChangedFields(request.resource, request.changedFieldNames)}
+                {proposerOf(request)}: {summarizeChangedFields(request.resource, request.changedFieldNames)}
               </Link>{" "}
               <span className="text-gray-500 dark:text-gray-400">
                 · <FormattedIcaoDate date={request.createdAt} />

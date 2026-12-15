@@ -53,7 +53,7 @@ function onFlightPage(context: () => TrackedFlightContextType): Story["render"] 
   );
 }
 
-type Heard = Omit<TransponderStatus, "flightId" | "seenAt"> & { secondsAgo: number };
+type Heard = Omit<TransponderStatus, "flightId" | "seenAt" | "localFeedPort"> & { secondsAgo: number };
 
 function withTransponder(heard: Heard | null): () => TrackedFlightContextType {
   return () => {
@@ -69,6 +69,7 @@ function withTransponder(heard: Heard | null): () => TrackedFlightContextType {
               flightId: flight.id,
               simulator: heard.simulator,
               gsx: heard.gsx,
+              localFeedPort: null,
               seenAt: new Date(Date.now() - heard.secondsAgo * 1000),
             },
     };

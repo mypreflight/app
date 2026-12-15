@@ -1,4 +1,5 @@
 import { latestLoadsheets } from "~/features/flight/model/calculation/loadsheets.calculation";
+import type { FlightCancellation } from "~/features/flight/model/cancellation.model";
 import {
   type CrewMember,
   type FilledSchedule,
@@ -17,10 +18,13 @@ import {
   type Schedule,
   type Tracking,
 } from "~/features/flight/model/flight.model";
+import { parseFlightCancellation } from "~/features/flight/model/mapper/cancellation.mapper";
 import { parseFlightLoadsheet } from "~/features/flight/model/mapper/loadsheets.mapper";
 import type {
+  ApiFlightCancellationResponse,
   ApiFlightLoadsheetResponse,
   ApiFlightResponse,
+  CancelFlightRequest,
   CloseFlightRequest,
   CreateFlightRequest,
   ReportFixFuelRequest,
@@ -154,6 +158,12 @@ export class FlightService extends AbstractAuthorizedApiService {
     });
   }
 
+  async regeneratePreliminaryLoadsheet(id: string): Promise<void> {
+    return this.fetchWithAuth<void>(`/api/v1/flight/${id}/loadsheet/preliminary/regenerate`, {
+      method: "POST",
+    });
+  }
+
   async markAsReady(id: string): Promise<void> {
     return this.fetchWithAuth<void>(`/api/v1/flight/${id}/mark-as-ready`, {
       method: "POST",
@@ -173,9 +183,9 @@ export class FlightService extends AbstractAuthorizedApiService {
     });
   }
 
-  async finishBoarding(id: string, loadsheet: Loadsheet): Promise<void> {
+  async finishBoarding(id: string, loadsheet: Loadsheet | null): Promise<void> {
     return this.fetchWithAuth<void>(`/api/v1/flight/${id}/finish-boarding`, {
-      body: JSON.stringify(loadsheet),
+      ...(loadsheet !== null && { body: JSON.stringify(loadsheet) }),
       method: "POST",
     });
   }
@@ -224,15 +234,29 @@ export class FlightService extends AbstractAuthorizedApiService {
     });
   }
 
+  async cancel(id: string, body: CancelFlightRequest): Promise<void> {
+    return this.fetchWithAuth<void>(`/api/v1/flight/${id}/cancel`, {
+      body: JSON.stringify(body),
+      method: "POST",
+    });
+  }
+
+  async fetchCancellation(id: string): Promise<FlightCancellation> {
+    const response = await this.fetchWithAuth<ApiFlightCancellationResponse>(`/api/v1/flight/${id}/cancellation`);
+
+    return parseFlightCancellation(response);
+  }
+
   async remove(id: string): Promise<void> {
     return this.fetchWithAuth<void>(`/api/v1/flight/${id}`, {
       method: "DELETE",
     });
   }
 
-  async importFlightFromSimbrief(): Promise<Flight> {
+  async importFlightFromSimbrief(acceptAboveSeatCapacity = false): Promise<Flight> {
     const response = await this.fetchWithAuth<ApiFlightResponse>("/api/v1/flight/create-with-simbrief", {
       method: "POST",
+      ...(acceptAboveSeatCapacity && { body: JSON.stringify({ acceptAboveSeatCapacity }) }),
     });
 
     return new Flight(response);

@@ -17,7 +17,6 @@ import { OsmChangeStatus } from "~/features/airport/model/airport.model";
 import { describeOsmPullFailure, describeOsmPushFailure } from "~/features/airport/model/mapper/osmFailure.mapper";
 import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   airport: Airport;
@@ -141,7 +140,7 @@ export function EnrichAirportDataModal({ airport, close, onApplied }: Props) {
     if (report !== null) {
       return (
         <ModalActions
-          cancel={{ label: "Review again", onClick: reviewAgain, animateExit: false }}
+          cancel={{ label: "Review again", onClick: reviewAgain }}
           confirm={{ label: "Done", onClick: dismiss }}
         />
       );
@@ -183,9 +182,7 @@ export function EnrichAirportDataModal({ airport, close, onApplied }: Props) {
 
   return (
     <Modal size="5xl" className="text-gray-800 dark:text-white" show onClose={dismiss}>
-      <ModalHeader>
-        <ModalTitle context="Airport" action="Enrich from OpenStreetMap" />
-      </ModalHeader>
+      <ModalHeader>Enrich airport from OpenStreetMap</ModalHeader>
       <ModalBody>{body()}</ModalBody>
       {actions()}
     </Modal>

@@ -6,6 +6,8 @@ import {
   FuelingOption,
   GateLocation,
   GroundUnitAvailability,
+  MAX_MAX_WINGSPAN,
+  MIN_MAX_WINGSPAN,
   NoiseSensitivity,
   ParkingAssistance,
   ParkingPositionType,
@@ -13,6 +15,7 @@ import {
   StairsBoarding,
 } from "~/features/parking-position/model/parkingPosition.model";
 import { coordinatesSchema } from "~/shared/validator/coordinates.schema";
+import { optionalIntegerString } from "~/shared/validator/integerString.schema";
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -38,5 +41,6 @@ export const createParkingPositionSchema: ObjectSchema<CreateParkingPositionForm
     .default("")
     .test("hh-mm", "Use 24h HH:mm format", (value) => !value || TIME_PATTERN.test(value)),
   fuelingOptions: string<FuelingOption>().required().oneOf(Object.values(FuelingOption)),
+  maxWingspan: optionalIntegerString(MIN_MAX_WINGSPAN, MAX_MAX_WINGSPAN),
   coordinates: coordinatesSchema,
 });

@@ -23,6 +23,11 @@ export enum ChangeRequestStatus {
   Withdrawn = "withdrawn",
 }
 
+export enum ChangeRequestSource {
+  Crew = "crew",
+  Gsx = "gsx",
+}
+
 export const CHANGE_REQUEST_REVIEWERS: UserRole[] = [UserRole.Operations, UserRole.Admin];
 
 export const CHANGE_REQUEST_RESOURCES: ChangeRequestResource[] = [
@@ -45,7 +50,8 @@ export class ChangeRequest {
   readonly targetId: string;
   readonly changedFieldNames: string[];
   readonly status: ChangeRequestStatus;
-  readonly requestedBy: ChangeRequestParticipant;
+  readonly source: ChangeRequestSource;
+  readonly requestedBy: ChangeRequestParticipant | null;
   readonly decidedBy: ChangeRequestParticipant | null;
   readonly rejectionReason: string | null;
   readonly decidedAt: Date | null;
@@ -58,6 +64,7 @@ export class ChangeRequest {
     this.targetId = response.targetId;
     this.changedFieldNames = Object.keys(response.changes);
     this.status = response.status;
+    this.source = response.source;
     this.requestedBy = response.requestedBy;
     this.decidedBy = response.decidedBy;
     this.rejectionReason = response.rejectionReason;
@@ -68,6 +75,10 @@ export class ChangeRequest {
 
   get isPending(): boolean {
     return this.status === ChangeRequestStatus.Pending;
+  }
+
+  get isFromGsx(): boolean {
+    return this.source === ChangeRequestSource.Gsx;
   }
 
   get isTargetGone(): boolean {

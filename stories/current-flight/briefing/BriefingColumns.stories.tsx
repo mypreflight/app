@@ -24,7 +24,6 @@ function Columns() {
       <BriefingColumn>
         <Card title="Fuel" height={200} />
         <Card title="Loadsheet" height={160} />
-        <Card title="Weather at New York" height={90} />
       </BriefingColumn>
     </BriefingColumns>
   );

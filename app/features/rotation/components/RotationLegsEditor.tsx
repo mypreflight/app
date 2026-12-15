@@ -14,7 +14,6 @@ import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { CardToolbar } from "~/shared/ui/Layout/CardToolbar";
 import { Container } from "~/shared/ui/Layout/Container";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   rotation: Rotation;
@@ -126,9 +125,7 @@ export function RotationLegsEditor({
 
       {removingLeg && (
         <Modal size="md" show onClose={() => setRemovingLeg(null)}>
-          <ModalHeader>
-            <ModalTitle context="Leg" action="Remove" />
-          </ModalHeader>
+          <ModalHeader>Remove leg</ModalHeader>
           <ModalBody>
             <p className="text-gray-700 dark:text-gray-200">
               Remove leg <span className="font-semibold">{removingLeg.flightNumber}</span> (

@@ -77,6 +77,7 @@ const newYorkStand: ParkingPosition = {
   noiseSensitivityStartTime: "03:00",
   noiseSensitivityEndTime: "10:00",
   fuelingOptions: FuelingOption.Hydrant,
+  maxWingspan: null,
   coordinates: { latitude: 40.643, longitude: -73.7894 },
 };
 
@@ -229,6 +230,7 @@ export const Departure: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByText("B42")).toBeInTheDocument();
+    await expect(canvas.getByText(/Wingspan up to 65 m/)).toBeInTheDocument();
     await expect(canvas.getByText("PROB30 TEMPO 0818/0822 4000 TSRA BKN030CB")).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Change parking stand" })).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Change runway" })).toBeInTheDocument();

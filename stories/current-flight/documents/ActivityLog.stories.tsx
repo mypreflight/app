@@ -9,6 +9,7 @@ import {
   GroundServiceSource,
 } from "~/features/flight";
 import { FlightEventsTimeline } from "~/features/flight/components/Overview/FlightEventsTimeline";
+import { TurnaroundService, TurnaroundServiceState } from "~/features/flight/model/turnaroundService.model";
 import { atWidth, CARD_WIDTHS } from "../../support/frames";
 
 const PILOT = { id: "fcf6f4bc-290d-43a9-843c-409cd47e143d", name: "Rick Doe" };
@@ -150,6 +151,86 @@ export const DetectedAutomatically: Story = {
 
     await expect(canvas.getByText("Detected automatically")).toBeVisible();
     await expect(canvas.queryByText(/^Started/)).toBeNull();
+  },
+};
+
+export const GroundServiceFromGsx: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A service GSX runs other than boarding, as the Transponder reports each change: the company GSX names comes first in the note.",
+      },
+    },
+  },
+  args: {
+    events: [
+      logEntry(12, FlightEventType.TurnaroundServiceWasChanged, {
+        service: TurnaroundService.Refueling,
+        state: TurnaroundServiceState.Completed,
+        operator: "Total Energies",
+      }),
+      logEntry(11, FlightEventType.TurnaroundServiceWasChanged, {
+        service: TurnaroundService.Refueling,
+        state: TurnaroundServiceState.Performing,
+        operator: "Total Energies",
+      }),
+      logEntry(10, FlightEventType.TurnaroundServiceWasChanged, {
+        service: TurnaroundService.Gpu,
+        state: TurnaroundServiceState.Requested,
+        operator: null,
+      }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText("Refuelling finished")).toBeVisible();
+    await expect(canvas.getByText("Refuelling started")).toBeVisible();
+    await expect(canvas.getByText("Ground power requested")).toBeVisible();
+    await expect(canvas.getAllByText("Total Energies · reported by GSX")).toHaveLength(2);
+    await expect(canvas.getByText("Reported by GSX")).toBeVisible();
+    await expect(canvas.queryByText("Ground service changed")).toBeNull();
+  },
+};
+
+export const GroundServiceSkipped: Story = {
+  parameters: {
+    docs: { description: { story: "A service the pilot skipped in the GSX menu." } },
+  },
+  args: {
+    events: [
+      logEntry(13, FlightEventType.TurnaroundServiceWasChanged, {
+        service: TurnaroundService.Deicing,
+        state: TurnaroundServiceState.Bypassed,
+        operator: null,
+      }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText("De-icing skipped")).toBeVisible();
+  },
+};
+
+export const StandTakenFromGsx: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "A stand left empty, filled in from the one GSX has the aircraft parked at.",
+      },
+    },
+  },
+  args: {
+    events: [logEntry(14, FlightEventType.DepartureParkingPositionWasChanged, { source: GroundServiceSource.Gsx })],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText("Departure parking stand changed")).toBeVisible();
+    await expect(canvas.getByText("Taken from GSX")).toBeVisible();
+    await expect(canvas.queryByText("Started by GSX")).toBeNull();
   },
 };
 

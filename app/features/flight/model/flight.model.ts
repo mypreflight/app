@@ -18,6 +18,7 @@ export enum FlightStatus {
   OffboardingStarted = "offboarding_started",
   OffboardingFinished = "offboarding_finished",
   Closed = "closed",
+  Cancelled = "cancelled",
 }
 
 export type StatusWindow = {
@@ -39,6 +40,7 @@ export enum FlightPhase {
   Upcoming = "upcoming",
   Ongoing = "ongoing",
   Finished = "finished",
+  Closed = "closed",
 }
 
 export enum FlightListSort {
@@ -116,17 +118,13 @@ export type Loadsheet = {
   fuel: FuelBreakdown | null;
 };
 
-export enum LoadsheetKind {
-  Preliminary = "preliminary",
-  Final = "final",
-}
-
 export type FlightLoadsheet = Loadsheet & {
   id: string;
-  kind: LoadsheetKind;
   revision: number;
+  isFinal: boolean;
   issuedById: string | null;
   issuedAt: Date;
+  finalisedAt: Date | null;
 };
 
 export type Loadsheets = {
@@ -173,6 +171,8 @@ export type FlightManifest = {
   flightId: string;
   cabinLayout: string;
   cabinLayoutRevision: number;
+  regeneratedAt: string | null;
+  revision: number;
   passengerCount: number;
   passengersByCabin: Partial<Record<CabinClass, number>>;
   passengers: ManifestPassenger[];
@@ -208,6 +208,7 @@ export class Flight {
   hasActiveEmergency: boolean;
   isFlightDiverted: boolean;
   hasFlightPath: boolean;
+  isPlannedByOperations: boolean;
   actualFuelBurned: number | null;
   createdAt: Date;
 
@@ -231,6 +232,7 @@ export class Flight {
     this.hasActiveEmergency = flight.hasActiveEmergency ?? false;
     this.isFlightDiverted = flight.isFlightDiverted ?? false;
     this.hasFlightPath = flight.hasFlightPath;
+    this.isPlannedByOperations = flight.isPlannedByOperations;
     this.actualFuelBurned = flight.actualFuelBurned ?? null;
     this.createdAt = new Date(flight.createdAt);
   }
@@ -282,6 +284,7 @@ export enum FlightEventScope {
 export enum FlightEventType {
   FlightWasCreated = "flight.created",
   PreliminaryLoadsheetWasUpdated = "flight.preliminary-loadsheet-updated",
+  PassengerManifestWasRegenerated = "flight.passenger-manifest-regenerated",
   ScheduledTimesheetWasUpdated = "flight.scheduled-timesheet-updated",
   PredictedTimesheetWasUpdated = "flight.predicted-timesheet-updated",
   DepartureParkingPositionWasChanged = "flight.departure-parking-position-changed",
@@ -301,6 +304,8 @@ export enum FlightEventType {
   OffboardingWasStarted = "flight.offboarding-started",
   OffboardingWasFinished = "flight.offboarding-finished",
   FlightWasClosed = "flight.closed",
+  FlightWasCancelled = "flight.cancelled",
+  ReplacementFlightWasScheduled = "flight.replacement-scheduled",
   FlightTrackWasSaved = "flight.track-saved",
   EmergencyWasDeclared = "flight.emergency-declared",
   EmergencyWasUpdated = "flight.emergency-updated",
@@ -311,6 +316,7 @@ export enum FlightEventType {
   DelayReportWasFiled = "flight.delay-report-filed",
   DelayReportWasAccepted = "flight.delay-report-accepted",
   DelayReportWasRejected = "flight.delay-report-rejected",
+  TurnaroundServiceWasChanged = "flight.turnaround-service-changed",
 }
 
 export type FlightEvent = {

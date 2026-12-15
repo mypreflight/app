@@ -82,8 +82,12 @@ export type ParkingPosition = {
   noiseSensitivityStartTime: string | null;
   noiseSensitivityEndTime: string | null;
   fuelingOptions: FuelingOption;
+  maxWingspan: number | null;
   coordinates: Coordinates | null;
 };
+
+export const MIN_MAX_WINGSPAN = 1;
+export const MAX_MAX_WINGSPAN = 100;
 
 export const bridgeOptions = [
   { value: BridgeAvailability.Yes, label: "Yes" },

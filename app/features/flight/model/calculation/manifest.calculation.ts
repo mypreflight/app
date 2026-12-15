@@ -4,6 +4,8 @@ import { parseDesignator } from "~/features/cabin-layout/model/mapper/designator
 import { CABIN_ORDER } from "~/features/cabin-layout/model/seatAppearance.model";
 import {
   type Flight,
+  type FlightEvent,
+  FlightEventType,
   type FlightManifest,
   type Loadsheets,
   type ManifestPassenger,
@@ -40,6 +42,12 @@ export function loadsheetHeadcount(loadsheets: Loadsheets): LoadsheetHeadcount |
 }
 
 const collator = new Intl.Collator(undefined, { sensitivity: "base", numeric: true });
+
+export function manifestVersion(loadsheets: Loadsheets, events: FlightEvent[]): string {
+  const regenerated = events.find((event) => event.type === FlightEventType.PassengerManifestWasRegenerated);
+
+  return `${loadsheets.preliminary?.revision ?? 0}:${regenerated?.id ?? ""}`;
+}
 
 export function compareNames(left: string, right: string): number {
   return collator.compare(left, right);

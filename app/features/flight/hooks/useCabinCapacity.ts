@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { CabinClass, CabinSeatCounts } from "~/features/cabin-layout/model/cabinLayout.model";
+import type { CabinClass, CabinSeatCounts, CabinSeatMap } from "~/features/cabin-layout/model/cabinLayout.model";
 import { CABIN_ORDER } from "~/features/cabin-layout/model/seatAppearance.model";
 import type { Flight } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
@@ -15,6 +15,10 @@ function cabinsOf(seatCounts: CabinSeatCounts): { cabin: CabinClass; seats: numb
     cabin,
     seats: seatCounts[cabin] ?? 0,
   }));
+}
+
+export function capacityOf(layoutId: string, seatMap: CabinSeatMap): CabinCapacity {
+  return { layoutId, totalSeats: seatMap.totalSeats, cabins: cabinsOf(seatMap.seatCounts) };
 }
 
 export function useCabinCapacity(flight: Flight): CabinCapacity | null {
@@ -35,11 +39,7 @@ export function useCabinCapacity(flight: Flight): CabinCapacity | null {
       .fetchSeatMap(layoutId)
       .then((seatMap) => {
         if (!cancelled) {
-          setCapacity({
-            layoutId,
-            totalSeats: seatMap.totalSeats,
-            cabins: cabinsOf(seatMap.seatCounts),
-          });
+          setCapacity(capacityOf(layoutId, seatMap));
         }
       })
       .catch(() => {

@@ -1,6 +1,4 @@
 import React from "react";
-import { AirportWeatherCard } from "~/features/airport/components/AirportWeatherCard";
-import { useAirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { BriefingAirportCard } from "~/features/flight/components/Briefing/Airport/BriefingAirportCard";
 import { BriefingColumn, BriefingColumns } from "~/features/flight/components/Briefing/BriefingColumns";
 import { GroundHandlingCard } from "~/features/flight/components/Briefing/GroundHandlingCard";
@@ -11,6 +9,7 @@ import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoads
 import { type FlightCabin, useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { manifestVersion } from "~/features/flight/model/calculation/manifest.calculation";
 import {
   type Flight,
   FlightServiceType,
@@ -33,15 +32,13 @@ function aboard(flight: Flight, cabin: FlightCabin, loadsheets: Loadsheets): Man
 }
 
 export function PreflightBriefing({ documentHref }: Props) {
-  const { flight, loadsheets, groundHandling } = useTrackedFlight();
-  const destinationWeather = useAirportWeather(flight?.destinationAirport.id ?? null);
-  const cabin = useFlightCabin(flight);
+  const { flight, loadsheets, events, groundHandling } = useTrackedFlight();
+  const cabin = useFlightCabin(flight, undefined, manifestVersion(loadsheets, events));
 
   if (flight === null) {
     return null;
   }
 
-  const { destinationAirport } = flight;
   const boarding = groundHandling[GroundHandlingService.Boarding];
   const passengers = aboard(flight, cabin, loadsheets);
 
@@ -54,6 +51,7 @@ export function PreflightBriefing({ documentHref }: Props) {
             serviceType={flight.serviceType}
             loadsheets={loadsheets}
             passengers={passengers}
+            manifest={cabin.status === "ready" ? cabin.manifest : null}
             href={documentHref(BriefingDocument.Pil)}
           />
         )}
@@ -68,12 +66,6 @@ export function PreflightBriefing({ documentHref }: Props) {
           final={loadsheets.final}
           fuel={<BriefingFuelCard flight={flight} loadsheets={loadsheets} href={documentHref(BriefingDocument.Fuel)} />}
           arrangement="cards"
-        />
-        <AirportWeatherCard
-          city={destinationAirport.city.name}
-          icaoCode={destinationAirport.icaoCode}
-          libraryHref={`/airports-library/${destinationAirport.id}`}
-          weather={destinationWeather}
         />
       </BriefingColumn>
     </BriefingColumns>

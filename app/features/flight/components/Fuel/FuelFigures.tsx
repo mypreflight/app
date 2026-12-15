@@ -4,6 +4,7 @@ import { twMerge } from "tailwind-merge";
 import { TINTED_FIGURE, TINTED_MUTED } from "~/features/flight/components/Briefing/tintedCard";
 import { formatTons } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
 import type { LoadsheetVariant } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
+import { LoadsheetIssuer } from "~/features/flight/model/loadsheets.model";
 import { isSameUtcDay } from "~/shared/lib/date";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
@@ -13,6 +14,11 @@ const UNCHANGED = "No change from the preliminary loadsheet";
 const ISSUED: Record<LoadsheetVariant, string> = {
   preliminary: "Plan issued",
   final: "Final issued",
+};
+
+const ISSUED_BY: Record<LoadsheetIssuer, string> = {
+  [LoadsheetIssuer.Operations]: "by Operations",
+  [LoadsheetIssuer.Pilot]: "by the pilot",
 };
 
 type FigureProps = {
@@ -60,10 +66,11 @@ export function BlockFuelChange({ value }: { value: number }) {
 type IssuedProps = {
   variant: LoadsheetVariant;
   at: Date;
+  issuer?: LoadsheetIssuer | null;
   className?: string;
 };
 
-export function LoadsheetIssued({ variant, at, className }: IssuedProps) {
+export function LoadsheetIssued({ variant, at, issuer = null, className }: IssuedProps) {
   return (
     <span className={twMerge(TINTED_MUTED, className)}>
       {ISSUED[variant]}{" "}
@@ -75,6 +82,7 @@ export function LoadsheetIssued({ variant, at, className }: IssuedProps) {
         )}
         <FormattedIcaoTime date={at} />
       </span>
+      {issuer !== null && ` ${ISSUED_BY[issuer]}`}
     </span>
   );
 }

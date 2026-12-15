@@ -8,6 +8,7 @@ import React, {
   useReducer,
   useRef,
 } from "react";
+import { useAuth } from "~/app-state/useAuth";
 import { useDataRefresh } from "~/app-state/useDataRefresh";
 import type { DelayRequest } from "~/features/delay";
 import type { RejectDelayReportRequest, ReportDelayRequest } from "~/features/delay/request";
@@ -17,7 +18,12 @@ import type { Emergency } from "~/features/emergency";
 import type { DeclareEmergencyRequest, UpdateEmergencyRequest } from "~/features/emergency/request";
 import { type FlightConnectionStatus, subscribeToFlightEvents } from "~/features/flight/events.socket";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
-import { isEmergencyEvent } from "~/features/flight/model/calculation/flight.calculation";
+import { useLocalGroundFeed } from "~/features/flight/hooks/useLocalGroundFeed";
+import { isEmergencyEvent, leavesFlightUnchanged } from "~/features/flight/model/calculation/flight.calculation";
+import {
+  isGroundHandlingRunning,
+  withLocalGroundFeed,
+} from "~/features/flight/model/calculation/localGroundFeed.calculation";
 import type {
   FilledSchedule,
   Flight,
@@ -29,9 +35,13 @@ import type {
 } from "~/features/flight/model/flight.model";
 import { NO_GROUND_HANDLING } from "~/features/flight/model/groundHandling.model";
 import { NO_LOADSHEETS } from "~/features/flight/model/loadsheets.model";
-import type { TransponderStatus } from "~/features/flight/model/transponderStatus.model";
+import { canReadLocalGroundFeed } from "~/features/flight/model/policy/localGroundFeed.policy";
+import { TRANSPONDER_CLOCK_TICK_MS, type TransponderStatus } from "~/features/flight/model/transponderStatus.model";
+import type { CancelFlightRequest } from "~/features/flight/request";
 import type { GsxSettingsResponse } from "~/features/user/request";
 import { useApi } from "~/shared/api/useApi";
+import { useNow } from "~/shared/hooks/useNow";
+import { useModalSkyTimezone } from "~/shared/lib/modalSky";
 
 function sortNewestFirst(events: FlightEvent[]): FlightEvent[] {
   return [...events].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
@@ -145,7 +155,7 @@ export type TrackedFlightContextType = {
   checkIn: (schedule: FilledSchedule) => Promise<void>;
   reportPredictedTimes: (times: Partial<FilledSchedule>) => Promise<void>;
   startBoarding: () => Promise<void>;
-  finishBoarding: (loadsheet: Loadsheet) => Promise<void>;
+  finishBoarding: (loadsheet: Loadsheet | null) => Promise<void>;
   reportOffBlock: () => Promise<void>;
   reportTakeoff: () => Promise<void>;
   reportArrival: () => Promise<void>;
@@ -153,6 +163,7 @@ export type TrackedFlightContextType = {
   startOffboarding: () => Promise<void>;
   finishOffboarding: () => Promise<void>;
   close: (actualFuelBurned: number) => Promise<void>;
+  cancel: (body: CancelFlightRequest) => Promise<void>;
   declareEmergency: (body: DeclareEmergencyRequest) => Promise<void>;
   updateEmergency: (emergencyId: string, body: UpdateEmergencyRequest) => Promise<void>;
   resolveEmergency: (emergencyId: string) => Promise<void>;
@@ -192,6 +203,7 @@ export const TrackedFlightContext = createContext<TrackedFlightContextType>({
   startOffboarding: async () => {},
   finishOffboarding: async () => {},
   close: async () => {},
+  cancel: async () => {},
   declareEmergency: async () => {},
   updateEmergency: async () => {},
   resolveEmergency: async () => {},
@@ -266,7 +278,9 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       onEvent: (event) => {
         dispatch({ type: "PREPEND_TRACKED_FLIGHT_EVENT", payload: event });
         markRefreshed();
-        loadFlight({ silent: true });
+        if (!leavesFlightUnchanged(event.type)) {
+          loadFlight({ silent: true });
+        }
       },
       onGroundHandling: (handling) => dispatch({ type: "MERGE_GROUND_HANDLING", payload: handling }),
       onTransponderStatus: (status) => dispatch({ type: "SET_TRANSPONDER_STATUS", payload: status }),
@@ -289,6 +303,23 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       teardownSubscription.current = null;
     };
   }, [state.flightId, loadFlight, openSubscription]);
+
+  const { user } = useAuth();
+  const now = useNow(TRANSPONDER_CLOCK_TICK_MS);
+  const captainId = state.flight?.pilot?.id ?? null;
+  const viewerIsCaptain = user !== null && captainId !== null && user.id === captainId;
+  const readsLocalFeed = canReadLocalGroundFeed(
+    viewerIsCaptain,
+    state.transponderStatus,
+    state.flightId,
+    isGroundHandlingRunning(state.groundHandling),
+    now,
+  );
+  const localFeed = useLocalGroundFeed(readsLocalFeed ? (state.transponderStatus?.localFeedPort ?? null) : null);
+  const groundHandling = useMemo(
+    () => withLocalGroundFeed(state.groundHandling, localFeed, state.flightId),
+    [state.groundHandling, localFeed, state.flightId],
+  );
 
   const emergencyEventIds = state.events
     .filter((event) => isEmergencyEvent(event.type))
@@ -336,7 +367,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
   }, [flightService, state.flightId, loadFlight]);
 
   const finishBoarding = useCallback(
-    async (loadsheet: Loadsheet) => {
+    async (loadsheet: Loadsheet | null) => {
       if (!state.flightId) return;
       await flightService.finishBoarding(state.flightId, loadsheet);
       await loadFlight();
@@ -384,6 +415,15 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     async (actualFuelBurned: number) => {
       if (!state.flightId) return;
       await flightService.close(state.flightId, actualFuelBurned);
+      await loadFlight();
+    },
+    [flightService, state.flightId, loadFlight],
+  );
+
+  const cancel = useCallback(
+    async (body: CancelFlightRequest) => {
+      if (!state.flightId) return;
+      await flightService.cancel(state.flightId, body);
       await loadFlight();
     },
     [flightService, state.flightId, loadFlight],
@@ -483,7 +523,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       diversion: state.diversion,
       delayRequest: state.delayRequest,
       gsxSettings: state.gsxSettings,
-      groundHandling: state.groundHandling,
+      groundHandling,
       transponderStatus: state.transponderStatus,
       loading: state.loading,
       connectionStatus: state.connectionStatus,
@@ -501,6 +541,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       startOffboarding,
       finishOffboarding,
       close,
+      cancel,
       declareEmergency,
       updateEmergency,
       resolveEmergency,
@@ -521,7 +562,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       state.diversion,
       state.delayRequest,
       state.gsxSettings,
-      state.groundHandling,
+      groundHandling,
       state.transponderStatus,
       state.loading,
       state.connectionStatus,
@@ -539,6 +580,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       startOffboarding,
       finishOffboarding,
       close,
+      cancel,
       declareEmergency,
       updateEmergency,
       resolveEmergency,
@@ -550,6 +592,8 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       rejectDelayReport,
     ],
   );
+
+  useModalSkyTimezone(state.flight?.departureAirport.timezone);
 
   return <TrackedFlightContext.Provider value={value}>{children}</TrackedFlightContext.Provider>;
 };

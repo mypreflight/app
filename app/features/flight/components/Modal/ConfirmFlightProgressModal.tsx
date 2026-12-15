@@ -6,7 +6,6 @@ import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { nextStatus } from "~/features/flight/model/calculation/flightPhase.calculation";
 import { toHuman } from "~/i18n/translate";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   action: string;
@@ -44,9 +43,7 @@ export function ConfirmFlightProgressModal({ action, note, report, failureMessag
 
   return (
     <Modal size="md" className="text-gray-800 dark:text-white" show onClose={pending ? undefined : close}>
-      <ModalHeader>
-        <ModalTitle context="Flight" action={action} />
-      </ModalHeader>
+      <ModalHeader>{action}</ModalHeader>
       <ModalBody>
         <div className="space-y-3 text-pretty text-sm text-gray-600 dark:text-gray-400">
           {next !== null && (

@@ -9,7 +9,7 @@ import {
 } from "~/features/flight/components/Briefing/tintedCard";
 import { gateLocationOptions, NoiseSensitivity, type ParkingPosition } from "~/features/parking-position";
 import { StandIllustration } from "~/features/parking-position/components/StandIllustration";
-import { standSummary } from "~/features/parking-position/model/calculation/standFacts.calculation";
+import { maxWingspanText, standSummary } from "~/features/parking-position/model/calculation/standFacts.calculation";
 import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import type { StandAircraft } from "~/features/parking-position/model/standAircraft.model";
 import { LightingType, lightingTypeOptions, type Runway, SurfaceType, surfaceTypeOptions } from "~/features/runway";
@@ -84,7 +84,7 @@ type StandDetailsProps = {
 
 function StandDetails({ stand, terminal, aircraft }: StandDetailsProps) {
   const { facts, services } = standSummary(stand);
-  const place = [labelOf(gateLocationOptions, stand.location), terminal?.fullName ?? null]
+  const place = [labelOf(gateLocationOptions, stand.location), terminal?.fullName ?? null, maxWingspanText(stand)]
     .filter((part): part is string => Boolean(part))
     .join(" · ");
   const notes = [stand.deicingDescription, terminal?.text ?? null].filter((note): note is string => Boolean(note));

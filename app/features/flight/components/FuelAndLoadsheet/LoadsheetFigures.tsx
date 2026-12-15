@@ -25,7 +25,13 @@ function Figure({ label, value, unit }: { label: string; value: string; unit?: s
   );
 }
 
-export function LoadsheetFigures({ flightId, loadsheet, variant, serviceType }: Props) {
+export function LoadsheetFigureList({
+  loadsheet,
+  serviceType,
+}: {
+  loadsheet: Loadsheet;
+  serviceType: FlightServiceType;
+}) {
   const { flightCrew } = loadsheet;
   const crew =
     flightCrew.reliefPilots > 0
@@ -33,15 +39,21 @@ export function LoadsheetFigures({ flightId, loadsheet, variant, serviceType }: 
       : `${flightCrew.pilots}/${flightCrew.cabinCrew}`;
 
   return (
+    <dl className="flex flex-wrap gap-x-6 gap-y-2">
+      <Figure label={occupantsLabel(serviceType)} value={loadsheet.passengers.toString()} />
+      <Figure label="Crew" value={crew} />
+      <Figure label="ZFW" value={loadsheet.zeroFuelWeight.toString()} unit="t" />
+      <Figure label="Payload" value={loadsheet.payload.toString()} unit="t" />
+      <Figure label="Cargo" value={loadsheet.cargo.toString()} unit="t" />
+      <Figure label="Block fuel" value={loadsheet.blockFuel.toString()} unit="t" />
+    </dl>
+  );
+}
+
+export function LoadsheetFigures({ flightId, loadsheet, variant, serviceType }: Props) {
+  return (
     <div className="flex flex-col gap-4">
-      <dl className="flex flex-wrap gap-x-6 gap-y-2">
-        <Figure label={occupantsLabel(serviceType)} value={loadsheet.passengers.toString()} />
-        <Figure label="Crew" value={crew} />
-        <Figure label="ZFW" value={loadsheet.zeroFuelWeight.toString()} unit="t" />
-        <Figure label="Payload" value={loadsheet.payload.toString()} unit="t" />
-        <Figure label="Cargo" value={loadsheet.cargo.toString()} unit="t" />
-        <Figure label="Block fuel" value={loadsheet.blockFuel.toString()} unit="t" />
-      </dl>
+      <LoadsheetFigureList loadsheet={loadsheet} serviceType={serviceType} />
 
       <LoadsheetLoad flightId={flightId} stage={variant === "final" ? NotocStage.Final : NotocStage.Preliminary} />
     </div>

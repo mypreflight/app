@@ -24,7 +24,6 @@ import { MINUTE_MS } from "~/shared/lib/time";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { Container } from "~/shared/ui/Layout/Container";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 
 type Props = {
@@ -186,9 +185,7 @@ export function RotationDetails({ initialRotation, airports, operatorId, operato
 
       {removing && (
         <Modal size="md" show onClose={() => setRemoving(false)}>
-          <ModalHeader>
-            <ModalTitle context="Rotation" action="Remove" />
-          </ModalHeader>
+          <ModalHeader>Remove rotation</ModalHeader>
           <ModalBody>
             <p className="text-gray-700 dark:text-gray-200">
               Remove rotation <span className="font-semibold">{current.name}</span>? This cannot be undone.
@@ -203,9 +200,7 @@ export function RotationDetails({ initialRotation, airports, operatorId, operato
 
       {confirmingReady && (
         <Modal size="md" show onClose={() => setConfirmingReady(false)}>
-          <ModalHeader>
-            <ModalTitle context="Rotation" action="Mark ready" />
-          </ModalHeader>
+          <ModalHeader>Mark rotation ready</ModalHeader>
           <ModalBody>
             <p className="text-gray-700 dark:text-gray-200">
               Mark rotation <span className="font-semibold">{current.name}</span> as ready? Its legs can no longer be

@@ -13,7 +13,6 @@ import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { FormDensityProvider } from "~/shared/ui/Form/formDensity";
 import { ManagedFloatingInputBlock } from "~/shared/ui/Form/Managed/ManagedFloatingInputBlock";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type FormData = {
   actualOnBoard: number | "";
@@ -56,9 +55,7 @@ export function FixFuelReportModal({ fix, takeoffTime, onReport, close }: Props)
 
   return (
     <Modal size="sm" show onClose={close} initialFocus={inputRef}>
-      <ModalHeader>
-        <ModalTitle context="Fuel Report" action={`${fixName(fix.ident)} fix`} />
-      </ModalHeader>
+      <ModalHeader>{`Fuel report at ${fixName(fix.ident)}`}</ModalHeader>
       <Formik<FormData> initialValues={initialValues(fix.fuelReport)} validationSchema={schema} onSubmit={handleSubmit}>
         {({ isSubmitting }) => (
           <FormikForm noValidate className="flex min-h-0 flex-1 flex-col">

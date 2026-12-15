@@ -27,6 +27,7 @@ import {
   plannedTakeoffFuel,
   tripCo2Tonnes,
 } from "~/features/flight/model/calculation/fuelSummary.calculation";
+import { finalisedAt, loadsheetIssuer } from "~/features/flight/model/calculation/loadsheets.calculation";
 import type { Flight, FlightLoadsheet, FuelBreakdown, Loadsheets } from "~/features/flight/model/flight.model";
 import { type RouteBriefingState, usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import {
@@ -50,7 +51,7 @@ const SAME_FUEL_KG = 10;
 const TOP_OF_CLIMB = "TOC";
 const TOP_OF_DESCENT = "TOD";
 
-type FuelFlight = Pick<Flight, "timesheet" | "destinationAirport">;
+type FuelFlight = Pick<Flight, "timesheet" | "destinationAirport" | "pilot">;
 
 type Props = {
   flight: FuelFlight;
@@ -135,7 +136,11 @@ export function FuelPlanPanel({ flight, loadsheets, initial }: Props) {
           hasPreliminary={preliminary !== null}
           hasFinal={final !== null}
         />
-        <LoadsheetIssued variant={variant} at={loadsheet.issuedAt} />
+        <LoadsheetIssued
+          variant={variant}
+          at={variant === "final" ? finalisedAt(loadsheet) : loadsheet.issuedAt}
+          issuer={variant === "final" ? loadsheetIssuer(loadsheet, flight.pilot?.id ?? null) : null}
+        />
       </div>
 
       <FuelSummary

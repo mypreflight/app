@@ -3,11 +3,15 @@ import type { Preview } from "@storybook/react-vite";
 import { ThemeProvider, useThemeMode } from "flowbite-react";
 import React, { type ReactNode, useEffect } from "react";
 import { MemoryRouter } from "react-router";
+import { configure } from "storybook/test";
 import { ToastProvider } from "~/app-state/useToast";
 import type { FlightPathElement } from "~/features/flight";
 import { ApiProvider } from "~/shared/api/useApi";
+import { installModalEntrance } from "~/shared/lib/modalEntrance";
 import theme from "~/styles/theme";
 import { serveAdsbTrack } from "../stories/support/adsb";
+
+configure({ defaultIgnore: "script, style, .modal-ghost *" });
 
 type ThemeName = "light" | "dark";
 
@@ -45,13 +49,14 @@ const preview: Preview = {
     controls: { expanded: true, sort: "requiredFirst" },
     docs: { toc: true },
   },
+  beforeAll: () => installModalEntrance(),
   beforeEach: ({ parameters }) => serveAdsbTrack((parameters.adsbTrack as FlightPathElement[] | undefined) ?? []),
   decorators: [
     (Story, { globals }) => (
       <MemoryRouter>
         <ToastProvider>
           <ApiProvider>
-            <ThemeProvider theme={theme()}>
+            <ThemeProvider theme={theme()} props={{ modal: { initialFocus: -1, dismissible: true } }}>
               <ThemeMode mode={globals.theme as ThemeName}>
                 <div className="rounded-2xl bg-gray-100 p-4 font-sans text-gray-700 dark:bg-gray-950 dark:text-gray-200">
                   <Story />

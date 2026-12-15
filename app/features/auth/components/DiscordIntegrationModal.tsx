@@ -4,7 +4,6 @@ import { DiscordMessagesDrawer } from "~/features/auth/components/DiscordMessage
 import type { DiscordMessages } from "~/features/auth/hooks/useDiscordMessages";
 import type { DiscordMembershipState } from "~/features/auth/model/discordFeature.model";
 import type { DiscordIdentity } from "~/features/user";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   identity: DiscordIdentity;
@@ -18,9 +17,7 @@ type Props = {
 export function DiscordIntegrationModal({ identity, membership, messages, inviteUrl, close, onDisconnect }: Props) {
   return (
     <Modal dismissible size="lg" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context="Account" action="Discord notifications settings" />
-      </ModalHeader>
+      <ModalHeader>Discord notifications settings</ModalHeader>
       <ModalBody>
         <div className="space-y-5">
           <DiscordAccountHeader

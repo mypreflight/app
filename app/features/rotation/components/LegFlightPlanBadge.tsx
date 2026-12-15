@@ -2,11 +2,14 @@ import { Badge } from "flowbite-react";
 import React from "react";
 import type { RotationLeg } from "~/features/rotation/model/rotation.model";
 
-type LegPlanState = "flown" | "current" | "ready" | "missing";
+type LegPlanState = "flown" | "cancelled" | "current" | "ready" | "missing";
 
 export function legPlanState(leg: RotationLeg, currentFlightId: string | null): LegPlanState {
   if (leg.isFlown) {
     return "flown";
+  }
+  if (leg.isCancelled) {
+    return "cancelled";
   }
   if (!leg.flight) {
     return "missing";
@@ -15,6 +18,7 @@ export function legPlanState(leg: RotationLeg, currentFlightId: string | null): 
 }
 
 const badges = {
+  cancelled: { color: "warning", label: "Cancelled" },
   current: { color: "success", label: "Current" },
   ready: { color: "indigo", label: "F-PLN ready" },
   missing: { color: "gray", label: "No F-PLN yet" },

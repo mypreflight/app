@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
+import { expect, within } from "storybook/test";
 import { FlightStatus } from "~/features/flight";
 import { FlightHistoryTopBar } from "~/features/flight/components/Dashboard/History/Header/FlightHistoryTopBar";
 import { HistoryView } from "~/features/flight/model/historyView.model";
@@ -10,12 +11,14 @@ import { atWidth } from "../../support/frames";
 type TopBarArgs = {
   route: RouteFixture;
   diverted: boolean;
+  cancelled: boolean;
 };
 
 const meta = {
   title: "History/Flight history/Top bar",
-  render: ({ route, diverted }) => {
-    const flight = flightFixture({ route, status: FlightStatus.Closed, delayMinutes: 30 });
+  render: ({ route, diverted, cancelled }) => {
+    const status = cancelled ? FlightStatus.Cancelled : FlightStatus.Closed;
+    const flight = flightFixture({ route, status, delayMinutes: 30 });
     const views = [
       { key: HistoryView.History, label: "History", to: historyFlightPath(flight.id) },
       { key: HistoryView.Documents, label: "Documents", to: historyFlightPath(flight.id, HistoryView.Documents) },
@@ -30,16 +33,18 @@ const meta = {
   args: {
     route: "longHaul",
     diverted: false,
+    cancelled: false,
   },
   argTypes: {
     route: { control: "inline-radio", options: ["short", "longHaul", "nat"] },
     diverted: { description: "Strikes the destination when the flight was diverted." },
+    cancelled: { description: "Shows a cancelled flight, dated by when it was planned to fly." },
   },
   parameters: {
     docs: {
       description: {
         component:
-          "A closed flight's identity in the app's top bar: a link back to Flight history, the flight's fin, number, airport pair, cities and registration with the airframe, then the date it was flown, the Closed badge and the History and Documents switch. The cities drop out when the line runs short of room, since the airport pair already names the route. Below `md` the page keeps its own header instead.",
+          "A past flight's identity in the app's top bar: a link back to Flight history, the flight's fin, number, airport pair, cities and registration with the airframe, then the date it was flown (or, for a cancelled flight, planned), the status badge and the History and Documents switch. The cities drop out when the line runs short of room, since the airport pair already names the route. Below `md` the page keeps its own header instead.",
       },
     },
   },
@@ -59,5 +64,17 @@ export const Narrow: Story = {
   decorators: [atWidth(980)],
   parameters: {
     docs: { description: { story: "At a laptop's width the cities give way so the line stays on one row." } },
+  },
+};
+
+export const Cancelled: Story = {
+  args: { cancelled: true },
+  parameters: {
+    docs: { description: { story: "A cancelled flight never flew, so its date reads Planned." } },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Planned")).toBeVisible();
+    await expect(canvas.queryByText("Flown")).toBeNull();
   },
 };

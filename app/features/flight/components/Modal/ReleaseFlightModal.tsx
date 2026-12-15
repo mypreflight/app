@@ -3,7 +3,6 @@ import React from "react";
 import type { Flight } from "~/features/flight/model/flight.model";
 import { formatDate } from "~/shared/lib/time";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   flight: Flight;
@@ -14,9 +13,7 @@ type Props = {
 export function ReleaseFlightModal({ flight, release, cancel }: Props) {
   return (
     <Modal show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Flight" action="Release" />
-      </ModalHeader>
+      <ModalHeader>Release flight</ModalHeader>
       <ModalBody className="text-gray-900 dark:text-gray-100">
         <p>
           You are going to release flight <span className="font-bold">{flight.flightNumber} </span>

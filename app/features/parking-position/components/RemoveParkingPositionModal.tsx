@@ -4,7 +4,6 @@ import { HiOutlineTrash } from "react-icons/hi";
 import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import type { ParkingPosition } from "~/features/parking-position/model/parkingPosition.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   parkingPosition: ParkingPosition;
@@ -16,9 +15,7 @@ type Props = {
 export function RemoveParkingPositionModal({ parkingPosition, remove, cancel, isPending = false }: Props) {
   return (
     <Modal size="md" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Parking stand" action="Remove" />
-      </ModalHeader>
+      <ModalHeader>Remove parking stand</ModalHeader>
       <ModalBody>
         <p>
           Remove parking stand <span className="font-mono font-bold">{standName(parkingPosition.name)}</span>?

@@ -8,7 +8,6 @@ import type { RotationLeg } from "~/features/rotation/model/rotation.model";
 import { legSchema } from "~/features/rotation/schema";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   leg: RotationLeg;
@@ -27,9 +26,7 @@ export function EditLegModal({ leg, airports, onSave, onClose }: Props) {
 
   return (
     <Modal show onClose={onClose}>
-      <ModalHeader>
-        <ModalTitle context="Leg" action="Edit" />
-      </ModalHeader>
+      <ModalHeader>Edit leg</ModalHeader>
       <Formik<LegFormData> initialValues={legToFormData(leg)} validationSchema={legSchema} onSubmit={submit}>
         <Form className="flex min-h-0 flex-1 flex-col">
           <FocusFirstError />

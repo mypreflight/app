@@ -5,7 +5,6 @@ import type { FilledSchedule, Flight } from "~/features/flight/model/flight.mode
 import { updateScheduleSchema } from "~/features/flight/schema";
 import { Form } from "~/shared/ui/Form/Form";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   flight: Flight;
@@ -16,9 +15,7 @@ type Props = {
 export function UpdateScheduledTimesheetModal({ flight, update, cancel }: Props) {
   return (
     <Modal size="sm" className="text-gray-800 dark:text-white" show onClose={cancel}>
-      <ModalHeader>
-        <ModalTitle context="Timesheet" action="Update scheduled" />
-      </ModalHeader>
+      <ModalHeader>Update scheduled times</ModalHeader>
       <ModalBody>
         <Form<FilledSchedule>
           id="updateScheduleForm"

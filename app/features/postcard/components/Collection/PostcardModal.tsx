@@ -3,7 +3,6 @@ import React from "react";
 import { PostcardPresentation } from "~/features/postcard/components/Ceremony/PostcardPresentation";
 import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
-import { ModalTitle } from "~/shared/ui/Modal/ModalTitle";
 
 type Props = {
   postcard: CollectedPostcard;
@@ -13,9 +12,7 @@ type Props = {
 export function PostcardModal({ postcard, close }: Props) {
   return (
     <Modal size="2xl" className="text-gray-800 dark:text-white" show onClose={close}>
-      <ModalHeader>
-        <ModalTitle context={postcard.country.name} action={postcard.city.name} />
-      </ModalHeader>
+      <ModalHeader>{postcard.city.name}</ModalHeader>
       <ModalBody>
         <PostcardPresentation postcard={postcard} />
       </ModalBody>
