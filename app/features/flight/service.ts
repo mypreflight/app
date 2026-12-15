@@ -183,9 +183,9 @@ export class FlightService extends AbstractAuthorizedApiService {
     });
   }
 
-  async finishBoarding(id: string, loadsheet: Loadsheet): Promise<void> {
+  async finishBoarding(id: string, loadsheet: Loadsheet | null): Promise<void> {
     return this.fetchWithAuth<void>(`/api/v1/flight/${id}/finish-boarding`, {
-      body: JSON.stringify(loadsheet),
+      ...(loadsheet !== null && { body: JSON.stringify(loadsheet) }),
       method: "POST",
     });
   }

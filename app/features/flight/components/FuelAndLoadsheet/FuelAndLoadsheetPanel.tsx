@@ -82,7 +82,7 @@ export function FuelAndLoadsheetPanel({
             {showRegeneratePreliminary && (
               <Button color="gray" outline size="xs" onClick={onRegeneratePreliminary}>
                 <LuRefreshCw className="me-1.5" />
-                Regenerate
+                Regenerate manifest
               </Button>
             )}
             <Button color="gray" outline size="xs" onClick={onEditPreliminary}>

@@ -6,7 +6,7 @@ import type { Loadsheet } from "~/features/flight";
 import { FlightCrewCard } from "~/features/flight/components/Crew/CrewCard";
 import { FlightFuelCard } from "~/features/flight/components/Fuel/FuelCard";
 import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoadsheet/FuelAndLoadsheetPanel";
-import { RegeneratePreliminaryLoadsheetModal } from "~/features/flight/components/Modal/RegeneratePreliminaryLoadsheetModal";
+import { RegeneratePassengerManifestModal } from "~/features/flight/components/Modal/RegeneratePassengerManifestModal";
 import { UpdatePreliminaryLoadsheetModal } from "~/features/flight/components/Modal/UpdatePreliminaryLoadsheetModal";
 import { loadsheetPassengers } from "~/features/flight/model/calculation/loadsheets.calculation";
 import { describeLoadsheetRefusal } from "~/features/flight/model/mapper/loadsheetRefusal.mapper";
@@ -51,13 +51,13 @@ export default function FlightLoadsheetRoute() {
   const handleRegenerate = async (flightId: string) => {
     try {
       await flightService.regeneratePreliminaryLoadsheet(flightId);
-      success("Preliminary loadsheet regenerated.");
+      success("Passenger manifest regenerated.");
       setRegenerating(false);
       revalidator.revalidate();
     } catch (reason: unknown) {
       error(
         describeLoadsheetRefusal(reason, flight.aircraft.cabinLayout?.id ?? null) ??
-          "Failed to regenerate preliminary loadsheet. Try again.",
+          "Failed to regenerate passenger manifest. Try again.",
       );
     }
   };
@@ -90,7 +90,7 @@ export default function FlightLoadsheetRoute() {
       )}
 
       {regenerating && loadsheets.preliminary !== null && (
-        <RegeneratePreliminaryLoadsheetModal
+        <RegeneratePassengerManifestModal
           flight={flight}
           preliminary={loadsheets.preliminary}
           pilotCheckedIn={isManifestRedrawnUnderCaptain(flight.status)}

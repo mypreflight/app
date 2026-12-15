@@ -155,7 +155,7 @@ export type TrackedFlightContextType = {
   checkIn: (schedule: FilledSchedule) => Promise<void>;
   reportPredictedTimes: (times: Partial<FilledSchedule>) => Promise<void>;
   startBoarding: () => Promise<void>;
-  finishBoarding: (loadsheet: Loadsheet) => Promise<void>;
+  finishBoarding: (loadsheet: Loadsheet | null) => Promise<void>;
   reportOffBlock: () => Promise<void>;
   reportTakeoff: () => Promise<void>;
   reportArrival: () => Promise<void>;
@@ -367,7 +367,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
   }, [flightService, state.flightId, loadFlight]);
 
   const finishBoarding = useCallback(
-    async (loadsheet: Loadsheet) => {
+    async (loadsheet: Loadsheet | null) => {
       if (!state.flightId) return;
       await flightService.finishBoarding(state.flightId, loadsheet);
       await loadFlight();

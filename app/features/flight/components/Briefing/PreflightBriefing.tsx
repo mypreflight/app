@@ -9,6 +9,7 @@ import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoads
 import { type FlightCabin, useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { manifestVersion } from "~/features/flight/model/calculation/manifest.calculation";
 import {
   type Flight,
   FlightServiceType,
@@ -31,8 +32,8 @@ function aboard(flight: Flight, cabin: FlightCabin, loadsheets: Loadsheets): Man
 }
 
 export function PreflightBriefing({ documentHref }: Props) {
-  const { flight, loadsheets, groundHandling } = useTrackedFlight();
-  const cabin = useFlightCabin(flight, undefined, loadsheets.preliminary?.revision ?? null);
+  const { flight, loadsheets, events, groundHandling } = useTrackedFlight();
+  const cabin = useFlightCabin(flight, undefined, manifestVersion(loadsheets, events));
 
   if (flight === null) {
     return null;

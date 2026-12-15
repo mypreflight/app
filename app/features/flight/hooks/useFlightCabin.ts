@@ -16,7 +16,7 @@ export type FlightCabin =
   | {
       status: "ready";
       flightId: string;
-      preliminaryRevision: number | null;
+      version: string | null;
       manifest: FlightManifest;
       seatMap: CabinSeatMap | null;
     };
@@ -41,11 +41,7 @@ function gapOf(flight: Flight): ManifestGap | null {
   return null;
 }
 
-export function useFlightCabin(
-  flight: Flight | null,
-  status?: PassengerStatus,
-  preliminaryRevision?: number | null,
-): FlightCabin {
+export function useFlightCabin(flight: Flight | null, status?: PassengerStatus, version?: string | null): FlightCabin {
   const { flightService, cabinLayoutService } = useApi();
   const [state, setState] = useState<FlightCabin>({ status: "loading" });
 
@@ -73,7 +69,7 @@ export function useFlightCabin(
         const seatMap = await cabinLayoutService.fetchSeatMap(manifest.cabinLayout).catch(() => null);
 
         if (!cancelled) {
-          setState({ status: "ready", flightId, preliminaryRevision: preliminaryRevision ?? null, manifest, seatMap });
+          setState({ status: "ready", flightId, version: version ?? null, manifest, seatMap });
         }
       })
       .catch((reason: unknown) => {
@@ -85,7 +81,7 @@ export function useFlightCabin(
     return () => {
       cancelled = true;
     };
-  }, [flightService, cabinLayoutService, flightId, gap, status, preliminaryRevision]);
+  }, [flightService, cabinLayoutService, flightId, gap, status, version]);
 
   return state;
 }
