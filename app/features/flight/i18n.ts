@@ -79,6 +79,7 @@ export function translateEventType(
     [FlightEventType.PassengerManifestWasRegenerated]: "New passenger manifest version",
     [FlightEventType.ScheduledTimesheetWasUpdated]: "Scheduled timesheet updated",
     [FlightEventType.PredictedTimesheetWasUpdated]: "Predicted timesheet updated",
+    [FlightEventType.EstimatedTimesheetWasUpdated]: "Estimated times updated",
     [FlightEventType.DepartureParkingPositionWasChanged]: "Departure parking stand changed",
     [FlightEventType.DepartureRunwayWasChanged]: "Departure runway changed",
     [FlightEventType.ArrivalParkingPositionWasChanged]: "Arrival parking stand changed",
@@ -109,6 +110,9 @@ export function translateEventType(
     [FlightEventType.DelayReportWasAccepted]: "Delay report accepted",
     [FlightEventType.DelayReportWasRejected]: "Delay report rejected",
     [FlightEventType.TurnaroundServiceWasChanged]: "Ground service changed",
+    [FlightEventType.FlightPlanRevisionWasFound]: "New F-PLN revision found",
+    [FlightEventType.FlightPlanRevisionWasAccepted]: "F-PLN revision accepted",
+    [FlightEventType.FlightPlanRevisionWasRejected]: "F-PLN revision rejected",
   };
 
   return eventNames[eventType] ?? eventType;

@@ -43,6 +43,14 @@ export function loadsheetIssuer(loadsheet: FlightLoadsheet, pilotId: string | nu
   return loadsheet.issuedById === pilotId ? LoadsheetIssuer.Pilot : LoadsheetIssuer.Operations;
 }
 
+export function shownLoadsheetIssuer(
+  loadsheet: FlightLoadsheet,
+  isFinal: boolean,
+  pilotId: string | null,
+): LoadsheetIssuer | null {
+  return isFinal || loadsheet.flightPlanRelease !== null ? loadsheetIssuer(loadsheet, pilotId) : null;
+}
+
 export type SeatOverflow = {
   cabin: CabinClass | null;
   passengers: number;

@@ -21,6 +21,19 @@ const ISSUED_BY: Record<LoadsheetIssuer, string> = {
   [LoadsheetIssuer.Pilot]: "by the pilot",
 };
 
+const CONFIRMED_BY: Record<LoadsheetIssuer, string> = {
+  [LoadsheetIssuer.Operations]: "by SimBrief, confirmed with Operations",
+  [LoadsheetIssuer.Pilot]: "by SimBrief, confirmed by the pilot",
+};
+
+function issuedBy(issuer: LoadsheetIssuer | null, fromSimbrief: boolean): string | null {
+  if (!fromSimbrief) {
+    return issuer === null ? null : ISSUED_BY[issuer];
+  }
+
+  return issuer === null ? "by SimBrief" : CONFIRMED_BY[issuer];
+}
+
 type FigureProps = {
   value: string;
   unit: string;
@@ -67,10 +80,13 @@ type IssuedProps = {
   variant: LoadsheetVariant;
   at: Date;
   issuer?: LoadsheetIssuer | null;
+  fromSimbrief?: boolean;
   className?: string;
 };
 
-export function LoadsheetIssued({ variant, at, issuer = null, className }: IssuedProps) {
+export function LoadsheetIssued({ variant, at, issuer = null, fromSimbrief = false, className }: IssuedProps) {
+  const by = issuedBy(issuer, fromSimbrief);
+
   return (
     <span className={twMerge(TINTED_MUTED, className)}>
       {ISSUED[variant]}{" "}
@@ -82,7 +98,7 @@ export function LoadsheetIssued({ variant, at, issuer = null, className }: Issue
         )}
         <FormattedIcaoTime date={at} />
       </span>
-      {issuer !== null && ` ${ISSUED_BY[issuer]}`}
+      {by !== null && ` ${by}`}
     </span>
   );
 }

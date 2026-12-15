@@ -4,6 +4,8 @@ import {
   groundServiceSourceOf,
   isDiversionEvent,
   isEmergencyEvent,
+  isFromSimbrief,
+  simbriefReleaseOf,
 } from "~/features/flight/model/calculation/flight.calculation";
 import {
   type FlightEvent,
@@ -117,10 +119,13 @@ export function FlightEventsTimeline({ events, serviceType }: Props) {
                   </span>
                   {event.actor ? (
                     <UserName user={event.actor} />
+                  ) : isFromSimbrief(event) ? (
+                    <span className="italic">From SimBrief</span>
                   ) : (
                     <span className="italic">Detected automatically</span>
                   )}
                 </span>
+                <SimbriefReleaseNote event={event} />
                 <GroundServiceSourceNote event={event} />
                 <TurnaroundServiceNote event={event} />
               </div>
@@ -150,6 +155,20 @@ function TurnaroundServiceNote({ event }: { event: FlightEvent }) {
   return (
     <span className="basis-full">
       {change.operator === null ? "Reported by GSX" : `${change.operator} · reported by GSX`}
+    </span>
+  );
+}
+
+function SimbriefReleaseNote({ event }: { event: FlightEvent }) {
+  const release = simbriefReleaseOf(event);
+
+  if (release === null) {
+    return null;
+  }
+
+  return (
+    <span className="basis-full">
+      SimBrief release <span className="font-mono">{release}</span>
     </span>
   );
 }
