@@ -1,5 +1,5 @@
 import type { LatLngTuple } from "leaflet";
-import { type Flight, type FlightPathElement, LoadsheetKind, type Loadsheets } from "~/features/flight";
+import type { Flight, FlightPathElement, Loadsheets } from "~/features/flight";
 import type { HistoryFlightContextType } from "~/features/flight/hooks/useHistoryFlight";
 import type { FlightCancellation } from "~/features/flight/model/cancellation.model";
 import type { EtopsBriefing } from "~/features/route/model/route.model";
@@ -9,10 +9,11 @@ export function loadsheetsWithTrip(trip: number, block: number): Loadsheets {
     preliminary: null,
     final: {
       id: "final-loadsheet",
-      kind: LoadsheetKind.Final,
       revision: 1,
+      isFinal: true,
       issuedById: null,
       issuedAt: new Date(),
+      finalisedAt: new Date(),
       flightCrew: { pilots: 2, reliefPilots: 1, cabinCrew: 12 },
       passengers: 293,
       cargo: 7.3,

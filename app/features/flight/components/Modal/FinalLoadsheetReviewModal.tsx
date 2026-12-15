@@ -2,9 +2,10 @@ import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React from "react";
 import { HiPencil } from "react-icons/hi";
 import { LoadsheetFigureList } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetFigures";
-import { loadsheetIssuer } from "~/features/flight/model/calculation/loadsheets.calculation";
-import type { Flight, FlightLoadsheet, Loadsheet } from "~/features/flight/model/flight.model";
+import { loadsheetIssuer, type SeatOverflow } from "~/features/flight/model/calculation/loadsheets.calculation";
+import type { Flight, FlightLoadsheet } from "~/features/flight/model/flight.model";
 import { LoadsheetIssuer } from "~/features/flight/model/loadsheets.model";
+import { toHuman } from "~/i18n/translate";
 import { isSameUtcDay } from "~/shared/lib/date";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
@@ -13,7 +14,7 @@ import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 type Props = {
   flight: Flight;
   loadsheet: FlightLoadsheet;
-  seated: Loadsheet;
+  overflow: SeatOverflow | null;
   accept: () => void;
   edit: () => void;
   cancel: () => void;
@@ -32,9 +33,28 @@ function IssuedAt({ at }: { at: Date }) {
   );
 }
 
-export function FinalLoadsheetReviewModal({ flight, loadsheet, seated, accept, edit, cancel }: Props) {
+function OverflowNote({ overflow }: { overflow: SeatOverflow }) {
+  const count = (value: number) => <span className="font-mono font-bold">{value}</span>;
+
+  return (
+    <p>
+      {overflow.cabin === null ? (
+        <>
+          The loadsheet plans {count(overflow.passengers)} passengers and the cabin has {count(overflow.seats)} seats.
+        </>
+      ) : (
+        <>
+          The loadsheet plans {count(overflow.passengers)} passengers in{" "}
+          {toHuman.cabinLayout.cabinClass(overflow.cabin).toLowerCase()}, which has {count(overflow.seats)} seats.
+        </>
+      )}{" "}
+      Edit it to finish boarding.
+    </p>
+  );
+}
+
+export function FinalLoadsheetReviewModal({ flight, loadsheet, overflow, accept, edit, cancel }: Props) {
   const ownPlan = loadsheetIssuer(loadsheet, flight.pilot?.id ?? null) === LoadsheetIssuer.Pilot;
-  const offSeats = loadsheet.passengers - seated.passengers;
   const flightNumber = <span className="font-mono font-bold">{flight.flightNumberWithoutSpaces}</span>;
 
   return (
@@ -52,26 +72,20 @@ export function FinalLoadsheetReviewModal({ flight, loadsheet, seated, accept, e
           </p>
 
           <div className="flex flex-col gap-3 rounded-xl border border-gray-200 px-4 py-3 dark:border-gray-700">
-            <LoadsheetFigureList loadsheet={seated} serviceType={flight.serviceType} />
+            <LoadsheetFigureList loadsheet={loadsheet} serviceType={flight.serviceType} />
             <p className="text-xs text-gray-500 dark:text-gray-400">
               Revision <span className="font-mono font-bold">{loadsheet.revision}</span>, issued{" "}
               <IssuedAt at={loadsheet.issuedAt} />
             </p>
           </div>
 
-          {offSeats > 0 && (
-            <p>
-              The loadsheet plans <span className="font-mono font-bold">{loadsheet.passengers}</span> passengers and the
-              cabin has <span className="font-mono font-bold">{seated.passengers}</span> seats. The final names{" "}
-              <span className="font-mono font-bold">{seated.passengers}</span> and keeps the weights as issued.
-            </p>
-          )}
+          {overflow !== null && <OverflowNote overflow={overflow} />}
         </div>
       </ModalBody>
       <ModalActions
         cancel={{ onClick: cancel }}
         secondary={{ label: "Edit", icon: HiPencil, onClick: edit }}
-        confirm={{ label: "Accept", onClick: accept }}
+        confirm={{ label: "Accept", onClick: accept, disabled: overflow !== null }}
       />
     </Modal>
   );

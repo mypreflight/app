@@ -26,7 +26,7 @@ import {
   fuelEnduranceMinutes,
   plannedLandingFuel,
 } from "~/features/flight/model/calculation/fuelSummary.calculation";
-import { loadsheetIssuer } from "~/features/flight/model/calculation/loadsheets.calculation";
+import { finalisedAt, loadsheetIssuer } from "~/features/flight/model/calculation/loadsheets.calculation";
 import type { Flight, FuelBreakdown, Loadsheets } from "~/features/flight/model/flight.model";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import { plannedAlternate } from "~/features/route/model/calculation/routeFuel.calculation";
@@ -188,7 +188,7 @@ export function FuelCard({ loadsheets, pilotId, selection, alternates, opener, c
           <div className={TINTED_FOOTER}>
             <LoadsheetIssued
               variant={variant}
-              at={loadsheet.issuedAt}
+              at={variant === "final" ? finalisedAt(loadsheet) : loadsheet.issuedAt}
               issuer={variant === "final" ? loadsheetIssuer(loadsheet, pilotId) : null}
               className="min-w-0"
             />
