@@ -14,7 +14,6 @@ import type {
   FuelBreakdown,
   GroundHandlingService,
   GroundHandlingState,
-  LoadsheetKind,
   Pilot,
   Tracking,
 } from "~/features/flight/model/flight.model";
@@ -108,10 +107,11 @@ export type ReportFixFuelRequest = {
 
 export type ApiFlightLoadsheetResponse = {
   id: string;
-  kind: LoadsheetKind;
   revision: number;
+  isFinal: boolean;
   issuedById: string | null;
   issuedAt: string;
+  finalisedAt: string | null;
   flightCrew: FlightCrew;
   passengers: number;
   passengersByCabin: Partial<Record<CabinClass, number>> | null;

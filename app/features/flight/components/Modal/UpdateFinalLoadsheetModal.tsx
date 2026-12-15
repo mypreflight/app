@@ -3,7 +3,7 @@ import { FinalLoadsheetReviewModal } from "~/features/flight/components/Modal/Fi
 import { LoadsheetFormModal } from "~/features/flight/components/Modal/LoadsheetFormModal";
 import { capacityOf } from "~/features/flight/hooks/useCabinCapacity";
 import { useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
-import { seatedLoadsheet } from "~/features/flight/model/calculation/loadsheets.calculation";
+import { seatedLoadsheet, seatOverflow } from "~/features/flight/model/calculation/loadsheets.calculation";
 import {
   type Flight,
   type FlightLoadsheet,
@@ -39,7 +39,7 @@ export function UpdateFinalLoadsheetModal({ flight, preliminary, update, cancel 
       <FinalLoadsheetReviewModal
         flight={flight}
         loadsheet={preliminary}
-        seated={seated}
+        overflow={seatOverflow(preliminary, capacity)}
         accept={() => setMode("accept")}
         edit={() => setMode("edit")}
         cancel={cancel}

@@ -5,7 +5,6 @@ import { PassengersSummaryCard } from "~/features/flight/components/Briefing/Pas
 import {
   type FlightLoadsheet,
   FlightServiceType,
-  LoadsheetKind,
   type ManifestPassenger,
   PassengerStatus,
 } from "~/features/flight/model/flight.model";
@@ -25,8 +24,9 @@ const preliminary = natLoadsheets.preliminary as FlightLoadsheet;
 const final: FlightLoadsheet = {
   ...preliminary,
   id: "final",
-  kind: LoadsheetKind.Final,
-  revision: 1,
+  revision: 3,
+  isFinal: true,
+  finalisedAt: preliminary.issuedAt,
   passengers: 296,
   passengersByCabin: BOARDED,
 };

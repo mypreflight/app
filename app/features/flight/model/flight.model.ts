@@ -118,17 +118,13 @@ export type Loadsheet = {
   fuel: FuelBreakdown | null;
 };
 
-export enum LoadsheetKind {
-  Preliminary = "preliminary",
-  Final = "final",
-}
-
 export type FlightLoadsheet = Loadsheet & {
   id: string;
-  kind: LoadsheetKind;
   revision: number;
+  isFinal: boolean;
   issuedById: string | null;
   issuedAt: Date;
+  finalisedAt: Date | null;
 };
 
 export type Loadsheets = {

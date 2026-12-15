@@ -1,10 +1,11 @@
 [
   {
     "id": "adfa5363-1a54-4ae1-8800-3c0a8b0d72ee",
-    "kind": "preliminary",
     "revision": 1,
+    "isFinal": false,
     "issuedById": null,
     "issuedAt": "2026-01-01T00:00:00.000Z",
+    "finalisedAt": null,
     "flightCrew": {
       "pilots": 2,
       "reliefPilots": 1,
@@ -35,10 +36,11 @@
   },
   {
     "id": "05df1ef0-ebd6-40cd-9c8b-98537b062eeb",
-    "kind": "preliminary",
     "revision": 2,
+    "isFinal": false,
     "issuedById": null,
     "issuedAt": "2026-01-01T00:00:00.000Z",
+    "finalisedAt": null,
     "flightCrew": {
       "pilots": 2,
       "reliefPilots": 1,
