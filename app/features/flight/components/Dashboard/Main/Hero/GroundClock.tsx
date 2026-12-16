@@ -48,7 +48,7 @@ export function GroundClock({ since }: GroundClockProps) {
         {days > 0 && (
           <>
             {days}
-            <span className="ms-px me-1.5 text-[13px] font-normal text-indigo-900/80 dark:text-indigo-200">d</span>
+            <span className="ms-px me-1.5 text-sm font-normal text-indigo-900/80 dark:text-indigo-200">d</span>
           </>
         )}
         {padZero(hours)}:{padZero(minutes)}

@@ -41,7 +41,7 @@ function Figure({ label, value, unit }: FigureProps) {
       <dd className="whitespace-nowrap font-mono text-xl font-bold tabular-nums text-gray-900 dark:text-white">
         {value}
         {unit !== undefined && (
-          <span className="ms-0.5 text-[13px] font-normal text-gray-500 dark:text-gray-400">{unit}</span>
+          <span className="ms-0.5 text-xs font-normal text-gray-500 dark:text-gray-400">{unit}</span>
         )}
       </dd>
     </div>
@@ -66,7 +66,7 @@ function Lead({ summary }: LeadProps) {
         <span className={BIG_UNIT}>m</span>
       </span>
       {gateToGate !== null && <span className="mt-3 text-sm text-indigo-700 dark:text-indigo-300">{gateToGate}</span>}
-      <span className={twMerge(TINTED_MUTED, "mt-0.5 text-[13px] leading-5")}>
+      <span className={twMerge(TINTED_MUTED, "mt-0.5 text-sm")}>
         {records.firstFlightAt === null ? (
           "The count starts with your first flight."
         ) : (

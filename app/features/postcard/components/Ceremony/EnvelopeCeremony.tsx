@@ -252,11 +252,11 @@ export function EnvelopeCeremony({ postcards, collection, total, origin, landing
               <div className="postcard-ceremony__face flex flex-col px-5 pb-4 pt-5 text-[#3b3226]">
                 <div className="flex justify-between gap-3">
                   <div className="flex min-w-0 flex-col gap-0.5 pt-1 [overflow-wrap:anywhere]">
-                    <span className="text-[11px] font-bold uppercase leading-[14px] tracking-[0.12em] text-[#7a6a4f]">
+                    <span className="text-xs font-bold uppercase leading-[14px] tracking-[0.12em] text-[#7a6a4f]">
                       Greetings from
                     </span>
-                    <span className="text-[26px] font-bold leading-8 text-gray-800">{postcard.city.name}</span>
-                    <span className="text-[13px] leading-[18px] text-[#6b5d45]">{postcard.country.name}</span>
+                    <span className="text-2xl font-bold leading-8 text-gray-800">{postcard.city.name}</span>
+                    <span className="text-sm leading-[18px] text-[#6b5d45]">{postcard.country.name}</span>
                   </div>
                   <div className="postcard-ceremony__stamp">
                     <img src={art} alt="" />
@@ -272,14 +272,14 @@ export function EnvelopeCeremony({ postcards, collection, total, origin, landing
                 >
                   <Postmark city={postcard.city.name} awardedAt={postcard.awardedAt} />
                 </svg>
-                <p className="mt-[22px] max-w-[160px] text-[13px] leading-[19px]">
+                <p className="mt-[22px] max-w-[160px] text-xs leading-[18px]">
                   Your first visit to {postcard.city.name}. A new city for your collection.
                 </p>
                 <div className="mt-auto flex flex-col gap-4 border-t border-[#5a4a30]/25 pt-3">
                   <div className="mt-[18px] h-px bg-[#5a4a30]/20" />
                   <div className="h-px bg-[#5a4a30]/20" />
                   <div className="h-px bg-[#5a4a30]/20" />
-                  <span className="font-mono text-[11px] leading-[14px] text-[#7a6a4f]">
+                  <span className="font-mono text-xs leading-[14px] text-[#7a6a4f]">
                     MyPreflight · Postcard {number} of {total}
                   </span>
                 </div>

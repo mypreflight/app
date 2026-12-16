@@ -31,7 +31,7 @@ function flightsLabel(count: number): string {
 }
 
 function labelWidth(flight: TimelineFlight): number {
-  return Math.max(flight.flightNumber.length * 7.4, 62);
+  return Math.max(flight.flightNumber.length * 7.4, 68);
 }
 
 function labelledFlights(flights: TimelineFlight[], width: number, now: number): Set<string> {
@@ -90,7 +90,7 @@ function FlightBar({ flight, width }: FlightBarProps) {
       style={{ left: `${flight.at * 100}%`, width: `${flight.span * 100}%` }}
     >
       {flight.span * width >= DURATION_ROOM && (
-        <span aria-hidden={true} className="font-mono text-[11px] font-semibold tracking-tight">
+        <span aria-hidden={true} className="font-mono text-xs font-semibold tracking-tight">
           {compactDuration(flight.blockMinutes)}
         </span>
       )}
@@ -237,7 +237,7 @@ export function WeekTimeline({ timeline, loading, failed, reveal }: Props) {
                       key={`${ground.iataCode}-${ground.at}`}
                       data-at={ground.at}
                       aria-hidden={true}
-                      className="absolute top-[49px] h-[18px] -translate-x-1/2 rounded-full border border-gray-300 bg-white px-[7px] font-mono text-[11px] font-semibold leading-4 text-indigo-900 dark:border-gray-700 dark:bg-[#0f1424] dark:text-indigo-200"
+                      className="absolute top-[49px] h-[18px] -translate-x-1/2 rounded-full border border-gray-300 bg-white px-[7px] font-mono text-xs font-semibold leading-4 text-indigo-900 dark:border-gray-700 dark:bg-[#0f1424] dark:text-indigo-200"
                       style={{ left: `${ground.at * 100}%` }}
                     >
                       {ground.iataCode}
@@ -256,7 +256,7 @@ export function WeekTimeline({ timeline, loading, failed, reveal }: Props) {
                       <span className="font-mono text-xs font-bold text-gray-900 dark:text-white">
                         {flight.flightNumber}
                       </span>
-                      <span className="font-mono text-[11px] leading-[14px] text-gray-500 dark:text-gray-400">
+                      <span className="font-mono text-xs leading-[14px] text-gray-500 dark:text-gray-400">
                         {flight.fromIata} → {flight.toIata}
                       </span>
                     </div>
@@ -277,7 +277,7 @@ export function WeekTimeline({ timeline, loading, failed, reveal }: Props) {
                   style={{ left: `${nowLeft}px` }}
                 >
                   <span className="text-xs font-semibold text-gray-900 dark:text-white">Now</span>
-                  <span className="font-mono text-[11px] leading-[14px] text-gray-500 dark:text-gray-400">
+                  <span className="font-mono text-xs leading-[14px] text-gray-500 dark:text-gray-400">
                     {dateToIcaoTime(new Date())}z
                   </span>
                 </div>

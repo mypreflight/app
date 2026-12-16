@@ -29,6 +29,7 @@ const LocationGlobe = React.lazy(() =>
 );
 
 const WIDE_HERO_MIN_WIDTH = 880;
+const ONE_ROW_FIGURES_MIN_WIDTH = 480;
 const STAND_ZOOM = 14.6;
 const AIRPORT_ZOOM = 13;
 const LOCAL_TIME_REFRESH_MS = 15_000;
@@ -73,7 +74,7 @@ function LocalTime({ timezone }: LocalTimeProps) {
 
   return (
     <span className={twMerge("text-xs", ON_SKY_MUTED)}>
-      Local time <span className={twMerge(FIGURE, "text-[13px]")}>{dateToTimezoneTime(now, timezone)}</span>{" "}
+      Local time <span className={twMerge(FIGURE, "text-sm")}>{dateToTimezoneTime(now, timezone)}</span>{" "}
       {utcOffset(now, timezone)}
     </span>
   );
@@ -88,7 +89,7 @@ function HeroFigure({ label, children }: HeroFigureProps) {
   return (
     <div className="flex flex-col-reverse gap-1 border-s border-indigo-900/15 px-5 first:border-s-0 first:ps-0 dark:border-indigo-200/20">
       <dt className={twMerge("whitespace-nowrap text-xs", ON_SKY_MUTED)}>{label}</dt>
-      <dd className={twMerge(FIGURE, "whitespace-nowrap text-[22px] leading-7")}>{children}</dd>
+      <dd className={twMerge(FIGURE, "whitespace-nowrap text-2xl leading-8")}>{children}</dd>
     </div>
   );
 }
@@ -99,10 +100,10 @@ type ArrivalLineProps = {
 };
 
 function ArrivalLine({ travel, flightNumber }: ArrivalLineProps) {
-  const code = twMerge(FIGURE, "text-[13px]");
+  const code = twMerge(FIGURE, "text-sm");
 
   return (
-    <span className="me-auto min-w-0 text-[13px] leading-[18px] text-indigo-950 dark:text-indigo-200">
+    <span className="me-auto min-w-0 text-sm text-indigo-950 dark:text-indigo-200">
       {ARRIVAL_VERB[travel.type]} <span className={code}>{travel.departureAirport.iataCode}</span>
       {flightNumber && (
         <>
@@ -123,6 +124,7 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
   const [replay, setReplay] = useState(0);
   const [showTravelModal, setShowTravelModal] = useState(false);
   const stacked = width > 0 && width < WIDE_HERO_MIN_WIDTH;
+  const figuresInPairs = width > 0 && width < ONE_ROW_FIGURES_MIN_WIDTH;
   const stand = layout.stand;
   const standPosition = stand?.coordinates ?? null;
   const { airport: origin, settled: originSettled } = useTravelOrigin(latestTravel, arrivedOn, airport);
@@ -171,13 +173,18 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
           <span className={twMerge(FIGURE, "text-7xl leading-[64px] tracking-tight max-sm:text-6xl")}>
             {airport.iataCode}
           </span>
-          <span className="mt-3 text-[22px] font-bold leading-7 text-gray-900 dark:text-white">{airport.name}</span>
+          <span className="mt-3 text-2xl font-bold leading-8 text-gray-900 dark:text-white">{airport.name}</span>
           <span className="mt-0.5 text-sm text-indigo-950 dark:text-indigo-200">
             {airport.city.name}, {airport.country.name} · <span className="font-mono">{airport.icaoCode}</span>
           </span>
         </div>
 
-        <dl className="mb-14 mt-7 flex flex-wrap gap-y-3.5">
+        <dl
+          className={twMerge(
+            "mb-14 mt-7 flex flex-wrap gap-y-3.5",
+            figuresInPairs && "grid grid-cols-2 [&>:nth-child(3)]:border-s-0 [&>:nth-child(3)]:ps-0",
+          )}
+        >
           {since && (
             <HeroFigure label={<GroundSince since={since} />}>
               <GroundClock since={since} />
@@ -281,7 +288,7 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
         )}
 
         {!globeUnavailable && (
-          <MapAttribution className="bottom-2.5 right-3 z-[3] bg-transparent px-0 text-[11px] text-indigo-900/70 dark:bg-transparent dark:text-indigo-200/70" />
+          <MapAttribution className="bottom-2.5 right-3 z-[3] max-w-[calc(100%-10rem)] bg-transparent px-0 text-right text-xs text-indigo-900/70 dark:bg-transparent dark:text-indigo-200/70" />
         )}
       </div>
 

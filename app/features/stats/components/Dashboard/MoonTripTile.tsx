@@ -107,9 +107,7 @@ export function MoonTripTile({ distanceNm, reveal }: Props) {
             <span className="ms-1 text-base font-normal text-gray-500 dark:text-gray-400">nm</span>
           </span>
         </div>
-        <span className="text-[13px] leading-5 text-indigo-700 dark:text-indigo-300">
-          {aroundTheEarth(trip.aroundEarth)}
-        </span>
+        <span className="text-sm text-indigo-700 dark:text-indigo-300">{aroundTheEarth(trip.aroundEarth)}</span>
       </div>
       <svg
         viewBox="0 0 560 150"
@@ -189,7 +187,7 @@ export function MoonTripTile({ distanceNm, reveal }: Props) {
         />
       </svg>
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <span className="text-[13px] font-semibold leading-5 text-gray-900 dark:text-white">
+        <span className="text-sm font-semibold text-gray-900 dark:text-white">
           {tripLabel(trip)} · <span ref={shareRef} className="font-mono font-bold tabular-nums" />
         </span>
         <span className={TINTED_MUTED}>
