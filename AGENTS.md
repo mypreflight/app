@@ -173,7 +173,9 @@ Storybook 11 (`@storybook/react-vite`) documents components in isolation. Config
 - **Fixtures:** `stories/fixtures/flights.ts` builds `Flight` objects from two trimmed seeded flights (AA4912 BOS–PHL
   passenger, AA2021 FRA–JFK cargo, also re-pointed JFK–HKG as a polar route) and lays the timesheet out around the
   current time for a given status, delay and block-time delta. `trackedFlight()` builds a `TrackedFlightContext` value with Storybook spies for every action;
-  `TrackedFlightContext` is exported from `useTrackedFlight.tsx` for this.
+  `TrackedFlightContext` is exported from `useTrackedFlight.tsx` for this. `stories/fixtures/postcards.ts` builds
+  postcards around two pieces of real art (Cape Town and Copenhagen, in `stories/fixtures/postcards/`), so the
+  Postcards card and the envelope ceremony show art as a pilot sees it.
 - **No live ADS-B:** a global `beforeEach` answers every `/api/v1/position/` request from the story's `adsbTrack`
   parameter, or with an empty track. `.env` points ADS-B at production, so never remove this guard. Other API calls are
   not stubbed.
@@ -196,9 +198,10 @@ Cabin and cargo drawings: hold proportions come from compartment volume, the one
 
 Leaflet (react-leaflet) draws every map. Every route map can also draw on a MapLibre GL globe
 (`app/shared/ui/Globe/GlobeMap.tsx`): the Briefing Route chart, the Tracking view, flight history, the public flight
-page, the rotation map and the Operations route map, plus the dashboard's Current flight card and its on-the-ground
-version (`GroundStopMap`) and the runway and parking stand pickers (`RunwayPickerMap`, `StandPickerMap`), which only use
-the globe.
+page, the rotation map and the Operations route map, plus the dashboard's Current flight card, the Current location
+hero's globe (`LocationGlobe`) and the runway and parking stand pickers (`RunwayPickerMap`, `StandPickerMap`), which only
+use the globe. The hero's globe is the one map that is not a `GlobeMap`: `LocationGlobeDriver` moves its camera frame by
+frame to replay the arrival and dive to the stand, and draws the route, endpoints and plane itself.
 MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `React.lazy` imports), so it never reaches the entry chunk;
 `app/shared/lib/maplibreSetup.ts` points MapLibre at its worker through a `?url` import.
 

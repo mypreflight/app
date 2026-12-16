@@ -28,11 +28,16 @@ const config: StorybookConfig = {
         "Introduction",
         "Home",
         [
+          "Current location",
+          ["Hero"],
           "Current flight",
-          ["Card", "Route gauge", "Map", "Loading skeleton", "On the ground", "Ground stop map"],
+          ["Card", "Route gauge", "Map", "Loading skeleton"],
+          "Postcards",
+          ["Card", "Envelope ceremony"],
+          "Recent flights",
           "Next scheduled flight",
           ["Card", "Import from SimBrief", "Import progress"],
-          "Recent flights",
+          "Your activity",
         ],
         "Current flight",
         [
