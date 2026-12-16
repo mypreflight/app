@@ -28,7 +28,11 @@ type Props = {
 
 const NONE = "None";
 
-function Mono({ children }: { children: ReactNode }) {
+type MonoProps = {
+  children: ReactNode;
+};
+
+function Mono({ children }: MonoProps) {
   return <span className="font-mono font-bold">{children}</span>;
 }
 
@@ -60,7 +64,12 @@ function airports(list: string[]): string {
   return list.length === 0 ? NONE : list.join(", ");
 }
 
-function BeforeAfter({ before, after }: { before: ReactNode; after: ReactNode }) {
+type BeforeAfterProps = {
+  before: ReactNode;
+  after: ReactNode;
+};
+
+function BeforeAfter({ before, after }: BeforeAfterProps) {
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-1.5 font-mono tabular-nums">
       <span className="text-gray-500 dark:text-gray-400">{before}</span>
@@ -71,7 +80,12 @@ function BeforeAfter({ before, after }: { before: ReactNode; after: ReactNode })
   );
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+type RowProps = {
+  label: string;
+  children: ReactNode;
+};
+
+function Row({ label, children }: RowProps) {
   return (
     <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-baseline gap-x-3 py-1.5 sm:grid-cols-[9rem_minmax(0,1fr)]">
       <dt className={FIGURE_LABEL}>{label}</dt>
@@ -80,7 +94,12 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+type SectionProps = {
+  title: string;
+  children: ReactNode;
+};
+
+function Section({ title, children }: SectionProps) {
   return (
     <section className="flex flex-col gap-1 border-t border-gray-200 pt-3 first:border-t-0 first:pt-0 dark:border-gray-700">
       <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h3>
@@ -99,7 +118,11 @@ function textRow(label: string, change: TextChange | null) {
   );
 }
 
-function Unchanged({ children }: { children: ReactNode }) {
+type UnchangedProps = {
+  children: ReactNode;
+};
+
+function Unchanged({ children }: UnchangedProps) {
   return <span className="font-mono tabular-nums text-gray-700 dark:text-gray-300">{children}</span>;
 }
 
@@ -117,7 +140,11 @@ function numberRow(label: string, change: NumberChange | null, format: (value: n
   );
 }
 
-function RouteRow({ change }: { change: TextChange }) {
+type RouteRowProps = {
+  change: TextChange;
+};
+
+function RouteRow({ change }: RouteRowProps) {
   return (
     <Row label="Route">
       <span className="flex flex-col gap-1 font-mono text-xs/5 break-words">
@@ -131,7 +158,12 @@ function RouteRow({ change }: { change: TextChange }) {
   );
 }
 
-function AirportsNote({ added, removed }: { added: string[]; removed: string[] }) {
+type AirportsNoteProps = {
+  added: string[];
+  removed: string[];
+};
+
+function AirportsNote({ added, removed }: AirportsNoteProps) {
   const parts = [
     added.length > 0 && `adds ${added.join(", ")}`,
     removed.length > 0 && `removes ${removed.join(", ")}`,
@@ -140,7 +172,11 @@ function AirportsNote({ added, removed }: { added: string[]; removed: string[] }
   return parts.length > 0 && <span className="block text-xs text-gray-500 dark:text-gray-400">{parts.join(", ")}</span>;
 }
 
-function AlternatesRow({ change }: { change: AirportListChange }) {
+type AlternatesRowProps = {
+  change: AirportListChange;
+};
+
+function AlternatesRow({ change }: AlternatesRowProps) {
   return (
     <Row label="Alternates">
       <BeforeAfter before={airports(change.before)} after={airports(change.after)} />
@@ -149,7 +185,11 @@ function AlternatesRow({ change }: { change: AirportListChange }) {
   );
 }
 
-function EtopsRow({ change }: { change: EtopsChange }) {
+type EtopsRowProps = {
+  change: EtopsChange;
+};
+
+function EtopsRow({ change }: EtopsRowProps) {
   const state = (on: boolean) => (on ? "ETOPS" : "Not ETOPS");
 
   return (
@@ -164,7 +204,11 @@ function EtopsRow({ change }: { change: EtopsChange }) {
   );
 }
 
-function TimesSection({ changes }: { changes: FlightPlanChanges }) {
+type TimesSectionProps = {
+  changes: FlightPlanChanges;
+};
+
+function TimesSection({ changes }: TimesSectionProps) {
   const times = changes.estimatedTimes;
 
   if (times === null) {
@@ -195,7 +239,11 @@ function hasAny(...values: unknown[]): boolean {
   return values.some((value) => value !== null);
 }
 
-function PlanSection({ changes }: { changes: FlightPlanChanges }) {
+type PlanSectionProps = {
+  changes: FlightPlanChanges;
+};
+
+function PlanSection({ changes }: PlanSectionProps) {
   const { flightNumber, atcCallsign, route, cruiseAltitude, routeDistance, timeEnroute, tripFuel } = changes;
   const { departureRunway, arrivalRunway } = changes;
 
@@ -230,7 +278,11 @@ function PlanSection({ changes }: { changes: FlightPlanChanges }) {
   );
 }
 
-function AirportsSection({ changes }: { changes: FlightPlanChanges }) {
+type AirportsSectionProps = {
+  changes: FlightPlanChanges;
+};
+
+function AirportsSection({ changes }: AirportsSectionProps) {
   const { alternates, enrouteAlternate, etops } = changes;
 
   if (!hasAny(alternates, enrouteAlternate, etops)) {
@@ -249,7 +301,11 @@ function AirportsSection({ changes }: { changes: FlightPlanChanges }) {
   );
 }
 
-function LoadsheetNotes({ change }: { change: LoadsheetChange }) {
+type LoadsheetNotesProps = {
+  change: LoadsheetChange;
+};
+
+function LoadsheetNotes({ change }: LoadsheetNotesProps) {
   const notes: ReactNode[] = [];
 
   if (!change.applies) {
@@ -298,7 +354,11 @@ function LoadsheetNotes({ change }: { change: LoadsheetChange }) {
   );
 }
 
-function LoadsheetSection({ change }: { change: LoadsheetChange }) {
+type LoadsheetSectionProps = {
+  change: LoadsheetChange;
+};
+
+function LoadsheetSection({ change }: LoadsheetSectionProps) {
   const title =
     change.applies && change.nextRevision !== null
       ? `Loadsheet, revision ${change.currentRevision ?? 0} to ${change.nextRevision}`

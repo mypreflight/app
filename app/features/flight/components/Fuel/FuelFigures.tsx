@@ -84,7 +84,11 @@ type IssuedProps = {
   className?: string;
 };
 
-function IssuedTime({ at }: { at: Date }) {
+type IssuedTimeProps = {
+  at: Date;
+};
+
+function IssuedTime({ at }: IssuedTimeProps) {
   return (
     <span className="font-bold text-gray-900 dark:text-white">
       {!isSameUtcDay(at, new Date()) && (

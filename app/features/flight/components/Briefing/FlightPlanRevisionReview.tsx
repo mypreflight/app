@@ -55,7 +55,12 @@ export function FlightPlanRevisionButton({ onClick }: ButtonProps) {
   );
 }
 
-function RevisionNotice({ revision, onClick }: { revision: PendingFlightPlanRevision; onClick: () => void }) {
+type RevisionNoticeProps = {
+  revision: PendingFlightPlanRevision;
+  onClick: () => void;
+};
+
+function RevisionNotice({ revision, onClick }: RevisionNoticeProps) {
   return (
     <NoticePanel
       tone="warning"

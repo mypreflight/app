@@ -159,7 +159,11 @@ function TurnaroundServiceNote({ event }: { event: FlightEvent }) {
   );
 }
 
-function SimbriefReleaseNote({ event }: { event: FlightEvent }) {
+type SimbriefReleaseNoteProps = {
+  event: FlightEvent;
+};
+
+function SimbriefReleaseNote({ event }: SimbriefReleaseNoteProps) {
   const release = simbriefReleaseOf(event);
 
   if (release === null) {
