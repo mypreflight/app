@@ -1,6 +1,10 @@
 import type { DiscordHandoff } from "~/features/auth/model/discordHandoff.model";
 
-export function withDiscordHandoff(handoff: DiscordHandoff): { discord: DiscordHandoff } {
+export type DiscordHandoffState = {
+  discord: DiscordHandoff;
+};
+
+export function withDiscordHandoff(handoff: DiscordHandoff): DiscordHandoffState {
   return { discord: handoff };
 }
 

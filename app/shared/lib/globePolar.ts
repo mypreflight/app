@@ -67,7 +67,12 @@ function crossing(from: LatLngTuple, to: LatLngTuple): LatLngTuple {
   return [boundary, from[1] + fraction * (toLongitude - from[1])];
 }
 
-export function splitAtMercatorLimit(path: LatLngTuple[]): { tiled: LatLngTuple[][]; polar: LatLngTuple[][] } {
+export type MercatorSplit = {
+  tiled: LatLngTuple[][];
+  polar: LatLngTuple[][];
+};
+
+export function splitAtMercatorLimit(path: LatLngTuple[]): MercatorSplit {
   const tiled: LatLngTuple[][] = [];
   const polar: LatLngTuple[][] = [];
   const close = (run: LatLngTuple[], runIsPolar: boolean) => {
@@ -188,7 +193,12 @@ function dashOf(value: unknown, width: number): string | null {
   return value.map((step) => step * width).join(" ");
 }
 
-function styleOf(layer: LayerSpecification): { paint: Properties; layout: Properties } {
+type LayerStyle = {
+  paint: Properties;
+  layout: Properties;
+};
+
+function styleOf(layer: LayerSpecification): LayerStyle {
   return {
     paint: ("paint" in layer ? layer.paint : undefined) ?? {},
     layout: ("layout" in layer ? layer.layout : undefined) ?? {},

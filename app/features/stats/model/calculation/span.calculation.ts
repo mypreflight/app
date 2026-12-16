@@ -107,7 +107,7 @@ export function offsetContaining(kind: "week" | "month" | "year", date: Date, to
   return date.getUTCFullYear() - day.getUTCFullYear();
 }
 
-export function secondaryBaseline(span: Span): { from: Date; to: Date; label: string } | null {
+export function secondaryBaseline(span: Span): Pick<Span, "from" | "to" | "label"> | null {
   if (span.kind === "year") {
     return null;
   }

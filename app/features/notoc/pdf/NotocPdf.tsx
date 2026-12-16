@@ -201,7 +201,12 @@ function SignatureLine({ label, value, italic = false }: { label: string; value:
   );
 }
 
-function positionOf(entry: { loadingPosition: LoadingPosition | null; compartment: number | null }): string {
+type PositionedLoad = {
+  loadingPosition: LoadingPosition | null;
+  compartment: number | null;
+};
+
+function positionOf(entry: PositionedLoad): string {
   if (entry.loadingPosition !== null) {
     return designatorOf(entry.loadingPosition);
   }
@@ -614,8 +619,12 @@ function LoadingCertification({ header }: { header: NotocHeader }) {
   );
 }
 
+type PageNumber = {
+  pageNumber: number;
+};
+
 function continuedOnly(text: string) {
-  return ({ pageNumber }: { pageNumber: number }) => (pageNumber > 1 ? text : "");
+  return ({ pageNumber }: PageNumber) => (pageNumber > 1 ? text : "");
 }
 
 function ContinuationLine({ header }: { header: NotocHeader }) {

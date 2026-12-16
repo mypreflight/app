@@ -19,8 +19,13 @@ function departureDate(rotation: Rotation): string {
   return first ? formatDate(first.offBlockTime).split(" ")[0] : "—";
 }
 
-function wordsOf(name: string): { word: string; offset: number }[] {
-  const words: { word: string; offset: number }[] = [];
+type NameWord = {
+  word: string;
+  offset: number;
+};
+
+function wordsOf(name: string): NameWord[] {
+  const words: NameWord[] = [];
   let offset = 0;
 
   for (const word of name.split(" ")) {

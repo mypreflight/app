@@ -4,13 +4,18 @@ import { CABIN_ORDER } from "~/features/cabin-layout/model/seatAppearance.model"
 import type { Flight } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 
+export type CabinSeats = {
+  cabin: CabinClass;
+  seats: number;
+};
+
 export type CabinCapacity = {
   layoutId: string;
   totalSeats: number;
-  cabins: { cabin: CabinClass; seats: number }[];
+  cabins: CabinSeats[];
 };
 
-function cabinsOf(seatCounts: CabinSeatCounts): { cabin: CabinClass; seats: number }[] {
+function cabinsOf(seatCounts: CabinSeatCounts): CabinSeats[] {
   return CABIN_ORDER.filter((cabin) => (seatCounts[cabin] ?? 0) > 0).map((cabin) => ({
     cabin,
     seats: seatCounts[cabin] ?? 0,

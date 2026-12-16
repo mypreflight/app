@@ -8,9 +8,11 @@ import type { ApiGroundHandlingCountResponse, ApiGroundHandlingResponse } from "
 import { toDateOrNull } from "~/shared/lib/date";
 import { capitalise } from "~/shared/lib/text";
 
-function parseCount<Count extends ApiGroundHandlingCountResponse>(
-  count: Count,
-): Omit<Count, "estimatedDoneAt"> & { estimatedDoneAt: Date | null } {
+type ParsedCount<Count extends ApiGroundHandlingCountResponse> = Omit<Count, "estimatedDoneAt"> & {
+  estimatedDoneAt: Date | null;
+};
+
+function parseCount<Count extends ApiGroundHandlingCountResponse>(count: Count): ParsedCount<Count> {
   return { ...count, estimatedDoneAt: toDateOrNull(count.estimatedDoneAt) };
 }
 

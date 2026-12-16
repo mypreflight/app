@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { BlockTimeChart } from "~/features/stats/components/Activity/BlockTimeChart";
 import { BlockTimeSummary } from "~/features/stats/components/Activity/BlockTimeSummary";
-import { CustomRange } from "~/features/stats/components/Activity/CustomRange";
+import { CustomRange, type IsoDateRange } from "~/features/stats/components/Activity/CustomRange";
 import { FirstVisits } from "~/features/stats/components/Activity/FirstVisits";
 import { LogbookRail } from "~/features/stats/components/Activity/LogbookRail";
 import { ladderHasDetails, MetricLadder } from "~/features/stats/components/Activity/MetricLadder";
@@ -165,7 +165,7 @@ export function ActivityPanel({ stats }: Props) {
     setOffset(0);
   }
 
-  function changeRange(next: { from: string; to: string }) {
+  function changeRange(next: IsoDateRange) {
     const from = fromIsoDate(next.from);
     const to = fromIsoDate(next.to);
 
