@@ -30,7 +30,11 @@ export function windRows(fix: PlannedRouteFix): WindRow[] {
   return [...levels, ...planned].sort((a, b) => b.altitude - a.altitude);
 }
 
-export function WindLevels({ rows }: { rows: WindRow[] }) {
+type Props = {
+  rows: WindRow[];
+};
+
+export function WindLevels({ rows }: Props) {
   return (
     <table className="-mx-1.5 w-[calc(100%+0.75rem)]">
       <thead className="sr-only">

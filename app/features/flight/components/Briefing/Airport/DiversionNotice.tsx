@@ -28,7 +28,12 @@ export function DiversionNotice({ diversion }: Props) {
   );
 }
 
-function DiversionFact({ label, children }: { label: string; children: ReactNode }) {
+type DiversionFactProps = {
+  label: string;
+  children: ReactNode;
+};
+
+function DiversionFact({ label, children }: DiversionFactProps) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <dt className="text-xs text-red-700 dark:text-red-400">{label}</dt>

@@ -34,7 +34,11 @@ function round6(value: number): number {
   return Math.round(value * 1_000_000) / 1_000_000;
 }
 
-function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
+type ClickHandlerProps = {
+  onPick: (lat: number, lng: number) => void;
+};
+
+function ClickHandler({ onPick }: ClickHandlerProps) {
   useMapEvents({
     click(event) {
       const wrapped = event.latlng.wrap();

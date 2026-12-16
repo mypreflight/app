@@ -97,7 +97,13 @@ type SplitEntry = {
   value: number;
 };
 
-export function BuildUpSplitLine({ label, entries, tight }: { label: string; entries: SplitEntry[]; tight?: boolean }) {
+type BuildUpSplitLineProps = {
+  label: string;
+  entries: SplitEntry[];
+  tight?: boolean;
+};
+
+export function BuildUpSplitLine({ label, entries, tight }: BuildUpSplitLineProps) {
   return (
     <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-gray-200 py-0.5 pt-1.5 dark:border-gray-800">
       <span className="text-xs font-semibold text-gray-700 dark:text-gray-200">{label}</span>

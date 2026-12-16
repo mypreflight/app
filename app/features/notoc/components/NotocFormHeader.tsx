@@ -8,7 +8,13 @@ type Props = {
   stationOfUnloading: string;
 };
 
-function Field({ label, value, caption }: { label: string; value: React.ReactNode; caption?: React.ReactNode }) {
+type FieldProps = {
+  label: string;
+  value: React.ReactNode;
+  caption?: React.ReactNode;
+};
+
+function Field({ label, value, caption }: FieldProps) {
   return (
     <div className="flex flex-col gap-0.5">
       <dt>

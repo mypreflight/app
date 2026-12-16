@@ -28,7 +28,11 @@ const clientIcons = {
   [AuthClient.Transponder]: LuRadioTower,
 };
 
-function SessionTime({ at }: { at: string }) {
+type SessionTimeProps = {
+  at: string;
+};
+
+function SessionTime({ at }: SessionTimeProps) {
   const date = new Date(at);
 
   return (
@@ -38,7 +42,12 @@ function SessionTime({ at }: { at: string }) {
   );
 }
 
-function SessionRow({ session, onSignOut }: { session: AuthSession; onSignOut: SignOutRequest }) {
+type SessionRowProps = {
+  session: AuthSession;
+  onSignOut: SignOutRequest;
+};
+
+function SessionRow({ session, onSignOut }: SessionRowProps) {
   const Icon = clientIcons[session.client];
   const name = describeAuthClient(session);
 
@@ -82,7 +91,12 @@ function SessionRow({ session, onSignOut }: { session: AuthSession; onSignOut: S
   );
 }
 
-function SessionList({ sessions, onSignOut }: { sessions: AuthSession[] | null; onSignOut: SignOutRequest }) {
+type SessionListProps = {
+  sessions: AuthSession[] | null;
+  onSignOut: SignOutRequest;
+};
+
+function SessionList({ sessions, onSignOut }: SessionListProps) {
   if (sessions === null) {
     return <LoadingData />;
   }

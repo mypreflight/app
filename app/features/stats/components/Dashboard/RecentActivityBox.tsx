@@ -44,7 +44,12 @@ function describeDay({ date, totals }: DayActivity): string {
   return `${day}: ${formatDuration(totals.blockMinutes)} block, ${flightsLabel(totals.flights)}`;
 }
 
-function DurationFigure({ minutes, size }: { minutes: number; size: "lg" | "sm" }) {
+type DurationFigureProps = {
+  minutes: number;
+  size: "lg" | "sm";
+};
+
+function DurationFigure({ minutes, size }: DurationFigureProps) {
   const unit = twMerge(
     "font-normal text-gray-500 dark:text-gray-400",
     size === "lg" ? "mx-1 text-sm" : "mx-0.5 text-xs",
@@ -65,7 +70,11 @@ function DurationFigure({ minutes, size }: { minutes: number; size: "lg" | "sm" 
   );
 }
 
-function LoadFailed({ subject }: { subject: string }) {
+type LoadFailedProps = {
+  subject: string;
+};
+
+function LoadFailed({ subject }: LoadFailedProps) {
   return (
     <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
       {subject} could not be loaded. Reload the page to try again.
@@ -105,7 +114,12 @@ function LifetimeTotals() {
   );
 }
 
-function Readout({ days, selected }: { days: DayActivity[]; selected: DayActivity | null }) {
+type ReadoutProps = {
+  days: DayActivity[];
+  selected: DayActivity | null;
+};
+
+function Readout({ days, selected }: ReadoutProps) {
   if (selected !== null) {
     return (
       <span className="text-xs text-gray-500 dark:text-gray-400">

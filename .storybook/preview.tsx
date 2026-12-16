@@ -15,7 +15,12 @@ configure({ defaultIgnore: "script, style, .modal-ghost *" });
 
 type ThemeName = "light" | "dark";
 
-function ThemeMode({ mode, children }: { mode: ThemeName; children: ReactNode }) {
+type ThemeModeProps = {
+  mode: ThemeName;
+  children: ReactNode;
+};
+
+function ThemeMode({ mode, children }: ThemeModeProps) {
   const { setMode } = useThemeMode();
 
   useEffect(() => {

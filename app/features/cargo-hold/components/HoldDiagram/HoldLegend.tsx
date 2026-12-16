@@ -10,7 +10,11 @@ type Props = {
   hasLoose: boolean;
 };
 
-function Swatch({ className }: { className: string }) {
+type SwatchProps = {
+  className: string;
+};
+
+function Swatch({ className }: SwatchProps) {
   return <span aria-hidden={true} className={twMerge("size-2.5 shrink-0 rounded-xs border", className)} />;
 }
 

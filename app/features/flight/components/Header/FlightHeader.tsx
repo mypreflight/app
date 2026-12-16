@@ -171,7 +171,13 @@ export function FlightHeader({
   );
 }
 
-function Stat({ label, value, mono = false }: { label: string; value: React.ReactNode; mono?: boolean }) {
+type StatProps = {
+  label: string;
+  value: React.ReactNode;
+  mono?: boolean;
+};
+
+function Stat({ label, value, mono = false }: StatProps) {
   return (
     <div>
       <dt className={FIGURE_LABEL}>{label}</dt>

@@ -21,7 +21,14 @@ function percent(load: number, limit: number | undefined): number | null {
   return Math.round((load / limit) * 100);
 }
 
-function Gauge({ label, used, limit, unit }: { label: string; used: number; limit: number | undefined; unit: string }) {
+type GaugeProps = {
+  label: string;
+  used: number;
+  limit: number | undefined;
+  unit: string;
+};
+
+function Gauge({ label, used, limit, unit }: GaugeProps) {
   const share = percent(used, limit);
   const over = share !== null && share > 100;
 

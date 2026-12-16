@@ -78,7 +78,13 @@ export function AssignedParkingPositionPanel({ parkingPosition, terminal }: Prop
   );
 }
 
-function Row({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
+type RowProps = {
+  label: string;
+  value: string;
+  mono?: boolean;
+};
+
+function Row({ label, value, mono = false }: RowProps) {
   return (
     <div className="flex items-baseline gap-1.5">
       <dt className="text-gray-500 dark:text-gray-400">{label}:</dt>

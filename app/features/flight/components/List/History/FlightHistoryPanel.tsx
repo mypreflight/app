@@ -20,7 +20,12 @@ function SkeletonRow() {
   );
 }
 
-function FailedNotice({ title, onRetry }: { title: string; onRetry: () => void }) {
+type FailedNoticeProps = {
+  title: string;
+  onRetry: () => void;
+};
+
+function FailedNotice({ title, onRetry }: FailedNoticeProps) {
   return (
     <div role="alert" className="flex flex-col items-center gap-2 px-4 py-8 text-center">
       <LuTriangleAlert aria-hidden={true} className="size-5 text-gray-500 dark:text-gray-400" />

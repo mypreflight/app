@@ -46,7 +46,12 @@ export function TimesheetCard({ title, schedule, emptyMessage, footer }: Props) 
   );
 }
 
-function StatBlock({ label, children }: { label: string; children: React.ReactNode }) {
+type StatBlockProps = {
+  label: string;
+  children: React.ReactNode;
+};
+
+function StatBlock({ label, children }: StatBlockProps) {
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-center min-w-22 dark:border-gray-800 dark:bg-gray-950">
       <FigureLabel>{label}</FigureLabel>
@@ -59,7 +64,11 @@ function Empty() {
   return <span className="text-gray-500 dark:text-gray-400">—</span>;
 }
 
-function EmptyState({ message }: { message: string }) {
+type EmptyStateProps = {
+  message: string;
+};
+
+function EmptyState({ message }: EmptyStateProps) {
   return (
     <div className="flex items-center gap-3 rounded-lg border border-dashed border-gray-300 bg-gray-50/40 px-4 py-5 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-400">
       <HiInformationCircle className="size-5 shrink-0 text-gray-500 dark:text-gray-400" />

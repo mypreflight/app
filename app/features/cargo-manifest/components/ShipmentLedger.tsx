@@ -22,17 +22,14 @@ type Props = {
   id?: string;
 };
 
-function FilterSelect({
-  label,
-  value,
-  options,
-  onChange,
-}: {
+type FilterSelectProps = {
   label: string;
   value: string;
   options: Array<{ value: string; label: string }>;
   onChange: (value: string) => void;
-}) {
+};
+
+function FilterSelect({ label, value, options, onChange }: FilterSelectProps) {
   const selectId = useId();
 
   if (options.length === 0) {

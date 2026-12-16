@@ -36,7 +36,12 @@ export function AirportWeatherReports({ weather, atis }: Props) {
   }
 }
 
-function Reports({ reports, atis }: { reports: AirportWeatherReport[]; atis: AtisChoice }) {
+type ReportsProps = {
+  reports: AirportWeatherReport[];
+  atis: AtisChoice;
+};
+
+function Reports({ reports, atis }: ReportsProps) {
   const { user } = useAuth();
   const [source, setSource] = useState(resolveWeatherSource(user?.defaultWeatherSource));
 
@@ -67,7 +72,11 @@ function Reports({ reports, atis }: { reports: AirportWeatherReport[]; atis: Ati
   );
 }
 
-export function CodedReport({ report }: { report: AirportWeatherReport }) {
+type CodedReportProps = {
+  report: AirportWeatherReport;
+};
+
+export function CodedReport({ report }: CodedReportProps) {
   const lines = report.informationType === WeatherInformationType.Taf ? tafLines(report.content) : [report.content];
 
   return (
@@ -87,7 +96,11 @@ export function CodedReport({ report }: { report: AirportWeatherReport }) {
   );
 }
 
-function AtisReports({ choice }: { choice: AtisChoice }) {
+type AtisReportsProps = {
+  choice: AtisChoice;
+};
+
+function AtisReports({ choice }: AtisReportsProps) {
   if (choice.source === null) {
     return (
       <PanelSection className={SECTION_SPACING} title={translateWeatherInformationType(WeatherInformationType.Atis)}>
@@ -110,7 +123,11 @@ function AtisReports({ choice }: { choice: AtisChoice }) {
   );
 }
 
-export function AtisReport({ report }: { report: AirportWeatherReport }) {
+type AtisReportProps = {
+  report: AirportWeatherReport;
+};
+
+export function AtisReport({ report }: AtisReportProps) {
   return (
     <PanelSection
       title={translateWeatherInformationType(report.informationType)}
@@ -123,7 +140,12 @@ export function AtisReport({ report }: { report: AirportWeatherReport }) {
   );
 }
 
-function UpdatedAt({ report, withSource = false }: { report: AirportWeatherReport; withSource?: boolean }) {
+type UpdatedAtProps = {
+  report: AirportWeatherReport;
+  withSource?: boolean;
+};
+
+function UpdatedAt({ report, withSource = false }: UpdatedAtProps) {
   const published = report.publishedAt ?? null;
   const verb = published === null ? "Updated" : "Published";
 
@@ -137,7 +159,12 @@ function UpdatedAt({ report, withSource = false }: { report: AirportWeatherRepor
   );
 }
 
-export function WeatherNote({ icon: Icon, children }: { icon: IconType; children: ReactNode }) {
+type WeatherNoteProps = {
+  icon: IconType;
+  children: ReactNode;
+};
+
+export function WeatherNote({ icon: Icon, children }: WeatherNoteProps) {
   return (
     <p className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
       <Icon aria-hidden={true} className="size-4 shrink-0" />

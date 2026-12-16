@@ -10,7 +10,11 @@ type Props = {
   gsx: GsxSettingsControl;
 };
 
-function FailureMessage({ children }: { children: string }) {
+type FailureMessageProps = {
+  children: string;
+};
+
+function FailureMessage({ children }: FailureMessageProps) {
   return (
     <p
       role="alert"

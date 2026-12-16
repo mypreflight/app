@@ -33,7 +33,12 @@ const MAP_OVERLAY_COLUMN = "md:mx-auto md:max-w-7xl md:p-6 md:*:pointer-events-a
 const MAP_LAYER = "md:absolute md:inset-0";
 const PARKED_MAP_LAYER = "invisible absolute inset-0";
 
-function TabPanel({ tab, flightId }: { tab: HistoryTab; flightId: string }) {
+type TabPanelProps = {
+  tab: HistoryTab;
+  flightId: string;
+};
+
+function TabPanel({ tab, flightId }: TabPanelProps) {
   switch (tab) {
     case HistoryTab.Route:
       return <HistoryRouteTab />;

@@ -17,7 +17,11 @@ const VERB: Record<ChangeRequestStatus, string> = {
   [ChangeRequestStatus.Withdrawn]: "Withdrawn",
 };
 
-function DecidedAt({ date }: { date: Date | null }) {
+type DecidedAtProps = {
+  date: Date | null;
+};
+
+function DecidedAt({ date }: DecidedAtProps) {
   if (date === null) {
     return null;
   }

@@ -24,7 +24,12 @@ export function FormattedAltitude({ feet, scale = "auto" }: Props) {
 const PLANNED_LEVEL =
   "-mx-0.5 rounded-sm bg-indigo-100 px-0.5 font-bold text-indigo-800 dark:bg-indigo-500/30 dark:text-indigo-100";
 
-export function FormattedFlightLevels({ levels, planned = [] }: { levels: number[]; planned?: number[] }) {
+type FormattedFlightLevelsProps = {
+  levels: number[];
+  planned?: number[];
+};
+
+export function FormattedFlightLevels({ levels, planned = [] }: FormattedFlightLevelsProps) {
   return (
     <span className="whitespace-nowrap">
       <span className={ALTITUDE_MARK}>FL</span>

@@ -146,7 +146,11 @@ function StandDetails({ stand, terminal, aircraft }: StandDetailsProps) {
 
 type Fact = { key: string; content: ReactNode };
 
-function FactLine({ facts }: { facts: Fact[] }) {
+type FactLineProps = {
+  facts: Fact[];
+};
+
+function FactLine({ facts }: FactLineProps) {
   return (
     <p className={TINTED_MUTED}>
       {facts.map(({ key, content }, index) => (
@@ -159,7 +163,11 @@ function FactLine({ facts }: { facts: Fact[] }) {
   );
 }
 
-function NoiseNote({ stand }: { stand: ParkingPosition }) {
+type NoiseNoteProps = {
+  stand: ParkingPosition;
+};
+
+function NoiseNote({ stand }: NoiseNoteProps) {
   const start = stand.noiseSensitivityStartTime;
   const end = stand.noiseSensitivityEndTime;
   const window = start && end ? `${start}–${end}` : null;
@@ -212,7 +220,12 @@ function runwayCaption(runway: Runway): string {
   return `${surface} · ${lighting}`;
 }
 
-function RunwayDetails({ runway, chips }: { runway: Runway; chips: ReactNode }) {
+type RunwayDetailsProps = {
+  runway: Runway;
+  chips: ReactNode;
+};
+
+function RunwayDetails({ runway, chips }: RunwayDetailsProps) {
   const displaced = runway.displace ?? 0;
 
   return (
@@ -273,7 +286,12 @@ export function AssignButton({ assigned, subject, onClick }: AssignButtonProps) 
   );
 }
 
-function Figure({ value, unit }: { value: string | number; unit: string }) {
+type FigureProps = {
+  value: string | number;
+  unit: string;
+};
+
+function Figure({ value, unit }: FigureProps) {
   return (
     <span className="whitespace-nowrap">
       <span className={TINTED_FIGURE}>{value}</span>
@@ -282,7 +300,13 @@ function Figure({ value, unit }: { value: string | number; unit: string }) {
   );
 }
 
-function Stat({ label, note = null, children }: { label: string; note?: ReactNode; children: ReactNode }) {
+type StatProps = {
+  label: string;
+  note?: ReactNode;
+  children: ReactNode;
+};
+
+function Stat({ label, note = null, children }: StatProps) {
   return (
     <div className="flex min-w-0 flex-col">
       <dt className={FIGURE_LABEL}>{label}</dt>
@@ -292,7 +316,11 @@ function Stat({ label, note = null, children }: { label: string; note?: ReactNod
   );
 }
 
-function PendingValue({ note }: { note: string | null }) {
+type PendingValueProps = {
+  note: string | null;
+};
+
+function PendingValue({ note }: PendingValueProps) {
   return (
     <div className="flex items-center gap-3">
       <span

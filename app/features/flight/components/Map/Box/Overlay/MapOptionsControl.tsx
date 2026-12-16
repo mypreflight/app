@@ -104,7 +104,12 @@ function tabbableControls(container: HTMLElement | null): HTMLElement[] {
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+type FieldProps = {
+  label: string;
+  children: ReactNode;
+};
+
+function Field({ label, children }: FieldProps) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <p className={sectionLabel}>{label}</p>

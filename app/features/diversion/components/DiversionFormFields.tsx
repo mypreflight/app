@@ -12,7 +12,12 @@ import { ManagedDateTimeInputBlock } from "~/shared/ui/Form/Managed/ManagedDateT
 import { ManagedSelectBlock } from "~/shared/ui/Form/Managed/ManagedSelectBlock";
 import { ManagedTextareaBlock } from "~/shared/ui/Form/Managed/ManagedTextareaBlock";
 
-function NotificationCheckbox({ field, label }: { field: string; label: string }) {
+type NotificationCheckboxProps = {
+  field: string;
+  label: string;
+};
+
+function NotificationCheckbox({ field, label }: NotificationCheckboxProps) {
   const [fieldProps, , helpers] = useField<boolean>(field);
   return (
     <div className="flex items-center gap-2">
@@ -69,13 +74,12 @@ function flightAirportOptions(flightAirports: AirportOnFlight[]): AdvancedSelect
   });
 }
 
-function DiversionAirportField({
-  flightAirports,
-  allAirports,
-}: {
+type DiversionAirportFieldProps = {
   flightAirports: AirportOnFlight[];
   allAirports: Airport[];
-}) {
+};
+
+function DiversionAirportField({ flightAirports, allAirports }: DiversionAirportFieldProps) {
   const sortedFlightAirports = useMemo(
     () =>
       [...flightAirports].sort((a, b) => FLIGHT_AIRPORT_ORDER.indexOf(a.type) - FLIGHT_AIRPORT_ORDER.indexOf(b.type)),

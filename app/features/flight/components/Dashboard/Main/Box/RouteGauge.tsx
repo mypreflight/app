@@ -19,7 +19,13 @@ function nauticalMiles(value: number): string {
   return Math.round(value).toLocaleString("en-US");
 }
 
-function Endpoint({ iata, city, align }: { iata: string; city: string; align: "start" | "end" }) {
+type EndpointProps = {
+  iata: string;
+  city: string;
+  align: "start" | "end";
+};
+
+function Endpoint({ iata, city, align }: EndpointProps) {
   return (
     <div className={twMerge("flex min-w-0 shrink-0 flex-col", align === "end" ? "items-end text-end" : "items-start")}>
       <span className="font-mono text-3xl font-bold leading-none text-gray-900 dark:text-white">{iata}</span>
@@ -28,7 +34,12 @@ function Endpoint({ iata, city, align }: { iata: string; city: string; align: "s
   );
 }
 
-function Dot({ filled, className }: { filled: boolean; className: string }) {
+type DotProps = {
+  filled: boolean;
+  className: string;
+};
+
+function Dot({ filled, className }: DotProps) {
   return (
     <span
       className={twMerge(
@@ -84,7 +95,12 @@ function Gauge({ fraction, departed, arrived, live, valueText }: GaugeProps) {
   );
 }
 
-function DistanceFigures({ progress, live }: { progress: FlightProgress; live: boolean }) {
+type DistanceFiguresProps = {
+  progress: FlightProgress;
+  live: boolean;
+};
+
+function DistanceFigures({ progress, live }: DistanceFiguresProps) {
   if (live) {
     return (
       <span className="inline-flex flex-wrap items-baseline justify-center gap-x-1.5">
@@ -106,7 +122,11 @@ function DistanceFigures({ progress, live }: { progress: FlightProgress; live: b
   );
 }
 
-function BlockFigure({ block }: { block: BlockTimeSummary }) {
+type BlockFigureProps = {
+  block: BlockTimeSummary;
+};
+
+function BlockFigure({ block }: BlockFigureProps) {
   return (
     <span className="whitespace-nowrap text-xs text-gray-500 dark:text-gray-400">
       {BLOCK_LABELS[block.provenance]}{" "}

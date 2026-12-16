@@ -14,7 +14,13 @@ const TONES = [
   "dark:[--plate:color-mix(in_oklab,var(--color-indigo-900)_45%,transparent)]",
 ].join(" ");
 
-function Gradient({ id, from, to }: { id: string; from: string; to: string }) {
+type GradientProps = {
+  id: string;
+  from: string;
+  to: string;
+};
+
+function Gradient({ id, from, to }: GradientProps) {
   return (
     <linearGradient id={id} x1="0.1" y1="0" x2="0.7" y2="1">
       <stop offset="0" style={{ stopColor: `var(${from})` }} />
@@ -23,7 +29,11 @@ function Gradient({ id, from, to }: { id: string; from: string; to: string }) {
   );
 }
 
-export function ControlTowerIllustration({ className }: { className?: string }) {
+type Props = {
+  className?: string;
+};
+
+export function ControlTowerIllustration({ className }: Props) {
   const base = useId().replace(/[^a-zA-Z0-9]/g, "");
   const ids = { wall: `${base}-wall`, cab: `${base}-cab` };
 

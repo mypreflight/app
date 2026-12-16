@@ -39,7 +39,11 @@ function boundsFor(current: Geometry | null, proposed: Geometry | null): L.LatLn
   return fitted.getCenter().toBounds(MIN_EXTENT_METERS);
 }
 
-function LegendSwatch({ variant }: { variant: "current" | "proposed" }) {
+type LegendSwatchProps = {
+  variant: "current" | "proposed";
+};
+
+function LegendSwatch({ variant }: LegendSwatchProps) {
   return (
     <span
       aria-hidden={true}
@@ -53,7 +57,13 @@ function LegendSwatch({ variant }: { variant: "current" | "proposed" }) {
   );
 }
 
-function Legend({ title, hasCurrent, hasProposed }: { title: string; hasCurrent: boolean; hasProposed: boolean }) {
+type LegendProps = {
+  title: string;
+  hasCurrent: boolean;
+  hasProposed: boolean;
+};
+
+function Legend({ title, hasCurrent, hasProposed }: LegendProps) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
       <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">{title}</span>
@@ -73,7 +83,12 @@ function Legend({ title, hasCurrent, hasProposed }: { title: string; hasCurrent:
   );
 }
 
-function GeometryLayer({ geometry, variant }: { geometry: Geometry; variant: "current" | "proposed" }) {
+type GeometryLayerProps = {
+  geometry: Geometry;
+  variant: "current" | "proposed";
+};
+
+function GeometryLayer({ geometry, variant }: GeometryLayerProps) {
   const color = variant === "current" ? CURRENT_COLOR : FLIGHT_COLOR;
 
   if (geometry.kind === "polygon") {

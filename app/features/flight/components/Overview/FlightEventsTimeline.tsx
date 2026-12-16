@@ -132,7 +132,12 @@ export function FlightEventsTimeline({ events, serviceType }: Props) {
   );
 }
 
-function EventTitle({ event, serviceType }: { event: FlightEvent; serviceType: FlightServiceType }) {
+type EventTitleProps = {
+  event: FlightEvent;
+  serviceType: FlightServiceType;
+};
+
+function EventTitle({ event, serviceType }: EventTitleProps) {
   const change = turnaroundServiceChangeOf(event);
 
   return change === null
@@ -140,7 +145,11 @@ function EventTitle({ event, serviceType }: { event: FlightEvent; serviceType: F
     : toHuman.flight.turnaroundServiceChange(change);
 }
 
-function TurnaroundServiceNote({ event }: { event: FlightEvent }) {
+type TurnaroundServiceNoteProps = {
+  event: FlightEvent;
+};
+
+function TurnaroundServiceNote({ event }: TurnaroundServiceNoteProps) {
   const change = turnaroundServiceChangeOf(event);
 
   if (change === null) {
@@ -154,7 +163,11 @@ function TurnaroundServiceNote({ event }: { event: FlightEvent }) {
   );
 }
 
-function GroundServiceSourceNote({ event }: { event: FlightEvent }) {
+type GroundServiceSourceNoteProps = {
+  event: FlightEvent;
+};
+
+function GroundServiceSourceNote({ event }: GroundServiceSourceNoteProps) {
   const source = groundServiceSourceOf(event);
 
   if (source === null || source === GroundServiceSource.Manual) {
@@ -164,7 +177,11 @@ function GroundServiceSourceNote({ event }: { event: FlightEvent }) {
   return <span className="basis-full">{toHuman.flight.groundServiceSource(source, event.type)}</span>;
 }
 
-function EmptyState({ message }: { message: string }) {
+type EmptyStateProps = {
+  message: string;
+};
+
+function EmptyState({ message }: EmptyStateProps) {
   return (
     <div className="flex items-center gap-3 rounded-lg border border-dashed border-gray-300 bg-gray-50/40 px-4 py-5 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-400">
       <HiInformationCircle className="size-5 shrink-0 text-gray-500 dark:text-gray-400" />

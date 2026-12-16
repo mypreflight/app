@@ -144,7 +144,11 @@ export function AirportLocationMap({
   );
 }
 
-function FlyToBounds({ bounds }: { bounds: L.LatLngBounds }) {
+type FlyToBoundsProps = {
+  bounds: L.LatLngBounds;
+};
+
+function FlyToBounds({ bounds }: FlyToBoundsProps) {
   const map = useMap();
   const isFirstFit = useRef(true);
 
