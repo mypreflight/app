@@ -25,7 +25,7 @@ const CAMERA_DISTANCE_PER_HEIGHT = 1.5;
 const MAX_MERCATOR_LATITUDE = 85.051129;
 const MIN_ANGULAR_RADIUS = 0.002;
 
-function radiusShowingWholeGlobe(visible: number, cameraDistance: number): number {
+export function radiusShowingWholeGlobe(visible: number, cameraDistance: number): number {
   return (visible * (visible + Math.hypot(visible, cameraDistance))) / cameraDistance;
 }
 

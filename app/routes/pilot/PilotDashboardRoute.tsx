@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuth } from "~/app-state/useAuth";
 import { useToast } from "~/app-state/useToast";
+import { useAirportLayout } from "~/features/airport/hooks/useAirportLayout";
 import type { Flight } from "~/features/flight";
 import { CurrentFlightBox } from "~/features/flight/components/Dashboard/Main/Box/CurrentFlightBox";
 import { CurrentFlightUnavailableBox } from "~/features/flight/components/Dashboard/Main/Box/CurrentFlightUnavailableBox";
@@ -12,6 +13,8 @@ import { RecentFlightsBoxLoader } from "~/features/flight/components/Dashboard/M
 import { NextScheduledFlightBox } from "~/features/flight/components/Dashboard/Main/Box/NextScheduledFlightBox";
 import { NoCurrentFlightBox } from "~/features/flight/components/Dashboard/Main/Box/NoCurrentFlightBox";
 import { RecentFlightsBox } from "~/features/flight/components/Dashboard/Main/Box/RecentFlightsBox";
+import { CurrentLocationHero } from "~/features/flight/components/Dashboard/Main/Hero/CurrentLocationHero";
+import { CurrentLocationHeroLoader } from "~/features/flight/components/Dashboard/Main/Hero/CurrentLocationHeroLoader";
 import { UserHeader } from "~/features/flight/components/Dashboard/Main/UserHeader";
 import { ImportSimbriefFlightModal } from "~/features/flight/components/Modal/ImportSimbriefFlightModal";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
@@ -32,6 +35,8 @@ import { useSimbriefPlanPrefetch } from "~/features/user/hooks/useSimbriefPlanPr
 import { useUserTravels } from "~/features/user/hooks/useUserTravels";
 import { useAppEnvironment } from "~/shared/hooks/useAppEnvironment";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
+
+const DASHBOARD_COLUMN = "flex min-w-0 flex-col gap-3 [&>*:last-child]:flex-1";
 
 type SimbriefModal = { kind: "connect" } | { kind: "import"; prefetchedPlan: Promise<SimbriefAccount> | null };
 
@@ -91,8 +96,11 @@ export default function PilotDashboardRoute() {
     latestTravel,
     lastFlight,
   );
-  const settlingCurrentFlight =
-    loadingCurrent || (showLocation && (loadingLast || loadingTravels || loadingGround || loadingNext));
+  const layout = useAirportLayout(
+    groundStop?.airport.id ?? null,
+    groundStop?.arrivedOn?.arrivalParkingPositionId ?? null,
+  );
+  const settlingCurrentFlight = loadingCurrent || (showLocation && (loadingLast || loadingTravels || loadingGround));
   const nothingFlownYet = !loadingLast && !failedLast && recentFlights.length === 0;
 
   const recentFlightsBox = loadingLast ? (
@@ -115,43 +123,53 @@ export default function PilotDashboardRoute() {
   return (
     <>
       <UserHeader />
-      <div className="grid grid-cols-1 gap-3 pt-6 md:pt-0 lg:grid-cols-2 xl:grid-cols-3">
-        <div className="flex flex-col gap-3 xl:col-span-2">
-          {settlingCurrentFlight ? (
-            <CurrentFlightBoxLoader expectsFlight={currentFlightId !== null} />
-          ) : currentFlight ? (
-            <CurrentFlightBox flight={currentFlight} />
-          ) : failedCurrent ? (
-            <CurrentFlightUnavailableBox />
+      <div className="@container flex flex-col gap-3 pt-6 md:pt-0">
+        {settlingCurrentFlight ? (
+          currentFlightId === null ? (
+            <CurrentLocationHeroLoader />
           ) : (
-            <NoCurrentFlightBox groundStop={groundStop} nextFlight={nextFlight} nextFlightFailed={failedNext} />
-          )}
-          {nothingFlownYet ? (
-            nextScheduledFlightBox
-          ) : (
-            <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2">
-              {recentFlightsBox}
-              {nextScheduledFlightBox}
-            </div>
-          )}
+            <CurrentFlightBoxLoader />
+          )
+        ) : currentFlight ? (
+          <CurrentFlightBox flight={currentFlight} />
+        ) : failedCurrent ? (
+          <CurrentFlightUnavailableBox />
+        ) : groundStop ? (
+          <CurrentLocationHero
+            groundStop={groundStop}
+            layout={layout}
+            latestTravel={latestTravel}
+            travelFlightNumber={travelFlightNumber}
+            onTravelCreated={refreshTravels}
+          />
+        ) : (
+          <NoCurrentFlightBox />
+        )}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className={DASHBOARD_COLUMN}>
+            {showLocation &&
+              !groundStop &&
+              !settlingCurrentFlight &&
+              (loadingTravels ? (
+                <CurrentLocationBoxLoader />
+              ) : (
+                <CurrentLocationBox
+                  currentLocation={currentLocation}
+                  latestTravel={latestTravel}
+                  flightNumber={travelFlightNumber}
+                  failed={failedTravels}
+                  onTravelCreated={refreshTravels}
+                />
+              ))}
+            <PostcardsBox />
+          </div>
+          {!nothingFlownYet && <div className={DASHBOARD_COLUMN}>{recentFlightsBox}</div>}
+          <div className={DASHBOARD_COLUMN}>
+            {nextScheduledFlightBox}
+            {loadingRotation ? <CurrentRotationBoxLoader /> : rotation && <CurrentRotationBox rotation={rotation} />}
+          </div>
         </div>
-        <div className="flex flex-col gap-3">
-          {loadingRotation ? <CurrentRotationBoxLoader /> : rotation && <CurrentRotationBox rotation={rotation} />}
-          {showLocation &&
-            (loadingTravels ? (
-              <CurrentLocationBoxLoader />
-            ) : (
-              <CurrentLocationBox
-                currentLocation={currentLocation}
-                latestTravel={latestTravel}
-                flightNumber={travelFlightNumber}
-                failed={failedTravels}
-                onTravelCreated={refreshTravels}
-              />
-            ))}
-          <PostcardsBox />
-          <RecentActivityBox />
-        </div>
+        <RecentActivityBox />
       </div>
       {isDebug && (
         <div className="pt-4">

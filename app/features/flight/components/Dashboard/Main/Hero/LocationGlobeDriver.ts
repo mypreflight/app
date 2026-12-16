@@ -4,10 +4,11 @@ import { Map as MapLibreMap, type StyleSpecification } from "maplibre-gl";
 import {
   edgeFade,
   endpointOpacity,
+  globeStretch,
   globeZoom,
   groundFrame,
   labelOpacity,
-  principalShift,
+  principalOffset,
   rimOpacity,
   riseDrop,
   riseScale,
@@ -16,6 +17,7 @@ import {
   sinkDrop,
   sunkAmount,
 } from "~/features/flight/model/calculation/locationGlobe.calculation";
+import type { LocationGlobeFrame } from "~/features/flight/model/locationGlobe.model";
 import { backOut, clampUnit, cubicInOut, sineInOut, smootherStep } from "~/shared/lib/easing";
 import { pointAlongGreatCircle } from "~/shared/lib/greatCircle";
 import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
@@ -150,7 +152,7 @@ export class LocationGlobeDriver {
       interactive: false,
       maxZoom: MAX_ZOOM,
       center: lngLat(opening),
-      zoom: globeZoom(box.clientWidth || 600, opening[0], 0, 0),
+      zoom: globeZoom({ width: box.clientWidth || 600, stretch: 0 }, opening[0], 0, 0),
       canvasContextAttributes: { antialias: true },
     });
     this.map.on("render", () => this.draw());
@@ -230,11 +232,17 @@ export class LocationGlobeDriver {
     return origin === null ? destination.position : pointAlongGreatCircle(origin.position, destination.position, 0.5);
   }
 
+  private globeFrame(): LocationGlobeFrame {
+    const { clientWidth, clientHeight } = this.parts.box;
+
+    return { width: clientWidth, stretch: globeStretch(clientWidth, clientHeight) };
+  }
+
   private groundDepth(): number {
     const { ground, groundZoom } = this.scene;
-    const width = this.parts.box.clientWidth;
+    const frame = this.globeFrame();
 
-    return width === 0 ? 0 : Math.max(0, groundZoom - globeZoom(width, ground[0], 0, 0));
+    return frame.width === 0 ? 0 : Math.max(0, groundZoom - globeZoom(frame, ground[0], 0, 0));
   }
 
   private intro() {
@@ -313,7 +321,8 @@ export class LocationGlobeDriver {
   private frame() {
     const { box, cell } = this.parts;
     const { rise, depth, sink } = this.motion;
-    const width = box.clientWidth;
+    const frame = this.globeFrame();
+    const { width } = frame;
     if (width === 0) return;
 
     const eased = backOut(rise);
@@ -336,10 +345,11 @@ export class LocationGlobeDriver {
       depth > 0
         ? this.scene.ground
         : pointAlongGreatCircle(this.middle(), this.scene.destination.position, sineInOut(this.motion.progress));
+    const offset = principalOffset(frame, depth);
     this.map.jumpTo({
       center: lngLat(centre),
-      zoom: globeZoom(width, centre[0], depth, sunk),
-      padding: { top: principalShift(width, depth), bottom: 0, left: 0, right: 0 },
+      zoom: globeZoom(frame, centre[0], depth, sunk),
+      padding: { top: Math.max(0, 2 * offset), bottom: Math.max(0, -2 * offset), left: 0, right: 0 },
     });
     this.map.triggerRepaint();
   }
@@ -348,7 +358,7 @@ export class LocationGlobeDriver {
     const { box, cell, rim, planned, flown, plane, pin } = this.parts;
     const { origin, destination, ground } = this.scene;
     const { progress, depth, sink } = this.motion;
-    const width = box.clientWidth;
+    const frame = this.globeFrame();
     const project: Projector = (position) => {
       const projected = this.map.project(lngLat(position));
       return { x: projected.x, y: projected.y };
@@ -358,9 +368,9 @@ export class LocationGlobeDriver {
       return facesCamera(project, position, at) ? at : null;
     };
 
-    rim.setAttribute("cx", String(width / 2));
-    rim.setAttribute("cy", String(cell.clientHeight / 2 + principalShift(width, depth) / 2));
-    rim.setAttribute("r", String(Math.max(0, silhouetteRadius(width, depth, sunkAmount(sink, depth)) - 0.5)));
+    rim.setAttribute("cx", String(frame.width / 2));
+    rim.setAttribute("cy", String(cell.clientHeight / 2 + principalOffset(frame, depth)));
+    rim.setAttribute("r", String(Math.max(0, silhouetteRadius(frame, depth, sunkAmount(sink, depth)) - 0.5)));
     rim.style.opacity = String(rimOpacity(depth));
 
     const flownShare = depth > 0 ? 1 : sineInOut(progress);

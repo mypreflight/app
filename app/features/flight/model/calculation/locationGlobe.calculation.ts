@@ -1,9 +1,11 @@
+import type { LocationGlobeFrame } from "~/features/flight/model/locationGlobe.model";
 import { clampUnit, smoothStep } from "~/shared/lib/easing";
+import { radiusShowingWholeGlobe } from "~/shared/lib/globeCamera";
 import { toRadians } from "~/shared/lib/greatCircle";
 
 const BOARD_WIDTH = 600;
+const BOX_HEIGHT = 400;
 const CELL_HEIGHT = 570;
-const CELL_OVERHANG = 170;
 const SPHERE_RADIUS = 334.29;
 const REST_SHIFT = 30;
 const DIVE_SHIFT = 160;
@@ -19,41 +21,48 @@ const CAMERA_DISTANCE_PER_HEIGHT = 1.5;
 const TILE_SIZE = 512;
 const MAX_MERCATOR_LATITUDE = 85.051129;
 
-export const GLOBE_CELL_HEIGHT_SHARE = CELL_HEIGHT / BOARD_WIDTH;
-export const GLOBE_CENTRE_SHARE = (CELL_HEIGHT / 2 + REST_SHIFT / 2) / CELL_HEIGHT;
-export const GROUND_FRAME_SHARE = CELL_OVERHANG / CELL_HEIGHT;
-
 function boardUnit(boxWidth: number): number {
   return boxWidth / BOARD_WIDTH;
 }
+
+function cameraDistance({ width, stretch }: LocationGlobeFrame): number {
+  return CAMERA_DISTANCE_PER_HEIGHT * (CELL_HEIGHT * boardUnit(width) + stretch);
+}
+
+function silhouetteOf(radius: number, distance: number): number {
+  return (distance * radius) / Math.sqrt((distance + radius) ** 2 - radius ** 2);
+}
+
+const REST_SILHOUETTE = silhouetteOf(SPHERE_RADIUS, CAMERA_DISTANCE_PER_HEIGHT * CELL_HEIGHT);
 
 function latitudeScale(latitude: number): number {
   return Math.cos(toRadians(Math.min(Math.abs(latitude), MAX_MERCATOR_LATITUDE)));
 }
 
-export function sphereRadius(boxWidth: number, depth: number, sunk: number): number {
-  return SPHERE_RADIUS * boardUnit(boxWidth) * 2 ** depth * (1 - SINK_SHRINK * sunk);
+export function globeStretch(boxWidth: number, boxHeight: number): number {
+  return Math.max(0, boxHeight - (BOX_HEIGHT / BOARD_WIDTH) * boxWidth);
 }
 
-export function globeZoom(boxWidth: number, latitude: number, depth: number, sunk: number): number {
-  const radius = sphereRadius(boxWidth, depth, sunk);
+export function sphereRadius(frame: LocationGlobeFrame, depth: number, sunk: number): number {
+  const rest = radiusShowingWholeGlobe(REST_SILHOUETTE * boardUnit(frame.width), cameraDistance(frame));
+
+  return rest * 2 ** depth * (1 - SINK_SHRINK * sunk);
+}
+
+export function globeZoom(frame: LocationGlobeFrame, latitude: number, depth: number, sunk: number): number {
+  const radius = sphereRadius(frame, depth, sunk);
 
   return Math.log2((radius * 2 * Math.PI * latitudeScale(latitude)) / TILE_SIZE);
 }
 
-export function depthAtZoom(boxWidth: number, latitude: number, zoom: number): number {
-  return zoom - globeZoom(boxWidth, latitude, 0, 0);
+export function principalOffset({ width, stretch }: LocationGlobeFrame, depth: number): number {
+  const dive = smoothStep(depth / DIVE_SHIFT_DEPTH);
+
+  return ((REST_SHIFT + DIVE_SHIFT * dive) / 2) * boardUnit(width) - (stretch / 2) * (1 - dive);
 }
 
-export function principalShift(boxWidth: number, depth: number): number {
-  return (REST_SHIFT + DIVE_SHIFT * smoothStep(depth / DIVE_SHIFT_DEPTH)) * boardUnit(boxWidth);
-}
-
-export function silhouetteRadius(boxWidth: number, depth: number, sunk: number): number {
-  const radius = sphereRadius(boxWidth, depth, sunk);
-  const distance = CAMERA_DISTANCE_PER_HEIGHT * CELL_HEIGHT * boardUnit(boxWidth);
-
-  return (distance * radius) / Math.sqrt((distance + radius) ** 2 - radius ** 2);
+export function silhouetteRadius(frame: LocationGlobeFrame, depth: number, sunk: number): number {
+  return silhouetteOf(sphereRadius(frame, depth, sunk), cameraDistance(frame));
 }
 
 export function groundFrame(depth: number): number {

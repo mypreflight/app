@@ -28,7 +28,7 @@ const LocationGlobe = React.lazy(() =>
   })),
 );
 
-const WIDE_HERO_MIN_WIDTH = 1080;
+const WIDE_HERO_MIN_WIDTH = 880;
 const STAND_ZOOM = 14.6;
 const AIRPORT_ZOOM = 13;
 const LOCAL_TIME_REFRESH_MS = 15_000;
@@ -125,8 +125,8 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
   const stacked = width > 0 && width < WIDE_HERO_MIN_WIDTH;
   const stand = layout.stand;
   const standPosition = stand?.coordinates ?? null;
-  const origin = useTravelOrigin(latestTravel, arrivedOn, airport);
-  const inTransit = latestTravel?.isPending ?? false;
+  const { airport: origin, settled: originSettled } = useTravelOrigin(latestTravel, arrivedOn, airport);
+  const [globeUnavailable, setGlobeUnavailable] = useState(false);
 
   const destination = useMemo(
     (): GlobeEndpoint => ({ position: position(airport), code: airport.iataCode }),
@@ -151,13 +151,18 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
       data-sky={skyPhaseAt(airport.timezone)}
       className="sky-band relative isolate mt-[calc(min(20cqw,120px)+8px)] flex flex-wrap rounded-2xl border border-indigo-300/60 dark:border-indigo-300/20"
     >
-      <div className="relative z-[2] flex min-w-0 flex-[1_1_480px] flex-col px-8 pb-[22px] pt-7 max-sm:px-4 max-sm:pt-5">
+      <div
+        className={twMerge(
+          "relative z-[2] flex min-w-0 grow flex-col px-8 pb-[22px] pt-7 max-sm:px-4 max-sm:pt-5",
+          stacked ? "basis-full" : "basis-0",
+        )}
+      >
         <div className="flex items-baseline justify-between gap-3">
           <h2
             id="current-location-title"
             className="text-xs font-bold uppercase tracking-wider text-indigo-950 dark:text-indigo-200"
           >
-            {inTransit ? "Travelling to" : "Current location"}
+            Current location
           </h2>
           <LocalTime timezone={airport.timezone} />
         </div>
@@ -173,7 +178,7 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
         </div>
 
         <dl className="mb-14 mt-7 flex flex-wrap gap-y-3.5">
-          {since && !inTransit && (
+          {since && (
             <HeroFigure label={<GroundSince since={since} />}>
               <GroundClock since={since} />
             </HeroFigure>
@@ -194,9 +199,8 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
           <div className="ms-auto flex items-center gap-4">
             <button
               type="button"
-              disabled={inTransit}
               onClick={() => setShowTravelModal(true)}
-              className="relative z-[1] inline-flex h-8 items-center rounded-lg border border-indigo-900/25 bg-white/60 px-3 text-xs font-semibold text-gray-900 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:h-11 dark:border-indigo-200/30 dark:bg-gray-950/30 dark:text-white dark:hover:bg-gray-950/45"
+              className="relative z-[1] inline-flex h-8 items-center rounded-lg border border-indigo-900/25 bg-white/60 px-3 text-xs font-semibold text-gray-900 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 active:scale-[0.96] pointer-coarse:h-11 dark:border-indigo-200/30 dark:bg-gray-950/30 dark:text-white dark:hover:bg-gray-950/45"
             >
               New travel
             </button>
@@ -214,11 +218,11 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
 
       <div
         className={twMerge(
-          "relative aspect-[3/2] min-w-0 flex-[0_1_600px] self-end",
-          stacked && "order-first mx-auto w-full max-w-[600px] flex-[1_1_100%]",
+          "relative aspect-[3/2] w-[min(600px,52%)] shrink-0 self-stretch",
+          stacked && "order-first mx-auto w-full max-w-[600px] basis-full",
         )}
       >
-        {width > 0 && (
+        {width > 0 && originSettled && !globeUnavailable && (
           <Suspense fallback={null}>
             <LocationGlobe
               destination={destination}
@@ -228,6 +232,7 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
               view={view}
               replay={replay}
               stacked={stacked}
+              onUnavailable={() => setGlobeUnavailable(true)}
               pin={
                 aircraft || stand ? (
                   <ParkedAircraftPin aircraft={aircraft} standName={stand ? standName(stand.name) : null} />
@@ -237,43 +242,47 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
           </Suspense>
         )}
 
-        <fieldset className="absolute bottom-4 left-4 z-[3] m-0 flex gap-1.5 border-0 p-0">
-          <legend className="sr-only">Map view</legend>
-          <button
-            type="button"
-            className={MAP_CONTROL}
-            aria-label="Show the globe"
-            title="Globe"
-            aria-pressed={view === "globe"}
-            onClick={() => setView("globe")}
-          >
-            <LuGlobe className="size-4" aria-hidden={true} />
-          </button>
-          <button
-            type="button"
-            className={MAP_CONTROL}
-            aria-label={`Show ${groundName}`}
-            title={stand ? `Stand ${standName(stand.name)}` : airport.iataCode}
-            aria-pressed={view === "ground"}
-            onClick={() => setView("ground")}
-          >
-            <LuMapPin className="size-4" aria-hidden={true} />
-          </button>
-          <button
-            type="button"
-            className={MAP_CONTROL}
-            aria-label={originEndpoint ? "Replay the arrival" : "Replay"}
-            title="Replay"
-            onClick={() => {
-              setView("globe");
-              setReplay((count) => count + 1);
-            }}
-          >
-            <LuRotateCcw className="size-4" aria-hidden={true} />
-          </button>
-        </fieldset>
+        {!globeUnavailable && (
+          <fieldset className="absolute bottom-4 left-4 z-[3] m-0 flex gap-1.5 border-0 p-0">
+            <legend className="sr-only">Map view</legend>
+            <button
+              type="button"
+              className={MAP_CONTROL}
+              aria-label="Show the globe"
+              title="Globe"
+              aria-pressed={view === "globe"}
+              onClick={() => setView("globe")}
+            >
+              <LuGlobe className="size-4" aria-hidden={true} />
+            </button>
+            <button
+              type="button"
+              className={MAP_CONTROL}
+              aria-label={`Show ${groundName}`}
+              title={stand ? `Stand ${standName(stand.name)}` : airport.iataCode}
+              aria-pressed={view === "ground"}
+              onClick={() => setView("ground")}
+            >
+              <LuMapPin className="size-4" aria-hidden={true} />
+            </button>
+            <button
+              type="button"
+              className={MAP_CONTROL}
+              aria-label={originEndpoint ? "Replay the arrival" : "Replay"}
+              title="Replay"
+              onClick={() => {
+                setView("globe");
+                setReplay((count) => count + 1);
+              }}
+            >
+              <LuRotateCcw className="size-4" aria-hidden={true} />
+            </button>
+          </fieldset>
+        )}
 
-        <MapAttribution className="bottom-2.5 right-3 z-[3] bg-transparent px-0 text-[11px] text-indigo-900/70 dark:bg-transparent dark:text-indigo-200/70" />
+        {!globeUnavailable && (
+          <MapAttribution className="bottom-2.5 right-3 z-[3] bg-transparent px-0 text-[11px] text-indigo-900/70 dark:bg-transparent dark:text-indigo-200/70" />
+        )}
       </div>
 
       {showTravelModal && (

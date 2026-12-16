@@ -9,35 +9,47 @@ type FetchedOrigin = {
   airport: Airport | null;
 };
 
-export function useTravelOrigin(travel: UserTravel | null, arrivedOn: Flight | null, here: Airport): Airport | null {
+export type TravelOrigin = {
+  airport: Airport | null;
+  settled: boolean;
+};
+
+export function useTravelOrigin(travel: UserTravel | null, arrivedOn: Flight | null, here: Airport): TravelOrigin {
   const { airportService } = useApi();
   const [fetched, setFetched] = useState<FetchedOrigin | null>(null);
   const departureId =
     arrivedOn === null && travel !== null && travel.destinationAirport.id === here.id
       ? travel.departureAirport.id
       : null;
-  const needsFetch = departureId !== null && departureId !== here.id;
+  const fetchId = departureId !== null && departureId !== here.id ? departureId : null;
 
   useEffect(() => {
-    if (!needsFetch || departureId === null) return;
+    if (fetchId === null) return;
 
     let cancelled = false;
     airportService
-      .fetchById(departureId)
-      .then((airport) => !cancelled && setFetched({ id: departureId, airport }))
+      .fetchById(fetchId)
+      .then((airport) => !cancelled && setFetched({ id: fetchId, airport }))
       .catch((err) => {
         console.error("Cannot fetch the airport the last travel left from", err);
-        if (!cancelled) setFetched({ id: departureId, airport: null });
+        if (!cancelled) setFetched({ id: fetchId, airport: null });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [airportService, departureId, needsFetch]);
+  }, [airportService, fetchId]);
 
   if (arrivedOn !== null) {
-    return arrivedOn.departureAirport.id === here.id ? null : arrivedOn.departureAirport;
+    return {
+      airport: arrivedOn.departureAirport.id === here.id ? null : arrivedOn.departureAirport,
+      settled: true,
+    };
   }
 
-  return needsFetch && fetched?.id === departureId ? fetched.airport : null;
+  if (fetchId === null) {
+    return { airport: null, settled: true };
+  }
+
+  return fetched?.id === fetchId ? { airport: fetched.airport, settled: true } : { airport: null, settled: false };
 }

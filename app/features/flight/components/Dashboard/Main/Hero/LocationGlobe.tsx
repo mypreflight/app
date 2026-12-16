@@ -31,6 +31,7 @@ type Props = {
   replay: number;
   stacked: boolean;
   pin: ReactNode;
+  onUnavailable: () => void;
 };
 
 const NO_OVERLAY: GlobeOverlay = { sources: {}, layers: [] };
@@ -87,7 +88,17 @@ function useScrollSink(room: RefObject<HTMLDivElement | null>, driver: RefObject
   }, [room, driver]);
 }
 
-export function LocationGlobe({ destination, origin, ground, groundZoom, view, replay, stacked, pin }: Props) {
+export function LocationGlobe({
+  destination,
+  origin,
+  ground,
+  groundZoom,
+  view,
+  replay,
+  stacked,
+  pin,
+  onUnavailable,
+}: Props) {
   const { computedMode } = useThemeMode();
   const dark = computedMode === "dark";
   const basemaps = use(loadBasemapStyles()) ?? OFFLINE_BASEMAP_STYLES;
@@ -105,19 +116,27 @@ export function LocationGlobe({ destination, origin, ground, groundZoom, view, r
   const roomRef = useRef<HTMLDivElement>(null);
   const driver = useRef<LocationGlobeDriver | null>(null);
   const shown = useRef({ view, replay, style });
+  const [unavailable] = useState(() => onUnavailable);
 
   useEffect(() => {
     const box = boxRef.current;
     if (box === null) return;
 
-    const instance = new LocationGlobeDriver(box, initialScene, initialStyle);
+    let instance: LocationGlobeDriver;
+    try {
+      instance = new LocationGlobeDriver(box, initialScene, initialStyle);
+    } catch (err) {
+      console.error("Cannot draw the location globe", err);
+      unavailable();
+      return;
+    }
     driver.current = instance;
 
     return () => {
       instance.destroy();
       driver.current = null;
     };
-  }, [initialScene, initialStyle]);
+  }, [initialScene, initialStyle, unavailable]);
 
   useLayoutEffect(() => {
     driver.current?.update(scene);
@@ -136,12 +155,12 @@ export function LocationGlobe({ destination, origin, ground, groundZoom, view, r
   useScrollSink(roomRef, driver);
 
   return (
-    <div ref={boxRef} className="absolute inset-0">
-      <div ref={roomRef} aria-hidden={true} className="pointer-events-none absolute inset-x-0 bottom-full h-[33%]" />
+    <div ref={boxRef} className="@container absolute inset-0">
+      <div ref={roomRef} aria-hidden={true} className="pointer-events-none absolute inset-x-0 bottom-full h-[22cqw]" />
       <div
         data-globe-part="cell"
         aria-hidden={true}
-        className="pointer-events-none absolute bottom-0 left-0 h-[142.5%] w-full origin-[50%_52.632%] opacity-0 will-change-transform"
+        className="pointer-events-none absolute bottom-0 left-0 h-[calc(100%+28.3333cqw)] w-full origin-[50%_50cqw] opacity-0 will-change-transform"
       >
         <div className="absolute inset-0">
           <div data-globe-part="map" className="size-full [&_canvas]:outline-none" />
