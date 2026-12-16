@@ -1,9 +1,11 @@
 import React, { type ReactNode } from "react";
+import { useAuth } from "~/app-state/useAuth";
 import { ArrivalBriefing } from "~/features/flight/components/Briefing/ArrivalBriefing";
 import { BriefingDocumentButtons } from "~/features/flight/components/Briefing/BriefingDocumentButtons";
 import { BriefingPhaseHeader } from "~/features/flight/components/Briefing/BriefingPhaseHeader";
 import { BriefingPhaseTabs } from "~/features/flight/components/Briefing/BriefingPhaseTabs";
 import { EnRouteBriefing } from "~/features/flight/components/Briefing/EnRouteBriefing";
+import { FlightPlanRevisionReview } from "~/features/flight/components/Briefing/FlightPlanRevisionReview";
 import { PreflightBriefing } from "~/features/flight/components/Briefing/PreflightBriefing";
 import { useFlightDocuments } from "~/features/flight/hooks/useFlightDocuments";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
@@ -21,7 +23,8 @@ import {
   hasOceanicTrack,
   topOfDescentAt,
 } from "~/features/flight/model/calculation/briefingPhase.calculation";
-import { type Flight, FlightServiceType, FlightSource } from "~/features/flight/model/flight.model";
+import { type Flight, FlightServiceType, FlightSource, type FlightStatus } from "~/features/flight/model/flight.model";
+import { FLIGHT_PLAN_REVIEWABLE_STATUSES } from "~/features/flight/model/flightPlanRevision.model";
 import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
 import { TrackingView } from "~/features/flight/model/trackingView.model";
 import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
@@ -35,6 +38,8 @@ type Props = {
 };
 
 const SIMBRIEF_ONLY = "Available for flights planned with SimBrief.";
+
+const REVIEWABLE = new Set<FlightStatus>(FLIGHT_PLAN_REVIEWABLE_STATUSES);
 
 function zulu(date: Date | null | undefined): string | null {
   return date === null || date === undefined ? null : `${dateToIcaoTime(date)}z`;
@@ -65,7 +70,8 @@ function crossingSummary(crossing: OceanicCrossing | null | undefined): string |
 }
 
 export function FlightBriefing({ trackingView }: Props) {
-  const { flight } = useTrackedFlight();
+  const { flight, events, reload } = useTrackedFlight();
+  const { user } = useAuth();
   const route = useRouteBriefingState();
   const now = useNow(MINUTE_MS);
   const { documentHref, entry } = useFlightDocuments(trackingView);
@@ -81,6 +87,8 @@ export function FlightBriefing({ trackingView }: Props) {
   const isOceanic = hasOceanicTrack(crossing);
   const simbrief = flight.source === FlightSource.SimBrief;
   const passengers = flight.serviceType === FlightServiceType.Passenger;
+  const isCaptain = user !== null && flight.pilot?.id === user.id;
+  const followsPlan = simbrief && isCaptain && REVIEWABLE.has(flight.status);
 
   const heads: Record<BriefingPhase, { label: string; title: string; summary: ReactNode }> = {
     [BriefingPhase.Preflight]: {
@@ -113,7 +121,23 @@ export function FlightBriefing({ trackingView }: Props) {
     <div className="flex flex-col gap-3">
       <BriefingPhaseTabs tabs={tabs} selected={selected} />
 
-      <BriefingPhaseHeader title={heads[selected].title} summary={heads[selected].summary}>
+      <BriefingPhaseHeader
+        title={heads[selected].title}
+        summary={heads[selected].summary}
+        notice={
+          selected === BriefingPhase.Preflight &&
+          followsPlan && (
+            <FlightPlanRevisionReview
+              flightId={flight.id}
+              flightNumber={flight.flightNumberWithoutSpaces}
+              events={events}
+              onBehalfOfCaptain={false}
+              look="button"
+              onDecided={reload}
+            />
+          )
+        }
+      >
         <BriefingDocumentButtons
           documents={[
             entry(BriefingDocument.NavLog, "Nav log", simbrief ? undefined : SIMBRIEF_ONLY),

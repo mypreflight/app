@@ -234,6 +234,34 @@ export const StandTakenFromGsx: Story = {
   },
 };
 
+export const FlightPlanRevisions: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Newer SimBrief plans: each is issued when MyPreflight imports it, and accepted or rejected when someone decides.",
+      },
+    },
+  },
+  args: {
+    events: [
+      logEntry(15, FlightEventType.FlightPlanRevisionWasFound, { source: "simbrief", release: 2 }, null),
+      logEntry(16, FlightEventType.FlightPlanRevisionWasRejected, { source: "simbrief", release: 2 }),
+      logEntry(17, FlightEventType.FlightPlanRevisionWasFound, { source: "simbrief", release: 3 }, null),
+      logEntry(18, FlightEventType.FlightPlanRevisionWasAccepted, { source: "simbrief", release: 3 }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getAllByText("Flight plan revision issued")).toHaveLength(2);
+    await expect(canvas.getAllByText("From SimBrief")).toHaveLength(2);
+    await expect(canvas.getByText("Flight plan revision rejected")).toBeVisible();
+    await expect(canvas.getByText("Flight plan revision accepted")).toBeVisible();
+    await expect(canvas.getAllByText("Rick Doe")).toHaveLength(2);
+  },
+};
+
 export const OnAPhone: Story = {
   decorators: [atWidth(CARD_WIDTHS.phone)],
   play: async ({ canvasElement }) => {

@@ -26,7 +26,7 @@ export function NewManifestVersionNotice({ flightId, issuedAt }: Props) {
       title="New manifest version available"
       description={
         <>
-          Operations issued a new version of the passenger manifest on <FormattedIcaoDate date={date} /> at{" "}
+          A new version of the passenger manifest was issued on <FormattedIcaoDate date={date} /> at{" "}
           <FormattedIcaoTime date={date} />, after check-in. Names, seats and special requests may differ from the ones
           you were briefed on.
         </>
