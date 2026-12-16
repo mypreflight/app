@@ -75,9 +75,7 @@ export const Saving: Story = {
     await userEvent.type(livery, "Flagship Valor");
     await userEvent.click(dialog.getByRole("button", { name: /^Save/ }));
 
-    await waitFor(() =>
-      expect(args.save).toHaveBeenCalledWith({ ...n724anValues, livery: "Flagship Valor" }, expect.anything()),
-    );
+    await waitFor(() => expect(args.save).toHaveBeenCalledWith({ ...n724anValues, livery: "Flagship Valor" }));
   },
 };
 
@@ -96,7 +94,7 @@ export const ChangingTheAirframe: Story = {
     await userEvent.click(await within(document.body).findByRole("option", { name: /Boeing 777-200ER/ }));
     await userEvent.click(dialog.getByRole("button", { name: /^Save/ }));
 
-    await waitFor(() => expect(args.save).toHaveBeenCalledWith({ ...n724anValues, type: "B772" }, expect.anything()));
+    await waitFor(() => expect(args.save).toHaveBeenCalledWith({ ...n724anValues, type: "B772" }));
   },
 };
 
@@ -109,7 +107,7 @@ export const SavingWithTheKeyboard: Story = {
     await userEvent.click(dialog.getByRole("textbox", { name: /^Registration/ }));
     await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
 
-    await waitFor(() => expect(args.save).toHaveBeenCalledWith(n724anValues, expect.anything()));
+    await waitFor(() => expect(args.save).toHaveBeenCalledWith(n724anValues));
   },
 };
 
