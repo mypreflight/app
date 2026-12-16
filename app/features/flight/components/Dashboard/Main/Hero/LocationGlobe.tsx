@@ -1,0 +1,189 @@
+import { useThemeMode } from "flowbite-react";
+import type { LatLngTuple } from "leaflet";
+import React, {
+  type ReactNode,
+  type RefObject,
+  use,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  type GlobeEndpoint,
+  LocationGlobeDriver,
+  type LocationGlobeScene,
+  type LocationGlobeView,
+  PLANE_PATH,
+} from "~/features/flight/components/Dashboard/Main/Hero/LocationGlobeDriver";
+import { locationGlobeBasemap } from "~/features/flight/model/mapper/locationGlobeStyle.mapper";
+import { clampUnit } from "~/shared/lib/easing";
+import { composeGlobeStyle, type GlobeOverlay } from "~/shared/lib/globeStyle";
+import { loadBasemapStyles, OFFLINE_BASEMAP_STYLES } from "~/shared/lib/versatilesBasemap";
+
+type Props = {
+  destination: GlobeEndpoint;
+  origin: GlobeEndpoint | null;
+  ground: LatLngTuple;
+  groundZoom: number;
+  view: LocationGlobeView;
+  replay: number;
+  stacked: boolean;
+  pin: ReactNode;
+};
+
+const NO_OVERLAY: GlobeOverlay = { sources: {}, layers: [] };
+
+function scrollParent(element: HTMLElement): HTMLElement | null {
+  let parent = element.parentElement;
+
+  while (parent !== null) {
+    const { overflowY } = getComputedStyle(parent);
+    if (overflowY === "auto" || overflowY === "scroll") return parent;
+    parent = parent.parentElement;
+  }
+
+  return null;
+}
+
+function hiddenShare(band: HTMLElement, scroller: HTMLElement | null): number {
+  const { top, height } = band.getBoundingClientRect();
+  if (height === 0) return 0;
+
+  const visibleTop =
+    scroller === null
+      ? 0
+      : scroller.getBoundingClientRect().top + (Number.parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0);
+
+  return clampUnit((visibleTop - top) / height);
+}
+
+function useScrollSink(room: RefObject<HTMLDivElement | null>, driver: RefObject<LocationGlobeDriver | null>) {
+  useEffect(() => {
+    const band = room.current;
+    if (band === null) return;
+
+    const scroller = scrollParent(band);
+    const target: HTMLElement | Window = scroller ?? window;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      driver.current?.setSink(hiddenShare(band, scroller));
+    };
+    const schedule = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(measure);
+    };
+
+    measure();
+    target.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      target.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [room, driver]);
+}
+
+export function LocationGlobe({ destination, origin, ground, groundZoom, view, replay, stacked, pin }: Props) {
+  const { computedMode } = useThemeMode();
+  const dark = computedMode === "dark";
+  const basemaps = use(loadBasemapStyles()) ?? OFFLINE_BASEMAP_STYLES;
+  const style = useMemo(
+    () => composeGlobeStyle(locationGlobeBasemap(basemaps[dark ? "dark" : "light"], dark), NO_OVERLAY),
+    [basemaps, dark],
+  );
+  const [initialStyle] = useState(style);
+  const scene = useMemo(
+    (): LocationGlobeScene => ({ destination, origin, ground, groundZoom, stacked }),
+    [destination, origin, ground, groundZoom, stacked],
+  );
+  const [initialScene] = useState(scene);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const roomRef = useRef<HTMLDivElement>(null);
+  const driver = useRef<LocationGlobeDriver | null>(null);
+  const shown = useRef({ view, replay, style });
+
+  useEffect(() => {
+    const box = boxRef.current;
+    if (box === null) return;
+
+    const instance = new LocationGlobeDriver(box, initialScene, initialStyle);
+    driver.current = instance;
+
+    return () => {
+      instance.destroy();
+      driver.current = null;
+    };
+  }, [initialScene, initialStyle]);
+
+  useLayoutEffect(() => {
+    driver.current?.update(scene);
+  }, [scene]);
+
+  useEffect(() => {
+    const current = driver.current;
+    if (current === null) return;
+
+    if (shown.current.style !== style) current.setStyle(style);
+    if (shown.current.replay !== replay) current.replay();
+    else if (shown.current.view !== view) current.show(view);
+    shown.current = { view, replay, style };
+  }, [view, replay, style]);
+
+  useScrollSink(roomRef, driver);
+
+  return (
+    <div ref={boxRef} className="absolute inset-0">
+      <div ref={roomRef} aria-hidden={true} className="pointer-events-none absolute inset-x-0 bottom-full h-[33%]" />
+      <div
+        data-globe-part="cell"
+        aria-hidden={true}
+        className="pointer-events-none absolute bottom-0 left-0 h-[142.5%] w-full origin-[50%_52.632%] opacity-0 will-change-transform"
+      >
+        <div className="absolute inset-0">
+          <div data-globe-part="map" className="size-full [&_canvas]:outline-none" />
+        </div>
+        <svg aria-hidden={true} className="absolute inset-0 size-full overflow-visible">
+          <circle data-globe-part="rim" className="location-globe-rim" fill="none" strokeWidth={1} />
+          <path
+            data-globe-part="planned"
+            className="location-globe-planned"
+            fill="none"
+            strokeWidth={2}
+            strokeDasharray="4 4"
+            strokeLinejoin="round"
+          />
+          <path
+            data-globe-part="flown"
+            className="location-globe-flown"
+            fill="none"
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <g data-globe-part="origin-dot" className="location-globe-endpoint">
+            <circle r={6} />
+            <circle r={4} />
+          </g>
+          <g data-globe-part="destination-dot" className="location-globe-endpoint">
+            <circle r={6} />
+            <circle r={4} />
+          </g>
+          <path data-globe-part="plane" className="location-globe-plane" d={PLANE_PATH} strokeWidth={1} />
+        </svg>
+        <span data-globe-part="origin-label" className="location-globe-label">
+          {origin?.code}
+        </span>
+        <span data-globe-part="destination-label" className="location-globe-label">
+          {destination.code}
+        </span>
+        <div data-globe-part="pin" className="absolute left-0 top-0 size-0 opacity-0">
+          {pin}
+        </div>
+      </div>
+    </div>
+  );
+}

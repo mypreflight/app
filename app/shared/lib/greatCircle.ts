@@ -51,6 +51,18 @@ function interpolate(start: Vector, end: Vector, angle: number, fraction: number
   ];
 }
 
+export function pointAlongGreatCircle(from: LatLngTuple, to: LatLngTuple, fraction: number): LatLngTuple {
+  const start = toVector(from);
+  const end = toVector(to);
+  const angle = angleBetween(start, end);
+
+  if (Math.sin(angle) < COINCIDENT_RADIANS) {
+    return fraction < 0.5 ? from : to;
+  }
+
+  return fromVector(interpolate(start, end, angle, fraction));
+}
+
 export function greatCirclePath(waypoints: LatLngTuple[]): LatLngTuple[] {
   const path: LatLngTuple[] = [];
 

@@ -650,7 +650,8 @@ html[data-app-entry] [data-app-entry-content] {
   background-color: var(--color-gray-900);
 }
 
-.modal-header {
+.modal-header,
+.sky-band {
   --sky-a: #b4c6fc;
   --sky-b: #c0e3ff;
   --sky-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='white' fill-opacity='0.5'%3E%3Cg transform='translate(10 34) scale(0.55)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3Cg transform='translate(96 26) scale(0.45)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3Cg transform='translate(170 38) scale(0.6)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
@@ -661,7 +662,8 @@ html[data-app-entry] [data-app-entry-content] {
   --modal-line: var(--color-indigo-600);
   background: linear-gradient(90deg, var(--sky-a) 0%, var(--sky-b) 100%);
 }
-.dark .modal-header {
+.dark .modal-header,
+.dark .sky-band {
   --sky-a: #302d6e;
   --sky-b: #293b74;
   --sky-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='white' fill-opacity='0.05'%3E%3Cg transform='translate(10 34) scale(0.55)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3Cg transform='translate(96 26) scale(0.45)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3Cg transform='translate(170 38) scale(0.6)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
@@ -670,28 +672,34 @@ html[data-app-entry] [data-app-entry-content] {
   --modal-track: rgb(255 255 255 / 0.18);
   --modal-line: rgb(255 255 255 / 0.9);
 }
-.modal-panel[data-sky="dawn"] .modal-header {
+.modal-panel[data-sky="dawn"] .modal-header,
+.sky-band[data-sky="dawn"] {
   --sky-a: #c4c6f5;
   --sky-b: #fcd3c1;
 }
-.modal-panel[data-sky="dusk"] .modal-header {
+.modal-panel[data-sky="dusk"] .modal-header,
+.sky-band[data-sky="dusk"] {
   --sky-a: #b9b8f2;
   --sky-b: #f1c3d6;
 }
-.modal-panel[data-sky="night"] .modal-header {
+.modal-panel[data-sky="night"] .modal-header,
+.sky-band[data-sky="night"] {
   --sky-a: #a8b2e2;
   --sky-b: #c2c8e8;
   --sky-stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='white' fill-opacity='0.9'%3E%3Ccircle cx='18' cy='14' r='1.2'/%3E%3Ccircle cx='52' cy='8' r='0.9'/%3E%3Ccircle cx='88' cy='20' r='1.1'/%3E%3Ccircle cx='126' cy='10' r='1.3'/%3E%3Ccircle cx='161' cy='22' r='0.9'/%3E%3Ccircle cx='196' cy='9' r='1.1'/%3E%3Ccircle cx='226' cy='18' r='1'/%3E%3Ccircle cx='70' cy='34' r='0.8'/%3E%3Ccircle cx='142' cy='36' r='0.9'/%3E%3C/g%3E%3C/svg%3E");
 }
-.dark .modal-panel[data-sky="dawn"] .modal-header {
+.dark .modal-panel[data-sky="dawn"] .modal-header,
+.dark .sky-band[data-sky="dawn"] {
   --sky-a: #2c2b66;
   --sky-b: #583856;
 }
-.dark .modal-panel[data-sky="dusk"] .modal-header {
+.dark .modal-panel[data-sky="dusk"] .modal-header,
+.dark .sky-band[data-sky="dusk"] {
   --sky-a: #332c6c;
   --sky-b: #4f2e62;
 }
-.dark .modal-panel[data-sky="night"] .modal-header {
+.dark .modal-panel[data-sky="night"] .modal-header,
+.dark .sky-band[data-sky="night"] {
   --sky-a: #1e2352;
   --sky-b: #252d5a;
   --sky-stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='white' fill-opacity='0.7'%3E%3Ccircle cx='18' cy='14' r='1.2'/%3E%3Ccircle cx='52' cy='8' r='0.9'/%3E%3Ccircle cx='88' cy='20' r='1.1'/%3E%3Ccircle cx='126' cy='10' r='1.3'/%3E%3Ccircle cx='161' cy='22' r='0.9'/%3E%3Ccircle cx='196' cy='9' r='1.1'/%3E%3Ccircle cx='226' cy='18' r='1'/%3E%3Ccircle cx='70' cy='34' r='0.8'/%3E%3Ccircle cx='142' cy='36' r='0.9'/%3E%3C/g%3E%3C/svg%3E");
@@ -720,6 +728,94 @@ html[data-app-entry] [data-app-entry-content] {
       0 0,
       -720px 0,
       0 0;
+  }
+}
+
+.sky-band-clouds {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  height: 64px;
+  pointer-events: none;
+  background-image: var(--sky-near), var(--sky-plane), var(--sky-far), var(--sky-stars);
+  background-repeat: repeat-x, no-repeat, repeat-x, repeat-x;
+  background-position:
+    0 0,
+    34% 0,
+    0 0,
+    0 0;
+  mask-image: linear-gradient(90deg, transparent 0, #000 30%, #000 80%, transparent 100%);
+  animation: sky-band-drift 480s steps(2400) infinite;
+}
+
+@keyframes sky-band-drift {
+  to {
+    background-position:
+      -1200px 0,
+      34% 0,
+      -720px 0,
+      0 0;
+  }
+}
+
+.location-globe-rim {
+  stroke: var(--color-indigo-500);
+}
+.location-globe-planned {
+  stroke: var(--color-indigo-500);
+}
+.location-globe-flown {
+  stroke: var(--color-indigo-600);
+}
+.location-globe-endpoint > :first-child {
+  fill: var(--color-indigo-600);
+}
+.location-globe-endpoint > :last-child {
+  fill: #ffffff;
+}
+.location-globe-plane {
+  fill: var(--color-indigo-600);
+  stroke: #ffffff;
+}
+.location-globe-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 18px;
+  padding: 0 6px;
+  border: 1px solid var(--color-indigo-200);
+  border-radius: 4px;
+  background-color: rgb(255 255 255 / 0.9);
+  color: var(--color-gray-900);
+  font: 700 11px/16px var(--font-mono);
+  white-space: nowrap;
+  opacity: 0;
+}
+.dark .location-globe-rim {
+  stroke: var(--color-indigo-300);
+}
+.dark .location-globe-planned {
+  stroke: var(--color-indigo-400);
+}
+.dark .location-globe-flown {
+  stroke: var(--color-indigo-300);
+}
+.dark .location-globe-endpoint > :first-child {
+  fill: var(--color-indigo-500);
+}
+.dark .location-globe-plane {
+  fill: #ffffff;
+  stroke: rgb(30 27 75 / 0.9);
+}
+.dark .location-globe-label {
+  border-color: rgb(180 198 252 / 0.3);
+  background-color: rgb(3 7 18 / 0.8);
+  color: var(--color-indigo-100);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-band-clouds {
+    animation: none;
   }
 }
 
