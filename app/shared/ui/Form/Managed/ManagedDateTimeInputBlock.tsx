@@ -54,14 +54,9 @@ export function ManagedDateTimeInputBlock({
     setInputValue(e.target.value);
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    try {
-      const parsedDate = parseDateTime(inputValue);
-      helpers.setValue(parsedDate);
-    } catch (error) {
-      console.error("Invalid date format:", error);
-    }
-    fieldProps.onBlur(e);
+  const handleBlur = () => {
+    helpers.setValue(parseDateTime(inputValue), true);
+    helpers.setTouched(true, false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

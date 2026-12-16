@@ -123,6 +123,55 @@ export const TakeoffBeforeOffBlock: Story = {
   },
 };
 
+export const UnreadableTakeoff: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The takeoff was left as a date without a time. The times around it can't be worked out, so they show a dash, the field says how to type it, and saving sends nothing.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, "Update scheduled times");
+    const takeoff = dialog.getByRole("textbox", { name: /Takeoff time/ });
+    await userEvent.clear(takeoff);
+    await userEvent.type(takeoff, "06-01-2026");
+    await userEvent.tab();
+
+    await waitFor(() => expect(dialog.getByText("Enter the takeoff date and time as DD-MM-YYYY HH:mm")).toBeVisible());
+    await expect(dialog.getByText("Taxi out:").parentElement).toHaveTextContent("Taxi out: —");
+    await expect(dialog.getByText("Air time:").parentElement).toHaveTextContent("Air time: —");
+    await expect(dialog.getByText("Taxi in:").parentElement).toHaveTextContent("Taxi in: 15 minutes");
+    await expect(dialog.getByText("Block time:").parentElement).toHaveTextContent("Block time: 08:25 hours");
+
+    await userEvent.click(dialog.getByRole("button", { name: "Save changes" }));
+
+    await expect(takeoff).toHaveAttribute("aria-invalid", "true");
+    await expect(args.update).not.toHaveBeenCalled();
+  },
+};
+
+export const UnreadableTakeoffWithTheKeyboard: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "⌘↵ straight from an unreadable takeoff doesn't save either: the field says how to type it.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, "Update scheduled times");
+    const takeoff = dialog.getByRole("textbox", { name: /Takeoff time/ });
+    await userEvent.clear(takeoff);
+    await userEvent.type(takeoff, "06-01-2026 9");
+    await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
+
+    await waitFor(() => expect(dialog.getByText("Enter the takeoff date and time as DD-MM-YYYY HH:mm")).toBeVisible());
+    await expect(args.update).not.toHaveBeenCalled();
+  },
+};
+
 export const Cancelling: Story = {
   parameters: {
     docs: {

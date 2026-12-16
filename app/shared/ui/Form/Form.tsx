@@ -1,4 +1,11 @@
-import { Formik, Form as FormikForm, type FormikProps } from "formik";
+import {
+  Formik,
+  Form as FormikForm,
+  type FormikHelpers,
+  type FormikProps,
+  validateYupSchema,
+  yupToFormErrors,
+} from "formik";
 import React from "react";
 import type { ObjectSchema } from "yup";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
@@ -20,10 +27,23 @@ export function Form<T extends object>({
   innerRef,
   children,
 }: Props<T>) {
+  const submitValid = async (values: T, helpers: FormikHelpers<T>) => {
+    if (validationSchema !== undefined) {
+      try {
+        await validateYupSchema(values, validationSchema);
+      } catch (error) {
+        helpers.setErrors(yupToFormErrors(error));
+        return;
+      }
+    }
+
+    return onSubmit(values);
+  };
+
   return (
     <Formik
       initialValues={initialValues}
-      onSubmit={onSubmit}
+      onSubmit={submitValid}
       enableReinitialize
       validationSchema={validationSchema}
       validateOnChange
