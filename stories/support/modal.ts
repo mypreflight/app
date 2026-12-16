@@ -8,8 +8,17 @@ export async function openedDialog(canvasElement: HTMLElement, name?: string | R
   const dialog = await within(page.body).findByRole("dialog", name === undefined ? {} : { name });
   await waitFor(() => expect(dialog.contains(page.activeElement)).toBe(true), { timeout: ENTRANCE_TIMEOUT_MS });
   await focusSettled(page);
+  finishMotion(dialog.parentElement === null || dialog.parentElement === page.body ? dialog : dialog.parentElement);
 
   return within(dialog);
+}
+
+function finishMotion(element: Element) {
+  for (const animation of element.getAnimations({ subtree: true })) {
+    if (animation.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY) {
+      animation.finish();
+    }
+  }
 }
 
 async function focusSettled(page: Document) {

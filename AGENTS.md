@@ -195,13 +195,14 @@ Storybook 11 (`@storybook/react-vite`) documents components in isolation. Config
   component, gets its file through the component that opens it, and its play presses the button that opens it; so does a
   modal or panel that only one component opens, such as the crew and fuel plan panels of their briefing cards (`Crew
   card`, `Fuel card`) and Report predicted times through the timesheet. Each play opens the modal with `openedDialog`
-  (`stories/support/modal.ts`), which waits for the entrance and for the modal's own initial focus to settle, then
-  checks what it shows, that confirming calls the callback or the stubbed service with the exact arguments, and that
-  Cancel and Escape close it without confirming. A routine confirm takes ⌘↵ and a red one never does; a story checks
-  whichever applies, pressing it with focus outside the fields (`pressConfirmShortcut` moves it there), because ⌘↵ in a
-  field of a form with a submit button submits the form whether the shortcut works or not. A modal that calls the API
-  renders under `withApi` (`stories/support/api.tsx`) with every method it calls stubbed, because the preview's
-  `ApiProvider` is real and a confirming play would otherwise send a real request.
+  (`stories/support/modal.ts`), which waits for the entrance and for the modal's own initial focus to settle and then
+  finishes the entrance's motion (under load the compositor can hold it at its first frame, a transparent panel, for
+  seconds), then checks what it shows, that confirming calls the callback or the stubbed service with the exact
+  arguments, and that Cancel and Escape close it without confirming. A routine confirm takes ⌘↵ and a red one never
+  does; a story checks whichever applies, pressing it with focus outside the fields (`pressConfirmShortcut` moves it
+  there), because ⌘↵ in a field of a form with a submit button submits the form whether the shortcut works or not. A
+  modal that calls the API renders under `withApi` (`stories/support/api.tsx`) with every method it calls stubbed,
+  because the preview's `ApiProvider` is real and a confirming play would otherwise send a real request.
 - **Coverage:** every new component under `app/features/` or `app/shared/`, every component of a new feature slice
   included, ships with its own story file in the same PR, filed in the sidebar where it is first met and added to
   `storySorts`. Every story in it has a `play` test that checks what the component shows and does in that state, not
