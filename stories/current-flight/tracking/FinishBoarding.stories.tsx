@@ -11,6 +11,7 @@ import {
   freighterLoadsheet,
   loadingFreighter,
   loadsheetAsIssued,
+  loadsheetWithoutCabinSplit,
   operationsLoadsheet,
   smallerNatSeatMap,
 } from "../../fixtures/tracking";
@@ -161,13 +162,68 @@ export const EditingTheLoadsheet: Story = {
   },
 };
 
+export const AcceptingALoadsheetWithoutCabinSplit: Story = {
+  args: { preliminary: loadsheetWithoutCabinSplit },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Revision 3 plans 348 passengers with no cabin split. The captain accepts it: the cabins stay empty, the total reads the loadsheet's 348 against the 364 seats, and boarding finishes with no loadsheet in the request, so the API seats them.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const review = await openedDialog(canvasElement, "Final loadsheet");
+    await waitFor(() => expect(review.getByRole("button", { name: "Accept" })).toBeEnabled());
+    await userEvent.click(review.getByRole("button", { name: "Accept" }));
+
+    const dialog = await openedDialog(canvasElement, "Confirm payload");
+    await expect(await dialog.findByRole("spinbutton", { name: "Business" })).toHaveValue(null);
+    await expect(dialog.getByRole("textbox", { name: "Total passengers" })).toHaveValue("348");
+    await expect(dialog.getByText(/load factor/)).toHaveTextContent("of 364 seats · 96% load factor");
+
+    await crosscheck(dialog, "Confirm payload");
+    await crosscheckFuelAndNotoc(dialog);
+    await userEvent.click(dialog.getByRole("button", { name: "Finish boarding LH82" }));
+
+    await waitFor(() => expect(args.update).toHaveBeenCalledWith(null));
+  },
+};
+
+export const EditingALoadsheetWithoutCabinSplit: Story = {
+  args: { preliminary: loadsheetWithoutCabinSplit },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Revision 3 plans 348 passengers with no cabin split, and the captain edits it. The form keeps the 348 with the cabins empty, nothing has changed since the preliminary, and the final goes out with 348 passengers and no split.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const review = await openedDialog(canvasElement, "Final loadsheet");
+    await userEvent.click(review.getByRole("button", { name: "Edit" }));
+
+    const dialog = await openedDialog(canvasElement, "Confirm payload");
+    await expect(await dialog.findByRole("spinbutton", { name: "Business" })).toHaveValue(null);
+    await expect(dialog.getByRole("textbox", { name: "Total passengers" })).toHaveValue("348");
+    await expect(dialog.getByText("Matches the preliminary loadsheet.")).toBeInTheDocument();
+
+    await crosscheck(dialog, "Confirm payload");
+    await crosscheckFuelAndNotoc(dialog);
+    await userEvent.click(dialog.getByRole("button", { name: "Finish boarding LH82" }));
+
+    await waitFor(() => expect(args.update).toHaveBeenCalledWith(loadsheetAsIssued({ passengersByCabin: undefined })));
+  },
+};
+
 export const MorePassengersThanSeats: Story = {
   decorators: [withApi(finishBoardingApi(smallerNatSeatMap))],
   parameters: {
     docs: {
       description: {
         story:
-          "Operations regenerated the manifest against a 300-seat cabin, but revision 3 still plans 348 passengers. Accept turns off once the cabin has loaded, so the captain edits it: the form opens on the two cabins of the new layout, the captain seats 48 in business and 252 in economy, and the final carries 300 passengers with the weights as planned.",
+          "Operations regenerated the manifest against a 300-seat cabin, but revision 3 still plans 348 passengers. Accept turns off once the cabin has loaded, so the captain edits it: the form opens on the two cabins of the new layout, empty, with the total capped at the 300 seats, the captain seats 48 in business and 252 in economy, and the final carries 300 passengers with the weights as planned.",
       },
     },
   },
@@ -183,6 +239,8 @@ export const MorePassengersThanSeats: Story = {
     const dialog = await openedDialog(canvasElement, "Confirm payload");
     await expect(dialog.getByText("48 seats")).toBeInTheDocument();
     await expect(dialog.queryByRole("spinbutton", { name: "First" })).toBeNull();
+    await expect(dialog.getByRole("spinbutton", { name: "Business" })).toHaveValue(null);
+    await expect(dialog.getByRole("textbox", { name: "Total passengers" })).toHaveValue("300");
 
     await userEvent.type(dialog.getByRole("spinbutton", { name: "Business" }), "48");
     await userEvent.type(dialog.getByRole("spinbutton", { name: "Economy" }), "252");
