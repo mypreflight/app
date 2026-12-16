@@ -83,7 +83,13 @@ function FixSection({ title, source, defaultOpen = true, hidden, children }: Sec
   );
 }
 
-function FixHeightFigure({ label, feet, scale }: { label: string; feet: number | null; scale: AltitudeScale }) {
+type FixHeightFigureProps = {
+  label: string;
+  feet: number | null;
+  scale: AltitudeScale;
+};
+
+function FixHeightFigure({ label, feet, scale }: FixHeightFigureProps) {
   return <FixFigure label={label} value={feet === null ? ABSENT : <FormattedAltitude feet={feet} scale={scale} />} />;
 }
 

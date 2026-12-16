@@ -31,7 +31,11 @@ export function CurrentFlightNav() {
   return <CurrentFlightBlock flight={currentFlight} />;
 }
 
-function CurrentFlightBlock({ flight }: { flight: Flight }) {
+type CurrentFlightBlockProps = {
+  flight: Flight;
+};
+
+function CurrentFlightBlock({ flight }: CurrentFlightBlockProps) {
   const isTrackActive = useLocation().pathname.startsWith(`/track/${flight.id}`);
   const rotation = useRotationForFlight(flight.id);
 

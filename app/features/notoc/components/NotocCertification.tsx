@@ -13,7 +13,13 @@ type Props = {
   acceptance: Acceptance | null;
 };
 
-function Signatory({ label, name, caption }: { label: string; name: string; caption: React.ReactNode }) {
+type SignatoryProps = {
+  label: string;
+  name: string;
+  caption: React.ReactNode;
+};
+
+function Signatory({ label, name, caption }: SignatoryProps) {
   return (
     <div className="flex flex-col gap-0.5">
       <FieldLabel>{label}</FieldLabel>

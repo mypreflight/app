@@ -71,7 +71,12 @@ export function BriefingRecordsStrip({
   );
 }
 
-function Group({ label, entries }: { label: string; entries: BriefingDocumentEntry[] }) {
+type GroupProps = {
+  label: string;
+  entries: BriefingDocumentEntry[];
+};
+
+function Group({ label, entries }: GroupProps) {
   return (
     <>
       <FieldLabel className={GROUP_LABEL}>{label}</FieldLabel>
@@ -82,7 +87,13 @@ function Group({ label, entries }: { label: string; entries: BriefingDocumentEnt
   );
 }
 
-function Guarded({ enabled, reason, children }: { enabled: boolean; reason: string; children: ReactNode }) {
+type GuardedProps = {
+  enabled: boolean;
+  reason: string;
+  children: ReactNode;
+};
+
+function Guarded({ enabled, reason, children }: GuardedProps) {
   return enabled ? (
     children
   ) : (

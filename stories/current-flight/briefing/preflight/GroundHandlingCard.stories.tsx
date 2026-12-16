@@ -176,7 +176,11 @@ const liveBoarding: LocalGroundFeed = {
   ],
 };
 
-function LiveCard({ flightId }: { flightId: string }) {
+type LiveCardProps = {
+  flightId: string;
+};
+
+function LiveCard({ flightId }: LiveCardProps) {
   const handlings = withLocalGroundFeed(
     { [GroundHandlingService.Boarding]: groundHandlingFixture("estimate") },
     { ...liveBoarding, flightId },

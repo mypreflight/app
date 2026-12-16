@@ -91,7 +91,11 @@ function BriefingSample() {
   );
 }
 
-function LoadsheetSample({ kind }: { kind: "preliminary" | "final" }) {
+type LoadsheetSampleProps = {
+  kind: "preliminary" | "final";
+};
+
+function LoadsheetSample({ kind }: LoadsheetSampleProps) {
   const { sentAt, crew, load } = loadsheets[kind];
 
   return (
@@ -143,7 +147,11 @@ const samples: Record<DiscordMessageId, () => React.JSX.Element> = {
   delay: DelaySamples,
 };
 
-export function DiscordMessageSample({ id }: { id: DiscordMessageId }) {
+type Props = {
+  id: DiscordMessageId;
+};
+
+export function DiscordMessageSample({ id }: Props) {
   const Sample = samples[id];
 
   return (

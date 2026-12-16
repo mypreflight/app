@@ -40,7 +40,11 @@ export default function FlightOfpRoute() {
   );
 }
 
-function DocumentCard({ ofp }: { ofp: FlightOfp }) {
+type DocumentCardProps = {
+  ofp: FlightOfp;
+};
+
+function DocumentCard({ ofp }: DocumentCardProps) {
   return (
     <Container padding="none" className="gap-0">
       <div className="h-1 bg-linear-to-r from-indigo-500 via-indigo-400 to-indigo-300 dark:from-indigo-600 dark:via-indigo-500 dark:to-indigo-400" />
@@ -65,7 +69,11 @@ function DocumentCard({ ofp }: { ofp: FlightOfp }) {
   );
 }
 
-function RunwayAnalysisCard({ ofp }: { ofp: FlightOfp }) {
+type RunwayAnalysisCardProps = {
+  ofp: FlightOfp;
+};
+
+function RunwayAnalysisCard({ ofp }: RunwayAnalysisCardProps) {
   return (
     <Container padding="none" className="gap-0">
       <div className="h-1 bg-linear-to-r from-indigo-500 via-indigo-400 to-indigo-300 dark:from-indigo-600 dark:via-indigo-500 dark:to-indigo-400" />
@@ -77,7 +85,11 @@ function RunwayAnalysisCard({ ofp }: { ofp: FlightOfp }) {
   );
 }
 
-function OfpHtml({ html }: { html: string }) {
+type OfpHtmlProps = {
+  html: string;
+};
+
+function OfpHtml({ html }: OfpHtmlProps) {
   return (
     <RawHtml
       className="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50/60 p-4 font-mono text-xs leading-relaxed text-gray-800 dark:border-gray-800 dark:bg-gray-950/60 dark:text-gray-200 [&_a]:text-indigo-500 [&_a:hover]:underline [&_pre]:whitespace-pre-wrap [&_table]:w-full"

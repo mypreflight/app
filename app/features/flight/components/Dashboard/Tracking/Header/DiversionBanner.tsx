@@ -2,7 +2,12 @@ import React from "react";
 import { FaPlaneCircleExclamation } from "react-icons/fa6";
 import type { Diversion } from "~/features/diversion";
 
-export function DiversionBanner({ diversion, label = "Diverting to" }: { diversion: Diversion; label?: string }) {
+type Props = {
+  diversion: Diversion;
+  label?: string;
+};
+
+export function DiversionBanner({ diversion, label = "Diverting to" }: Props) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-red-500/60 bg-red-50 px-3 py-2 dark:bg-red-950/40">
       <FaPlaneCircleExclamation className="shrink-0 text-red-700 dark:text-red-400" aria-hidden={true} />

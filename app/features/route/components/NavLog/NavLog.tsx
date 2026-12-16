@@ -93,7 +93,11 @@ function timeOver(expectedTakeoffTime: Date | null, elapsedSeconds: number): Rea
   );
 }
 
-function StepClimbMark({ toFeet }: { toFeet: number }) {
+type StepClimbMarkProps = {
+  toFeet: number;
+};
+
+function StepClimbMark({ toFeet }: StepClimbMarkProps) {
   const target = formatAltitude(toFeet);
 
   return (
@@ -106,7 +110,12 @@ function StepClimbMark({ toFeet }: { toFeet: number }) {
   );
 }
 
-function ColumnHeader({ column, sizing }: { column: Column; sizing: NavLogSizing }) {
+type ColumnHeaderProps = {
+  column: Column;
+  sizing: NavLogSizing;
+};
+
+function ColumnHeader({ column, sizing }: ColumnHeaderProps) {
   return (
     <th
       scope="col"
@@ -172,7 +181,13 @@ function ActualFuelField({ fix, name, canReport, onOpen }: ActualFuelFieldProps)
   );
 }
 
-function TwoFigures({ main, second, mainClassName }: { main: ReactNode; second: ReactNode; mainClassName?: string }) {
+type TwoFiguresProps = {
+  main: ReactNode;
+  second: ReactNode;
+  mainClassName?: string;
+};
+
+function TwoFigures({ main, second, mainClassName }: TwoFiguresProps) {
   return (
     <>
       <span className={twMerge(MAIN_FIGURE, mainClassName)}>{main}</span>

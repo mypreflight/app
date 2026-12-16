@@ -1,7 +1,11 @@
 import React, { type ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 
-export function BriefingColumns({ children }: { children: ReactNode }) {
+type Props = {
+  children: ReactNode;
+};
+
+export function BriefingColumns({ children }: Props) {
   return <div className="flex flex-wrap items-start gap-3">{children}</div>;
 }
 

@@ -13,7 +13,12 @@ const toneDot: Record<MapTone, string> = {
   base: "bg-indigo-500",
 };
 
-export function MapPill({ label, tone }: { label: string; tone: MapTone }) {
+type MapPillProps = {
+  label: string;
+  tone: MapTone;
+};
+
+export function MapPill({ label, tone }: MapPillProps) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white/85 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-gray-700 backdrop-blur dark:border-gray-700 dark:bg-gray-900/70 dark:text-gray-200">
       <span className={`size-1.5 rounded-full ${toneDot[tone]}`} />

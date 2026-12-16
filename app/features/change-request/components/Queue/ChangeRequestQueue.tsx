@@ -33,7 +33,12 @@ type Props = {
   onRetry: () => void;
 };
 
-function QueueEmptyState({ view, isTabEmpty }: { view: QueueView; isTabEmpty: boolean }) {
+type QueueEmptyStateProps = {
+  view: QueueView;
+  isTabEmpty: boolean;
+};
+
+function QueueEmptyState({ view, isTabEmpty }: QueueEmptyStateProps) {
   if (view.tab === QueueTab.Pending && isTabEmpty) {
     return (
       <PanelEmptyState
@@ -64,7 +69,11 @@ function QueueEmptyState({ view, isTabEmpty }: { view: QueueView; isTabEmpty: bo
   );
 }
 
-function QueueFailure({ onRetry }: { onRetry: () => void }) {
+type QueueFailureProps = {
+  onRetry: () => void;
+};
+
+function QueueFailure({ onRetry }: QueueFailureProps) {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
       <p className="text-sm text-gray-700 dark:text-gray-300">The review queue could not be loaded.</p>

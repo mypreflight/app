@@ -56,7 +56,12 @@ export function TabLinkNav({ label, items, activeKey }: Props) {
   );
 }
 
-function TabCount({ count, isActive }: { count: number; isActive: boolean }) {
+type TabCountProps = {
+  count: number;
+  isActive: boolean;
+};
+
+function TabCount({ count, isActive }: TabCountProps) {
   return (
     <span
       className={`min-w-5 rounded-full px-1.5 py-0.5 text-center font-mono text-xs font-bold tabular-nums ${

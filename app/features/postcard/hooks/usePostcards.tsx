@@ -47,7 +47,11 @@ function keepingSeen(answer: MyPostcardCollection, seen: Map<string, string>): M
   };
 }
 
-export function PostcardsProvider({ children }: { children: ReactNode }) {
+type PostcardsProviderProps = {
+  children: ReactNode;
+};
+
+export function PostcardsProvider({ children }: PostcardsProviderProps) {
   const { user } = useAuth();
   const { myPostcardService } = useApi();
   const [answer, setAnswer] = useState<MyPostcardCollection | null>(null);

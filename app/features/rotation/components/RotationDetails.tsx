@@ -41,7 +41,12 @@ function readyHint(rotation: Rotation): string {
   return "Legs must form a continuous chain (each leg departs where the previous arrived, without overlapping).";
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+type MetricProps = {
+  label: string;
+  value: string;
+};
+
+function Metric({ label, value }: MetricProps) {
   return (
     <div className="flex items-baseline gap-1.5">
       <FigureLabel>{label}</FigureLabel>

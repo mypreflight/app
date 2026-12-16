@@ -41,7 +41,12 @@ export function LiveTelemetry({ point }: Props) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: ReactNode }) {
+type StatProps = {
+  label: string;
+  value: ReactNode;
+};
+
+function Stat({ label, value }: StatProps) {
   return (
     <span className="flex items-baseline gap-1 whitespace-nowrap">
       <span className={FIGURE_LABEL}>{label}</span>

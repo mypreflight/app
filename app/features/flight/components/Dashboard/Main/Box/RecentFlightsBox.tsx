@@ -19,7 +19,11 @@ type Props = {
   failed: boolean;
 };
 
-function RecentFlightRow({ flight }: { flight: Flight }) {
+type RecentFlightRowProps = {
+  flight: Flight;
+};
+
+function RecentFlightRow({ flight }: RecentFlightRowProps) {
   const { departureAirport, destinationAirport } = flight;
   const flownOn = dateToDayMonth(listOffBlockTimeOf(flight));
 

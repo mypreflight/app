@@ -11,7 +11,12 @@ type Props = {
   onDisconnect: () => void;
 };
 
-function Membership({ membership, inviteUrl }: { membership: DiscordMembershipState; inviteUrl: string | null }) {
+type MembershipProps = {
+  membership: DiscordMembershipState;
+  inviteUrl: string | null;
+};
+
+function Membership({ membership, inviteUrl }: MembershipProps) {
   if (membership === "member") {
     return (
       <p className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">

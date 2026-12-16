@@ -29,7 +29,12 @@ function stageLabel(stage: LifecycleStage, serviceType: FlightServiceType): stri
   return labels[stage];
 }
 
-function StepValue({ value, reached }: { value: LifecycleValue | null; reached: boolean }) {
+type StepValueProps = {
+  value: LifecycleValue | null;
+  reached: boolean;
+};
+
+function StepValue({ value, reached }: StepValueProps) {
   if (value === null && reached) {
     return (
       <span className="inline-flex items-center gap-1 text-gray-900 dark:text-gray-100">
@@ -60,7 +65,12 @@ function StepValue({ value, reached }: { value: LifecycleValue | null; reached: 
   );
 }
 
-function SpanBar({ span, label }: { span: LifecycleSpan; label: string }) {
+type SpanBarProps = {
+  span: LifecycleSpan;
+  label: string;
+};
+
+function SpanBar({ span, label }: SpanBarProps) {
   const percent = Math.round(useDateProgress(span.from, span.to));
 
   return (
@@ -80,7 +90,12 @@ function SpanBar({ span, label }: { span: LifecycleSpan; label: string }) {
   );
 }
 
-function StepBar({ step, label }: { step: LifecycleStep; label: string }) {
+type StepBarProps = {
+  step: LifecycleStep;
+  label: string;
+};
+
+function StepBar({ step, label }: StepBarProps) {
   if (step.progress === "current" && step.span !== null) {
     return <SpanBar span={step.span} label={label} />;
   }

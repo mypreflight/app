@@ -21,7 +21,14 @@ function units(summary: NotocLoadSummary): string {
   return parts.join(" · ");
 }
 
-function LoadLine({ label, kg, note, total = false }: { label: string; kg: number; note?: string; total?: boolean }) {
+type LoadLineProps = {
+  label: string;
+  kg: number;
+  note?: string;
+  total?: boolean;
+};
+
+function LoadLine({ label, kg, note, total = false }: LoadLineProps) {
   return (
     <li
       className={

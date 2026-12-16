@@ -72,7 +72,11 @@ function aircraftSelectOptions(aircrafts: Aircraft[]): AdvancedSelectOption[] {
   }));
 }
 
-function AircraftSelectBlock({ disabled }: { disabled: boolean }) {
+type AircraftSelectBlockProps = {
+  disabled: boolean;
+};
+
+function AircraftSelectBlock({ disabled }: AircraftSelectBlockProps) {
   const { aircraftService } = useApi();
   const { values, setFieldValue } = useFormikContext<FormData>();
   const [aircrafts, setAircrafts] = useState<Aircraft[]>([]);

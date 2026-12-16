@@ -56,7 +56,11 @@ export function RunwayThresholdIllustration({ runway, className }: Props) {
   );
 }
 
-function Lamps({ lamps }: { lamps: RunwayLamp[] }) {
+type LampsProps = {
+  lamps: RunwayLamp[];
+};
+
+function Lamps({ lamps }: LampsProps) {
   return lamps.map(({ x, y, radius }) => (
     <circle key={`${x} ${y}`} cx={x} cy={y} r={radius} fill="var(--lamp)" stroke="var(--lamp-ring)" strokeWidth={0.5} />
   ));

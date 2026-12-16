@@ -29,7 +29,12 @@ const styles: Record<Density, DensityStyles> = {
 
 const FormDensityContext = createContext<Density>("comfortable");
 
-export function FormDensityProvider({ density, children }: { density: Density; children: React.ReactNode }) {
+type FormDensityProviderProps = {
+  density: Density;
+  children: React.ReactNode;
+};
+
+export function FormDensityProvider({ density, children }: FormDensityProviderProps) {
   return <FormDensityContext.Provider value={density}>{children}</FormDensityContext.Provider>;
 }
 

@@ -23,15 +23,13 @@ type Props = {
   serviceType: FlightServiceType;
 };
 
-function ProgressSummary({
-  progress,
-  handling,
-  now,
-}: {
+type ProgressSummaryProps = {
   progress: GroundHandlingProgress;
   handling: GroundHandling;
   now: Date;
-}) {
+};
+
+function ProgressSummary({ progress, handling, now }: ProgressSummaryProps) {
   switch (progress.kind) {
     case "estimate":
       return (
@@ -83,17 +81,14 @@ function ProgressSummary({
   }
 }
 
-function CountRow({
-  label,
-  figure,
-  detail,
-  percent,
-}: {
+type CountRowProps = {
   label: string;
   figure: React.ReactNode;
   detail?: string;
   percent: number;
-}) {
+};
+
+function CountRow({ label, figure, detail, percent }: CountRowProps) {
   return (
     <li className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-3">
@@ -106,7 +101,12 @@ function CountRow({
   );
 }
 
-function CountFigure({ count, unit }: { count: GroundHandlingCount; unit: string }) {
+type CountFigureProps = {
+  count: GroundHandlingCount;
+  unit: string;
+};
+
+function CountFigure({ count, unit }: CountFigureProps) {
   return (
     <>
       {count.done}

@@ -23,7 +23,11 @@ const STEP_ICON: Record<RouteLevelStep, IconType> = {
   [RouteLevelStep.Descent]: FaArrowDown,
 };
 
-function Figure({ figure }: { figure: RouteFigure }) {
+type FigureProps = {
+  figure: RouteFigure;
+};
+
+function Figure({ figure }: FigureProps) {
   return (
     <span className="font-mono text-sm font-bold tabular-nums text-gray-700 dark:text-gray-200">
       {figure.prefix !== undefined && <span className={ALTITUDE_MARK}>{figure.prefix}</span>}
@@ -33,7 +37,11 @@ function Figure({ figure }: { figure: RouteFigure }) {
   );
 }
 
-function ClearanceTag({ clearance }: { clearance: RouteClearance }) {
+type ClearanceTagProps = {
+  clearance: RouteClearance;
+};
+
+function ClearanceTag({ clearance }: ClearanceTagProps) {
   const Step = clearance.step === null ? null : STEP_ICON[clearance.step];
   const described = describeClearance(clearance);
 
@@ -85,7 +93,12 @@ function AirportAnchor({ text, runway, isDestination, isSelected }: AirportProps
   );
 }
 
-function ProcedureTag({ text, procedure }: { text: string; procedure: RouteProcedure }) {
+type ProcedureTagProps = {
+  text: string;
+  procedure: RouteProcedure;
+};
+
+function ProcedureTag({ text, procedure }: ProcedureTagProps) {
   return (
     <span className="inline-flex items-baseline gap-1.5 rounded-md border border-indigo-200 bg-indigo-50 px-2 py-1 dark:border-indigo-500/40 dark:bg-indigo-500/10">
       <span className="font-mono text-sm font-bold text-indigo-700 dark:text-indigo-300">{text}</span>
@@ -96,7 +109,12 @@ function ProcedureTag({ text, procedure }: { text: string; procedure: RouteProce
   );
 }
 
-function Waypoint({ text, isSelected }: { text: string; isSelected: boolean }) {
+type WaypointProps = {
+  text: string;
+  isSelected: boolean;
+};
+
+function Waypoint({ text, isSelected }: WaypointProps) {
   return (
     <span
       className={twMerge(
@@ -111,7 +129,11 @@ function Waypoint({ text, isSelected }: { text: string; isSelected: boolean }) {
   );
 }
 
-function Airway({ text }: { text: string }) {
+type AirwayProps = {
+  text: string;
+};
+
+function Airway({ text }: AirwayProps) {
   return <span className="font-mono text-xs tracking-wide text-gray-500 dark:text-gray-400">{text}</span>;
 }
 

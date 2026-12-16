@@ -113,7 +113,11 @@ function NotamValidity({ notam }: Props) {
   );
 }
 
-function IcaoTimestamp({ date }: { date: Date }) {
+type IcaoTimestampProps = {
+  date: Date;
+};
+
+function IcaoTimestamp({ date }: IcaoTimestampProps) {
   return (
     <span className="text-gray-700 dark:text-gray-300">
       <FormattedIcaoDate date={date} /> <FormattedIcaoTime date={date} />

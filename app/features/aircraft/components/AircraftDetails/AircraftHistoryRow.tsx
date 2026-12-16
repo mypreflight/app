@@ -21,7 +21,11 @@ type Props = {
   flightId?: string;
 };
 
-function AirportCode({ airport }: { airport: FlightHistoryAirport }) {
+type AirportCodeProps = {
+  airport: FlightHistoryAirport;
+};
+
+function AirportCode({ airport }: AirportCodeProps) {
   return (
     <Link
       to={`/airports/${airport.id}`}

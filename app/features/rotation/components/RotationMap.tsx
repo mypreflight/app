@@ -48,7 +48,11 @@ function legNumberIcon(order: number): L.DivIcon {
   });
 }
 
-function FitBounds({ positions }: { positions: LatLngTuple[] }) {
+type FitBoundsProps = {
+  positions: LatLngTuple[];
+};
+
+function FitBounds({ positions }: FitBoundsProps) {
   const map = useMap();
   useEffect(() => {
     if (positions.length > 0) {

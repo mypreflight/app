@@ -21,7 +21,12 @@ function deltaTone(delta: number): string {
   return "text-gray-500 dark:text-gray-400";
 }
 
-function ClockTime({ date, referenceDay }: { date: Date; referenceDay: Date }) {
+type ClockTimeProps = {
+  date: Date;
+  referenceDay: Date;
+};
+
+function ClockTime({ date, referenceDay }: ClockTimeProps) {
   return (
     <>
       <FormattedIcaoTime date={date} />
@@ -32,7 +37,12 @@ function ClockTime({ date, referenceDay }: { date: Date; referenceDay: Date }) {
   );
 }
 
-function BlockEventFigure({ record, referenceDay }: { record: BlockEventRecord; referenceDay: Date }) {
+type BlockEventFigureProps = {
+  record: BlockEventRecord;
+  referenceDay: Date;
+};
+
+function BlockEventFigure({ record, referenceDay }: BlockEventFigureProps) {
   return (
     <div className="min-w-0">
       <dt>
@@ -69,7 +79,12 @@ function durationBetween(start: Date | null | undefined, end: Date | null | unde
   return start && end ? formatDuration(durationMinutes(start, end)) : "—";
 }
 
-function BlockTimeFigure({ flight, className }: { flight: Flight; className?: string }) {
+type BlockTimeFigureProps = {
+  flight: Flight;
+  className?: string;
+};
+
+function BlockTimeFigure({ flight, className }: BlockTimeFigureProps) {
   const { actual, scheduled } = flight.timesheet;
 
   return (
@@ -96,7 +111,12 @@ function BlockTimeFigure({ flight, className }: { flight: Flight; className?: st
   );
 }
 
-function FuelFigure({ fuel, className }: { fuel: FuelRecord; className?: string }) {
+type FuelFigureProps = {
+  fuel: FuelRecord;
+  className?: string;
+};
+
+function FuelFigure({ fuel, className }: FuelFigureProps) {
   return (
     <div className={className}>
       <FigureLabel>Fuel burned</FigureLabel>

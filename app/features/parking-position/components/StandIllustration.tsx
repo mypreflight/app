@@ -94,7 +94,11 @@ export function StandIllustration({ stand, aircraft, className }: Props) {
   );
 }
 
-function Ground({ scene }: { scene: StandScene }) {
+type GroundProps = {
+  scene: StandScene;
+};
+
+function Ground({ scene }: GroundProps) {
   return (
     <>
       {scene.serviceRoad !== null && <ServiceRoad top={scene.serviceRoad} />}
@@ -116,7 +120,11 @@ function Ground({ scene }: { scene: StandScene }) {
   );
 }
 
-function ServiceRoad({ top }: { top: number }) {
+type ServiceRoadProps = {
+  top: number;
+};
+
+function ServiceRoad({ top }: ServiceRoadProps) {
   return (
     <>
       <rect y={top} width={46} height={4} fill="var(--g400)" fillOpacity={0.55} />
@@ -150,7 +158,11 @@ function AlongsideTerminal() {
   );
 }
 
-function AircraftShape({ plan }: { plan: AircraftPlan }) {
+type AircraftShapeProps = {
+  plan: AircraftPlan;
+};
+
+function AircraftShape({ plan }: AircraftShapeProps) {
   const wings = (
     <>
       <path d={plan.wings} fill="var(--g100)" stroke="var(--g400)" strokeWidth={0.14} strokeLinejoin="round" />
@@ -184,7 +196,11 @@ function AircraftShape({ plan }: { plan: AircraftPlan }) {
   );
 }
 
-function Equipment({ scene }: { scene: StandScene }) {
+type EquipmentProps = {
+  scene: StandScene;
+};
+
+function Equipment({ scene }: EquipmentProps) {
   return (
     <>
       {scene.dispenser !== null && scene.hydrantPit !== null && (
@@ -197,7 +213,12 @@ function Equipment({ scene }: { scene: StandScene }) {
   );
 }
 
-function Dispenser({ box, pit }: { box: PlanBox; pit: readonly [number, number] }) {
+type DispenserProps = {
+  box: PlanBox;
+  pit: readonly [number, number];
+};
+
+function Dispenser({ box, pit }: DispenserProps) {
   const [x0, y0, x1, y1] = box;
 
   return (
@@ -214,7 +235,11 @@ function Dispenser({ box, pit }: { box: PlanBox; pit: readonly [number, number] 
   );
 }
 
-function Tanker({ box }: { box: PlanBox }) {
+type TankerProps = {
+  box: PlanBox;
+};
+
+function Tanker({ box }: TankerProps) {
   const [x0, y0, x1, y1] = box;
 
   return (
@@ -236,7 +261,11 @@ function Tanker({ box }: { box: PlanBox }) {
   );
 }
 
-function Bus({ box }: { box: PlanBox }) {
+type BusProps = {
+  box: PlanBox;
+};
+
+function Bus({ box }: BusProps) {
   const [x0, y0, x1, y1] = box;
 
   return (
@@ -260,7 +289,12 @@ function Bus({ box }: { box: PlanBox }) {
   );
 }
 
-function Stairs({ door, length }: { door: readonly [number, number]; length: number }) {
+type StairsProps = {
+  door: readonly [number, number];
+  length: number;
+};
+
+function Stairs({ door, length }: StairsProps) {
   const [dx, dy] = door;
   const outer = dx - length;
   const steps = Array.from({ length: Math.round((length - 1.6) / 0.5) }, (_, index) => dx - 1.5 - index * 0.5)
@@ -281,7 +315,11 @@ function Stairs({ door, length }: { door: readonly [number, number]; length: num
   );
 }
 
-function Bridge({ bridge }: { bridge: StandBridge }) {
+type BridgeProps = {
+  bridge: StandBridge;
+};
+
+function Bridge({ bridge }: BridgeProps) {
   return (
     <>
       <path d={bridge.fixed} fill="var(--g400)" />
@@ -301,7 +339,11 @@ function Bridge({ bridge }: { bridge: StandBridge }) {
   );
 }
 
-function Guidance({ scene }: { scene: StandScene }) {
+type GuidanceProps = {
+  scene: StandScene;
+};
+
+function Guidance({ scene }: GuidanceProps) {
   const k = scene.scale;
   const size = 1.7 * k;
 

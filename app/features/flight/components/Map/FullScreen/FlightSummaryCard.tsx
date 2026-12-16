@@ -25,7 +25,12 @@ type Props = {
   path: FlightPathElement[];
 };
 
-function NextStage({ flight, progress }: { flight: Flight; progress: FlightProgress }) {
+type NextStageProps = {
+  flight: Flight;
+  progress: FlightProgress;
+};
+
+function NextStage({ flight, progress }: NextStageProps) {
   const showDeparture = progress.phase === "preflight";
   const reference = resolveBlockTime(showDeparture ? "takeoffTime" : "arrivalTime", flight.timesheet);
   const delayMinutes = Math.round((reference.time.getTime() - reference.scheduled.getTime()) / MINUTE_MS);
@@ -47,7 +52,12 @@ function NextStage({ flight, progress }: { flight: Flight; progress: FlightProgr
   );
 }
 
-function Stat({ label, value }: { label: string; value: ReactNode }) {
+type StatProps = {
+  label: string;
+  value: ReactNode;
+};
+
+function Stat({ label, value }: StatProps) {
   return (
     <div className="flex items-baseline gap-1.5">
       <span className={FIGURE_LABEL}>{label}</span>
