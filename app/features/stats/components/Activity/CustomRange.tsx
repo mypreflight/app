@@ -1,12 +1,17 @@
 import { Label, TextInput } from "flowbite-react";
 import React from "react";
 
+export type IsoDateRange = {
+  from: string;
+  to: string;
+};
+
 type Props = {
   from: string;
   to: string;
   min: string;
   max: string;
-  onChange: (next: { from: string; to: string }) => void;
+  onChange: (next: IsoDateRange) => void;
 };
 
 export function CustomRange({ from, to, min, max, onChange }: Props) {

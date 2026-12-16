@@ -1,3 +1,4 @@
+import type { Operator } from "~/features/operator/model/operator.model";
 import type { Crumb } from "~/shared/ui/Section/Breadcrumbs";
 
 const OPERATOR_EDIT_PARAM = "edit";
@@ -18,7 +19,7 @@ export function activeOperatorTab(pathname: string): OperatorTab {
   return operatorTabs.find((tab) => pathname.includes(tab.path))?.path ?? "fleet";
 }
 
-export function operatorCrumbs(operator: { id: string; shortName: string }, tab: OperatorTab): Crumb[] {
+export function operatorCrumbs(operator: Pick<Operator, "id" | "shortName">, tab: OperatorTab): Crumb[] {
   const title = operatorTabs.find((entry) => entry.path === tab)?.title ?? tab;
 
   return [

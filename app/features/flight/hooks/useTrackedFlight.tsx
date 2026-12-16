@@ -233,7 +233,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
   }, []);
 
   const loadFlight = useCallback(
-    async ({ silent = false }: { silent?: boolean } = {}) => {
+    async (silent = false) => {
       if (!state.flightId) return;
       if (!silent) dispatch({ type: "SET_LOADING", payload: true });
       const updatedFlight = await flightService.fetchById(state.flightId);
@@ -279,7 +279,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
         dispatch({ type: "PREPEND_TRACKED_FLIGHT_EVENT", payload: event });
         markRefreshed();
         if (!leavesFlightUnchanged(event.type)) {
-          loadFlight({ silent: true });
+          loadFlight(true);
         }
       },
       onGroundHandling: (handling) => dispatch({ type: "MERGE_GROUND_HANDLING", payload: handling }),
@@ -290,7 +290,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
   }, [state.flightId, markRefreshed, loadFlight]);
 
   const reconnect = useCallback(() => {
-    loadFlight({ silent: true });
+    loadFlight(true);
     openSubscription();
   }, [loadFlight, openSubscription]);
 
@@ -433,7 +433,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     async (body: DeclareEmergencyRequest) => {
       if (!state.flightId) return;
       await emergencyService.declare(state.flightId, body);
-      await loadFlight({ silent: true });
+      await loadFlight(true);
     },
     [emergencyService, state.flightId, loadFlight],
   );
@@ -442,7 +442,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     async (emergencyId: string, body: UpdateEmergencyRequest) => {
       if (!state.flightId) return;
       await emergencyService.update(state.flightId, emergencyId, body);
-      await loadFlight({ silent: true });
+      await loadFlight(true);
     },
     [emergencyService, state.flightId, loadFlight],
   );
@@ -451,7 +451,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     async (emergencyId: string) => {
       if (!state.flightId) return;
       await emergencyService.resolve(state.flightId, emergencyId);
-      await loadFlight({ silent: true });
+      await loadFlight(true);
     },
     [emergencyService, state.flightId, loadFlight],
   );
@@ -460,7 +460,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     async (body: ReportDiversionRequest) => {
       if (!state.flightId) return;
       await diversionService.report(state.flightId, body);
-      await loadFlight({ silent: true });
+      await loadFlight(true);
     },
     [diversionService, state.flightId, loadFlight],
   );
@@ -469,7 +469,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     async (body: UpdateDiversionRequest) => {
       if (!state.flightId) return;
       await diversionService.update(state.flightId, body);
-      await loadFlight({ silent: true });
+      await loadFlight(true);
     },
     [diversionService, state.flightId, loadFlight],
   );
@@ -478,7 +478,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     async (body: ReportDelayRequest) => {
       if (!state.flightId) return;
       await delayService.fileReport(state.flightId, body);
-      await loadFlight({ silent: true });
+      await loadFlight(true);
     },
     [delayService, state.flightId, loadFlight],
   );
@@ -487,7 +487,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     async (reportId: string) => {
       if (!state.flightId) return;
       await delayService.removeReport(state.flightId, reportId);
-      await loadFlight({ silent: true });
+      await loadFlight(true);
     },
     [delayService, state.flightId, loadFlight],
   );
@@ -496,7 +496,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     async (reportId: string) => {
       if (!state.flightId) return;
       await delayService.acceptReport(state.flightId, reportId);
-      await loadFlight({ silent: true });
+      await loadFlight(true);
     },
     [delayService, state.flightId, loadFlight],
   );
@@ -505,7 +505,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
     async (reportId: string, body: RejectDelayReportRequest) => {
       if (!state.flightId) return;
       await delayService.rejectReport(state.flightId, reportId, body);
-      await loadFlight({ silent: true });
+      await loadFlight(true);
     },
     [delayService, state.flightId, loadFlight],
   );
@@ -529,7 +529,7 @@ export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: Fl
       connectionStatus: state.connectionStatus,
       setFlightId,
       reconnect,
-      reload: () => loadFlight({ silent: true }),
+      reload: () => loadFlight(true),
       checkIn,
       reportPredictedTimes,
       startBoarding,

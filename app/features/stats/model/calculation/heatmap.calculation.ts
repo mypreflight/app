@@ -39,7 +39,7 @@ export function buildRangeHeatmap(
   from: Date,
   to: Date,
   today: Date,
-  options: { monthLabels: boolean } = { monthLabels: true },
+  monthLabels = true,
 ): Heatmap {
   const start = startOfUtcWeek(from);
   const weeks = Math.round((startOfUtcWeek(to).getTime() - start.getTime()) / (7 * DAY_MS)) + 1;
@@ -75,7 +75,7 @@ export function buildRangeHeatmap(
 
     const labelDay = days.find((day) => day.inRange);
     const month = labelDay?.date.getUTCMonth() ?? -1;
-    const showMonth = options.monthLabels && month !== -1 && month !== lastMonth && week < weeks - 2;
+    const showMonth = monthLabels && month !== -1 && month !== lastMonth && week < weeks - 2;
     if (showMonth) {
       lastMonth = month;
     }

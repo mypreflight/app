@@ -30,15 +30,17 @@ import type { Terminal } from "~/features/terminal";
 import { TerminalService } from "~/features/terminal/service";
 import { useApi } from "~/shared/api/useApi";
 
+type AssignmentDetails = {
+  runway: Runway | null;
+  parkingPosition: ParkingPosition | null;
+  parkingPositionTerminal: Terminal | null;
+};
+
 async function fetchAssignment(
   airportId: string,
   runwayId: string | null,
   parkingPositionId: string | null,
-): Promise<{
-  runway: Runway | null;
-  parkingPosition: ParkingPosition | null;
-  parkingPositionTerminal: Terminal | null;
-}> {
+): Promise<AssignmentDetails> {
   const [runway, parkingPosition] = await Promise.all([
     runwayId ? new RunwayService().fetchById(airportId, runwayId) : null,
     parkingPositionId ? new ParkingPositionService().fetchById(airportId, parkingPositionId) : null,

@@ -77,7 +77,14 @@ function shifted([x0, y0, x1, y1]: PlanBox, dy: number): PlanBox {
   return [x0, y0 + dy, x1, y1 + dy];
 }
 
-function noseOf(plan: AircraftPlan, layout: { alongside: boolean; angled: boolean; through: boolean; gate: boolean }) {
+type NoseLayout = {
+  alongside: boolean;
+  angled: boolean;
+  through: boolean;
+  gate: boolean;
+};
+
+function noseOf(plan: AircraftPlan, layout: NoseLayout) {
   const k = plan.scale;
   const width = BASE_WIDTH * k;
   const gateY = WALL_DEPTH * k + 4 + k;
@@ -236,10 +243,14 @@ export function standScene(stand: SceneStand, aircraft: StandAircraft): StandSce
   };
 }
 
-function bridgeOf(
-  plan: AircraftPlan,
-  { facing, wallX, wallY, cab }: { facing: boolean; wallX: number; wallY: number; cab: PlanPoint },
-): StandBridge {
+type BridgeAnchor = {
+  facing: boolean;
+  wallX: number;
+  wallY: number;
+  cab: PlanPoint;
+};
+
+function bridgeOf(plan: AircraftPlan, { facing, wallX, wallY, cab }: BridgeAnchor): StandBridge {
   const k = plan.scale;
   const rotunda: PlanPoint = facing
     ? [Math.max(5 * k, cab[0] - (12 + (k - 1) * 3.5)), wallY + 3.4 * k]
