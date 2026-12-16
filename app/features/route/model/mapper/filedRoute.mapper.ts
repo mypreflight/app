@@ -39,7 +39,12 @@ function parseSpeed(raw: string): RouteFigure {
   return { value: digits.toLocaleString("en-GB"), unit: raw.startsWith("K") ? "km/h" : "kt" };
 }
 
-function parseLevel(raw: string): { figure: RouteFigure; feet: number | null } {
+type ParsedLevel = {
+  figure: RouteFigure;
+  feet: number | null;
+};
+
+function parseLevel(raw: string): ParsedLevel {
   if (raw === "VFR") {
     return { figure: { value: "VFR", unit: null }, feet: null };
   }

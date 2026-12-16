@@ -49,6 +49,7 @@ const final: FlightLoadsheet = {
   id: "final",
   revision: 3,
   isFinal: true,
+  issuedById: "operations",
   blockFuel: 52.415,
   fuel: finalFuel,
   issuedAt: new Date(Date.now() - 20 * MINUTE),
@@ -168,7 +169,7 @@ export const PreliminaryLoadsheet: Story = {
     await expect(canvas.getByText("8.1")).toBeInTheDocument();
     await expect(canvas.getByText("2.4")).toBeInTheDocument();
     await expect(canvas.getByText("KBOS")).toBeInTheDocument();
-    await expect(canvas.getByText(/Plan issued/)).toBeInTheDocument();
+    await expect(canvas.getByText(/Rev 2, issued on/)).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Final" })).toBeDisabled();
   },
 };
@@ -189,14 +190,14 @@ export const FinalLoadsheet: Story = {
     await expect(canvas.getByText("52.41")).toBeInTheDocument();
     await expect(canvas.getByText("+0.76")).toBeInTheDocument();
     await expect(canvas.getByText("0.76 t more than the preliminary loadsheet")).toBeInTheDocument();
-    await expect(canvas.getByText(/Final issued/)).toBeInTheDocument();
+    await expect(canvas.getByText(/Rev 3, issued on .*by Operations/)).toBeInTheDocument();
 
     await userEvent.click(canvas.getByRole("button", { name: "Preliminary" }));
 
     await expect(canvas.getByText("51.66")).toBeInTheDocument();
     await expect(canvas.queryByText("+0.76")).not.toBeInTheDocument();
-    await expect(canvas.getByText(/Plan issued/)).toBeInTheDocument();
-    await expect(canvas.queryByText(/Final issued/)).not.toBeInTheDocument();
+    await expect(canvas.getByText(/^Rev 2, issued on\s*$/)).toBeInTheDocument();
+    await expect(canvas.queryByText(/Rev 3, issued on/)).not.toBeInTheDocument();
   },
 };
 

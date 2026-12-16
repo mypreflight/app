@@ -44,7 +44,12 @@ type Props = {
 
 type PlotProps = Required<Omit<Props, "title" | "note">>;
 
-function path(points: { x: number; y: number }[]): string {
+type PlotPoint = {
+  x: number;
+  y: number;
+};
+
+function path(points: PlotPoint[]): string {
   return points
     .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
     .join(" ");

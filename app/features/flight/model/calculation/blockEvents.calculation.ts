@@ -4,15 +4,13 @@ import {
   type BlockEventKey,
   type BlockTimeSummary,
   type ReachedLeg,
+  type ResolvedBlockTime,
   type TimeProvenance,
 } from "~/features/flight/model/blockEvents.model";
 import type { Schedule, Timesheet } from "~/features/flight/model/flight.model";
 import { durationMinutes, getTimeDifferenceInMinutes } from "~/shared/lib/time";
 
-export function resolveBlockTime(
-  key: BlockEventKey,
-  timesheet: Timesheet,
-): { time: Date; provenance: TimeProvenance; scheduled: Date } {
+export function resolveBlockTime(key: BlockEventKey, timesheet: Timesheet): ResolvedBlockTime {
   const scheduled = timesheet.scheduled[key];
   const actual = (timesheet.actual as Schedule | undefined)?.[key] ?? null;
 

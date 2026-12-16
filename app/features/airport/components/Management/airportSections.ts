@@ -1,4 +1,5 @@
 import type { AirportMapLayer } from "~/features/airport/components/Overview/AirportLocationMap";
+import type { Airport } from "~/features/airport/model/airport.model";
 import type { Crumb } from "~/shared/ui/Section/Breadcrumbs";
 
 export type AirportSectionKey = "runways" | "terminals" | "parkingPositions" | "gates" | "notams";
@@ -68,9 +69,14 @@ export function sectionPath(basePath: string, airportId: string, section: Airpor
   return `${basePath}/${airportId}/${section.path}`;
 }
 
+export type CrumbRoot = {
+  path: string;
+  label: string;
+};
+
 export function airportCrumbs(
-  base: { path: string; label: string },
-  airport: { id: string; icaoCode: string },
+  base: CrumbRoot,
+  airport: Pick<Airport, "id" | "icaoCode">,
   section: AirportSection,
 ): Crumb[] {
   return [

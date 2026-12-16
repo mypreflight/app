@@ -16,9 +16,10 @@ import {
   stairsOptions,
 } from "~/features/parking-position/model/parkingPosition.model";
 import { lightingTypeOptions, surfaceTypeOptions } from "~/features/runway/model/runway.model";
+import type { EnumOption } from "~/shared/lib/buildEnumLookup";
 import { buildEnumLookup } from "~/shared/lib/buildEnumLookup";
 
-function optionLabel(options: { value: string; label: string }[]): (value: string) => string {
+function optionLabel(options: EnumOption[]): (value: string) => string {
   return buildEnumLookup<string>(options);
 }
 
