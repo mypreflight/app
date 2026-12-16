@@ -18,7 +18,11 @@ type Props = {
   onViewChange: (view: MapCameraView) => void;
 };
 
-function LegNumber({ order }: { order: number }) {
+type LegNumberProps = {
+  order: number;
+};
+
+function LegNumber({ order }: LegNumberProps) {
   return (
     <span className="flex size-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-indigo-500 text-xs font-bold text-white">
       {order}

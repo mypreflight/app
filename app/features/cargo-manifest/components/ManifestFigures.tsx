@@ -10,7 +10,13 @@ type Props = {
 
 const ABSENT = "—";
 
-function Figure({ label, value, caption }: { label: string; value: string; caption?: string }) {
+type FigureProps = {
+  label: string;
+  value: string;
+  caption?: string;
+};
+
+function Figure({ label, value, caption }: FigureProps) {
   return (
     <div className="flex flex-col gap-0.5">
       <FigureLabel>{label}</FigureLabel>

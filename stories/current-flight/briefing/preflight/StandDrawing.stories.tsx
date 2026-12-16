@@ -85,7 +85,12 @@ const FUEL: [string, FuelingOption][] = [
 
 type Row = { title: string; note?: string; cells: { label: string; stand: SceneStand; aircraft: StandAircraft }[] };
 
-function Matrix({ columns, rows }: { columns: string[]; rows: Row[] }) {
+type MatrixProps = {
+  columns: string[];
+  rows: Row[];
+};
+
+function Matrix({ columns, rows }: MatrixProps) {
   return (
     <table className="border-separate border-spacing-x-3 border-spacing-y-4 text-start">
       <thead>
@@ -136,7 +141,11 @@ function ByAircraft() {
   );
 }
 
-function ByBoarding({ location }: { location: GateLocation }) {
+type ByBoardingProps = {
+  location: GateLocation;
+};
+
+function ByBoarding({ location }: ByBoardingProps) {
   return (
     <Matrix
       columns={STAND_TYPES.map(([label]) => label)}

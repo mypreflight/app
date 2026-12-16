@@ -11,7 +11,12 @@ type Props = {
   rotation: Rotation;
 };
 
-function Fact({ label, value }: { label: string; value: React.ReactNode }) {
+type FactProps = {
+  label: string;
+  value: React.ReactNode;
+};
+
+function Fact({ label, value }: FactProps) {
   return (
     <div>
       <FigureLabel>{label}</FigureLabel>

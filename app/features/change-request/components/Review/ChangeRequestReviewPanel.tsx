@@ -34,7 +34,11 @@ type Props = {
   requestId: string;
 };
 
-function BackToQueue({ to }: { to: string }) {
+type BackToQueueProps = {
+  to: string;
+};
+
+function BackToQueue({ to }: BackToQueueProps) {
   return (
     <Link
       to={to}
@@ -47,7 +51,11 @@ function BackToQueue({ to }: { to: string }) {
   );
 }
 
-function ReviewFailure({ onRetry }: { onRetry: () => void }) {
+type ReviewFailureProps = {
+  onRetry: () => void;
+};
+
+function ReviewFailure({ onRetry }: ReviewFailureProps) {
   return (
     <Container>
       <div className="flex flex-col items-center gap-3 py-8 text-center">

@@ -198,15 +198,13 @@ export function RouteOverlay(props: Props) {
   );
 }
 
-export function PlannedRouteLayer({
-  state,
-  showRings = true,
-  onSelect,
-}: {
+type PlannedRouteLayerProps = {
   state: RouteBriefingState | null;
   showRings?: boolean;
   onSelect?: (ordinal: number) => void;
-}) {
+};
+
+export function PlannedRouteLayer({ state, showRings = true, onSelect }: PlannedRouteLayerProps) {
   if (state === null || state.briefing === null) {
     return null;
   }
@@ -224,7 +222,11 @@ export function PlannedRouteLayer({
   );
 }
 
-export function PlannedEtopsRingsLayer({ state }: { state: RouteBriefingState | null }) {
+type PlannedEtopsRingsLayerProps = {
+  state: RouteBriefingState | null;
+};
+
+export function PlannedEtopsRingsLayer({ state }: PlannedEtopsRingsLayerProps) {
   const briefing = state?.briefing ?? null;
 
   if (state === null || briefing === null) {

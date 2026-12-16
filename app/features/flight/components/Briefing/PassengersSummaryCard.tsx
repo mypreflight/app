@@ -164,7 +164,11 @@ export function PassengersSummaryCard({ serviceType, loadsheets, passengers, man
   );
 }
 
-function CabinTile({ cabin }: { cabin: CabinShare }) {
+type CabinTileProps = {
+  cabin: CabinShare;
+};
+
+function CabinTile({ cabin }: CabinTileProps) {
   return (
     <li
       className={twMerge(
@@ -185,7 +189,11 @@ function CabinTile({ cabin }: { cabin: CabinShare }) {
   );
 }
 
-function NoCabinSplit({ cabins }: { cabins: CabinClass[] }) {
+type NoCabinSplitProps = {
+  cabins: CabinClass[];
+};
+
+function NoCabinSplit({ cabins }: NoCabinSplitProps) {
   return (
     <div
       className={twMerge(
@@ -203,7 +211,12 @@ function NoCabinSplit({ cabins }: { cabins: CabinClass[] }) {
   );
 }
 
-function Change({ value, size }: { value: number; size: keyof typeof CHANGE_SIZES }) {
+type ChangeProps = {
+  value: number;
+  size: keyof typeof CHANGE_SIZES;
+};
+
+function Change({ value, size }: ChangeProps) {
   const { text, icon } = CHANGE_SIZES[size];
 
   if (value === 0) {

@@ -18,7 +18,12 @@ const TIMES_LABELS: Record<TimeProvenance, string> = {
   scheduled: "Scheduled times",
 };
 
-function DetailBlock({ label, children }: { label: string; children: ReactNode }) {
+type DetailBlockProps = {
+  label: string;
+  children: ReactNode;
+};
+
+function DetailBlock({ label, children }: DetailBlockProps) {
   return (
     <div>
       <div className={FIGURE_LABEL}>{label}</div>
@@ -27,7 +32,14 @@ function DetailBlock({ label, children }: { label: string; children: ReactNode }
   );
 }
 
-function Endpoint({ label, time, code, align }: { label: string; time: string; code: string; align: "start" | "end" }) {
+type EndpointProps = {
+  label: string;
+  time: string;
+  code: string;
+  align: "start" | "end";
+};
+
+function Endpoint({ label, time, code, align }: EndpointProps) {
   return (
     <div className={align === "end" ? "text-right" : ""}>
       <div className={FIGURE_LABEL}>{label}</div>

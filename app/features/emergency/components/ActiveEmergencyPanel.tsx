@@ -36,7 +36,12 @@ function threatBadgeColor(level: EmergencyThreatLevel): string {
   }
 }
 
-function Field({ label, value }: { label: string; value: React.ReactNode }) {
+type FieldProps = {
+  label: string;
+  value: React.ReactNode;
+};
+
+function Field({ label, value }: FieldProps) {
   return (
     <div className="flex flex-col items-start">
       <div className={FIGURE_LABEL}>{label}</div>
@@ -45,7 +50,12 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-function FuelEnduranceValue({ minutes, declaredAt }: { minutes: number; declaredAt: Date }) {
+type FuelEnduranceValueProps = {
+  minutes: number;
+  declaredAt: Date;
+};
+
+function FuelEnduranceValue({ minutes, declaredAt }: FuelEnduranceValueProps) {
   const elapsedMinutes = Math.floor((Date.now() - declaredAt.getTime()) / MINUTE_MS);
   const remaining = Math.max(0, minutes - elapsedMinutes);
   return (

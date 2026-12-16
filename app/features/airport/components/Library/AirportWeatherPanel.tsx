@@ -47,7 +47,11 @@ function orderByInformationType(reports: AirportWeatherReport[]): AirportWeather
   return reports.sort((left, right) => order.indexOf(left.informationType) - order.indexOf(right.informationType));
 }
 
-function NoReports({ children }: { children: React.ReactNode }) {
+type NoReportsProps = {
+  children: React.ReactNode;
+};
+
+function NoReports({ children }: NoReportsProps) {
   return (
     <p className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
       <LuCloudOff aria-hidden className="size-4 shrink-0" />
@@ -56,7 +60,11 @@ function NoReports({ children }: { children: React.ReactNode }) {
   );
 }
 
-function WeatherReport({ report }: { report: AirportWeatherReport }) {
+type WeatherReportProps = {
+  report: AirportWeatherReport;
+};
+
+function WeatherReport({ report }: WeatherReportProps) {
   const isSpoken = report.informationType === WeatherInformationType.Atis;
 
   return (

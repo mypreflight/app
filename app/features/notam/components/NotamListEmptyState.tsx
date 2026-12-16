@@ -22,7 +22,13 @@ export function NotamListUnavailableState({ icaoCode }: Props) {
   );
 }
 
-function NotamNotice({ icon: Icon, title, children }: { icon: IconType; title: string; children: React.ReactNode }) {
+type NotamNoticeProps = {
+  icon: IconType;
+  title: string;
+  children: React.ReactNode;
+};
+
+function NotamNotice({ icon: Icon, title, children }: NotamNoticeProps) {
   return (
     <div className="rounded-xl bg-gray-50 px-6 py-10 text-center dark:bg-gray-900">
       <Icon aria-hidden className="mx-auto size-5 text-gray-500 dark:text-gray-400" />

@@ -30,13 +30,21 @@ type Props = {
   flight: Flight;
 };
 
-function NextActionCaption({ event }: { event: BlockEvent }) {
+type NextActionCaptionProps = {
+  event: BlockEvent;
+};
+
+function NextActionCaption({ event }: NextActionCaptionProps) {
   useCountdown(event.time);
 
   return <span className="text-xs text-gray-500 dark:text-gray-400">{nextActionCaption(event, new Date())}</span>;
 }
 
-function ReferenceTime({ event }: { event: BlockEvent }) {
+type ReferenceTimeProps = {
+  event: BlockEvent;
+};
+
+function ReferenceTime({ event }: ReferenceTimeProps) {
   const isToday = isSameUtcDay(event.time, new Date());
 
   return (

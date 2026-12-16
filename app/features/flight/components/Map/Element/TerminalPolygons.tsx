@@ -21,7 +21,12 @@ export function TerminalPolygons({ terminals, showLabels = true }: Props) {
   );
 }
 
-function TerminalPolygon({ terminal, showLabel }: { terminal: Terminal; showLabel: boolean }) {
+type TerminalPolygonProps = {
+  terminal: Terminal;
+  showLabel: boolean;
+};
+
+function TerminalPolygon({ terminal, showLabel }: TerminalPolygonProps) {
   const positions = useMemo(() => {
     if (!terminal.shape || terminal.shape.length < 3) return null;
     return roundedLatLngPolygon(terminal.shape, CORNER_FRACTION);

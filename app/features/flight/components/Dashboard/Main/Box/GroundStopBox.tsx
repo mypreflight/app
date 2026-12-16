@@ -39,13 +39,22 @@ function utcOffset(date: Date, timezone: string): string {
   return (offset ?? "GMT").replace("GMT", "UTC").replace("-", "−");
 }
 
-function LocalTime({ timezone }: { timezone: string }) {
+type LocalTimeProps = {
+  timezone: string;
+};
+
+function LocalTime({ timezone }: LocalTimeProps) {
   const now = useNow(LOCAL_TIME_REFRESH_MS);
 
   return <StatBlock label="Local time" value={dateToTimezoneTime(now, timezone)} meta={utcOffset(now, timezone)} />;
 }
 
-function GroundClock({ since, event }: { since: Date; event: GroundStop["sinceEvent"] }) {
+type GroundClockProps = {
+  since: Date;
+  event: GroundStop["sinceEvent"];
+};
+
+function GroundClock({ since, event }: GroundClockProps) {
   const elapsed = Math.max(0, -useCountdown(since));
   const days = Math.floor(elapsed / SECONDS_PER_DAY);
   const hours = Math.floor((elapsed % SECONDS_PER_DAY) / 3600);
@@ -86,7 +95,12 @@ function GroundClock({ since, event }: { since: Date; event: GroundStop["sinceEv
   );
 }
 
-function NextStep({ airport, nextFlight }: { airport: Airport; nextFlight: Flight | null }) {
+type NextStepProps = {
+  airport: Airport;
+  nextFlight: Flight | null;
+};
+
+function NextStep({ airport, nextFlight }: NextStepProps) {
   if (!nextFlight) {
     return (
       <>

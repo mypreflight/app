@@ -8,7 +8,11 @@ const sourceIcons: Record<AtisSource, IconType> = {
   [AtisSource.Real]: LuBadgeCheck,
 };
 
-export function AtisSourceLabel({ source }: { source: AtisSource }) {
+type Props = {
+  source: AtisSource;
+};
+
+export function AtisSourceLabel({ source }: Props) {
   const Icon = sourceIcons[source];
 
   return (

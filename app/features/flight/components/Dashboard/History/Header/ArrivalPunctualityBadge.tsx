@@ -10,11 +10,19 @@ const TONES: Record<Punctuality["kind"], string> = {
   late: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
 };
 
-function Figure({ children }: { children: string }) {
+type FigureProps = {
+  children: string;
+};
+
+function Figure({ children }: FigureProps) {
   return <span className="me-1 font-mono normal-case tracking-normal">{children}</span>;
 }
 
-function Description({ punctuality }: { punctuality: Punctuality }) {
+type DescriptionProps = {
+  punctuality: Punctuality;
+};
+
+function Description({ punctuality }: DescriptionProps) {
   switch (punctuality.kind) {
     case "on_time":
       return <>On time</>;

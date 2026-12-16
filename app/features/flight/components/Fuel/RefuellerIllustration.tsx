@@ -17,7 +17,13 @@ const CLAY = [
 const WHEELS = [30, 46, 116];
 const WHEEL_Y = 49;
 
-function Gradient({ id, from, to }: { id: string; from: string; to: string }) {
+type GradientProps = {
+  id: string;
+  from: string;
+  to: string;
+};
+
+function Gradient({ id, from, to }: GradientProps) {
   return (
     <linearGradient id={id} x1="0.1" y1="0" x2="0.7" y2="1">
       <stop offset="0" style={{ stopColor: `var(${from})` }} />
@@ -26,7 +32,11 @@ function Gradient({ id, from, to }: { id: string; from: string; to: string }) {
   );
 }
 
-export function RefuellerIllustration({ className }: { className?: string }) {
+type Props = {
+  className?: string;
+};
+
+export function RefuellerIllustration({ className }: Props) {
   const base = useId().replace(/[^a-zA-Z0-9]/g, "");
   const ids = { body: `${base}-body`, box: `${base}-box` };
 

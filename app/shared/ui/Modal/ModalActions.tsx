@@ -41,7 +41,12 @@ function modifierKey(): string {
   return /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl";
 }
 
-function Keys({ keys, onFill = false }: { keys: string[]; onFill?: boolean }) {
+type KeysProps = {
+  keys: string[];
+  onFill?: boolean;
+};
+
+function Keys({ keys, onFill = false }: KeysProps) {
   const look = onFill
     ? "bg-black/20 text-white"
     : "border border-gray-200 bg-gray-50 text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300";

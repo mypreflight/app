@@ -288,15 +288,13 @@ function PassengerTable({ passengers, sideBySide, highlighted, revealHighlighted
   );
 }
 
-const PassengerRow = React.memo(function PassengerRow({
-  seatKey: key,
-  passenger,
-  isHighlighted,
-}: {
+type PassengerRowProps = {
   seatKey: string;
   passenger: ManifestPassenger;
   isHighlighted: boolean;
-}) {
+};
+
+const PassengerRow = React.memo(function PassengerRow({ seatKey: key, passenger, isHighlighted }: PassengerRowProps) {
   return (
     <TableRow
       data-seat-key={key}

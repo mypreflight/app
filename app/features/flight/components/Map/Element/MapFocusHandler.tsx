@@ -6,7 +6,11 @@ import { alignLongitude } from "~/shared/lib/worldCopies";
 
 const GLIDE_SECONDS = 0.9;
 
-export function MapFocusHandler({ focus }: { focus: MapFocus | null }) {
+type Props = {
+  focus: MapFocus | null;
+};
+
+export function MapFocusHandler({ focus }: Props) {
   const map = useMap();
   const handled = useRef(focus);
 

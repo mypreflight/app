@@ -73,7 +73,12 @@ export function RunwayList({ airportId, runways, onDelete, readOnly }: Props) {
   );
 }
 
-function RunwaySpec({ runway, className }: { runway: Runway; className?: string }) {
+type RunwaySpecProps = {
+  runway: Runway;
+  className?: string;
+};
+
+function RunwaySpec({ runway, className }: RunwaySpecProps) {
   return (
     <span
       className={twMerge("flex flex-wrap items-baseline gap-x-1.5 text-xs text-gray-500 dark:text-gray-400", className)}
@@ -89,7 +94,12 @@ function RunwaySpec({ runway, className }: { runway: Runway; className?: string 
   );
 }
 
-function RunwayDesignator({ designator, className }: { designator: string; className?: string }) {
+type RunwayDesignatorProps = {
+  designator: string;
+  className?: string;
+};
+
+function RunwayDesignator({ designator, className }: RunwayDesignatorProps) {
   return (
     <span className={twMerge("w-11 shrink-0 font-mono text-sm font-bold text-gray-900 dark:text-white", className)}>
       {designator}
@@ -97,7 +107,12 @@ function RunwayDesignator({ designator, className }: { designator: string; class
   );
 }
 
-function RunwayEndFigures({ end, className }: { end: Runway; className?: string }) {
+type RunwayEndFiguresProps = {
+  end: Runway;
+  className?: string;
+};
+
+function RunwayEndFigures({ end, className }: RunwayEndFiguresProps) {
   return (
     <div
       className={twMerge(
@@ -117,17 +132,14 @@ function RunwayEndFigures({ end, className }: { end: Runway; className?: string 
   );
 }
 
-function RunwayEndActions({
-  airportId,
-  end,
-  onDelete,
-  readOnly,
-}: {
+type RunwayEndActionsProps = {
   airportId: string;
   end: Runway;
   onDelete?: (runway: Runway) => void;
   readOnly?: boolean;
-}) {
+};
+
+function RunwayEndActions({ airportId, end, onDelete, readOnly }: RunwayEndActionsProps) {
   if (readOnly) return null;
 
   return (

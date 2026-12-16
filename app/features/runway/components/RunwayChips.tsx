@@ -4,7 +4,11 @@ import type { AtisEnd, RunwayUse } from "~/features/airport/model/atis.model";
 import type { Wind, WindComponents } from "~/features/airport/model/wind.model";
 import { ChipFigure, ChipSeparator, ChipWord, StackedChip } from "~/shared/ui/Display/StackedChip";
 
-function AtisTop({ letter }: { letter: string | null }) {
+type AtisTopProps = {
+  letter: string | null;
+};
+
+function AtisTop({ letter }: AtisTopProps) {
   return (
     <>
       <span>ATIS</span>
@@ -21,7 +25,12 @@ function atisName(letter: string | null): string {
   return letter === null ? "ATIS" : `ATIS ${letter}`;
 }
 
-export function AtisUseChip({ letter, use }: { letter: string | null; use: RunwayUse }) {
+type AtisUseChipProps = {
+  letter: string | null;
+  use: RunwayUse;
+};
+
+export function AtisUseChip({ letter, use }: AtisUseChipProps) {
   if (!use.arrival && !use.departure) {
     return null;
   }
@@ -60,7 +69,11 @@ export function AtisElsewhereChip({ letter, end, designators }: AtisElsewhereChi
   );
 }
 
-function Knots({ value }: { value: number }) {
+type KnotsProps = {
+  value: number;
+};
+
+function Knots({ value }: KnotsProps) {
   return (
     <span className="[text-box:trim-both_cap_alphabetic]">
       <ChipFigure>{value}</ChipFigure>
@@ -69,7 +82,12 @@ function Knots({ value }: { value: number }) {
   );
 }
 
-function Component({ icon: Icon, value }: { icon: IconType | null; value: number }) {
+type ComponentProps = {
+  icon: IconType | null;
+  value: number;
+};
+
+function Component({ icon: Icon, value }: ComponentProps) {
   return (
     <span className="inline-flex items-center gap-0.5">
       {Icon !== null && <Icon className="size-3 shrink-0" strokeWidth={2.5} />}
@@ -104,7 +122,12 @@ function spokenWind(wind: Wind, components: WindComponents | null): string {
   return `Wind: ${along} knots, ${across}`;
 }
 
-export function WindChip({ wind, components }: { wind: Wind; components: WindComponents | null }) {
+type WindChipProps = {
+  wind: Wind;
+  components: WindComponents | null;
+};
+
+export function WindChip({ wind, components }: WindChipProps) {
   const tailwind = components !== null && components.along < 0;
 
   return (

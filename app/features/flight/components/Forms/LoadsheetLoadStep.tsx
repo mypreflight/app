@@ -23,7 +23,11 @@ type Props = {
 
 const TON_FORMAT: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false };
 
-function Tons({ value }: { value: number }) {
+type TonsProps = {
+  value: number;
+};
+
+function Tons({ value }: TonsProps) {
   return (
     <>
       <span className="font-mono tabular-nums text-gray-700 dark:text-gray-200">

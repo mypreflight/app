@@ -15,7 +15,11 @@ type Props = {
   isSelected: boolean;
 };
 
-function RowHeadline({ request }: { request: ChangeRequest }) {
+type RowHeadlineProps = {
+  request: ChangeRequest;
+};
+
+function RowHeadline({ request }: RowHeadlineProps) {
   const { noun, label, isCode } = changeRequestHeadline(request);
 
   if (label === null) {

@@ -20,7 +20,12 @@ type Props = {
   operator: Operator | null;
 };
 
-function Metric({ label, value }: { label: string; value: React.ReactNode }) {
+type MetricProps = {
+  label: string;
+  value: React.ReactNode;
+};
+
+function Metric({ label, value }: MetricProps) {
   return (
     <div className="flex items-baseline gap-1.5">
       <FigureLabel>{label}</FigureLabel>

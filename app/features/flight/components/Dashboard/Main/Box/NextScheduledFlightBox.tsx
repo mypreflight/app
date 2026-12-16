@@ -31,7 +31,11 @@ function importLabel({ hasSimbriefId }: SimbriefImportOption): string {
   return hasSimbriefId ? "Import from SimBrief" : "Add SimBrief ID";
 }
 
-function ImportButton({ simbriefImport }: { simbriefImport: SimbriefImportOption }) {
+type ImportButtonProps = {
+  simbriefImport: SimbriefImportOption;
+};
+
+function ImportButton({ simbriefImport }: ImportButtonProps) {
   return (
     <Button size="sm" color="alternative" onClick={simbriefImport.open} onPointerEnter={simbriefImport.prefetch}>
       <FaFileImport className="me-2 size-3.5" aria-hidden={true} />
@@ -40,7 +44,11 @@ function ImportButton({ simbriefImport }: { simbriefImport: SimbriefImportOption
   );
 }
 
-function ImportPrompt({ simbriefImport }: { simbriefImport: SimbriefImportOption }) {
+type ImportPromptProps = {
+  simbriefImport: SimbriefImportOption;
+};
+
+function ImportPrompt({ simbriefImport }: ImportPromptProps) {
   return (
     <EmptyState
       icon={LuFileDown}
@@ -66,7 +74,12 @@ function ImportPrompt({ simbriefImport }: { simbriefImport: SimbriefImportOption
   );
 }
 
-function PendingEndpoint({ caption, align = "left" }: { caption: string; align?: "left" | "right" }) {
+type PendingEndpointProps = {
+  caption: string;
+  align?: "left" | "right";
+};
+
+function PendingEndpoint({ caption, align = "left" }: PendingEndpointProps) {
   return (
     <div className={`flex min-w-0 flex-col ${align === "right" ? "items-end text-right" : "items-start"}`}>
       <span className="block h-6 w-14 rounded-md border border-dashed border-gray-300 dark:border-gray-600" />
@@ -75,7 +88,11 @@ function PendingEndpoint({ caption, align = "left" }: { caption: string; align?:
   );
 }
 
-function AwaitingDispatch({ departure }: { departure: Airport | null }) {
+type AwaitingDispatchProps = {
+  departure: Airport | null;
+};
+
+function AwaitingDispatch({ departure }: AwaitingDispatchProps) {
   return (
     <>
       <div className="flex min-w-0 items-center gap-2.5">

@@ -22,19 +22,15 @@ const EMPTY =
 const RESTING =
   "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800/60";
 
-function Pill({
-  name,
-  count,
-  lowCount,
-  isSelected,
-  onSelect,
-}: {
+type PillProps = {
   name: string;
   count: number;
   lowCount: number;
   isSelected: boolean;
   onSelect: () => void;
-}) {
+};
+
+function Pill({ name, count, lowCount, isSelected, onSelect }: PillProps) {
   const isEmpty = count === 0;
 
   return (

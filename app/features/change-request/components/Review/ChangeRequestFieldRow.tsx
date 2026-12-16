@@ -28,7 +28,12 @@ function geometryOf(value: unknown): Geometry | null {
   return null;
 }
 
-function DisplacementNote({ current, proposed }: { current: Geometry | null; proposed: Geometry | null }) {
+type DisplacementNoteProps = {
+  current: Geometry | null;
+  proposed: Geometry | null;
+};
+
+function DisplacementNote({ current, proposed }: DisplacementNoteProps) {
   if (current?.kind !== "point" || proposed?.kind !== "point") {
     return null;
   }

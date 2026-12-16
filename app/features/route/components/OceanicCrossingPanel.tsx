@@ -42,7 +42,12 @@ function plannedLevels(crossing: OceanicCrossing, fixes: PlannedRouteFix[]): num
   return [...new Set(oceanicFixes(fixes, crossing).map((fix) => fix.altitude / 100))];
 }
 
-function TrackDetail({ track, planned }: { track: OceanicTrack; planned: number[] }) {
+type TrackDetailProps = {
+  track: OceanicTrack;
+  planned: number[];
+};
+
+function TrackDetail({ track, planned }: TrackDetailProps) {
   return (
     <div className="flex flex-col gap-2">
       <MetaRow label="Track" value={<span className="font-mono">{track.identifier}</span>} />

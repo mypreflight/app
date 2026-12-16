@@ -14,7 +14,12 @@ type Props = {
   entry: IndexedShipment;
 };
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+type SectionProps = {
+  title: string;
+  children: React.ReactNode;
+};
+
+function Section({ title, children }: SectionProps) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{title}</span>

@@ -28,7 +28,11 @@ function tonnes(kilograms: number): string {
   return formatTons(kilograms / TONNE);
 }
 
-function Trend({ check }: { check: FuelCheck }) {
+type TrendProps = {
+  check: FuelCheck;
+};
+
+function Trend({ check }: TrendProps) {
   const { trendKgPerHour, reports } = check;
   const first = reports.at(0);
 
@@ -59,7 +63,13 @@ function Trend({ check }: { check: FuelCheck }) {
   );
 }
 
-function NextCheck({ fix, takeoffTime, now }: { fix: PlannedRouteFix; takeoffTime: Date; now: Date }) {
+type NextCheckProps = {
+  fix: PlannedRouteFix;
+  takeoffTime: Date;
+  now: Date;
+};
+
+function NextCheck({ fix, takeoffTime, now }: NextCheckProps) {
   const due = timeOverFix(takeoffTime, fix.elapsedSeconds);
   const minutes = Math.round((due.getTime() - now.getTime()) / MINUTE_MS);
 

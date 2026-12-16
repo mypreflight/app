@@ -34,7 +34,13 @@ function Empty() {
   );
 }
 
-function Figure({ children, unit, tone }: { children: React.ReactNode; unit?: string; tone: ValueTone }) {
+type FigureProps = {
+  children: React.ReactNode;
+  unit?: string;
+  tone: ValueTone;
+};
+
+function Figure({ children, unit, tone }: FigureProps) {
   return (
     <span className={twMerge("font-mono tabular-nums", TONE_CLASS[tone])}>
       {children}

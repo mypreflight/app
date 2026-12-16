@@ -73,7 +73,11 @@ function placement(figure: Figure): string {
   return `translate(${figure.x} ${BASELINE}) scale(${figure.front ? 1 : BACK_SCALE})`;
 }
 
-function ShoulderBoard({ stripes }: { stripes: number }) {
+type ShoulderBoardProps = {
+  stripes: number;
+};
+
+function ShoulderBoard({ stripes }: ShoulderBoardProps) {
   return (
     <g transform="translate(26 -32.4) rotate(20)">
       <rect x={-7.5} y={-2.5} width={15} height={5} rx={1.5} fill="var(--ink)" />
@@ -84,7 +88,11 @@ function ShoulderBoard({ stripes }: { stripes: number }) {
   );
 }
 
-function PilotCap({ paint }: { paint: Paint }) {
+type PilotCapProps = {
+  paint: Paint;
+};
+
+function PilotCap({ paint }: PilotCapProps) {
   return (
     <>
       <path d={CROWN} fill={paint.head} />
@@ -102,7 +110,11 @@ function PilotCap({ paint }: { paint: Paint }) {
   );
 }
 
-function AttendantHair({ paint }: { paint: Paint }) {
+type AttendantHairProps = {
+  paint: Paint;
+};
+
+function AttendantHair({ paint }: AttendantHairProps) {
   return (
     <>
       <path
@@ -117,7 +129,12 @@ function AttendantHair({ paint }: { paint: Paint }) {
   );
 }
 
-function Bust({ kind, paint }: { kind: Kind; paint: Paint }) {
+type BustProps = {
+  kind: Kind;
+  paint: Paint;
+};
+
+function Bust({ kind, paint }: BustProps) {
   const pilot = kind !== "attendant";
 
   return (

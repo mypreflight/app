@@ -50,7 +50,11 @@ const LEG_CHOICES = [
   { again: false, label: "Drop it", text: "It ends as Cancelled. On a rotation, the rotation moves on." },
 ];
 
-function Consequence({ children }: { children: React.ReactNode }) {
+type ConsequenceProps = {
+  children: React.ReactNode;
+};
+
+function Consequence({ children }: ConsequenceProps) {
   return (
     <div
       role="note"

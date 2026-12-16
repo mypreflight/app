@@ -23,7 +23,11 @@ type Props = {
   onToggle: () => void;
 };
 
-function ChangeDigest({ change }: { change: OsmProposedChange }) {
+type ChangeDigestProps = {
+  change: OsmProposedChange;
+};
+
+function ChangeDigest({ change }: ChangeDigestProps) {
   if (change.status === OsmChangeStatus.Removed) {
     return <span className="text-xs text-gray-500 dark:text-gray-400">No longer in OpenStreetMap</span>;
   }
@@ -49,7 +53,11 @@ function ChangeDigest({ change }: { change: OsmProposedChange }) {
   );
 }
 
-function RequirementNote({ requirements }: { requirements: OsmProposedChange[] }) {
+type RequirementNoteProps = {
+  requirements: OsmProposedChange[];
+};
+
+function RequirementNote({ requirements }: RequirementNoteProps) {
   if (requirements.length === 0) {
     return null;
   }

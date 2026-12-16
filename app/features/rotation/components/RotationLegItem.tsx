@@ -34,7 +34,12 @@ type Props = {
 const legActionClass =
   "-my-2.5 cursor-pointer rounded py-2.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:focus-visible:ring-indigo-400";
 
-function ScheduleItem({ label, value }: { label: string; value: React.ReactNode }) {
+type ScheduleItemProps = {
+  label: string;
+  value: React.ReactNode;
+};
+
+function ScheduleItem({ label, value }: ScheduleItemProps) {
   return (
     <div className="flex items-baseline gap-1.5">
       <FigureLabel>{label}</FigureLabel>

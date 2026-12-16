@@ -17,7 +17,12 @@ const SEGMENTS: { label: string; from: BlockEventKey; to: BlockEventKey }[] = [
   { label: "Taxi in", from: "arrivalTime", to: "onBlockTime" },
 ];
 
-function Duration({ minutes, emphasised = false }: { minutes: number | null; emphasised?: boolean }) {
+type DurationProps = {
+  minutes: number | null;
+  emphasised?: boolean;
+};
+
+function Duration({ minutes, emphasised = false }: DurationProps) {
   if (minutes === null || minutes < 0) {
     return (
       <span className="inline-flex items-center gap-1 font-semibold text-red-700 dark:text-red-400">
@@ -39,7 +44,11 @@ function Duration({ minutes, emphasised = false }: { minutes: number | null; emp
   );
 }
 
-function ScheduledDuration({ minutes }: { minutes: number }) {
+type ScheduledDurationProps = {
+  minutes: number;
+};
+
+function ScheduledDuration({ minutes }: ScheduledDurationProps) {
   return (
     <span className="inline-flex items-center justify-end gap-1 font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">
       <TimeCertaintyMark certainty="scheduled" />

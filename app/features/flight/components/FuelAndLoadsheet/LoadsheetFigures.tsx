@@ -13,7 +13,13 @@ type Props = {
   serviceType: FlightServiceType;
 };
 
-function Figure({ label, value, unit }: { label: string; value: string; unit?: string }) {
+type FigureProps = {
+  label: string;
+  value: string;
+  unit?: string;
+};
+
+function Figure({ label, value, unit }: FigureProps) {
   return (
     <div className="flex flex-col">
       <dt className={`whitespace-nowrap ${FIGURE_LABEL}`}>{label}</dt>
@@ -25,13 +31,12 @@ function Figure({ label, value, unit }: { label: string; value: string; unit?: s
   );
 }
 
-export function LoadsheetFigureList({
-  loadsheet,
-  serviceType,
-}: {
+type LoadsheetFigureListProps = {
   loadsheet: Loadsheet;
   serviceType: FlightServiceType;
-}) {
+};
+
+export function LoadsheetFigureList({ loadsheet, serviceType }: LoadsheetFigureListProps) {
   const { flightCrew } = loadsheet;
   const crew =
     flightCrew.reliefPilots > 0

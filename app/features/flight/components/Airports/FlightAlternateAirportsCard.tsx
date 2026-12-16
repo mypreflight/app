@@ -20,7 +20,12 @@ type Props = {
   airports: AirportOnFlight[];
 };
 
-function AlternateAirportRow({ airport, canOpenAirport }: { airport: AirportOnFlight; canOpenAirport: boolean }) {
+type AlternateAirportRowProps = {
+  airport: AirportOnFlight;
+  canOpenAirport: boolean;
+};
+
+function AlternateAirportRow({ airport, canOpenAirport }: AlternateAirportRowProps) {
   return (
     <div className="flex flex-col gap-1">
       <span className={FIGURE_LABEL}>{translateAirportOnFlightType(airport.type)}</span>
