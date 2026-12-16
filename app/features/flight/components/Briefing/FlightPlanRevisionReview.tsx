@@ -37,11 +37,11 @@ function failureMessage(reason: unknown, action: string): string {
   return `Could not ${action} the revision. Try again.`;
 }
 
-type ButtonProps = {
+type FlightPlanRevisionButtonProps = {
   onClick: () => void;
 };
 
-export function FlightPlanRevisionButton({ onClick }: ButtonProps) {
+export function FlightPlanRevisionButton({ onClick }: FlightPlanRevisionButtonProps) {
   return (
     <button
       type="button"
