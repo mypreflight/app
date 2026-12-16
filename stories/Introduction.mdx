@@ -15,17 +15,24 @@ The sidebar follows the app, not the source tree. Each component sits where a pi
 in the order a pilot moves through them.
 
 - **Home:** the dashboard at `/`. The Current flight card (or On the ground, when there is no flight), the Next
-  scheduled flight card with its SimBrief import, and Recent flights.
+  scheduled flight card with its SimBrief import, Recent flights, the current location with its travel, and the postcard
+  ceremony.
 - **Current flight:** the flight page at `/track/:id`. Its top bar, the Tracking view, and the Briefing view with its
   Preflight, En route and Arrival pages. Then the records in the bottom bar, and the documents that open in the side
   panel, from the Nav log to the Activity log.
+- **Collection:** the pilot's postcards.
 - **History:** Flight history. The list of closed flights, and a closed flight with its map, profile and route.
-- **Account:** the sections of the account page, top to bottom.
+- **Account:** the sections of the account page and the modals they open, top to bottom.
+- **Change requests:** the review queue Operations work through.
+- **Operations:** the pages only Operations reach. A flight's Operations pages, airports with their terminals, stands,
+  gates and runways, operators with their aircraft and rotations, and postcards.
 - **Sign-in:** pages outside the app, such as the Transponder sign-in at `/activate`.
-- **App shell:** the frame around every page. The bars, the account menu, the foot of the sidebar and the update notice.
+- **App shell:** the frame around every page. The bars, the account menu, the navigation sidebar and its foot, and the
+  update notice.
 - **Shared:** small pieces that many screens use.
 
-A component that appears in several places sits in the first one a pilot reaches.
+A component that appears in several places sits in the first one a pilot reaches. Every modal and side panel has its
+own page, titled after what it does, and every story on it is a test.
 
 ## Running it
 

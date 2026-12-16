@@ -38,7 +38,7 @@ npm run build-storybook  # Static Storybook in storybook-static/
 npm run test:storybook   # Every story as a test in headless Chromium (Vitest)
 ```
 
-There are no unit tests; Storybook stories run as tests (see "Storybook"). CI runs lint, typecheck, the app build, the Storybook build and the story tests on PRs (`.github/workflows/integrity.yaml`).
+There are no unit tests; Storybook stories run as tests (see "Storybook"), so every new component ships with its stories. CI runs lint, typecheck, the app build, the Storybook build and the story tests on PRs (`.github/workflows/integrity.yaml`).
 
 ## Architecture
 
@@ -156,32 +156,61 @@ Storybook 11 (`@storybook/react-vite`) documents components in isolation. Config
 
 - **Sidebar:** it follows the app, not `app/`. Each component sits where a pilot meets it on screen: `Home` (the
   dashboard), `Current flight` (the flight page: top bar, Tracking, Briefing with its Preflight, En route and Arrival
-  pages, Records, Documents), `History` (Flight history), `Account`, `Change requests` (the review queue Operations
-  works through), `Sign-in`, `App shell` (the bars, the sidebar's foot, the update notice) and `Shared`. A component that appears in several places sits in the first one a pilot
-  reaches. Folders mirror the title in kebab case (`Current flight/Briefing/Preflight/Airport card` is
-  `stories/current-flight/briefing/preflight/BriefingAirportCard.stories.tsx`). `storySorts` in `.storybook/main.ts`
-  lists every group and component in the app's order: phases by the flight's lifecycle, documents in `BriefingDocument`
-  order, cards top to bottom. A new story goes into that list at its place. Storybook 11 ignores
-  `parameters.options.storySort` in `preview.tsx`, so the order lives in `main.ts`.
+  pages, Records, Documents), `Collection` (Postcards), `History` (Flight history), `Account`, `Change requests` (the
+  review queue Operations works through), `Operations` (the pages only Operations reach: a flight's Operations pages,
+  airports with their terminals, stands, gates and runways, operators with their aircraft and rotations, postcards),
+  `Sign-in`, `App shell` (the bars, the navigation sidebar and its foot, the update notice) and `Shared`. A component
+  that appears in several places sits in the first one a pilot reaches. Folders mirror the title in kebab case
+  (`Current flight/Briefing/Preflight/Airport card` is `stories/current-flight/briefing/preflight/BriefingAirportCard.stories.tsx`).
+  `storySorts` in `.storybook/main.ts` lists every group and component in the app's order: phases by the flight's
+  lifecycle, documents in `BriefingDocument` order, cards and page sections top to bottom, modals by the step that
+  opens them. A new story goes into that list at its place. Storybook 11 ignores `parameters.options.storySort` in
+  `preview.tsx`, so the order lives in `main.ts`.
 
 - **Vite config:** Storybook reuses `vite.config.ts` and strips the React Router, prerender and PWA plugins in
   `viteFinal`, since those only work inside the app. Fonts come from `.storybook/preview-head.html`, the same Google
   Fonts link `root.tsx` adds. Telemetry is off.
-- **Providers:** every story renders inside `MemoryRouter`, `ToastProvider`, `ApiProvider` and Flowbite's
-  `ThemeProvider` with the app theme. The toolbar's Theme switch calls Flowbite's `setMode`, so `useThemeMode()` readers
-  such as the map tiles follow it.
+- **Providers:** every story renders inside a data router (`createMemoryRouter`, so `useRevalidator` and
+  `useNavigate` work as in the app), `ToastProvider`, `ApiProvider` and Flowbite's `ThemeProvider` with the app theme.
+  The toolbar's Theme switch calls Flowbite's `setMode`, so `useThemeMode()` readers such as the map tiles follow it.
+  react-toastify's container lives in the app root, not the preview, so a story never shows a toast: a play asserts
+  the call that would have raised it. The preview's `beforeEach` hides `document.startViewTransition`
+  (`stories/support/viewTransitions.ts`), so a `viewTransition` navigation is a plain one: in headless Chromium a view
+  transition crashed the page, and every test in its file with it.
 - **Fixtures:** `stories/fixtures/flights.ts` builds `Flight` objects from two trimmed seeded flights (AA4912 BOS–PHL
   passenger, AA2021 FRA–JFK cargo, also re-pointed JFK–HKG as a polar route) and lays the timesheet out around the
   current time for a given status, delay and block-time delta. `trackedFlight()` builds a `TrackedFlightContext` value with Storybook spies for every action;
   `TrackedFlightContext` is exported from `useTrackedFlight.tsx` for this.
 - **No live ADS-B:** a global `beforeEach` answers every `/api/v1/position/` request from the story's `adsbTrack`
   parameter, or with an empty track. `.env` points ADS-B at production, so never remove this guard. Other API calls are
-  not stubbed.
+  not stubbed: a story that makes one serves it with `withApi`.
 - **Tests:** `@storybook/addon-vitest` turns every story into a Vitest test in headless Chromium. A story passes when
-  it renders without throwing and its `play` function, if any, passes. Story tests have their own `vitest.config.ts`
+  it renders without throwing and its `play` function, if any, passes. `waitFor` and `findBy…` wait up to 3 s
+  (`asyncUtilTimeout` in `preview.tsx`), not Testing Library's 1 s: the suite runs in parallel, and under that load a
+  validation message or a submit can take longer than a second to land. Story tests have their own `vitest.config.ts`
   rather than a `test` block in `vite.config.ts`: the app config carries the React Router and PWA plugins, and
   Flowbite's plugin watches the source tree in serve mode, which keeps Vitest from exiting. The story tests don't need
   Flowbite's generated class list. Install the browser once with `npx playwright install chromium`.
+- **Modals and side panels:** every modal and every side panel has its own story file, and every story in it has a
+  `play` test. The file is titled after what the modal does, where it is first met (`Current flight/Records/Cancel
+  flight`, `Operations/Airports/Gates/Remove gate`); each document the side panel opens has its own story in `Current
+  flight/Documents/Briefing document`. A modal with no component of its own, such as a confirm written inline in a page
+  component, gets its file through the component that opens it, and its play presses the button that opens it; so does a
+  modal or panel that only one component opens, such as the crew and fuel plan panels of their briefing cards (`Crew
+  card`, `Fuel card`) and Report predicted times through the timesheet. Each play opens the modal with `openedDialog`
+  (`stories/support/modal.ts`), which waits for the entrance and for the modal's own initial focus to settle and then
+  finishes the entrance's motion (under load the compositor can hold it at its first frame, a transparent panel, for
+  seconds), then checks what it shows, that confirming calls the callback or the stubbed service with the exact
+  arguments, and that Cancel and Escape close it without confirming. A routine confirm takes ⌘↵ and a red one never
+  does; a story checks whichever applies, pressing it with focus outside the fields (`pressConfirmShortcut` moves it
+  there), because ⌘↵ in a field of a form with a submit button submits the form whether the shortcut works or not. A
+  modal that calls the API renders under `withApi` (`stories/support/api.tsx`) with every method it calls stubbed,
+  because the preview's `ApiProvider` is real and a confirming play would otherwise send a real request.
+- **Coverage:** every new component under `app/features/` or `app/shared/`, every component of a new feature slice
+  included, ships with its own story file in the same PR, filed in the sidebar where it is first met and added to
+  `storySorts`. Every story in it has a `play` test that checks what the component shows and does in that state, not
+  only that it renders. A modal or side panel follows the rule above. A change to what a component shows or does
+  changes its stories in the same PR. Route modules under `app/routes/` are covered through the components they render.
 - **Documentation:** component and story docs go in `parameters.docs.description` (the no-comments rule applies to stories
   too). Each story says when its state occurs. Frame container-driven components with `atWidth()` and in-card components
   with `onCard` from `stories/support/frames.tsx`.

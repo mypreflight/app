@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent } from "storybook/test";
 import { CabinClass } from "~/features/cabin-layout/model/cabinLayout.model";
 import { type Flight, FlightStatus } from "~/features/flight";
 import { FinalLoadsheetReviewModal } from "~/features/flight/components/Modal/FinalLoadsheetReviewModal";
@@ -8,6 +8,7 @@ import { type SeatOverflow, seatOverflow } from "~/features/flight/model/calcula
 import type { FlightLoadsheet } from "~/features/flight/model/flight.model";
 import { natLoadsheets } from "../../fixtures/briefing";
 import { flightFixture } from "../../fixtures/flights";
+import { openedDialog } from "../../support/modal";
 
 type ReviewArgs = {
   flight: Flight;
@@ -62,14 +63,6 @@ const SMALLER_BUSINESS = {
     { cabin: CabinClass.Economy, seats: 292 },
   ],
 };
-
-async function openedDialog(canvasElement: HTMLElement) {
-  const page = canvasElement.ownerDocument;
-  const body = within(page.body);
-  const dialog = await body.findByRole("dialog");
-  await waitFor(() => expect(dialog.contains(page.activeElement)).toBe(true), { timeout: 3000 });
-  return body;
-}
 
 const meta = {
   title: "Current flight/Tracking/Final loadsheet review",

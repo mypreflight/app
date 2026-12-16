@@ -525,4 +525,13 @@ export const NarrowColumn: Story = {
       },
     },
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const alternate = canvas.getByText("KBOS");
+    const card = alternate.closest<HTMLElement>("[class*='@container/fuel']");
+
+    await expect(canvas.getByText("Block fuel on the final loadsheet")).toBeVisible();
+    await expect(alternate).toBeVisible();
+    await expect(card?.scrollWidth).toBeLessThanOrEqual(card?.clientWidth ?? 0);
+  },
 };
