@@ -43,7 +43,7 @@ export function FlightPlanRevisionButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-haspopup="dialog"
-      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-100 px-2.5 py-0.5 text-sm font-semibold text-amber-700 transition-colors hover:border-amber-300 hover:bg-amber-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11 dark:border-amber-500/30 dark:bg-amber-900/40 dark:text-amber-300 dark:hover:bg-amber-900/60"
+      className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-amber-200 bg-amber-100 px-3 py-1.5 text-sm font-semibold text-amber-700 transition-colors hover:border-amber-300 hover:bg-amber-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:min-h-11 dark:border-amber-500/30 dark:bg-amber-900/40 dark:text-amber-300 dark:hover:bg-amber-900/60"
     >
       <LuRefreshCw aria-hidden={true} className="size-4 shrink-0" />
       {TITLE}
