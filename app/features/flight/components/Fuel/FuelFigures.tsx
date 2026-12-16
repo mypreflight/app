@@ -84,21 +84,40 @@ type IssuedProps = {
   className?: string;
 };
 
+function IssuedTime({ at }: { at: Date }) {
+  return (
+    <span className="font-bold text-gray-900 dark:text-white">
+      {!isSameUtcDay(at, new Date()) && (
+        <>
+          <FormattedIcaoDate date={at} />{" "}
+        </>
+      )}
+      <FormattedIcaoTime date={at} />
+    </span>
+  );
+}
+
 export function LoadsheetIssued({ variant, at, issuer = null, fromSimbrief = false, className }: IssuedProps) {
   const by = issuedBy(issuer, fromSimbrief);
 
   return (
     <span className={twMerge(TINTED_MUTED, className)}>
-      {ISSUED[variant]}{" "}
-      <span className="font-bold text-gray-900 dark:text-white">
-        {!isSameUtcDay(at, new Date()) && (
-          <>
-            <FormattedIcaoDate date={at} />{" "}
-          </>
-        )}
-        <FormattedIcaoTime date={at} />
-      </span>
+      {ISSUED[variant]} <IssuedTime at={at} />
       {by !== null && ` ${by}`}
+    </span>
+  );
+}
+
+type RevisionIssuedProps = {
+  revision: number;
+  at: Date;
+  className?: string;
+};
+
+export function LoadsheetRevisionIssued({ revision, at, className }: RevisionIssuedProps) {
+  return (
+    <span className={twMerge(TINTED_MUTED, className)}>
+      Rev {revision}, issued on <IssuedTime at={at} />
     </span>
   );
 }

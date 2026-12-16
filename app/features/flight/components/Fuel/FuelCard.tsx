@@ -13,7 +13,7 @@ import {
   TINTED_PANEL,
   TINTED_TITLE,
 } from "~/features/flight/components/Briefing/tintedCard";
-import { BlockFuelChange, FuelFigure, LoadsheetIssued } from "~/features/flight/components/Fuel/FuelFigures";
+import { BlockFuelChange, FuelFigure, LoadsheetRevisionIssued } from "~/features/flight/components/Fuel/FuelFigures";
 import { FuelPlanPanel } from "~/features/flight/components/Fuel/FuelPlanPanel";
 import { RefuellerIllustration } from "~/features/flight/components/Fuel/RefuellerIllustration";
 import { formatTons } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
@@ -26,7 +26,7 @@ import {
   fuelEnduranceMinutes,
   plannedLandingFuel,
 } from "~/features/flight/model/calculation/fuelSummary.calculation";
-import { finalisedAt, shownLoadsheetIssuer } from "~/features/flight/model/calculation/loadsheets.calculation";
+import { finalisedAt } from "~/features/flight/model/calculation/loadsheets.calculation";
 import type { Flight, FuelBreakdown, Loadsheets } from "~/features/flight/model/flight.model";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import { plannedAlternate } from "~/features/route/model/calculation/routeFuel.calculation";
@@ -65,7 +65,6 @@ export function BriefingFuelCard({
   return (
     <FuelCard
       loadsheets={loadsheets}
-      pilotId={flight.pilot?.id ?? null}
       selection={selection}
       alternates={alternates}
       opener={<FuelPlanLink href={href} />}
@@ -88,7 +87,6 @@ export function FlightFuelCard({ flight, loadsheets, className }: FlightFuelCard
     <>
       <FuelCard
         loadsheets={loadsheets}
-        pilotId={flight.pilot?.id ?? null}
         selection={selection}
         alternates={alternates}
         className={className}
@@ -128,14 +126,13 @@ export function FuelPlanButton({ onClick }: { onClick: () => void }) {
 
 type Props = {
   loadsheets: Loadsheets;
-  pilotId: string | null;
   selection: LoadsheetSelection;
   alternates: string[];
   opener: React.ReactNode;
   className?: string;
 };
 
-export function FuelCard({ loadsheets, pilotId, selection, alternates, opener, className }: Props) {
+export function FuelCard({ loadsheets, selection, alternates, opener, className }: Props) {
   const { preliminary, final } = loadsheets;
   const { variant, loadsheet, choose } = selection;
   const change = variant === "final" && final !== null ? blockFuelChange(final, preliminary) : null;
@@ -186,11 +183,9 @@ export function FuelCard({ loadsheets, pilotId, selection, alternates, opener, c
           )}
 
           <div className={TINTED_FOOTER}>
-            <LoadsheetIssued
-              variant={variant}
+            <LoadsheetRevisionIssued
+              revision={loadsheet.revision}
               at={variant === "final" ? finalisedAt(loadsheet) : loadsheet.issuedAt}
-              issuer={shownLoadsheetIssuer(loadsheet, variant === "final", pilotId)}
-              fromSimbrief={loadsheet.flightPlanRelease !== null}
               className="min-w-0"
             />
             {opener}
