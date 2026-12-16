@@ -27,7 +27,7 @@ export function parkingPositionFormDataToRequest(input: CreateParkingPositionFor
     noiseSensitivityStartTime: noiseActive ? nullable(input.noiseSensitivityStartTime) : null,
     noiseSensitivityEndTime: noiseActive ? nullable(input.noiseSensitivityEndTime) : null,
     fuelingOptions: input.fuelingOptions,
-    maxWingspan: input.maxWingspan.trim() === "" ? null : Number(input.maxWingspan),
+    maxWingspan: input.maxWingspan === "" ? null : Number(input.maxWingspan),
     coordinates: input.coordinates,
   };
 }
