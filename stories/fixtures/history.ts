@@ -14,6 +14,7 @@ export function loadsheetsWithTrip(trip: number, block: number): Loadsheets {
       issuedById: null,
       issuedAt: new Date(),
       finalisedAt: new Date(),
+      flightPlanRelease: null,
       flightCrew: { pilots: 2, reliefPilots: 1, cabinCrew: 12 },
       passengers: 293,
       cargo: 7.3,

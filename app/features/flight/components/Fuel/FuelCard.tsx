@@ -13,7 +13,7 @@ import {
   TINTED_PANEL,
   TINTED_TITLE,
 } from "~/features/flight/components/Briefing/tintedCard";
-import { BlockFuelChange, FuelFigure, LoadsheetIssued } from "~/features/flight/components/Fuel/FuelFigures";
+import { BlockFuelChange, FuelFigure, LoadsheetRevisionIssued } from "~/features/flight/components/Fuel/FuelFigures";
 import { FuelPlanPanel } from "~/features/flight/components/Fuel/FuelPlanPanel";
 import { RefuellerIllustration } from "~/features/flight/components/Fuel/RefuellerIllustration";
 import { formatTons } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
@@ -186,8 +186,8 @@ export function FuelCard({ loadsheets, pilotId, selection, alternates, opener, c
           )}
 
           <div className={TINTED_FOOTER}>
-            <LoadsheetIssued
-              variant={variant}
+            <LoadsheetRevisionIssued
+              revision={loadsheet.revision}
               at={variant === "final" ? finalisedAt(loadsheet) : loadsheet.issuedAt}
               issuer={variant === "final" ? loadsheetIssuer(loadsheet, pilotId) : null}
               className="min-w-0"

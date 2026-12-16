@@ -42,6 +42,16 @@ export function leavesFlightUnchanged(type: FlightEventType): boolean {
   return type === FlightEventType.TurnaroundServiceWasChanged;
 }
 
+export function isFromSimbrief(event: FlightEvent): boolean {
+  return event.payload?.source === "simbrief";
+}
+
+export function simbriefReleaseOf(event: FlightEvent): number | null {
+  const release = event.payload?.release;
+
+  return isFromSimbrief(event) && typeof release === "number" ? release : null;
+}
+
 export function groundServiceSourceOf(event: FlightEvent): GroundServiceSource | null {
   const source = event.payload?.source;
 
