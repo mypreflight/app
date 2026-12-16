@@ -168,24 +168,6 @@ function TurnaroundServiceNote({ event }: TurnaroundServiceNoteProps) {
   );
 }
 
-type SimbriefReleaseNoteProps = {
-  event: FlightEvent;
-};
-
-function SimbriefReleaseNote({ event }: SimbriefReleaseNoteProps) {
-  const release = simbriefReleaseOf(event);
-
-  if (release === null) {
-    return null;
-  }
-
-  return (
-    <span className="basis-full">
-      SimBrief release <span className="font-mono">{release}</span>
-    </span>
-  );
-}
-
 type GroundServiceSourceNoteProps = {
   event: FlightEvent;
 };
@@ -210,5 +192,23 @@ function EmptyState({ message }: EmptyStateProps) {
       <HiInformationCircle className="size-5 shrink-0 text-gray-500 dark:text-gray-400" />
       <span>{message}</span>
     </div>
+  );
+}
+
+type SimbriefReleaseNoteProps = {
+  event: FlightEvent;
+};
+
+function SimbriefReleaseNote({ event }: SimbriefReleaseNoteProps) {
+  const release = simbriefReleaseOf(event);
+
+  if (release === null) {
+    return null;
+  }
+
+  return (
+    <span className="basis-full">
+      SimBrief release <span className="font-mono">{release}</span>
+    </span>
   );
 }
