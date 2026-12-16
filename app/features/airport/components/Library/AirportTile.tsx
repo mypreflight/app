@@ -43,7 +43,11 @@ export function AirportTile({ airport, type, className }: Props) {
   );
 }
 
-function AirportTypeBadge({ type }: { type: AirportOnFlightType }) {
+type AirportTypeBadgeProps = {
+  type: AirportOnFlightType;
+};
+
+function AirportTypeBadge({ type }: AirportTypeBadgeProps) {
   return (
     <span className="shrink-0 self-start rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
       {toHuman.airport.onFlightType(type)}

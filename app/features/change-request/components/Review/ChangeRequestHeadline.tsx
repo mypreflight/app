@@ -26,15 +26,13 @@ type Props = {
   canOpenAirports: boolean;
 };
 
-function TargetAirport({
-  detail,
-  airport,
-  size,
-}: {
+type TargetAirportProps = {
   detail: ChangeRequestDetail;
   airport: Airport | null;
   size: "md" | "lg";
-}) {
+};
+
+function TargetAirport({ detail, airport, size }: TargetAirportProps) {
   if (airport) {
     return (
       <AirportIdentity
@@ -61,7 +59,11 @@ function TargetAirport({
   );
 }
 
-function Title({ detail }: { detail: ChangeRequestDetail }) {
+type TitleProps = {
+  detail: ChangeRequestDetail;
+};
+
+function Title({ detail }: TitleProps) {
   const { noun, label, isCode } = changeRequestHeadline(detail);
 
   if (label === null) {

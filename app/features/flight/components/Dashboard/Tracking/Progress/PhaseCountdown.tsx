@@ -7,7 +7,12 @@ import { formatTimeInterval } from "~/shared/lib/time";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
-function ReferenceTime({ provenance, time }: { provenance: TimeProvenance; time: Date }) {
+type ReferenceTimeProps = {
+  provenance: TimeProvenance;
+  time: Date;
+};
+
+function ReferenceTime({ provenance, time }: ReferenceTimeProps) {
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs tabular-nums text-gray-500 dark:text-gray-400">
       {provenance !== "actual" && <TimeCertaintyMark certainty={provenance} />}

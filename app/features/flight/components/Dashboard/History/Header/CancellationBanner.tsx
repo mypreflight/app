@@ -5,7 +5,11 @@ import type { FlightCancellation } from "~/features/flight/model/cancellation.mo
 import { toHuman } from "~/i18n/translate";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 
-export function CancellationBanner({ cancellation }: { cancellation: FlightCancellation }) {
+type Props = {
+  cancellation: FlightCancellation;
+};
+
+export function CancellationBanner({ cancellation }: Props) {
   return (
     <div className="flex items-start gap-3 rounded-xl border border-amber-500/60 bg-amber-50 px-3 py-2 dark:bg-amber-950/40">
       <FaBan className="mt-1 shrink-0 text-amber-700 dark:text-amber-400" aria-hidden={true} />

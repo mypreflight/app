@@ -76,7 +76,13 @@ export function AirportEndpointCard({ airport, kind, schedule, details, actions 
   );
 }
 
-function TimeBlock({ label, time, primary }: { label: string; time: Date; primary: boolean }) {
+type TimeBlockProps = {
+  label: string;
+  time: Date;
+  primary: boolean;
+};
+
+function TimeBlock({ label, time, primary }: TimeBlockProps) {
   return (
     <div
       className={`rounded-lg border px-3 py-2 text-center min-w-22 ${
@@ -103,7 +109,11 @@ function TimeBlock({ label, time, primary }: { label: string; time: Date; primar
   );
 }
 
-function TaxiSeparator({ minutes }: { minutes: number }) {
+type TaxiSeparatorProps = {
+  minutes: number;
+};
+
+function TaxiSeparator({ minutes }: TaxiSeparatorProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-1.5">
       <span className={FIGURE_LABEL}>

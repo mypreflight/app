@@ -12,7 +12,11 @@ function formatSignedTons(value: number): string {
   return `${sign}${Number(value.toFixed(3))} t`;
 }
 
-export function CloseFlightForm({ plannedTrip }: { plannedTrip: number | null }) {
+type Props = {
+  plannedTrip: number | null;
+};
+
+export function CloseFlightForm({ plannedTrip }: Props) {
   const { values } = useFormikContext<FlatCloseFlightFormData>();
 
   const actual = values.actualFuelBurned === "" ? null : Number(values.actualFuelBurned);

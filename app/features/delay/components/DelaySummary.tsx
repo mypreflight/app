@@ -40,7 +40,13 @@ export function DelaySummary({ delayRequest, onRemove, onAccept, onReject }: Pro
   );
 }
 
-function Stat({ label, value, emphasize = false }: { label: string; value: string; emphasize?: boolean }) {
+type StatProps = {
+  label: string;
+  value: string;
+  emphasize?: boolean;
+};
+
+function Stat({ label, value, emphasize = false }: StatProps) {
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 dark:border-gray-800 dark:bg-gray-800/40">
       <p className={FIGURE_LABEL}>{label}</p>

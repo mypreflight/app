@@ -109,15 +109,13 @@ function Headcount({ roster, showCabin, serviceType, passengers }: HeadcountProp
   );
 }
 
-function CrewSection({
-  title,
-  ruled = false,
-  children,
-}: {
+type CrewSectionProps = {
   title: string;
   ruled?: boolean;
   children: React.ReactNode;
-}) {
+};
+
+function CrewSection({ title, ruled = false, children }: CrewSectionProps) {
   const headingId = useId();
 
   return (
@@ -133,7 +131,13 @@ function CrewSection({
   );
 }
 
-function PersonRow({ entry, role, tone }: { entry: RosterEntry; role: string; tone: "flight-deck" | "cabin" }) {
+type PersonRowProps = {
+  entry: RosterEntry;
+  role: string;
+  tone: "flight-deck" | "cabin";
+};
+
+function PersonRow({ entry, role, tone }: PersonRowProps) {
   return (
     <li className="flex min-w-0 items-center gap-3 py-1.5">
       <CrewAvatar name={entry.name} size="md" tone={tone} />
@@ -173,7 +177,11 @@ function AwaitingCommander() {
   );
 }
 
-function Attendants({ position }: { position: RosterPosition }) {
+type AttendantsProps = {
+  position: RosterPosition;
+};
+
+function Attendants({ position }: AttendantsProps) {
   const headingId = useId();
 
   return (

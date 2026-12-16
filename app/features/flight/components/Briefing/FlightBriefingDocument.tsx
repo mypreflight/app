@@ -104,7 +104,11 @@ function documentView(
   }
 }
 
-function FuelDocument({ flight }: { flight: Flight }) {
+type FuelDocumentProps = {
+  flight: Flight;
+};
+
+function FuelDocument({ flight }: FuelDocumentProps) {
   const { loadsheets } = useTrackedFlight();
 
   return <FuelPlanPanel flight={flight} loadsheets={loadsheets} />;
@@ -181,15 +185,13 @@ function NavLogDocument() {
   );
 }
 
-function PilDocument({
-  flight,
-  request,
-  onRequestChange,
-}: {
+type PilDocumentProps = {
   flight: Flight;
   request: SpecialServiceRequest | null;
   onRequestChange: (request: SpecialServiceRequest | null) => void;
-}) {
+};
+
+function PilDocument({ flight, request, onRequestChange }: PilDocumentProps) {
   const { loadsheets, events } = useTrackedFlight();
   const cabin = useFlightCabin(flight, undefined, manifestVersion(loadsheets, events));
 
@@ -212,7 +214,11 @@ function PilDocument({
   );
 }
 
-function CrewDocument({ flight }: { flight: Flight }) {
+type CrewDocumentProps = {
+  flight: Flight;
+};
+
+function CrewDocument({ flight }: CrewDocumentProps) {
   const { loadsheets } = useTrackedFlight();
   const crew = useFlightCrew(flight.id);
 
@@ -226,7 +232,11 @@ function CrewDocument({ flight }: { flight: Flight }) {
   );
 }
 
-function ActivityDocument({ flight }: { flight: Flight }) {
+type ActivityDocumentProps = {
+  flight: Flight;
+};
+
+function ActivityDocument({ flight }: ActivityDocumentProps) {
   const { events } = useTrackedFlight();
 
   return <FlightEventsTimeline events={events} serviceType={flight.serviceType} />;

@@ -25,7 +25,12 @@ const SHELL = "stroke-gray-300 dark:stroke-gray-700";
 const SHELL_FILL = "fill-white dark:fill-gray-900";
 const WING_FILL = "fill-gray-200/70 dark:fill-gray-800";
 
-function Seats({ row, className }: { row: number; className: string }) {
+type SeatsProps = {
+  row: number;
+  className: string;
+};
+
+function Seats({ row, className }: SeatsProps) {
   return SEAT_POSITIONS_ACROSS.map((across) => (
     <rect
       key={across}
@@ -40,7 +45,12 @@ function Seats({ row, className }: { row: number; className: string }) {
   ));
 }
 
-function WalkingPassengers({ loop, className }: { loop: PassengerLoop; className: string }) {
+type WalkingPassengersProps = {
+  loop: PassengerLoop;
+  className: string;
+};
+
+function WalkingPassengers({ loop, className }: WalkingPassengersProps) {
   return loop.walks.map(({ row, path, motionKeyTimes, fadeKeyTimes }) => (
     <circle key={row} r={PASSENGER_RADIUS} opacity={0} className={className}>
       <animateMotion
@@ -62,7 +72,11 @@ function WalkingPassengers({ loop, className }: { loop: PassengerLoop; className
   ));
 }
 
-function Engine({ centre }: { centre: number }) {
+type EngineProps = {
+  centre: number;
+};
+
+function Engine({ centre }: EngineProps) {
   return (
     <>
       <path

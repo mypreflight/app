@@ -13,7 +13,11 @@ type CurrentFlightContextValue = {
 
 const CurrentFlightContext = createContext<CurrentFlightContextValue | null>(null);
 
-export function CurrentFlightProvider({ children }: { children: ReactNode }) {
+type CurrentFlightProviderProps = {
+  children: ReactNode;
+};
+
+export function CurrentFlightProvider({ children }: CurrentFlightProviderProps) {
   const [currentFlight, setCurrentFlight] = useState<Flight | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);

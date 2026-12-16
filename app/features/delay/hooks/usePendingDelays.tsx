@@ -6,7 +6,11 @@ import { useApi } from "~/shared/api/useApi";
 
 const PendingDelaysContext = createContext<number>(0);
 
-export function PendingDelaysProvider({ children }: { children: ReactNode }) {
+type PendingDelaysProviderProps = {
+  children: ReactNode;
+};
+
+export function PendingDelaysProvider({ children }: PendingDelaysProviderProps) {
   const { user } = useAuth();
   const path = useLocation().pathname;
   const { delayService } = useApi();

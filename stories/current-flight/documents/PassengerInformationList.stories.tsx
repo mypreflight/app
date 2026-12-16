@@ -8,15 +8,13 @@ import tripleSevenSeatMap from "../../fixtures/boston-philadelphia-777-seat-map.
 import { natManifest, natSeatMap } from "../../fixtures/briefing";
 import { atWidth, onCard } from "../../support/frames";
 
-function Stateful({
-  passengers,
-  seatMap,
-  regeneratedAt = null,
-}: {
+type StatefulProps = {
   passengers: ManifestPassenger[];
   seatMap: CabinSeatMap | null;
   regeneratedAt?: string | null;
-}) {
+};
+
+function Stateful({ passengers, seatMap, regeneratedAt = null }: StatefulProps) {
   const [request, setRequest] = useState<SpecialServiceRequest | null>(null);
   const manifest = {
     flightId: "lh82",

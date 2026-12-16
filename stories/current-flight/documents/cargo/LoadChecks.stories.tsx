@@ -98,7 +98,12 @@ const manifest: FlightCargoManifest = {
   ],
 };
 
-function Checks({ holdVariant, note }: { holdVariant: string | null; note: string }) {
+type ChecksProps = {
+  holdVariant: string | null;
+  note: string;
+};
+
+function Checks({ holdVariant, note }: ChecksProps) {
   return (
     <div className="max-w-2xl bg-white p-6 dark:bg-gray-900">
       <LoadAdvisories

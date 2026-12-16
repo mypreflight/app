@@ -5,7 +5,11 @@ import type { PlannedRouteFix } from "~/features/route/model/route.model";
 
 const LABEL = "Below minimum fuel";
 
-export function BelowMinimumIcon({ fix }: { fix: PlannedRouteFix }) {
+type Props = {
+  fix: PlannedRouteFix;
+};
+
+export function BelowMinimumIcon({ fix }: Props) {
   if (fuelReportStanding(fix) !== "belowMinimum") {
     return null;
   }

@@ -29,15 +29,13 @@ function formatIso(iso: string | null | undefined): string | null {
   return iso ? formatDate(new Date(iso)) : null;
 }
 
-function MapShell({
-  pill,
-  overlay,
-  children,
-}: {
+type MapShellProps = {
   pill: React.ReactNode;
   overlay: React.ReactNode;
   children: React.ReactNode;
-}) {
+};
+
+function MapShell({ pill, overlay, children }: MapShellProps) {
   return (
     <div className="location-map relative h-[150px] overflow-hidden rounded-xl">
       <div className="location-map__grid absolute inset-0" />
@@ -48,7 +46,13 @@ function MapShell({
   );
 }
 
-function RoutePath({ dep, arr, planeAt }: { dep: string; arr: string; planeAt: string }) {
+type RoutePathProps = {
+  dep: string;
+  arr: string;
+  planeAt: string;
+};
+
+function RoutePath({ dep, arr, planeAt }: RoutePathProps) {
   return (
     <div className="absolute inset-x-[16%] top-[48%]">
       <div className="border-t-2 border-dashed border-indigo-400/60" />
@@ -66,7 +70,12 @@ function RoutePath({ dep, arr, planeAt }: { dep: string; arr: string; planeAt: s
   );
 }
 
-function FlightOverlay({ flightNumber, route }: { flightNumber: string; route: string }) {
+type FlightOverlayProps = {
+  flightNumber: string;
+  route: string;
+};
+
+function FlightOverlay({ flightNumber, route }: FlightOverlayProps) {
   return (
     <>
       <div className="font-mono text-xl font-bold text-gray-900 dark:text-white">{flightNumber}</div>
@@ -75,7 +84,11 @@ function FlightOverlay({ flightNumber, route }: { flightNumber: string; route: s
   );
 }
 
-function Timeline({ steps }: { steps: TimelineStep[] }) {
+type TimelineProps = {
+  steps: TimelineStep[];
+};
+
+function Timeline({ steps }: TimelineProps) {
   return (
     <div className="relative pl-[26px]">
       <div className="absolute bottom-1.5 left-1.5 top-1.5 w-0.5 bg-gradient-to-b from-indigo-200 to-indigo-500 dark:from-indigo-800 dark:to-indigo-500" />
@@ -103,13 +116,12 @@ function Timeline({ steps }: { steps: TimelineStep[] }) {
   );
 }
 
-function ParkedView({
-  aircraft,
-  status,
-}: {
+type ParkedViewProps = {
   aircraft: Aircraft;
   status: Extract<AircraftStatusView, { kind: "parked" }>;
-}) {
+};
+
+function ParkedView({ aircraft, status }: ParkedViewProps) {
   const { since, flight } = status;
   const airport = aircraft.lastAirport;
   const parkingPosition = aircraft.lastParkingPosition;
@@ -167,19 +179,15 @@ function ParkedView({
   );
 }
 
-function FlightView({
-  flight,
-  tone,
-  label,
-  planeAt,
-  steps,
-}: {
+type FlightViewProps = {
   flight: FlightHistoryEntry;
   tone: MapTone;
   label: string;
   planeAt: string;
   steps: TimelineStep[];
-}) {
+};
+
+function FlightView({ flight, tone, label, planeAt, steps }: FlightViewProps) {
   return (
     <>
       <MapShell

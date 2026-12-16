@@ -27,7 +27,11 @@ type Props = {
   notice?: string | null;
 };
 
-function ProfileNotice({ children }: { children: string }) {
+type ProfileNoticeProps = {
+  children: string;
+};
+
+function ProfileNotice({ children }: ProfileNoticeProps) {
   return (
     <p className="mt-2 flex items-center gap-2 rounded-xl border border-dashed border-gray-300 px-3 py-4 text-sm text-gray-500 dark:border-gray-700 dark:text-gray-400">
       <HiInformationCircle className="size-4 shrink-0" aria-hidden={true} />
@@ -36,7 +40,11 @@ function ProfileNotice({ children }: { children: string }) {
   );
 }
 
-function Legend({ hasPlan }: { hasPlan: boolean }) {
+type LegendProps = {
+  hasPlan: boolean;
+};
+
+function Legend({ hasPlan }: LegendProps) {
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
       <span className="flex items-center gap-1.5">

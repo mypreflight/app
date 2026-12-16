@@ -10,7 +10,12 @@ type Props = {
   value: unknown;
 };
 
-function Figure({ children, unit }: { children: React.ReactNode; unit?: string }) {
+type FigureProps = {
+  children: React.ReactNode;
+  unit?: string;
+};
+
+function Figure({ children, unit }: FigureProps) {
   return (
     <span className="font-mono tabular-nums text-gray-900 dark:text-gray-100">
       {children}

@@ -48,7 +48,12 @@ export function LoadsheetCard({ title, loadsheet, emptyMessage, emptySeverity = 
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+type SectionProps = {
+  title: string;
+  children: React.ReactNode;
+};
+
+function Section({ title, children }: SectionProps) {
   return (
     <div>
       <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-gray-400">{title}</h3>
@@ -57,7 +62,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function StatBlock({ label, value, unit }: { label: string; value: string; unit?: string }) {
+type StatBlockProps = {
+  label: string;
+  value: string;
+  unit?: string;
+};
+
+function StatBlock({ label, value, unit }: StatBlockProps) {
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-center min-w-22 dark:border-gray-800 dark:bg-gray-950">
       <FigureLabel>{label}</FigureLabel>
@@ -69,7 +80,12 @@ function StatBlock({ label, value, unit }: { label: string; value: string; unit?
   );
 }
 
-function EmptyState({ message, severity }: { message: string; severity: "info" | "warning" }) {
+type EmptyStateProps = {
+  message: string;
+  severity: "info" | "warning";
+};
+
+function EmptyState({ message, severity }: EmptyStateProps) {
   if (severity === "warning") {
     return (
       <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50/70 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">

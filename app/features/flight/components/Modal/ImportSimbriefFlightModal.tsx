@@ -38,7 +38,11 @@ const alertLook =
 const noticeLook =
   "mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2.5 text-pretty text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200";
 
-function FailureAlert({ children }: { children: React.ReactNode }) {
+type FailureAlertProps = {
+  children: React.ReactNode;
+};
+
+function FailureAlert({ children }: FailureAlertProps) {
   return (
     <p role="alert" className={`mt-4 ${alertLook}`}>
       <FaCircleExclamation aria-hidden className="mt-0.5 shrink-0" />
@@ -51,7 +55,11 @@ function SeatsHeading() {
   return <p className="font-semibold">Too many passengers for this aircraft</p>;
 }
 
-function SeatsFacts({ aboveSeats }: { aboveSeats: PlanAboveSeats | null }) {
+type SeatsFactsProps = {
+  aboveSeats: PlanAboveSeats | null;
+};
+
+function SeatsFacts({ aboveSeats }: SeatsFactsProps) {
   if (aboveSeats === null) {
     return <p>Your flight plan in SimBrief defines more passengers than the real aircraft carries.</p>;
   }
@@ -71,7 +79,11 @@ function SeatsFacts({ aboveSeats }: { aboveSeats: PlanAboveSeats | null }) {
   );
 }
 
-function SeatsNotice({ aboveSeats }: { aboveSeats: PlanAboveSeats | null }) {
+type SeatsNoticeProps = {
+  aboveSeats: PlanAboveSeats | null;
+};
+
+function SeatsNotice({ aboveSeats }: SeatsNoticeProps) {
   return (
     <div role="status" className={noticeLook}>
       <FaTriangleExclamation aria-hidden className="mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -95,7 +107,11 @@ function SeatsNotice({ aboveSeats }: { aboveSeats: PlanAboveSeats | null }) {
   );
 }
 
-function SeatsRefusal({ aboveSeats }: { aboveSeats: PlanAboveSeats }) {
+type SeatsRefusalProps = {
+  aboveSeats: PlanAboveSeats;
+};
+
+function SeatsRefusal({ aboveSeats }: SeatsRefusalProps) {
   return (
     <div role="alert" className={alertLook}>
       <FaCircleExclamation aria-hidden className="mt-0.5 shrink-0" />

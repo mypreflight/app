@@ -22,7 +22,11 @@ const NO_TARGETS: Targets = {
 
 const ShellSlotsContext = createContext<ShellSlots | null>(null);
 
-export function ShellSlotsProvider({ children }: { children: ReactNode }) {
+type ShellSlotsProviderProps = {
+  children: ReactNode;
+};
+
+export function ShellSlotsProvider({ children }: ShellSlotsProviderProps) {
   const [targets, setTargets] = useState<Targets>(NO_TARGETS);
 
   const setTarget = useCallback(
@@ -45,7 +49,12 @@ export function useShellSlotTarget(slot: ShellSlot): ((node: HTMLElement | null)
   );
 }
 
-export function ShellSlotPortal({ slot, children }: { slot: ShellSlot; children: ReactNode }) {
+type ShellSlotPortalProps = {
+  slot: ShellSlot;
+  children: ReactNode;
+};
+
+export function ShellSlotPortal({ slot, children }: ShellSlotPortalProps) {
   const target = useContext(ShellSlotsContext)?.targets[slot] ?? null;
 
   return target === null ? null : createPortal(children, target);

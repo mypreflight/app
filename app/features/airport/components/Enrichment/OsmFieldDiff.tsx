@@ -22,7 +22,11 @@ function pointOf(value: unknown) {
   return view.kind === "point" ? view.point : null;
 }
 
-function DisplacementNote({ field }: { field: OsmFieldChange }) {
+type DisplacementNoteProps = {
+  field: OsmFieldChange;
+};
+
+function DisplacementNote({ field }: DisplacementNoteProps) {
   const from = pointOf(field.current);
   const to = pointOf(field.proposed);
   if (from === null || to === null) {
@@ -38,7 +42,12 @@ function DisplacementNote({ field }: { field: OsmFieldChange }) {
   );
 }
 
-function FieldBlock({ field, showCurrent }: { field: OsmFieldChange; showCurrent: boolean }) {
+type FieldBlockProps = {
+  field: OsmFieldChange;
+  showCurrent: boolean;
+};
+
+function FieldBlock({ field, showCurrent }: FieldBlockProps) {
   const currentShape = polygonOf(field.current);
   const proposedShape = polygonOf(field.proposed);
   const hasShape = currentShape !== null || proposedShape !== null;

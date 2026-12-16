@@ -50,7 +50,11 @@ const PinnedAirportsContext = createContext<PinnedAirportsContextValue | null>(n
 
 const STORAGE_KEY = "pinnedAirports";
 
-export function PinnedAirportsProvider({ children }: { children: ReactNode }) {
+type PinnedAirportsProviderProps = {
+  children: ReactNode;
+};
+
+export function PinnedAirportsProvider({ children }: PinnedAirportsProviderProps) {
   const [stored, setStored] = useLocalStorage<StoredPinnedAirport[]>(STORAGE_KEY, []);
   const pinned = useMemo(() => stored.map(fromStorage), [stored]);
 

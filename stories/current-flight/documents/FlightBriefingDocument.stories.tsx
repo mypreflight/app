@@ -43,7 +43,12 @@ function Document({ document, onClose }: DocumentArgs) {
   );
 }
 
-function Retracked({ change, children }: { change: TrackedChange; children: ReactNode }) {
+type RetrackedProps = {
+  change: TrackedChange;
+  children: ReactNode;
+};
+
+function Retracked({ change, children }: RetrackedProps) {
   const tracked = useTrackedFlight();
 
   return (

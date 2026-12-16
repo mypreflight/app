@@ -26,7 +26,12 @@ function severityBadgeColor(severity: DiversionSeverity): string {
   }
 }
 
-function Field({ label, value }: { label: string; value: React.ReactNode }) {
+type FieldProps = {
+  label: string;
+  value: React.ReactNode;
+};
+
+function Field({ label, value }: FieldProps) {
   return (
     <div className="flex flex-col items-start">
       <div className={FIGURE_LABEL}>{label}</div>
@@ -35,7 +40,11 @@ function Field({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
-function NotifyBadges({ diversion }: { diversion: Diversion }) {
+type NotifyBadgesProps = {
+  diversion: Diversion;
+};
+
+function NotifyBadges({ diversion }: NotifyBadgesProps) {
   const notifications: string[] = [];
   if (diversion.notifySecurityOnGround) notifications.push("Security");
   if (diversion.notifyMedicalOnGround) notifications.push("Medical");

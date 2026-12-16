@@ -20,7 +20,11 @@ type MapOptionsArgs = {
   onSettingsChange: (settings: MapSettings) => void;
 };
 
-function SettingsReport({ onChange }: { onChange: (settings: MapSettings) => void }) {
+type SettingsReportProps = {
+  onChange: (settings: MapSettings) => void;
+};
+
+function SettingsReport({ onChange }: SettingsReportProps) {
   const reported = JSON.stringify(useMapSettings().mapSettings);
 
   useEffect(() => {

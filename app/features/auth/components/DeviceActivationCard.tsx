@@ -17,7 +17,11 @@ type Props = {
   onSignOut: () => void;
 };
 
-function EnterAnotherCodeButton({ onClick }: { onClick: () => void }) {
+type EnterAnotherCodeButtonProps = {
+  onClick: () => void;
+};
+
+function EnterAnotherCodeButton({ onClick }: EnterAnotherCodeButtonProps) {
   return (
     <Button color="alternative" className="min-h-11 font-bold" onClick={onClick}>
       Enter another code

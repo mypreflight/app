@@ -38,7 +38,12 @@ function SeverityTally({ notams }: Props) {
   );
 }
 
-function NotamGroup({ heading, notams }: { heading: string | null; notams: Notam[] }) {
+type NotamGroupProps = {
+  heading: string | null;
+  notams: Notam[];
+};
+
+function NotamGroup({ heading, notams }: NotamGroupProps) {
   return (
     <section className="space-y-2">
       {heading && <RuledHeading>{heading}</RuledHeading>}
@@ -49,7 +54,11 @@ function NotamGroup({ heading, notams }: { heading: string | null; notams: Notam
   );
 }
 
-function RuledHeading({ children }: { children: React.ReactNode }) {
+type RuledHeadingProps = {
+  children: React.ReactNode;
+};
+
+function RuledHeading({ children }: RuledHeadingProps) {
   return (
     <h3 className="flex items-center gap-3">
       <FieldLabel>{children}</FieldLabel>

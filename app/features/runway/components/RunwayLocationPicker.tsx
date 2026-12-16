@@ -25,7 +25,11 @@ const pinIcon = new L.DivIcon({
   iconAnchor: [16, 32],
 });
 
-function ClickHandler({ onPick }: { onPick: (lat: number, lng: number) => void }) {
+type ClickHandlerProps = {
+  onPick: (lat: number, lng: number) => void;
+};
+
+function ClickHandler({ onPick }: ClickHandlerProps) {
   useMapEvents({
     click(event) {
       const wrapped = event.latlng.wrap();

@@ -50,15 +50,13 @@ export function TrackingRoute({ flight, diverted, showsBlockTime = true, classNa
   );
 }
 
-function BlockTime({
-  provenance,
-  value,
-  emphasised,
-}: {
+type BlockTimeProps = {
   provenance: TimeProvenance;
   value: string;
   emphasised: boolean;
-}) {
+};
+
+function BlockTime({ provenance, value, emphasised }: BlockTimeProps) {
   return (
     <span
       className={twMerge(
@@ -74,17 +72,14 @@ function BlockTime({
   );
 }
 
-function AirportColumn({
-  iata,
-  city,
-  align,
-  struck = false,
-}: {
+type AirportColumnProps = {
   iata: string;
   city: string;
   align: "start" | "end";
   struck?: boolean;
-}) {
+};
+
+function AirportColumn({ iata, city, align, struck = false }: AirportColumnProps) {
   return (
     <div className={twMerge("flex min-w-0 shrink-0 flex-col", align === "end" ? "items-end text-end" : "items-start")}>
       <span

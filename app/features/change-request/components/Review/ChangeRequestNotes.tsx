@@ -46,7 +46,11 @@ export function CompetingRequestsNote({ competing, hrefFor }: CompetingProps) {
   );
 }
 
-export function TargetGoneNote({ noun }: { noun: string }) {
+type TargetGoneNoteProps = {
+  noun: string;
+};
+
+export function TargetGoneNote({ noun }: TargetGoneNoteProps) {
   return (
     <div
       role="status"

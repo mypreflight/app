@@ -44,19 +44,15 @@ export function VariantSwitch({ value, onChange, hasPreliminary, hasFinal, size 
   );
 }
 
-function SwitchButton({
-  label,
-  active,
-  disabled,
-  size,
-  onClick,
-}: {
+type SwitchButtonProps = {
   label: string;
   active: boolean;
   disabled: boolean;
   size: VariantSwitchSize;
   onClick: () => void;
-}) {
+};
+
+function SwitchButton({ label, active, disabled, size, onClick }: SwitchButtonProps) {
   return (
     <button
       type="button"

@@ -8,11 +8,20 @@ type Props = {
   hasRings: boolean;
 };
 
-function Swatch({ children }: { children: React.ReactNode }) {
+type SwatchProps = {
+  children: React.ReactNode;
+};
+
+function Swatch({ children }: SwatchProps) {
   return <span className="flex h-3 w-6 shrink-0 items-center">{children}</span>;
 }
 
-function Entry({ swatch, label }: { swatch: React.ReactNode; label: string }) {
+type EntryProps = {
+  swatch: React.ReactNode;
+  label: string;
+};
+
+function Entry({ swatch, label }: EntryProps) {
   return (
     <span className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
       <Swatch>{swatch}</Swatch>

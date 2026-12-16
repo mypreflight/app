@@ -18,7 +18,9 @@ type CommonProps = {
   tone?: Tone;
 };
 
-export function RowActionLink({ to, icon: Icon, label, tone = "neutral" }: CommonProps & { to: string }) {
+type RowActionLinkProps = CommonProps & { to: string };
+
+export function RowActionLink({ to, icon: Icon, label, tone = "neutral" }: RowActionLinkProps) {
   return (
     <Link to={to} viewTransition aria-label={label} className={`${SHAPE} ${TONES[tone]}`}>
       <Icon className="size-4" aria-hidden={true} />
@@ -26,12 +28,9 @@ export function RowActionLink({ to, icon: Icon, label, tone = "neutral" }: Commo
   );
 }
 
-export function RowActionButton({
-  onClick,
-  icon: Icon,
-  label,
-  tone = "neutral",
-}: CommonProps & { onClick: () => void }) {
+type RowActionButtonProps = CommonProps & { onClick: () => void };
+
+export function RowActionButton({ onClick, icon: Icon, label, tone = "neutral" }: RowActionButtonProps) {
   return (
     <button type="button" onClick={onClick} aria-label={label} className={`${SHAPE} ${TONES[tone]}`}>
       <Icon className="size-4" aria-hidden={true} />

@@ -55,19 +55,15 @@ function path(points: PlotPoint[]): string {
     .join(" ");
 }
 
-function Label({
-  x,
-  y,
-  anchor = "start",
-  className,
-  children,
-}: {
+type LabelProps = {
   x: number;
   y: number;
   anchor?: "start" | "middle" | "end";
   className: string;
   children: React.ReactNode;
-}) {
+};
+
+function Label({ x, y, anchor = "start", className, children }: LabelProps) {
   return (
     <text
       x={x}
@@ -83,15 +79,13 @@ function Label({
   );
 }
 
-function LegendLine({
-  className,
-  dashed,
-  children,
-}: {
+type LegendLineProps = {
   className: string;
   dashed?: string;
   children: React.ReactNode;
-}) {
+};
+
+function LegendLine({ className, dashed, children }: LegendLineProps) {
   return (
     <span className="inline-flex items-center gap-1">
       <svg width="14" height="8" aria-hidden={true}>

@@ -56,7 +56,12 @@ export function FuelReportList({ fixes }: ListProps) {
   );
 }
 
-function FuelReportRow({ fix, report }: { fix: PlannedRouteFix; report: PlannedRouteFuelReport }) {
+type FuelReportRowProps = {
+  fix: PlannedRouteFix;
+  report: PlannedRouteFuelReport;
+};
+
+function FuelReportRow({ fix, report }: FuelReportRowProps) {
   const { actualOnBoard } = report;
   const plannedOnBoard = fix.fuel.plannedOnBoard;
   const tone = fuelReportTone(fix);

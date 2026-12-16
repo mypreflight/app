@@ -5,7 +5,11 @@ import { useAppEnvironment } from "~/shared/hooks/useAppEnvironment";
 import { AppBottomBar } from "~/shared/ui/Shell/AppBottomBar";
 import { AppTopBar } from "~/shared/ui/Shell/AppTopBar";
 
-export function AppShellBars({ children }: { children: ReactNode }) {
+type Props = {
+  children: ReactNode;
+};
+
+export function AppShellBars({ children }: Props) {
   const { user } = useAuth();
   const { discordInvitationHash } = useAppEnvironment();
   const topBarRef = useShellSlotTarget(ShellSlot.TopBar);

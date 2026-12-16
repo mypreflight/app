@@ -5,7 +5,12 @@ import { CardHeader } from "~/shared/ui/Layout/CardHeader";
 import { Container } from "~/shared/ui/Layout/Container";
 import { atWidth } from "../../support/frames";
 
-function Card({ title, height }: { title: string; height: number }) {
+type CardProps = {
+  title: string;
+  height: number;
+};
+
+function Card({ title, height }: CardProps) {
   return (
     <Container padding="condensed" header={<CardHeader title={title} />}>
       <div style={{ height }} className="rounded-lg bg-gray-100 dark:bg-gray-800" />

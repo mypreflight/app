@@ -31,7 +31,12 @@ const PURSER_ROLE = "pu";
 
 type FlightCrew = Pick<Flight, "id" | "pilot" | "serviceType">;
 
-export function BriefingCrewCard({ flight, href }: { flight: FlightCrew; href: string }) {
+type BriefingCrewCardProps = {
+  flight: FlightCrew;
+  href: string;
+};
+
+export function BriefingCrewCard({ flight, href }: BriefingCrewCardProps) {
   const crew = useFlightCrew(flight.id);
 
   return (
@@ -67,7 +72,11 @@ export function FlightCrewCard({ flight, passengers, className }: FlightCrewCard
   );
 }
 
-export function CrewListLink({ href }: { href: string }) {
+type CrewListLinkProps = {
+  href: string;
+};
+
+export function CrewListLink({ href }: CrewListLinkProps) {
   return (
     <Link
       to={href}
@@ -81,7 +90,11 @@ export function CrewListLink({ href }: { href: string }) {
   );
 }
 
-export function CrewListButton({ onClick }: { onClick: () => void }) {
+type CrewListButtonProps = {
+  onClick: () => void;
+};
+
+export function CrewListButton({ onClick }: CrewListButtonProps) {
   return (
     <button type="button" onClick={onClick} className={TINTED_OPENER}>
       Crew list
@@ -191,7 +204,11 @@ function CrewFaces({ commander, flightDeck, flightDeckCount, cabin, purser, show
   );
 }
 
-function Commander({ entry }: { entry: RosterEntry | null }) {
+type CommanderProps = {
+  entry: RosterEntry | null;
+};
+
+function Commander({ entry }: CommanderProps) {
   const captain = crewRoleLabel(CAPTAIN_ROLE);
 
   return (

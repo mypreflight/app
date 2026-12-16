@@ -30,7 +30,12 @@ function airportCode(airport: Airport): string {
   return airport.iataCode || airport.icaoCode;
 }
 
-function AirportCodeList({ ids, airports }: { ids: string[]; airports: Map<string, Airport> }) {
+type AirportCodeListProps = {
+  ids: string[];
+  airports: Map<string, Airport>;
+};
+
+function AirportCodeList({ ids, airports }: AirportCodeListProps) {
   return (
     <span className="flex flex-wrap gap-1.5">
       {ids.map((id) => {
@@ -53,7 +58,12 @@ function AirportCodeList({ ids, airports }: { ids: string[]; airports: Map<strin
   );
 }
 
-function PointRow({ point, airports }: { point: EtopsPoint; airports: Map<string, Airport> }) {
+type PointRowProps = {
+  point: EtopsPoint;
+  airports: Map<string, Airport>;
+};
+
+function PointRow({ point, airports }: PointRowProps) {
   const diversionIds = [...point.diversionAirports]
     .sort((a, b) => a.ordinal - b.ordinal)
     .map((airport) => airport.airportId);
@@ -85,15 +95,13 @@ function PointRow({ point, airports }: { point: EtopsPoint; airports: Map<string
   );
 }
 
-function SuitabilityRow({
-  entry,
-  airport,
-  href,
-}: {
+type SuitabilityRowProps = {
   entry: EtopsAirport;
   airport: Airport | undefined;
   href?: string;
-}) {
+};
+
+function SuitabilityRow({ entry, airport, href }: SuitabilityRowProps) {
   return (
     <div className="flex flex-col gap-2 border-t border-gray-200 pt-3 first:border-0 first:pt-0 dark:border-gray-800">
       {airport === undefined ? (

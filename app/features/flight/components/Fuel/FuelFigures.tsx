@@ -50,7 +50,11 @@ export function FuelFigure({ value, unit, className, unitClassName }: FigureProp
   );
 }
 
-export function BlockFuelChange({ value }: { value: number }) {
+type BlockFuelChangeProps = {
+  value: number;
+};
+
+export function BlockFuelChange({ value }: BlockFuelChangeProps) {
   if (value === 0) {
     return (
       <span title={UNCHANGED} className="inline-flex self-center text-gray-300 dark:text-gray-600">

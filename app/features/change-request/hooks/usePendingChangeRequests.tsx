@@ -11,7 +11,11 @@ type PendingChangeRequests = {
 
 const PendingChangeRequestsContext = createContext<PendingChangeRequests>({ count: 0, refresh: () => {} });
 
-export function PendingChangeRequestsProvider({ children }: { children: ReactNode }) {
+type PendingChangeRequestsProviderProps = {
+  children: ReactNode;
+};
+
+export function PendingChangeRequestsProvider({ children }: PendingChangeRequestsProviderProps) {
   const { user } = useAuth();
   const path = useLocation().pathname;
   const { changeRequestService } = useApi();
