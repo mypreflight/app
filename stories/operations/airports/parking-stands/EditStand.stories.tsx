@@ -87,6 +87,32 @@ export const Saving: Story = {
   },
 };
 
+export const ChangingTheWingspan: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Operations lower B42's largest wingspan from 65 m to 52 m, and the stand is saved with the new figure.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, "Edit stand B42");
+    const wingspan = dialog.getByRole("spinbutton", { name: /Max wingspan/ });
+    await userEvent.clear(wingspan);
+    await userEvent.type(wingspan, "52");
+    await userEvent.click(dialog.getByRole("button", { name: /Save changes/ }));
+
+    await waitFor(() =>
+      expect(saved).toHaveBeenCalledWith(
+        frankfurt.id,
+        frankfurtStand.id,
+        expect.objectContaining({ name: "B 42", maxWingspan: 52 }),
+      ),
+    );
+    await waitFor(() => expect(args.close).toHaveBeenCalled());
+  },
+};
+
 export const SavingWithTheKeyboard: Story = {
   parameters: {
     docs: { description: { story: "A routine save also takes ⌘↵ (Ctrl↵ off Apple devices)." } },
