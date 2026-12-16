@@ -7,6 +7,7 @@ import type { PlannedRouteFix } from "~/features/route/model/route.model";
 import type { FixInsight } from "~/features/route/model/routeInsights.model";
 import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { atWidth } from "../../support/frames";
+import { openedDialog } from "../../support/modal";
 
 const OCEANIC_FIX: PlannedRouteFix = {
   ordinal: 11,
@@ -77,14 +78,6 @@ const TAKEOFF = minutesFromNow(-60);
 
 function insightOf(fix: PlannedRouteFix): FixInsight {
   return buildFixInsights([fix])[0];
-}
-
-async function openedDialog() {
-  const body = within(document.body);
-
-  await waitFor(() => expect(body.getByRole("dialog")).toBeVisible());
-
-  return within(body.getByRole("dialog"));
 }
 
 const meta = {
@@ -360,7 +353,7 @@ export const ReportingFuelInCruise: Story = {
     const opened = new Date();
     await userEvent.click(report);
 
-    const dialog = await openedDialog();
+    const dialog = await openedDialog(canvasElement);
     const input = dialog.getByRole("spinbutton", { name: "Fuel on board" });
 
     await waitFor(() => expect(input).toHaveFocus());
@@ -401,7 +394,7 @@ export const ReportingFuelReadEarlier: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "Report actual fuel at 5620N" }));
 
-    const dialog = await openedDialog();
+    const dialog = await openedDialog(canvasElement);
     const time = dialog.getByRole("textbox", { name: "Time" });
 
     await userEvent.type(dialog.getByRole("spinbutton", { name: "Fuel on board" }), "36.9");
@@ -431,7 +424,7 @@ export const RefusesATimeOutsideTheFlight: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "Report actual fuel at 5620N" }));
 
-    const dialog = await openedDialog();
+    const dialog = await openedDialog(canvasElement);
     const time = dialog.getByRole("textbox", { name: "Time" });
     const enter = async (value: string) => {
       await userEvent.clear(time);
@@ -477,7 +470,7 @@ export const RefusesFuelThatIsNotAMass: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "Report actual fuel at 5620N" }));
 
-    const dialog = await openedDialog();
+    const dialog = await openedDialog(canvasElement);
 
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(dialog.getByText("Fuel on board is required")).toBeVisible());
@@ -520,7 +513,7 @@ export const ReportedFuelInCruise: Story = {
 
     await userEvent.click(edit);
 
-    const firstOpen = await openedDialog();
+    const firstOpen = await openedDialog(canvasElement);
 
     await expect(firstOpen.getByText("Fuel report at 5620N")).toBeInTheDocument();
     await expect(firstOpen.getByRole("spinbutton", { name: "Fuel on board" })).toHaveValue(36.9);
@@ -531,7 +524,7 @@ export const ReportedFuelInCruise: Story = {
 
     await userEvent.click(edit);
 
-    const secondOpen = await openedDialog();
+    const secondOpen = await openedDialog(canvasElement);
     const input = secondOpen.getByRole("spinbutton", { name: "Fuel on board" });
 
     await userEvent.clear(input);

@@ -1,8 +1,8 @@
 import "../app/styles/index.css";
 import type { Preview } from "@storybook/react-vite";
 import { ThemeProvider, useThemeMode } from "flowbite-react";
-import React, { type ReactNode, useEffect } from "react";
-import { MemoryRouter } from "react-router";
+import React, { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { createMemoryRouter, RouterProvider } from "react-router";
 import { configure } from "storybook/test";
 import { ToastProvider } from "~/app-state/useToast";
 import type { FlightPathElement } from "~/features/flight";
@@ -10,10 +10,29 @@ import { ApiProvider } from "~/shared/api/useApi";
 import { installModalEntrance } from "~/shared/lib/modalEntrance";
 import theme from "~/styles/theme";
 import { serveAdsbTrack } from "../stories/support/adsb";
+import { withoutViewTransitions } from "../stories/support/viewTransitions";
 
-configure({ defaultIgnore: "script, style, .modal-ghost *" });
+configure({ defaultIgnore: "script, style, .modal-ghost *", asyncUtilTimeout: 3000 });
 
 type ThemeName = "light" | "dark";
+
+const StoryContent = createContext<ReactNode>(null);
+
+function StoryOutlet() {
+  return useContext(StoryContent);
+}
+
+function StoryRouter({ children }: { children: ReactNode }) {
+  const [router] = useState(() => createMemoryRouter([{ path: "*", Component: StoryOutlet }]));
+
+  useEffect(() => () => router.dispose(), [router]);
+
+  return (
+    <StoryContent.Provider value={children}>
+      <RouterProvider router={router} />
+    </StoryContent.Provider>
+  );
+}
 
 function ThemeMode({ mode, children }: { mode: ThemeName; children: ReactNode }) {
   const { setMode } = useThemeMode();
@@ -50,10 +69,18 @@ const preview: Preview = {
     docs: { toc: true },
   },
   beforeAll: () => installModalEntrance(),
-  beforeEach: ({ parameters }) => serveAdsbTrack((parameters.adsbTrack as FlightPathElement[] | undefined) ?? []),
+  beforeEach: ({ parameters }) => {
+    const restoreFetch = serveAdsbTrack((parameters.adsbTrack as FlightPathElement[] | undefined) ?? []);
+    const restoreViewTransitions = withoutViewTransitions();
+
+    return () => {
+      restoreViewTransitions();
+      restoreFetch();
+    };
+  },
   decorators: [
     (Story, { globals }) => (
-      <MemoryRouter>
+      <StoryRouter>
         <ToastProvider>
           <ApiProvider>
             <ThemeProvider theme={theme()} props={{ modal: { initialFocus: -1, dismissible: true } }}>
@@ -65,7 +92,7 @@ const preview: Preview = {
             </ThemeProvider>
           </ApiProvider>
         </ToastProvider>
-      </MemoryRouter>
+      </StoryRouter>
     ),
   ],
 };
