@@ -110,9 +110,9 @@ export function translateEventType(
     [FlightEventType.DelayReportWasAccepted]: "Delay report accepted",
     [FlightEventType.DelayReportWasRejected]: "Delay report rejected",
     [FlightEventType.TurnaroundServiceWasChanged]: "Ground service changed",
-    [FlightEventType.FlightPlanRevisionWasFound]: "New F-PLN revision found",
-    [FlightEventType.FlightPlanRevisionWasAccepted]: "F-PLN revision accepted",
-    [FlightEventType.FlightPlanRevisionWasRejected]: "F-PLN revision rejected",
+    [FlightEventType.FlightPlanRevisionWasFound]: "Flight plan revision issued",
+    [FlightEventType.FlightPlanRevisionWasAccepted]: "Flight plan revision accepted",
+    [FlightEventType.FlightPlanRevisionWasRejected]: "Flight plan revision rejected",
   };
 
   return eventNames[eventType] ?? eventType;
