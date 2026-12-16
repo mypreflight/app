@@ -121,6 +121,8 @@ const ABOVE_SEATS = revision({
   loadsheet: {
     ...LOADSHEET,
     passengers: { before: 348, after: 364 },
+    payload: { before: 35.8, after: 37.4 },
+    zeroFuelWeight: { before: 204.4, after: 206.0 },
     plannedPassengers: 380,
     cappedAtSeats: true,
     replacesOperationsRevision: true,
