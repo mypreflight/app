@@ -537,7 +537,7 @@ opens sits above the opener's overlay, so it stays its own target.
   and Replay plays the arrival again. Under 880px of card width the globe stacks above the text. With reduced motion
   the globe starts at rest; if the map cannot draw, the card keeps everything but the globe and its controls.
 - **Postcards** (`PostcardsBox` in `app/features/postcard/components/Dashboard/`): the header counts the cities
-  collected ("3 of 13 cities"). A stack of real postcards stands at the left, 132 by 176px each with 4px corners and a
+  collected, waiting ones included as on the collection page ("3 of 13 cities"). A stack of real postcards stands at the left, 132 by 176px each with 4px corners and a
   5px paper border, the latest art in front at 4°, the one before it behind at −5° and a blank back at −11° (the back's
   stamp box and lines drawn in CSS, `.postcard-paper--back`). A postcard the pilot has not opened yet waits on top in an
   airmail envelope at −6°, with red and blue stripes and an indigo seal carrying a plane (`SealPlane`); the side then

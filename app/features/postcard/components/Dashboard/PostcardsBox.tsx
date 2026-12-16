@@ -148,7 +148,7 @@ export function PostcardsBox() {
         title="Postcards"
         aside={
           <span className={TINTED_MUTED}>
-            <span className={twMerge(TINTED_FIGURE, "text-xs")}>{displayed.length}</span> of{" "}
+            <span className={twMerge(TINTED_FIGURE, "text-xs")}>{collection.length}</span> of{" "}
             <span className={twMerge(TINTED_FIGURE, "text-xs")}>{total}</span> cities
           </span>
         }
@@ -167,7 +167,7 @@ export function PostcardsBox() {
           {isWaiting ? (
             <WaitingSummary waiting={waiting} onOpen={open} />
           ) : (
-            <CollectedSummary latest={displayed[0]} count={displayed.length} total={total} />
+            <CollectedSummary latest={displayed[0]} count={collection.length} total={total} />
           )}
         </div>
       </TintedCard>
