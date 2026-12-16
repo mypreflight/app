@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { type Flight, FlightStatus } from "~/features/flight";
 import { CancelFlightModal } from "~/features/flight/components/Modal/CancelFlightModal";
 import { TrackedFlightContext } from "~/features/flight/hooks/useTrackedFlight";
 import type { CancelFlightRequest } from "~/features/flight/request";
 import { flightFixture, trackedFlight } from "../../fixtures/flights";
+import { openedDialog } from "../../support/modal";
 
 type CancelArgs = {
   flight: Flight;
@@ -19,14 +20,6 @@ function ownImport(status: FlightStatus): Flight {
   const flight = flightFixture({ status });
   flight.isPlannedByOperations = false;
   return flight;
-}
-
-async function openedDialog(canvasElement: HTMLElement) {
-  const page = canvasElement.ownerDocument;
-  const body = within(page.body);
-  const dialog = await body.findByRole("dialog");
-  await waitFor(() => expect(dialog.contains(page.activeElement)).toBe(true), { timeout: 3000 });
-  return body;
 }
 
 const meta = {
@@ -71,6 +64,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const PlannedByOperations: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Operations planned the flight and it is still on the ground: the pilot gives a reason and chooses to fly it again.",
+      },
+    },
+  },
   play: async ({ canvasElement, args }) => {
     const dialog = await openedDialog(canvasElement);
     await userEvent.selectOptions(await dialog.findByRole("combobox", { name: /Reason/ }), "weather");
@@ -86,6 +87,14 @@ export const PlannedByOperations: Story = {
 };
 
 export const ChoosingWhatHappensIsRequired: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A flight Operations planned can't be cancelled until the pilot says whether it is flown again or dropped.",
+      },
+    },
+  },
   play: async ({ canvasElement, args }) => {
     const dialog = await openedDialog(canvasElement);
     await userEvent.selectOptions(await dialog.findByRole("combobox", { name: /Reason/ }), "aircraft_problem");
@@ -97,6 +106,14 @@ export const ChoosingWhatHappensIsRequired: Story = {
 };
 
 export const OwnImport: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The pilot imported the flight themselves, so there is no choice to make, and a note goes with the reason.",
+      },
+    },
+  },
   args: { flight: ownImport(FlightStatus.BoardingStarted) },
   play: async ({ canvasElement, args }) => {
     const dialog = await openedDialog(canvasElement);
@@ -117,6 +134,9 @@ export const OwnImport: Story = {
 };
 
 export const OtherNeedsANote: Story = {
+  parameters: {
+    docs: { description: { story: "The pilot chose Other as the reason, which needs a note to say why." } },
+  },
   args: { flight: ownImport(FlightStatus.CheckedIn) },
   play: async ({ canvasElement, args }) => {
     const dialog = await openedDialog(canvasElement);
@@ -128,6 +148,9 @@ export const OtherNeedsANote: Story = {
 };
 
 export const InTheAir: Story = {
+  parameters: {
+    docs: { description: { story: "The flight is airborne, so the dialog offers to report a diversion instead." } },
+  },
   args: {
     flight: ownImport(FlightStatus.InCruise),
     onReportDiversion: fn(),

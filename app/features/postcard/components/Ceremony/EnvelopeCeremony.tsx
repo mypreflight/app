@@ -9,6 +9,7 @@ import { collectionNumber } from "~/features/postcard/model/calculation/collecti
 import { postcardArtUrl } from "~/features/postcard/model/mapper/artUrl.mapper";
 import { postmarkDay, postmarkYear } from "~/features/postcard/model/mapper/postmark.mapper";
 import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
+import { modifierKey, ShortcutKeys } from "~/shared/ui/Modal/ShortcutKeys";
 
 type Props = {
   postcards: CollectedPostcard[];
@@ -169,6 +170,7 @@ export function EnvelopeCeremony({ postcards, collection, total, origin, landing
       return;
     }
 
+    dialogRef.current?.focus({ preventScroll: true });
     setBusy(true);
     run.collect(isLast, landing?.current ?? null).then((collected) => {
       if (!collected) {
@@ -186,6 +188,12 @@ export function EnvelopeCeremony({ postcards, collection, total, origin, landing
     if (event.key === "Escape") {
       event.preventDefault();
       finish();
+      return;
+    }
+
+    if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      collect();
       return;
     }
 
@@ -310,8 +318,16 @@ export function EnvelopeCeremony({ postcards, collection, total, origin, landing
                 {postcard.country.name} · <span className="font-mono font-bold tabular-nums">{number}</span> of{" "}
                 <span className="font-mono font-bold tabular-nums">{total}</span> cities
               </span>
-              <Button ref={addRef} color="indigo" className="mt-4" disabled={busy} onClick={collect}>
+              <Button
+                ref={addRef}
+                color="indigo"
+                className="mt-4"
+                disabled={busy}
+                onClick={collect}
+                aria-keyshortcuts="Meta+Enter Control+Enter"
+              >
                 {isLast ? "Add to collection" : "Add and open the next"}
+                <ShortcutKeys keys={[modifierKey(), "↵"]} onFill={true} />
               </Button>
             </div>
           </div>

@@ -408,7 +408,7 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press â€
 - **Primary:** Signal Indigo fill with white text; hover goes to Signal Indigo Deep. For the one primary action on a
   view.
 - **Alternative:** Paper fill, 1px Hairline border and Ink text; hover tints to Signal Indigo Tint with a light indigo
-  border and Signal Indigo Deep text. For secondary actions, such as "Open them" and "New travel".
+  border and Signal Indigo Deep text. For secondary actions, such as Open on the Postcards card and "New travel".
 - **Subtle:** transparent, Signal Indigo text, tinting on hover. For low-emphasis links, such as "See all" and
   "History".
 - **Focus:** a 2px indigo ring on every variant.

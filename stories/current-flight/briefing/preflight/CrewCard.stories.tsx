@@ -326,4 +326,11 @@ export const NarrowColumn: Story = {
       },
     },
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const flightDeck = canvas.getByText("flight deck").parentElement as HTMLElement;
+    const cabin = canvas.getByText("cabin").parentElement as HTMLElement;
+
+    await expect(cabin.getBoundingClientRect().top).toBeGreaterThanOrEqual(flightDeck.getBoundingClientRect().bottom);
+  },
 };
