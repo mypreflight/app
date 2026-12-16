@@ -59,18 +59,24 @@ function LoadFactor({ capacity, passengers, serviceType }: LoadFactorProps) {
 }
 
 export function LoadsheetLoadStep({ serviceType, capacity, reference }: Props) {
-  const { values, errors, setFieldValue } = useFormikContext<FlatLoadsheetFormData>();
+  const { values, initialValues, errors, setFieldValue } = useFormikContext<FlatLoadsheetFormData>();
   const loadsheet = flatLoadsheetToLoadsheet(values);
   const splitError = typeof errors.passengersByCabin === "string" ? errors.passengersByCabin : null;
   const grossTakeoffWeight = loadsheet.zeroFuelWeight + loadsheet.blockFuel;
   const cabins = capacity?.cabins ?? [];
-  const seatedTotal = cabins.reduce((running, { cabin }) => running + Number(values.passengersByCabin[cabin] || 0), 0);
+  const hasSplit = cabins.some(({ cabin }) => {
+    const seated = values.passengersByCabin[cabin];
+    return seated !== undefined && seated !== "";
+  });
+  const totalPassengers = hasSplit
+    ? cabins.reduce((running, { cabin }) => running + Number(values.passengersByCabin[cabin] || 0), 0)
+    : Number(initialValues.passengers);
 
   useEffect(() => {
-    if (cabins.length > 0 && Number(values.passengers) !== seatedTotal) {
-      setFieldValue("passengers", seatedTotal);
+    if (cabins.length > 0 && Number(values.passengers) !== totalPassengers) {
+      setFieldValue("passengers", totalPassengers);
     }
-  }, [cabins.length, seatedTotal, values.passengers, setFieldValue]);
+  }, [cabins.length, totalPassengers, values.passengers, setFieldValue]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -107,10 +113,10 @@ export function LoadsheetLoadStep({ serviceType, capacity, reference }: Props) {
         {cabins.length > 0 && capacity !== null ? (
           <DerivedField
             label="Total passengers"
-            value={seatedTotal}
+            value={totalPassengers}
             unit=""
             decimals={0}
-            description={<LoadFactor capacity={capacity} passengers={seatedTotal} serviceType={serviceType} />}
+            description={<LoadFactor capacity={capacity} passengers={totalPassengers} serviceType={serviceType} />}
           />
         ) : (
           <ManagedFloatingInputBlock
