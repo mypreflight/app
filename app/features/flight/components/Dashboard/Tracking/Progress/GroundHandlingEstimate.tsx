@@ -16,7 +16,12 @@ type Props = {
   serviceType: FlightServiceType;
 };
 
-function Outlook({ progress, now }: { progress: PerformingProgress; now: Date }) {
+type OutlookProps = {
+  progress: PerformingProgress;
+  now: Date;
+};
+
+function Outlook({ progress, now }: OutlookProps) {
   switch (progress.kind) {
     case "estimate":
       return (

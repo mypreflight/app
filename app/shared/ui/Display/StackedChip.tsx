@@ -47,10 +47,18 @@ export function ChipSeparator() {
   return <span className="h-3 w-px shrink-0 bg-current opacity-30" />;
 }
 
-export function ChipWord({ children }: { children: ReactNode }) {
+type ChipWordProps = {
+  children: ReactNode;
+};
+
+export function ChipWord({ children }: ChipWordProps) {
   return <span className="uppercase tracking-wider">{children}</span>;
 }
 
-export function ChipFigure({ children }: { children: ReactNode }) {
+type ChipFigureProps = {
+  children: ReactNode;
+};
+
+export function ChipFigure({ children }: ChipFigureProps) {
   return <span className="font-mono text-xs">{children}</span>;
 }

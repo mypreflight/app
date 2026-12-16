@@ -21,7 +21,11 @@ type Props = {
 
 const actionButtonClassName = "cursor-pointer shrink-0 whitespace-nowrap";
 
-function ActionButton({ button }: { button: ActionButton }) {
+type ActionButtonProps = {
+  button: ActionButton;
+};
+
+function ActionButton({ button }: ActionButtonProps) {
   const content = (
     <>
       {button.icon && <span className="mr-2">{button.icon}</span>}

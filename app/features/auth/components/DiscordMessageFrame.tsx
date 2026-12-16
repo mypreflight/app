@@ -44,11 +44,19 @@ export function DiscordMessage({ sentAt, children }: MessageProps) {
   );
 }
 
-export function MessageHeading({ children }: { children: React.ReactNode }) {
+type MessageHeadingProps = {
+  children: React.ReactNode;
+};
+
+export function MessageHeading({ children }: MessageHeadingProps) {
   return <p className="font-bold text-discord-name">{children}</p>;
 }
 
-export function MessageCodeBlock({ children }: { children: string }) {
+type MessageCodeBlockProps = {
+  children: string;
+};
+
+export function MessageCodeBlock({ children }: MessageCodeBlockProps) {
   return (
     <pre className="whitespace-pre-wrap rounded border border-discord-edge bg-discord-panel px-2.5 py-2 font-mono text-xs leading-relaxed text-discord-text">
       {children}
@@ -56,15 +64,27 @@ export function MessageCodeBlock({ children }: { children: string }) {
   );
 }
 
-export function MessageValue({ children }: { children: React.ReactNode }) {
+type MessageValueProps = {
+  children: React.ReactNode;
+};
+
+export function MessageValue({ children }: MessageValueProps) {
   return <span className="font-bold text-discord-name">{children}</span>;
 }
 
-function MessageLink({ children }: { children: string }) {
+type MessageLinkProps = {
+  children: string;
+};
+
+function MessageLink({ children }: MessageLinkProps) {
   return <span className="text-discord-link">{children}</span>;
 }
 
-export function MessageManageLine({ action }: { action: string }) {
+type MessageManageLineProps = {
+  action: string;
+};
+
+export function MessageManageLine({ action }: MessageManageLineProps) {
   return (
     <p>
       {action} the <img src={logo} alt="" className="inline size-4 align-text-bottom" />{" "}
@@ -76,7 +96,12 @@ export function MessageManageLine({ action }: { action: string }) {
   );
 }
 
-export function MessageAttachment({ fileName, size }: { fileName: string; size: string }) {
+type MessageAttachmentProps = {
+  fileName: string;
+  size: string;
+};
+
+export function MessageAttachment({ fileName, size }: MessageAttachmentProps) {
   return (
     <div className="flex w-fit max-w-full items-center gap-3 rounded-lg border border-discord-edge bg-discord-panel px-3 py-2.5">
       <FaRegFilePdf aria-hidden className="size-7 shrink-0 text-discord-muted" />

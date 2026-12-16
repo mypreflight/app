@@ -30,7 +30,11 @@ function countLabel(airports: number, types: number): string {
   return parts.join(" · ");
 }
 
-function NothingHere({ children }: { children: React.ReactNode }) {
+type NothingHereProps = {
+  children: React.ReactNode;
+};
+
+function NothingHere({ children }: NothingHereProps) {
   return (
     <span className="w-fit rounded-lg bg-gray-50 px-2 py-1 text-xs text-gray-500 dark:bg-gray-800 dark:text-gray-400">
       {children}

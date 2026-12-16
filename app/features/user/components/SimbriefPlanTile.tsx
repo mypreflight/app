@@ -13,7 +13,12 @@ type Props = {
   plan: SimbriefFlight;
 };
 
-function Endpoint({ airport, align }: { airport: SimbriefAirport; align?: "left" | "right" }) {
+type EndpointProps = {
+  airport: SimbriefAirport;
+  align?: "left" | "right";
+};
+
+function Endpoint({ airport, align }: EndpointProps) {
   return (
     <AirportEndpoint
       iataCode={airport.iataCode ?? airport.icaoCode}
@@ -23,7 +28,13 @@ function Endpoint({ airport, align }: { airport: SimbriefAirport; align?: "left"
   );
 }
 
-function TimeStat({ label, date, align }: { label: string; date: Date | null; align?: "left" | "right" }) {
+type TimeStatProps = {
+  label: string;
+  date: Date | null;
+  align?: "left" | "right";
+};
+
+function TimeStat({ label, date, align }: TimeStatProps) {
   if (date === null) {
     return <StatBlock label={label} value="—" align={align} />;
   }

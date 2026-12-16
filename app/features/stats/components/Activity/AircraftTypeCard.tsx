@@ -20,7 +20,12 @@ type Props = {
   airframe: Airframe | undefined;
 };
 
-function Figure({ label, value }: { label: string; value: string }) {
+type FigureProps = {
+  label: string;
+  value: string;
+};
+
+function Figure({ label, value }: FigureProps) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
       <FigureLabel>{label}</FigureLabel>
@@ -29,7 +34,12 @@ function Figure({ label, value }: { label: string; value: string }) {
   );
 }
 
-function SpecRow({ label, value }: { label: string; value: ReactNode }) {
+type SpecRowProps = {
+  label: string;
+  value: ReactNode;
+};
+
+function SpecRow({ label, value }: SpecRowProps) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-t border-gray-100 py-1.5 dark:border-gray-800">
       <FigureLabel>{label}</FigureLabel>

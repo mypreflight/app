@@ -38,7 +38,12 @@ function airportFrame(airport: Airport): LatLngTuple[] {
   return COMPASS_POINTS.map((bearing) => destinationPoint(centre, bearing, FALLBACK_RADIUS_RADIANS));
 }
 
-function ParkedAircraftLabel({ aircraft, standName }: { aircraft: ParkedAircraft | null; standName: string }) {
+type ParkedAircraftLabelProps = {
+  aircraft: ParkedAircraft | null;
+  standName: string;
+};
+
+function ParkedAircraftLabel({ aircraft, standName }: ParkedAircraftLabelProps) {
   const fin = aircraft ? operatorFinUrl(aircraft.operator.icaoCode) : undefined;
 
   return (

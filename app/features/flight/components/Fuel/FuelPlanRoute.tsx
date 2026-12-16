@@ -62,7 +62,12 @@ const IMPACTS: Record<FuelImpactKind, string> = {
 
 const IMPACT_ORDER = Object.values(FuelImpactKind);
 
-function Tonnes({ kilograms, className }: { kilograms: number | null; className?: string }) {
+type TonnesProps = {
+  kilograms: number | null;
+  className?: string;
+};
+
+function Tonnes({ kilograms, className }: TonnesProps) {
   if (kilograms === null) {
     return <span className="font-mono text-sm text-gray-500 dark:text-gray-400">{ABSENT}</span>;
   }
@@ -70,7 +75,11 @@ function Tonnes({ kilograms, className }: { kilograms: number | null; className?
   return <FuelFigure value={formatTons(kilograms / TONNE)} unit="t" className={twMerge("text-sm", className)} />;
 }
 
-function SignedTonnes({ kilograms }: { kilograms: number | null }) {
+type SignedTonnesProps = {
+  kilograms: number | null;
+};
+
+function SignedTonnes({ kilograms }: SignedTonnesProps) {
   if (kilograms === null) {
     return <span className="font-mono text-sm text-gray-500 dark:text-gray-400">{ABSENT}</span>;
   }
@@ -98,7 +107,12 @@ function windText(knots: number | null): string | null {
   return rounded === 0 ? "calm" : `${Math.abs(rounded)}kt ${rounded > 0 ? "tail" : "head"}`;
 }
 
-function TimeOver({ elapsedSeconds, takeoffTime }: { elapsedSeconds: number; takeoffTime: Date | null }) {
+type TimeOverProps = {
+  elapsedSeconds: number;
+  takeoffTime: Date | null;
+};
+
+function TimeOver({ elapsedSeconds, takeoffTime }: TimeOverProps) {
   return takeoffTime === null ? (
     <span className="font-mono">{`+${formatElapsed(elapsedSeconds)}`}</span>
   ) : (
@@ -106,7 +120,11 @@ function TimeOver({ elapsedSeconds, takeoffTime }: { elapsedSeconds: number; tak
   );
 }
 
-export function FuelPerFlightPhase({ phases }: { phases: PhaseFuel[] }) {
+type FuelPerFlightPhaseProps = {
+  phases: PhaseFuel[];
+};
+
+export function FuelPerFlightPhase({ phases }: FuelPerFlightPhaseProps) {
   if (phases.length === 0) {
     return null;
   }
@@ -169,15 +187,13 @@ function boundaryName(boundary: SectorBoundary): string {
     : formatIcaoPosition(boundary.position.latitude, boundary.position.longitude);
 }
 
-function Boundary({
-  label,
-  boundary,
-  takeoffTime,
-}: {
+type BoundaryProps = {
   label: string;
   boundary: SectorBoundary;
   takeoffTime: Date | null;
-}) {
+};
+
+function Boundary({ label, boundary, takeoffTime }: BoundaryProps) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 rounded-lg bg-white/70 px-2.5 py-2 dark:bg-gray-900/50">
       <span className={TINTED_MUTED}>
@@ -199,15 +215,13 @@ function Boundary({
   );
 }
 
-function EqualTimePoint({
-  etp,
-  codeOf,
-  takeoffTime,
-}: {
+type EqualTimePointProps = {
   etp: EtpFuel;
   codeOf: AirportCodes;
   takeoffTime: Date | null;
-}) {
+};
+
+function EqualTimePoint({ etp, codeOf, takeoffTime }: EqualTimePointProps) {
   const codes = [...etp.point.diversionAirports]
     .sort((a, b) => a.ordinal - b.ordinal)
     .map((airport) => codeOf(airport.airportId) ?? ABSENT);
@@ -330,7 +344,12 @@ export function EtpSectorFuelPlan({ sector, crossing, trackIdentifier, codeOf, t
   );
 }
 
-function SectorFigure({ label, children }: { label: string; children: React.ReactNode }) {
+type SectorFigureProps = {
+  label: string;
+  children: React.ReactNode;
+};
+
+function SectorFigure({ label, children }: SectorFigureProps) {
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="text-xs text-gray-600 dark:text-gray-400">{label}</dt>
@@ -432,7 +451,11 @@ export function AlternateFuelPlan({ legs, codeOf, landingAtPlannedKg, reserveKg 
   );
 }
 
-export function WhatIf({ impacts }: { impacts: FuelImpact[] }) {
+type WhatIfProps = {
+  impacts: FuelImpact[];
+};
+
+export function WhatIf({ impacts }: WhatIfProps) {
   const ordered = [...impacts].sort((a, b) => IMPACT_ORDER.indexOf(a.kind) - IMPACT_ORDER.indexOf(b.kind));
 
   if (ordered.length === 0) {
@@ -503,7 +526,12 @@ const CHIP =
   "inline-flex items-baseline gap-1.5 rounded-full border border-gray-200 bg-white/80 px-2.5 py-1 text-xs text-gray-600 dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-400";
 const CHIP_FIGURE = "font-mono font-semibold text-gray-900 dark:text-white";
 
-function Chip({ label, children }: { label: string; children: React.ReactNode }) {
+type ChipProps = {
+  label: string;
+  children: React.ReactNode;
+};
+
+function Chip({ label, children }: ChipProps) {
   return (
     <li className={CHIP}>
       {label}
@@ -512,7 +540,11 @@ function Chip({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-export function PlanContext({ plan }: { plan: FlightFuelPlan }) {
+type PlanContextProps = {
+  plan: FlightFuelPlan;
+};
+
+export function PlanContext({ plan }: PlanContextProps) {
   const levelText = levels(plan);
   const wind = windText(plan.averageWindComponent);
 

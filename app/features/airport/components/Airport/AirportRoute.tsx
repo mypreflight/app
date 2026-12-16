@@ -29,7 +29,11 @@ export function AirportRoute({ departure, destination, className }: Props) {
   );
 }
 
-function AirportCodeLink({ airport }: { airport: RouteAirport }) {
+type AirportCodeLinkProps = {
+  airport: RouteAirport;
+};
+
+function AirportCodeLink({ airport }: AirportCodeLinkProps) {
   return (
     <Link
       to={`/airports-library/${airport.id}`}

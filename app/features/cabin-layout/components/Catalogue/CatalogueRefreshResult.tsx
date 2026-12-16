@@ -18,7 +18,12 @@ function changeSummary(result: CabinLayoutSyncResult): string {
   return changes.length === 0 ? "Nothing changed." : `${changes.join(", ")}.`;
 }
 
-function Count({ label, value }: { label: string; value: number }) {
+type CountProps = {
+  label: string;
+  value: number;
+};
+
+function Count({ label, value }: CountProps) {
   return (
     <div>
       <dt className={FIGURE_LABEL}>{label}</dt>

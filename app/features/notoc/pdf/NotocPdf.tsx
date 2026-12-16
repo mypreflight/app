@@ -182,15 +182,32 @@ const styles = StyleSheet.create({
   },
 });
 
-function Cell({ width, last = false, children }: { width: number; last?: boolean; children?: React.ReactNode }) {
+type CellProps = {
+  width: number;
+  last?: boolean;
+  children?: React.ReactNode;
+};
+
+function Cell({ width, last = false, children }: CellProps) {
   return <View style={[last ? styles.lastCell : styles.cell, { width: `${width}%` }]}>{children}</View>;
 }
 
-function DataText({ children, bold = false }: { children?: React.ReactNode; bold?: boolean }) {
+type DataTextProps = {
+  children?: React.ReactNode;
+  bold?: boolean;
+};
+
+function DataText({ children, bold = false }: DataTextProps) {
   return <Text style={[styles.data, bold ? { fontWeight: 700 } : {}]}>{children}</Text>;
 }
 
-function SignatureLine({ label, value, italic = false }: { label: string; value: string; italic?: boolean }) {
+type SignatureLineProps = {
+  label: string;
+  value: string;
+  italic?: boolean;
+};
+
+function SignatureLine({ label, value, italic = false }: SignatureLineProps) {
   return (
     <View style={styles.signatureLine}>
       <Text style={{ fontSize: 8 }}>{label}</Text>
@@ -271,7 +288,12 @@ function dryIceCells(entry: NotocDryIce): string[] {
   ];
 }
 
-function DangerousGoodsRow({ cells, last }: { cells: string[] | null; last: boolean }) {
+type DangerousGoodsRowProps = {
+  cells: string[] | null;
+  last: boolean;
+};
+
+function DangerousGoodsRow({ cells, last }: DangerousGoodsRowProps) {
   const widths = DANGEROUS_GOODS_COLUMNS;
   const values = cells ?? widths.map(() => "");
 
@@ -286,15 +308,13 @@ function DangerousGoodsRow({ cells, last }: { cells: string[] | null; last: bool
   );
 }
 
-function SpecialLoadRow({
-  load,
-  coldChain,
-  last,
-}: {
+type SpecialLoadRowProps = {
   load: NotocSpecialLoad | null;
   coldChain: NotocColdChain[];
   last: boolean;
-}) {
+};
+
+function SpecialLoadRow({ load, coldChain, last }: SpecialLoadRowProps) {
   const widths = SPECIAL_LOAD_COLUMNS;
   const values =
     load === null
@@ -322,7 +342,12 @@ function SpecialLoadRow({
   );
 }
 
-function ColumnNumbers({ widths, labels }: { widths: number[]; labels: string[] }) {
+type ColumnNumbersProps = {
+  widths: number[];
+  labels: string[];
+};
+
+function ColumnNumbers({ widths, labels }: ColumnNumbersProps) {
   return (
     <View style={styles.row}>
       {labels.map((label, index) => (
@@ -334,7 +359,12 @@ function ColumnNumbers({ widths, labels }: { widths: number[]; labels: string[] 
   );
 }
 
-function DangerousGoodsTable({ entries, dryIce }: { entries: NotocDangerousGoods[]; dryIce: NotocDryIce[] }) {
+type DangerousGoodsTableProps = {
+  entries: NotocDangerousGoods[];
+  dryIce: NotocDryIce[];
+};
+
+function DangerousGoodsTable({ entries, dryIce }: DangerousGoodsTableProps) {
   const widths = DANGEROUS_GOODS_COLUMNS;
   const loadedWidth = widths[13] + widths[14];
   const headingsBefore = [
@@ -396,15 +426,13 @@ function DangerousGoodsTable({ entries, dryIce }: { entries: NotocDangerousGoods
   );
 }
 
-function SpecialLoadTable({
-  loads,
-  coldChain,
-  preparedBy,
-}: {
+type SpecialLoadTableProps = {
   loads: NotocSpecialLoad[];
   coldChain: NotocColdChain[];
   preparedBy: string;
-}) {
+};
+
+function SpecialLoadTable({ loads, coldChain, preparedBy }: SpecialLoadTableProps) {
   const widths = SPECIAL_LOAD_COLUMNS;
   const loadedWidth = widths[7] + widths[8];
   const headings = [
@@ -464,7 +492,11 @@ function SpecialLoadTable({
 const PASSENGER_COLUMNS = [6, 18, 5, 31, 40];
 const PASSENGER_COLUMN_IDS = ["code", "category", "count", "seats", "information"];
 
-function SpecialPassengerTable({ passengers }: { passengers: NotocSpecialPassenger[] }) {
+type SpecialPassengerTableProps = {
+  passengers: NotocSpecialPassenger[];
+};
+
+function SpecialPassengerTable({ passengers }: SpecialPassengerTableProps) {
   const widths = PASSENGER_COLUMNS;
   const headings = ["Code", "Special Category", "No. of Pax", "Seats", "Supplementary Information"];
   const groups = groupSpecialPassengers(passengers);
@@ -512,7 +544,11 @@ function SpecialPassengerTable({ passengers }: { passengers: NotocSpecialPasseng
   );
 }
 
-function Instructions({ operator }: { operator: string }) {
+type InstructionsProps = {
+  operator: string;
+};
+
+function Instructions({ operator }: InstructionsProps) {
   const lines = [
     `A NOTOC is to be issued whenever dangerous goods (DGs) or other special load items are to be carried on ${operator} aircraft.`,
     `The NOTOC form is to be prepared by the freight handling agent contracted to dispatch consignments on ${operator} when DGs and/or Special Load are consigned as freight.`,
@@ -535,7 +571,11 @@ function Instructions({ operator }: { operator: string }) {
   );
 }
 
-function Facts({ header }: { header: NotocHeader }) {
+type FactsProps = {
+  header: NotocHeader;
+};
+
+function Facts({ header }: FactsProps) {
   const facts = [
     { label: "PORT OF LOADING:", value: `${header.stationOfLoadingCity} (${header.stationOfLoading})` },
     { label: "FLIGHT NUMBER:", value: header.flightNumber },
@@ -557,7 +597,11 @@ function Facts({ header }: { header: NotocHeader }) {
   );
 }
 
-function PreparationCertification({ header }: { header: NotocHeader }) {
+type PreparationCertificationProps = {
+  header: NotocHeader;
+};
+
+function PreparationCertification({ header }: PreparationCertificationProps) {
   return (
     <View style={[styles.box, { flexBasis: 0, flexGrow: 1.05 }]}>
       <Text style={[styles.boxTitle, { fontSize: 10 }]}>DGs PREPARATION CERTIFICATION</Text>
@@ -575,7 +619,11 @@ function PreparationCertification({ header }: { header: NotocHeader }) {
   );
 }
 
-function CaptainAcceptance({ acceptance }: { acceptance: NotocPdfAcceptance | null }) {
+type CaptainAcceptanceProps = {
+  acceptance: NotocPdfAcceptance | null;
+};
+
+function CaptainAcceptance({ acceptance }: CaptainAcceptanceProps) {
   const accepted =
     acceptance === null
       ? ""
@@ -598,7 +646,11 @@ function CaptainAcceptance({ acceptance }: { acceptance: NotocPdfAcceptance | nu
   );
 }
 
-function LoadingCertification({ header }: { header: NotocHeader }) {
+type LoadingCertificationProps = {
+  header: NotocHeader;
+};
+
+function LoadingCertification({ header }: LoadingCertificationProps) {
   return (
     <View style={[styles.box, { flexBasis: 0, flexGrow: 2, flexDirection: "row", gap: 6 }]}>
       <View style={{ width: "62%", borderRightWidth: HAIRLINE, paddingRight: 5 }}>
@@ -627,7 +679,11 @@ function continuedOnly(text: string) {
   return ({ pageNumber }: PageNumber) => (pageNumber > 1 ? text : "");
 }
 
-function ContinuationLine({ header }: { header: NotocHeader }) {
+type ContinuationLineProps = {
+  header: NotocHeader;
+};
+
+function ContinuationLine({ header }: ContinuationLineProps) {
   const facts = [
     { label: "FLIGHT NUMBER:", value: header.flightNumber },
     { label: "DATE:", value: formDate(header.flightDate) },

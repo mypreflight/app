@@ -50,15 +50,13 @@ function useAlternateCodes(flight: FuelFlight): string[] {
   return code === undefined ? flight.destinationAlternates.map((airport) => airport.icaoCode) : [code];
 }
 
-export function BriefingFuelCard({
-  flight,
-  loadsheets,
-  href,
-}: {
+type BriefingFuelCardProps = {
   flight: FuelFlight;
   loadsheets: Loadsheets;
   href: string;
-}) {
+};
+
+export function BriefingFuelCard({ flight, loadsheets, href }: BriefingFuelCardProps) {
   const selection = useLoadsheetVariant(loadsheets);
   const alternates = useAlternateCodes(flight);
 
@@ -103,7 +101,11 @@ export function FlightFuelCard({ flight, loadsheets, className }: FlightFuelCard
   );
 }
 
-export function FuelPlanLink({ href }: { href: string }) {
+type FuelPlanLinkProps = {
+  href: string;
+};
+
+export function FuelPlanLink({ href }: FuelPlanLinkProps) {
   return (
     <Link
       to={href}
@@ -117,7 +119,11 @@ export function FuelPlanLink({ href }: { href: string }) {
   );
 }
 
-export function FuelPlanButton({ onClick }: { onClick: () => void }) {
+type FuelPlanButtonProps = {
+  onClick: () => void;
+};
+
+export function FuelPlanButton({ onClick }: FuelPlanButtonProps) {
   return (
     <button type="button" onClick={onClick} className={TINTED_OPENER}>
       {OPENER}
@@ -200,7 +206,12 @@ export function FuelCard({ loadsheets, pilotId, selection, alternates, opener, c
   );
 }
 
-function FuelFacts({ fuel, alternates }: { fuel: FuelBreakdown; alternates: string[] }) {
+type FuelFactsProps = {
+  fuel: FuelBreakdown;
+  alternates: string[];
+};
+
+function FuelFacts({ fuel, alternates }: FuelFactsProps) {
   const endurance = fuelEnduranceMinutes(fuel);
 
   return (
@@ -235,7 +246,13 @@ function FuelFacts({ fuel, alternates }: { fuel: FuelBreakdown; alternates: stri
   );
 }
 
-function Fact({ icon: Icon, label, children }: { icon: IconType; label: React.ReactNode; children: React.ReactNode }) {
+type FactProps = {
+  icon: IconType;
+  label: React.ReactNode;
+  children: React.ReactNode;
+};
+
+function Fact({ icon: Icon, label, children }: FactProps) {
   return (
     <li className="flex items-baseline gap-2">
       <Icon

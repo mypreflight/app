@@ -27,7 +27,12 @@ type Props = {
 
 type ApiFailure = { statusCode?: number; message?: string } | undefined;
 
-function AcceptSummary({ detail, deletedReferences }: { detail: ChangeRequestDetail; deletedReferences: string[] }) {
+type AcceptSummaryProps = {
+  detail: ChangeRequestDetail;
+  deletedReferences: string[];
+};
+
+function AcceptSummary({ detail, deletedReferences }: AcceptSummaryProps) {
   if (detail.isTargetGone) {
     return (
       <p className="hidden text-sm text-gray-700 sm:block dark:text-gray-300">

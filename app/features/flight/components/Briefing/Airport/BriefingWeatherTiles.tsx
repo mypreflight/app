@@ -46,7 +46,11 @@ export function BriefingWeatherTiles({ weather, atis }: Props) {
   }
 }
 
-function CodedTile({ reports }: { reports: AirportWeatherReport[] }) {
+type CodedTileProps = {
+  reports: AirportWeatherReport[];
+};
+
+function CodedTile({ reports }: CodedTileProps) {
   const { user } = useAuth();
   const [source, setSource] = useState(resolveWeatherSource(user?.defaultWeatherSource));
   const coded = CODED_TYPES.flatMap((type) =>
@@ -71,7 +75,11 @@ function CodedTile({ reports }: { reports: AirportWeatherReport[] }) {
   );
 }
 
-function AtisTile({ choice }: { choice: AtisChoice }) {
+type AtisTileProps = {
+  choice: AtisChoice;
+};
+
+function AtisTile({ choice }: AtisTileProps) {
   if (choice.source === null) {
     return (
       <div className={TILE}>

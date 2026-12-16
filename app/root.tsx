@@ -41,7 +41,11 @@ export const links: Route.LinksFunction = () => [
   ...appleSplashScreenLinks,
 ];
 
-export function Layout({ children }: { children: React.ReactNode }) {
+type LayoutProps = {
+  children: React.ReactNode;
+};
+
+export function Layout({ children }: LayoutProps) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

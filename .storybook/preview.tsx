@@ -22,7 +22,11 @@ function StoryOutlet() {
   return useContext(StoryContent);
 }
 
-function StoryRouter({ children }: { children: ReactNode }) {
+type StoryRouterProps = {
+  children: ReactNode;
+};
+
+function StoryRouter({ children }: StoryRouterProps) {
   const [router] = useState(() => createMemoryRouter([{ path: "*", Component: StoryOutlet }]));
 
   useEffect(() => () => router.dispose(), [router]);
@@ -34,7 +38,12 @@ function StoryRouter({ children }: { children: ReactNode }) {
   );
 }
 
-function ThemeMode({ mode, children }: { mode: ThemeName; children: ReactNode }) {
+type ThemeModeProps = {
+  mode: ThemeName;
+  children: ReactNode;
+};
+
+function ThemeMode({ mode, children }: ThemeModeProps) {
   const { setMode } = useThemeMode();
 
   useEffect(() => {

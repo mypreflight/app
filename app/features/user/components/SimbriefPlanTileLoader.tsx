@@ -3,11 +3,19 @@ import { twMerge } from "tailwind-merge";
 
 const BAR = "rounded bg-gray-200 dark:bg-gray-800";
 
-function Bar({ className }: { className: string }) {
+type BarProps = {
+  className: string;
+};
+
+function Bar({ className }: BarProps) {
   return <div className={twMerge(BAR, className)} />;
 }
 
-function EndpointLoader({ align }: { align: "left" | "right" }) {
+type EndpointLoaderProps = {
+  align: "left" | "right";
+};
+
+function EndpointLoader({ align }: EndpointLoaderProps) {
   return (
     <div className={twMerge("flex flex-col gap-2", align === "right" && "items-end")}>
       <Bar className="h-6 w-14" />
@@ -16,7 +24,12 @@ function EndpointLoader({ align }: { align: "left" | "right" }) {
   );
 }
 
-function Line({ className, bar }: { className: string; bar: string }) {
+type LineProps = {
+  className: string;
+  bar: string;
+};
+
+function Line({ className, bar }: LineProps) {
   return (
     <div className={twMerge("flex items-center", className)}>
       <Bar className={bar} />
@@ -24,7 +37,11 @@ function Line({ className, bar }: { className: string; bar: string }) {
   );
 }
 
-function TimeLoader({ align }: { align: "left" | "right" }) {
+type TimeLoaderProps = {
+  align: "left" | "right";
+};
+
+function TimeLoader({ align }: TimeLoaderProps) {
   return (
     <div className={twMerge("flex flex-col", align === "right" && "items-end")}>
       <Line className="h-4" bar="h-3 w-12" />

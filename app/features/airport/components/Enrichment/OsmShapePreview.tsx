@@ -7,7 +7,12 @@ type Props = {
   proposed: Coordinates[] | null;
 };
 
-function LegendEntry({ swatch, label }: { swatch: React.ReactNode; label: string }) {
+type LegendEntryProps = {
+  swatch: React.ReactNode;
+  label: string;
+};
+
+function LegendEntry({ swatch, label }: LegendEntryProps) {
   return (
     <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
       {swatch}

@@ -20,7 +20,11 @@ type Props = {
   cancel: () => void;
 };
 
-function IssuedAt({ at }: { at: Date }) {
+type IssuedAtProps = {
+  at: Date;
+};
+
+function IssuedAt({ at }: IssuedAtProps) {
   return (
     <span className="font-mono font-bold">
       {!isSameUtcDay(at, new Date()) && (
@@ -33,7 +37,11 @@ function IssuedAt({ at }: { at: Date }) {
   );
 }
 
-function OverflowNote({ overflow }: { overflow: SeatOverflow }) {
+type OverflowNoteProps = {
+  overflow: SeatOverflow;
+};
+
+function OverflowNote({ overflow }: OverflowNoteProps) {
   const count = (value: number) => <span className="font-mono font-bold">{value}</span>;
 
   return (

@@ -25,7 +25,12 @@ type Props = {
   changes: OsmProposedChange[];
 };
 
-function OutcomeRow({ pushed, change }: { pushed: OsmPushedChange; change: OsmProposedChange | undefined }) {
+type OutcomeRowProps = {
+  pushed: OsmPushedChange;
+  change: OsmProposedChange | undefined;
+};
+
+function OutcomeRow({ pushed, change }: OutcomeRowProps) {
   return (
     <li className="flex flex-col gap-1 border-b border-gray-200 px-3.5 py-2.5 last:border-b-0 dark:border-gray-800">
       <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">

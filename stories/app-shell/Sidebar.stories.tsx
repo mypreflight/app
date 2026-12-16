@@ -60,7 +60,11 @@ const NEW_POSTCARD: MyPostcard = {
   seenAt: null,
 };
 
-function InTheApp({ children }: { children: ReactNode }) {
+type InTheAppProps = {
+  children: ReactNode;
+};
+
+function InTheApp({ children }: InTheAppProps) {
   return (
     <CurrentFlightProvider>
       <PinnedAirportsProvider>
@@ -80,7 +84,12 @@ function InTheApp({ children }: { children: ReactNode }) {
   );
 }
 
-function OnPage({ path, children }: { path: string; children: ReactNode }) {
+type OnPageProps = {
+  path: string;
+  children: ReactNode;
+};
+
+function OnPage({ path, children }: OnPageProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [arrived, setArrived] = useState(false);

@@ -43,6 +43,8 @@ export const operationsLoadsheet: FlightLoadsheet = {
   passengersByCabin: natCabinSplit,
 };
 
+export const loadsheetWithoutCabinSplit: FlightLoadsheet = { ...operationsLoadsheet, passengersByCabin: null };
+
 export function loadsheetAsIssued(changes: Partial<Loadsheet> = {}): Loadsheet {
   return {
     flightCrew: { pilots: 2, reliefPilots: 1, cabinCrew: 12 },

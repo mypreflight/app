@@ -116,7 +116,13 @@ const CLOSURE_WARNINGS: Record<ClosureBlock, { message: string; link: string; do
   },
 };
 
-function PanelLink({ to, className, children }: { to: string; className?: string; children: string }) {
+type PanelLinkProps = {
+  to: string;
+  className?: string;
+  children: string;
+};
+
+function PanelLink({ to, className, children }: PanelLinkProps) {
   return (
     <Link
       to={to}
@@ -135,7 +141,12 @@ function PanelLink({ to, className, children }: { to: string; className?: string
   );
 }
 
-function ClosureWarning({ flightId, block }: { flightId: string; block: ClosureBlock }) {
+type ClosureWarningProps = {
+  flightId: string;
+  block: ClosureBlock;
+};
+
+function ClosureWarning({ flightId, block }: ClosureWarningProps) {
   const warning = CLOSURE_WARNINGS[block];
   const view = useCurrentTrackingView();
 
@@ -215,7 +226,11 @@ function manualOverrideNote(automation: AutomationState | null): string | undefi
   return `Automatic ${automation.subject} detection is active. Report manually only if it missed the ${automation.subject}.`;
 }
 
-function Condition({ condition }: { condition: AutomationCondition }) {
+type ConditionProps = {
+  condition: AutomationCondition;
+};
+
+function Condition({ condition }: ConditionProps) {
   const Icon = condition.ok ? LuCheck : LuTriangleAlert;
 
   return (
@@ -231,7 +246,12 @@ function Condition({ condition }: { condition: AutomationCondition }) {
   );
 }
 
-function ConditionList({ conditions, className }: { conditions: AutomationCondition[]; className?: string }) {
+type ConditionListProps = {
+  conditions: AutomationCondition[];
+  className?: string;
+};
+
+function ConditionList({ conditions, className }: ConditionListProps) {
   return (
     <ul className={twMerge("flex flex-col gap-1 text-xs", className)}>
       {conditions.map((condition) => (

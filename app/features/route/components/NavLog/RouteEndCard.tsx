@@ -10,7 +10,12 @@ type Props = {
   procedure: string | null;
 };
 
-function Field({ label, value }: { label: string; value: string | null }) {
+type FieldProps = {
+  label: string;
+  value: string | null;
+};
+
+function Field({ label, value }: FieldProps) {
   return (
     <div className="flex flex-col">
       <dt className="text-xs text-gray-500 dark:text-gray-400">{label}</dt>

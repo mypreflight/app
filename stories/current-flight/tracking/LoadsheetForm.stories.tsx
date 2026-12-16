@@ -13,6 +13,7 @@ import {
   boardingFlight,
   finishBoardingApi,
   loadsheetAsIssued,
+  loadsheetWithoutCabinSplit,
   natCabin,
   operationsLoadsheet,
 } from "../../fixtures/tracking";
@@ -77,8 +78,8 @@ const meta = {
 The loadsheet form behind two dialogs, one step at a time, each checked before the next opens.
 
 - **Payload.** Flight crew, passengers and weights in tonnes. With a cabin layout the passengers go in per cabin, each
-  with its seats, and the total, its load factor and a warning above capacity follow. A freighter asks for
-  supernumeraries instead. The gross takeoff weight follows from the zero-fuel weight and the block fuel.
+  with its seats, and the total, its load factor and a warning above capacity follow. A loadsheet without a cabin split
+  keeps its own total until a cabin is typed. A freighter asks for supernumeraries instead. The gross takeoff weight follows from the zero-fuel weight and the block fuel.
 - **Fuel.** The minimum operational fuel, the additional fuel and the aircraft's fuel performance, with the block fuel
   summed below. Trip and taxi carry the block and taxi times of the schedule.
 - **Notification to captain**, at finish boarding only.
@@ -236,6 +237,46 @@ export const AboveCabinCapacity: Story = {
         }),
       ),
     );
+  },
+};
+
+export const SeatingALoadsheetWithoutCabinSplit: Story = {
+  args: { loadsheet: loadsheetWithoutCabinSplit },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The loadsheet plans 348 passengers with no cabin split. The cabins open empty and the total keeps the 348. Once Operations type a cabin the total follows the cabins, and clearing them all brings back the loadsheet's 348. The loadsheet goes out with the split they typed.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, "Plan preliminary payload");
+    const total = dialog.getByRole("textbox", { name: "Total passengers" });
+    await expect(dialog.getByRole("spinbutton", { name: "First" })).toHaveValue(null);
+    await expect(total).toHaveValue("348");
+
+    const first = dialog.getByRole("spinbutton", { name: "First" });
+    await userEvent.type(first, "8");
+    await waitFor(() => expect(total).toHaveValue("8"));
+    await userEvent.clear(first);
+    await waitFor(() => expect(total).toHaveValue("348"));
+
+    const seats: [string, string][] = [
+      ["First", "8"],
+      ["Business", "76"],
+      ["Premium economy", "32"],
+      ["Economy", "232"],
+    ];
+    for (const [cabin, count] of seats) {
+      await userEvent.type(dialog.getByRole("spinbutton", { name: cabin }), count);
+    }
+    await waitFor(() => expect(total).toHaveValue("348"));
+
+    await userEvent.click(dialog.getByRole("button", { name: "Continue" }));
+    await userEvent.click(await dialog.findByRole("button", { name: "Update loadsheet for flight LH82" }));
+
+    await waitFor(() => expect(args.submit).toHaveBeenCalledWith(loadsheetAsIssued()));
   },
 };
 

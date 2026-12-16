@@ -76,7 +76,13 @@ function placement(figure: Figure): string {
   return `translate(${figure.x} ${BASELINE}) scale(${figure.front ? 1 : BACK_SCALE})`;
 }
 
-function Traveller({ look, front, ids }: { look: Look; front: boolean; ids: Ids }) {
+type TravellerProps = {
+  look: Look;
+  front: boolean;
+  ids: Ids;
+};
+
+function Traveller({ look, front, ids }: TravellerProps) {
   const head = `url(#${ids.head})`;
 
   return (
@@ -108,7 +114,13 @@ function Traveller({ look, front, ids }: { look: Look; front: boolean; ids: Ids 
   );
 }
 
-function Gradient({ id, from, to }: { id: string; from: string; to: string }) {
+type GradientProps = {
+  id: string;
+  from: string;
+  to: string;
+};
+
+function Gradient({ id, from, to }: GradientProps) {
   return (
     <linearGradient id={id} x1="0.1" y1="0" x2="0.7" y2="1">
       <stop offset="0" style={{ stopColor: `var(${from})` }} />
@@ -206,7 +218,14 @@ const SEAT_WIDTHS: Record<CabinClass, number> = {
 
 type SeatPaint = { seat: string; shell: string };
 
-function SeatFrame({ front, rear, from, to }: { front: number; rear: number; from: number; to: number }) {
+type SeatFrameProps = {
+  front: number;
+  rear: number;
+  from: number;
+  to: number;
+};
+
+function SeatFrame({ front, rear, from, to }: SeatFrameProps) {
   return (
     <>
       <rect x={front} y={29} width={2.8} height={12} fill="var(--seat-low)" />
@@ -216,7 +235,11 @@ function SeatFrame({ front, rear, from, to }: { front: number; rear: number; fro
   );
 }
 
-function EconomySeat({ paint }: { paint: SeatPaint }) {
+type EconomySeatProps = {
+  paint: SeatPaint;
+};
+
+function EconomySeat({ paint }: EconomySeatProps) {
   return (
     <>
       <SeatFrame front={9} rear={19} from={6} to={25} />
@@ -227,7 +250,11 @@ function EconomySeat({ paint }: { paint: SeatPaint }) {
   );
 }
 
-function PremiumEconomySeat({ paint }: { paint: SeatPaint }) {
+type PremiumEconomySeatProps = {
+  paint: SeatPaint;
+};
+
+function PremiumEconomySeat({ paint }: PremiumEconomySeatProps) {
   return (
     <>
       <SeatFrame front={12} rear={22} from={9} to={28} />
@@ -239,7 +266,11 @@ function PremiumEconomySeat({ paint }: { paint: SeatPaint }) {
   );
 }
 
-function BusinessSeat({ paint }: { paint: SeatPaint }) {
+type BusinessSeatProps = {
+  paint: SeatPaint;
+};
+
+function BusinessSeat({ paint }: BusinessSeatProps) {
   return (
     <>
       <path
@@ -255,7 +286,11 @@ function BusinessSeat({ paint }: { paint: SeatPaint }) {
   );
 }
 
-function FirstSuite({ paint }: { paint: SeatPaint }) {
+type FirstSuiteProps = {
+  paint: SeatPaint;
+};
+
+function FirstSuite({ paint }: FirstSuiteProps) {
   return (
     <>
       <path
@@ -316,7 +351,13 @@ const TECHNICAL_SEAT_WIDTH = 30;
 const TECHNICAL_SEAT_STEP = 33;
 const MOST_TECHNICAL_SEATS = 3;
 
-function TechnicalSeat({ x, seat, wall }: { x: number; seat: string; wall: string }) {
+type TechnicalSeatProps = {
+  x: number;
+  seat: string;
+  wall: string;
+};
+
+function TechnicalSeat({ x, seat, wall }: TechnicalSeatProps) {
   return (
     <g transform={`translate(${x} 0)`}>
       <rect x={22.5} y={1} width={6} height={39} rx={1.8} fill={wall} />

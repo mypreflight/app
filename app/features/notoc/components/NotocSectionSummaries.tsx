@@ -14,7 +14,12 @@ type Term = {
   title?: string;
 };
 
-function Terms({ terms, code }: { terms: Term[]; code: boolean }) {
+type TermsProps = {
+  terms: Term[];
+  code: boolean;
+};
+
+function Terms({ terms, code }: TermsProps) {
   return terms.map((term, index) => (
     <React.Fragment key={term.key}>
       <span title={term.title} className={code ? "font-mono" : undefined}>
@@ -31,13 +36,12 @@ function Terms({ terms, code }: { terms: Term[]; code: boolean }) {
   ));
 }
 
-export function DangerousGoodsSummary({
-  tally,
-  cargoAircraftOnly,
-}: {
+type DangerousGoodsSummaryProps = {
   tally: Tally<string>[];
   cargoAircraftOnly: boolean;
-}) {
+};
+
+export function DangerousGoodsSummary({ tally, cargoAircraftOnly }: DangerousGoodsSummaryProps) {
   return (
     <>
       <Terms terms={tally.map(({ item, count }) => ({ key: item, label: item, count }))} code={false} />
@@ -50,7 +54,11 @@ export function DangerousGoodsSummary({
   );
 }
 
-export function SpecialLoadSummary({ codes }: { codes: SpecialHandlingCode[] }) {
+type SpecialLoadSummaryProps = {
+  codes: SpecialHandlingCode[];
+};
+
+export function SpecialLoadSummary({ codes }: SpecialLoadSummaryProps) {
   return (
     <Terms
       terms={codes.map((code) => ({
@@ -64,7 +72,11 @@ export function SpecialLoadSummary({ codes }: { codes: SpecialHandlingCode[] }) 
   );
 }
 
-export function SpecialPassengerSummary({ tally }: { tally: Tally<SpecialServiceRequest>[] }) {
+type SpecialPassengerSummaryProps = {
+  tally: Tally<SpecialServiceRequest>[];
+};
+
+export function SpecialPassengerSummary({ tally }: SpecialPassengerSummaryProps) {
   return (
     <Terms
       terms={tally.map(({ item, count }) => ({

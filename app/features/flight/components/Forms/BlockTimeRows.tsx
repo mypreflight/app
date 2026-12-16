@@ -19,7 +19,12 @@ export function minutesBetween(from: unknown, to: unknown): number | null {
   return start === null || end === null ? null : getTimeDifferenceInMinutes(start, end);
 }
 
-function Deviation({ scheduled, entered }: { scheduled: Date; entered: unknown }) {
+type DeviationProps = {
+  scheduled: Date;
+  entered: unknown;
+};
+
+function Deviation({ scheduled, entered }: DeviationProps) {
   const minutes = minutesBetween(scheduled, entered);
 
   if (minutes === null) {

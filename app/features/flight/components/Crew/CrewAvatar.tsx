@@ -40,7 +40,12 @@ export function CrewAvatar({ name, size, tone, className }: Props) {
   );
 }
 
-export function EmptyCrewAvatar({ size, className }: { size: CrewAvatarSize; className?: string }) {
+type EmptyCrewAvatarProps = {
+  size: CrewAvatarSize;
+  className?: string;
+};
+
+export function EmptyCrewAvatar({ size, className }: EmptyCrewAvatarProps) {
   return (
     <span
       aria-hidden={true}

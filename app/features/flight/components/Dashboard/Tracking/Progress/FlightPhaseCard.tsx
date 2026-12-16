@@ -24,7 +24,11 @@ const PHASE_START_EVENTS: Partial<Record<FlightStatus, string>> = {
   [FlightStatus.OffboardingFinished]: "Finished",
 };
 
-function Elapsed({ since }: { since: Date }) {
+type ElapsedProps = {
+  since: Date;
+};
+
+function Elapsed({ since }: ElapsedProps) {
   const minutes = Math.floor(-useCountdown(since) / 60);
 
   return <>{minutes < 1 ? "just now" : `${formatCompactDuration(minutes)} ago`}</>;

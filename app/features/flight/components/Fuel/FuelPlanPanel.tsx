@@ -220,15 +220,13 @@ export function FuelPlanPanel({ flight, loadsheets, initial }: Props) {
   );
 }
 
-function PlanFuelNote({
-  planTakeoffKg,
-  loadedOverPlanKg,
-  variant,
-}: {
+type PlanFuelNoteProps = {
   planTakeoffKg: number;
   loadedOverPlanKg: number;
   variant: LoadsheetVariant;
-}) {
+};
+
+function PlanFuelNote({ planTakeoffKg, loadedOverPlanKg, variant }: PlanFuelNoteProps) {
   return (
     <>
       The route figures come from the flight plan, planned with{" "}
@@ -240,7 +238,11 @@ function PlanFuelNote({
   );
 }
 
-function Co2Footnote({ fuel }: { fuel: FuelBreakdown }) {
+type Co2FootnoteProps = {
+  fuel: FuelBreakdown;
+};
+
+function Co2Footnote({ fuel }: Co2FootnoteProps) {
   if (fuel.trip <= 0) {
     return null;
   }

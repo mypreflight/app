@@ -138,6 +138,7 @@ Routes use React Router's compositional config API (`layout()`, `route()`, `inde
 ### Code Style
 
 - **No comments. Ever.** Do not write code comments under any circumstances — no explanatory comments, no section headers, no "why" notes, no JSDoc, no TODOs, and no lint-suppression comments (`biome-ignore`). Code must be self-explanatory through clear names and structure. If something seems to need a comment, refactor it instead (rename, extract a well-named function/variable, restructure). Write like a senior engineer, not a learner narrating their work.
+- **No inline object types on parameters, return values or props.** Never write `function Card({ title }: { title: string })`, `options: { value: string; label: string }[]` or `): { shown: boolean; dismiss: () => void }`. The component a file is named after types its props as `type Props = {…}`; any other component in the file uses `type <Component>Props`. A function that reads a few values takes them as plain parameters. Anything else gets a named type, preferably an existing model narrowed with `Pick`. This holds in `stories/` and `.storybook/` too.
 
 ### Component Conventions
 
