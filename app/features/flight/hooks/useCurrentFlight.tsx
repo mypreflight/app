@@ -22,7 +22,7 @@ export function CurrentFlightProvider({ children }: { children: ReactNode }) {
   const currentFlightId = user?.currentFlightId ?? null;
 
   const loadCurrentFlight = useCallback(
-    async ({ silent = false }: { silent?: boolean } = {}) => {
+    async (silent = false) => {
       if (authLoading) return;
       if (!silent) setLoading(true);
       try {
@@ -51,7 +51,7 @@ export function CurrentFlightProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     await refreshUser();
-    await loadCurrentFlight({ silent: true });
+    await loadCurrentFlight(true);
   }, [refreshUser, loadCurrentFlight]);
 
   const value = useMemo(() => ({ currentFlight, loading, failed, refresh }), [currentFlight, loading, failed, refresh]);

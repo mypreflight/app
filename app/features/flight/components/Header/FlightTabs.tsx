@@ -14,6 +14,8 @@ const ALL_TABS = [
   { title: "Delays", path: "delays" },
 ];
 
+type FlightTab = (typeof ALL_TABS)[number];
+
 const PLAN_TABS = ["route", "ofp"];
 
 type Props = {
@@ -37,7 +39,7 @@ export function FlightTabs({ id, showPlanTabs, hasActiveEmergency, hasPendingDel
     });
   };
 
-  const renderTitle = (tab: { title: string; path: string }): React.ReactNode => {
+  const renderTitle = (tab: FlightTab): React.ReactNode => {
     if (tab.path === "emergencies") {
       return hasActiveEmergency ? (
         <span className="text-red-600 dark:text-red-500 font-semibold">{tab.title}</span>

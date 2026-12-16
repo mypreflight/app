@@ -16,7 +16,7 @@ export function useAssignedRotations(): AssignedRotations {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(
-    async ({ silent = false }: { silent?: boolean } = {}) => {
+    async (silent = false) => {
       if (!silent) {
         setLoading(true);
       }
@@ -39,7 +39,7 @@ export function useAssignedRotations(): AssignedRotations {
   }, [load]);
 
   const refresh = useCallback(() => {
-    load({ silent: true });
+    load(true);
   }, [load]);
 
   useOnCurrentFlightChange(refresh);

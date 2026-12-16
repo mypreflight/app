@@ -69,7 +69,12 @@ function wheelPixels(event: WheelEvent, delta: number): number {
   return event.deltaMode === WheelEvent.DOM_DELTA_LINE ? delta * LINE_PIXELS : delta;
 }
 
-function touchSpread(touches: Map<number, number>): { distance: number; middle: number } {
+type TouchSpread = {
+  distance: number;
+  middle: number;
+};
+
+function touchSpread(touches: Map<number, number>): TouchSpread {
   const [first, second] = [...touches.values()];
 
   return { distance: Math.max(Math.abs(second - first), 1), middle: (first + second) / 2 };

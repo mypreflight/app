@@ -18,6 +18,12 @@ export const BLOCK_EVENTS: { key: BlockEventKey; label: string }[] = [
   { key: "onBlockTime", label: "On-block" },
 ];
 
+export type ResolvedBlockTime = {
+  time: Date;
+  provenance: TimeProvenance;
+  scheduled: Date;
+};
+
 export type BlockTimeSummary = {
   minutes: number;
   scheduledMinutes: number;

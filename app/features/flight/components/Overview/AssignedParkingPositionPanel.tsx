@@ -14,6 +14,7 @@ import {
 } from "~/features/parking-position";
 import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import type { Terminal } from "~/features/terminal";
+import type { EnumOption } from "~/shared/lib/buildEnumLookup";
 import { formatCoordinates } from "~/shared/lib/formatGeo";
 
 type Props = {
@@ -21,7 +22,7 @@ type Props = {
   terminal: Terminal | null;
 };
 
-function labelOf(options: { value: string; label: string }[], value: string): string {
+function labelOf(options: EnumOption[], value: string): string {
   return options.find((o) => o.value === value)?.label ?? value;
 }
 

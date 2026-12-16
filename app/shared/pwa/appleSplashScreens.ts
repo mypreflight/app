@@ -4,12 +4,14 @@ type ColorScheme = "light" | "dark";
 
 type Orientation = "portrait" | "landscape";
 
+type SplashDevice = (typeof devices)[number];
+
 const colorSchemes: ColorScheme[] = ["light", "dark"];
 
 const orientations: Orientation[] = ["portrait", "landscape"];
 
 export function splashScreenFileName(
-  { width, height, ratio }: { width: number; height: number; ratio: number },
+  { width, height, ratio }: SplashDevice,
   orientation: Orientation,
   colorScheme: ColorScheme,
 ): string {

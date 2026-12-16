@@ -24,7 +24,12 @@ function seenVersion(flightId: string): string | null {
   }
 }
 
-export function useManifestVersionNotice(flightId: string, issuedAt: string): { shown: boolean; dismiss: () => void } {
+export type ManifestVersionNotice = {
+  shown: boolean;
+  dismiss: () => void;
+};
+
+export function useManifestVersionNotice(flightId: string, issuedAt: string): ManifestVersionNotice {
   const seen = useSyncExternalStore(
     subscribe,
     () => seenVersion(flightId),

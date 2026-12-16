@@ -16,6 +16,7 @@ import { LightingType, lightingTypeOptions, type Runway, SurfaceType, surfaceTyp
 import { RunwayThresholdIllustration } from "~/features/runway/components/RunwayThresholdIllustration";
 import type { Terminal } from "~/features/terminal";
 import { altitudeParts } from "~/shared/lib/altitude";
+import type { EnumOption } from "~/shared/lib/buildEnumLookup";
 import { formatPositionDdm } from "~/shared/lib/formatGeo";
 import { formatDegrees } from "~/shared/lib/geo";
 import { metresToFeet } from "~/shared/lib/units";
@@ -28,7 +29,7 @@ const FACTS = "grid grid-cols-2 gap-x-3 gap-y-2.5";
 const NOTES = "flex min-w-0 flex-col gap-2 border-t border-gray-200 pt-2.5 dark:border-gray-800";
 const CODE = "font-mono text-gray-700 dark:text-gray-300";
 
-function labelOf(options: { value: string; label: string }[], value: string): string {
+function labelOf(options: EnumOption[], value: string): string {
   return options.find((option) => option.value === value)?.label ?? value;
 }
 

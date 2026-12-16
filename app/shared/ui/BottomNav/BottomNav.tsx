@@ -151,10 +151,12 @@ function tabsForRole(role: UserRole, { operationsTabs, pilotTabs, adminTabs }: R
 
 const RAIL_WIDTH = 32;
 
-function useActiveRail(activeIndex: number): {
+type ActiveRail = {
   listRef: React.RefObject<HTMLUListElement | null>;
   offset: number | null;
-} {
+};
+
+function useActiveRail(activeIndex: number): ActiveRail {
   const listRef = useRef<HTMLUListElement>(null);
   const [offset, setOffset] = useState<number | null>(null);
 
