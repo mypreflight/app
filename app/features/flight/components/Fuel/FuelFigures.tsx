@@ -111,13 +111,15 @@ export function LoadsheetIssued({ variant, at, issuer = null, fromSimbrief = fal
 type RevisionIssuedProps = {
   revision: number;
   at: Date;
+  issuer?: LoadsheetIssuer | null;
   className?: string;
 };
 
-export function LoadsheetRevisionIssued({ revision, at, className }: RevisionIssuedProps) {
+export function LoadsheetRevisionIssued({ revision, at, issuer = null, className }: RevisionIssuedProps) {
   return (
     <span className={twMerge(TINTED_MUTED, className)}>
       Rev {revision}, issued on <IssuedTime at={at} />
+      {issuer !== null && ` ${ISSUED_BY[issuer]}`}
     </span>
   );
 }
