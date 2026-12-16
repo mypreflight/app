@@ -66,6 +66,14 @@ function summary(distanceNm: number, blockMinutes: number, flights: number): Sta
   };
 }
 
+const NOTHING_FLOWN: StatsSummary = {
+  totals: { distanceNm: 0, airborneMinutes: 0, blockMinutes: 0, flights: 0, cycles: 0, fuelBurned: 0 },
+  records: { longestFlightDistanceNm: 0, longestFlightMinutes: 0, firstFlightAt: null, lastFlightAt: null },
+  mostFlownAircraftType: null,
+  mostFlownAirline: null,
+  geography: { airports: 0, countries: 0, continents: 0, mostVisitedAirport: null },
+};
+
 function serving(answer: StatsSummary | null) {
   return withApi({
     statsService: {
@@ -77,7 +85,7 @@ function serving(answer: StatsSummary | null) {
 const WEEK = [
   landedHoursAgo("polar", "week-polar", "CX845", 5.3),
   landedHoursAgo("longHaul", "week-long-haul", "LH40", 62),
-  landedHoursAgo("short", "week-short", "AA4917", 150),
+  landedHoursAgo("short", "week-short", "AA4917", 130),
 ];
 
 const meta = {
@@ -143,6 +151,19 @@ export const QuietWeek: Story = {
   parameters: { docs: { description: { story: "A new pilot with no flight in the last seven days." } } },
   args: { flights: [] },
   decorators: [serving(summary(8_310, 1_642, 9))],
+};
+
+export const NothingFlownYet: Story = {
+  args: { flights: [] },
+  decorators: [serving(NOTHING_FLOWN)],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A pilot whose first flight has not closed yet. Every figure reads zero and the trip to the Moon is still ahead.",
+      },
+    },
+  },
 };
 
 export const Phone: Story = {

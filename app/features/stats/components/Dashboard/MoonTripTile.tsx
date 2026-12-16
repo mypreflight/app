@@ -61,6 +61,7 @@ export function MoonTripTile({ distanceNm, reveal }: Props) {
       const along = trip.share * fraction;
       const point = track.getPointAtLength(track.getTotalLength() * along);
       progress.style.strokeDashoffset = String(TRACK_LENGTH * (1 - along));
+      progress.style.visibility = along > 0 ? "visible" : "hidden";
       dot.setAttribute("cx", point.x.toFixed(1));
       dot.setAttribute("cy", point.y.toFixed(1));
       distance.textContent = nauticalMiles(distanceNm * fraction);

@@ -66,12 +66,16 @@ function Lead({ summary }: LeadProps) {
         <span className={BIG_UNIT}>m</span>
       </span>
       {gateToGate !== null && <span className="mt-3 text-sm text-indigo-700 dark:text-indigo-300">{gateToGate}</span>}
-      {records.firstFlightAt !== null && (
-        <span className={twMerge(TINTED_MUTED, "mt-0.5 text-[13px] leading-5")}>
-          Since your first flight on{" "}
-          <span className="font-mono">{dateToIcaoDate(new Date(records.firstFlightAt))}</span>
-        </span>
-      )}
+      <span className={twMerge(TINTED_MUTED, "mt-0.5 text-[13px] leading-5")}>
+        {records.firstFlightAt === null ? (
+          "The count starts with your first flight."
+        ) : (
+          <>
+            Since your first flight on{" "}
+            <span className="font-mono">{dateToIcaoDate(new Date(records.firstFlightAt))}</span>
+          </>
+        )}
+      </span>
       <dl className="mt-auto grid grid-cols-2 gap-y-3.5 pt-6 @min-[480px]/activity:flex @min-[480px]/activity:flex-wrap">
         <Figure label="Flights" value={totals.flights.toLocaleString("en-US")} />
         <Figure

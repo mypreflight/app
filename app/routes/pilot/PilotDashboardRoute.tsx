@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
+import { twMerge } from "tailwind-merge";
 import { useAuth } from "~/app-state/useAuth";
 import { useToast } from "~/app-state/useToast";
 import { useAirportLayout } from "~/features/airport/hooks/useAirportLayout";
@@ -164,7 +165,7 @@ export default function PilotDashboardRoute() {
             <PostcardsBox />
           </div>
           {!nothingFlownYet && <div className={DASHBOARD_COLUMN}>{recentFlightsBox}</div>}
-          <div className={DASHBOARD_COLUMN}>
+          <div className={twMerge(DASHBOARD_COLUMN, nothingFlownYet && "xl:col-span-2")}>
             {nextScheduledFlightBox}
             {loadingRotation ? <CurrentRotationBoxLoader /> : rotation && <CurrentRotationBox rotation={rotation} />}
           </div>

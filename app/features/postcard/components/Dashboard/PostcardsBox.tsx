@@ -1,8 +1,6 @@
 import { Button } from "flowbite-react";
 import React, { useMemo, useRef, useState } from "react";
 import { FaTriangleExclamation } from "react-icons/fa6";
-import { LuChevronRight } from "react-icons/lu";
-import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 import { EnvelopeCeremony } from "~/features/postcard/components/Ceremony/EnvelopeCeremony";
 import { PostcardStack } from "~/features/postcard/components/Dashboard/PostcardStack";
@@ -13,16 +11,9 @@ import type { CollectedPostcard } from "~/features/postcard/model/postcard.model
 import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { ProgressBar } from "~/shared/ui/Display/ProgressBar";
-import { Container } from "~/shared/ui/Layout/Container";
 import { TilePlaceholder } from "~/shared/ui/Layout/TilePlaceholder";
-import {
-  TINTED_CARD,
-  TINTED_FIGURE,
-  TINTED_FOOTER,
-  TINTED_MUTED,
-  TINTED_OPENER,
-  TINTED_TITLE,
-} from "~/shared/ui/Layout/tintedCardLayout";
+import { TintedCard, TintedCardOpener } from "~/shared/ui/Layout/TintedCard";
+import { TINTED_FIGURE, TINTED_MUTED } from "~/shared/ui/Layout/tintedCardLayout";
 
 const NAMED_AT_MOST = 3;
 const NOTHING_HIDDEN: ReadonlySet<string> = new Set();
@@ -121,13 +112,12 @@ export function PostcardsBox() {
 
   if (collection === null && failed) {
     return (
-      <Container padding="spacious" className={TINTED_CARD}>
-        <h2 className={TINTED_TITLE}>Postcards</h2>
+      <TintedCard title="Postcards">
         <TilePlaceholder
           icon={FaTriangleExclamation}
           hint="Your postcards could not be loaded. Reload the page to try again."
         />
-      </Container>
+      </TintedCard>
     );
   }
 
@@ -154,15 +144,16 @@ export function PostcardsBox() {
 
   return (
     <>
-      <Container padding="spacious" className={TINTED_CARD}>
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className={TINTED_TITLE}>Postcards</h2>
+      <TintedCard
+        title="Postcards"
+        aside={
           <span className={TINTED_MUTED}>
             <span className={twMerge(TINTED_FIGURE, "text-xs")}>{displayed.length}</span> of{" "}
             <span className={twMerge(TINTED_FIGURE, "text-xs")}>{total}</span> cities
           </span>
-        </div>
-
+        }
+        opener={<TintedCardOpener to="/my-postcards">Collection</TintedCardOpener>}
+      >
         <div className="flex min-w-0 flex-1 items-center gap-4">
           <PostcardStack
             front={displayed[0] ?? null}
@@ -179,14 +170,7 @@ export function PostcardsBox() {
             <CollectedSummary latest={displayed[0]} count={displayed.length} total={total} />
           )}
         </div>
-
-        <div className={TINTED_FOOTER}>
-          <Link to="/my-postcards" viewTransition className={TINTED_OPENER}>
-            Collection
-            <LuChevronRight className="size-3.5" aria-hidden={true} />
-          </Link>
-        </div>
-      </Container>
+      </TintedCard>
 
       {ceremony !== null && (
         <EnvelopeCeremony

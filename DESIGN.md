@@ -449,7 +449,7 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press â€
   placeholder. The current flight card gives way to the Current location hero (see Dashboard). With no flight in progress and nothing scheduled, the next flight card
   asks for the first step instead, as an `EmptyState` with the indigo tile: "No flight scheduled", one line of copy and
   a small primary button, Add SimBrief ID (opening the SimBrief connection, then the import) or Import from SimBrief.
-  Until the pilot's first flight closes, Recent flights is left out and the next flight card spans its row. While a flight is in progress it shows "Awaiting dispatch" with the known departure filled in and dashed slots for what
+  Until the pilot's first flight closes, Recent flights is left out and the next flight's column spans two from 1280px. While a flight is in progress it shows "Awaiting dispatch" with the known departure filled in and dashed slots for what
   Operations has yet to decide. `TilePlaceholder` remains for when the location is unknown.
 
 ### Tinted Cards (rolling out)
@@ -518,10 +518,11 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
   Reload the page to try again."
 
 ### Dashboard
-Every card on the cabin crew dashboard is a tinted card, from the `TintedCard` shell: Current location, Postcards,
-Recent flights (its three flights in one Tile on tint, opening the flight history), Next scheduled flight (opening the
-flight), the rotation (opening it) and Your activity (opening Statistics). A line or a control inside a card that opens
-sits above the opener's overlay, so it stays its own target.
+Every card below the top band is a tinted card on the `TintedCard` shell: Current location (shown in the grid while the
+pilot travels), Postcards (opening the collection), Recent flights (its three flights in one Tile on tint, opening the
+flight history), Next scheduled flight (opening the flight), the rotation (opening it) and Your activity (opening
+Statistics). The Current flight card and its empty state keep the plain card. A line or a control inside a card that
+opens sits above the opener's overlay, so it stays its own target.
 - **Current location hero** (`CurrentLocationHero` in `app/features/flight/components/Dashboard/Main/Hero/`): the top
   band between flights. It is a sky band, the modal header's sky for the time of day at the airport (`.sky-band` with
   `data-sky`), in a 16px-cornered card with an Indigo 300 edge at 60% (dark 20%). On the left the title and the local
@@ -554,8 +555,9 @@ sits above the opener's overlay, so it stays its own target.
   with the same ceremony, without the flight to the stack.
 - **Your activity** (`RecentActivityBox` in `app/features/stats/components/Dashboard/`): the full-width band at the
   foot. Total block time leads in Data type at 60px (80px from 640px of card width), with muted "h" and "m" units, over
-  how many days it adds up to ("22 days, gate to gate") in Signal Indigo and the date of the first flight; then four
-  figures in Data type at 22px, Flights, Fuel burned (in tonnes), Airports and Countries, side by side from 480px of
+  how many days it adds up to ("22 days, gate to gate") in Signal Indigo and the date of the first flight, or "The count
+  starts with your first flight." before there is one; then four
+  figures in Data type at 20px, Flights, Fuel burned (in tonnes), Airports and Countries, side by side from 480px of
   card width and two to a row below it. A Tile on tint, beside the lead from 880px of card width and below it under
   that, carries the distance flown on its way to the Moon and back (`MoonTripTile`): the distance in Data type, how many
   times around the Earth it is, and an Earth and a Moon joined by a path that fills as far as the distance goes, one
