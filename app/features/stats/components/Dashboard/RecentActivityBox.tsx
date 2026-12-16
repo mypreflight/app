@@ -59,7 +59,7 @@ function Lead({ summary }: LeadProps) {
   return (
     <div className="flex min-w-0 flex-col px-1 pt-1.5">
       <FigureLabel>Total block time</FigureLabel>
-      <span className="mt-2.5 whitespace-nowrap font-mono text-6xl font-bold leading-none tracking-tight tabular-nums text-gray-900 @min-[640px]/activity:text-[80px] dark:text-white">
+      <span className="mt-2.5 whitespace-nowrap font-mono text-6xl font-bold leading-none tracking-tight tabular-nums text-gray-900 @min-[640px]/activity:text-7xl dark:text-white">
         {Math.floor(totals.blockMinutes / 60).toLocaleString("en-US")}
         <span className={BIG_UNIT}>h</span>
         {padZero(totals.blockMinutes % 60)}

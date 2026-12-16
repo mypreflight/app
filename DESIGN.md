@@ -526,8 +526,8 @@ opens sits above the opener's overlay, so it stays its own target.
 - **Current location hero** (`CurrentLocationHero` in `app/features/flight/components/Dashboard/Main/Hero/`): the top
   band between flights. It is a sky band, the modal header's sky for the time of day at the airport (`.sky-band` with
   `data-sky`), in a 16px-cornered card with an Indigo 300 edge at 60% (dark 20%). On the left the title and the local
-  time with its UTC offset, the IATA code in Data type at 72px (60px on phones), the airport's name at 22px and "City,
-  Country · ICAO" below it; then up to three figures in Data type at 22px over a caption, parted by 1px rules: the time
+  time with its UTC offset, the IATA code in Data type at 72px (60px on phones), the airport's name at 24px and "City,
+  Country · ICAO" below it; then up to three figures in Data type at 24px over a caption, two to a row under 480px of card width, parted by 1px rules: the time
   on the ground, ticking, with since when below it, the stand with its terminal, and the aircraft's registration over
   its type. A footer over a rule names how the pilot got there ("Arrived from FRA on DLH400 · 3,349 nm"), with New travel
   and the card's opener, Airport details. Clouds drift along the top of that rule, the same drift as a modal's band.
@@ -554,7 +554,7 @@ opens sits above the opener's overlay, so it stays its own target.
   line. With reduced motion each step is a short fade and no confetti flies. The collection page opens waiting postcards
   with the same ceremony, without the flight to the stack.
 - **Your activity** (`RecentActivityBox` in `app/features/stats/components/Dashboard/`): the full-width band at the
-  foot. Total block time leads in Data type at 60px (80px from 640px of card width), with muted "h" and "m" units, over
+  foot. Total block time leads in Data type at 60px (72px from 640px of card width), with muted "h" and "m" units, over
   how many days it adds up to ("22 days, gate to gate") in Signal Indigo and the date of the first flight, or "The count
   starts with your first flight." before there is one; then four
   figures in Data type at 20px, Flights, Fuel burned (in tonnes), Airports and Countries, side by side from 480px of
