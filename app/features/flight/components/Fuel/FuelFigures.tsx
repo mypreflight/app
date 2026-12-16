@@ -7,7 +7,7 @@ import { LoadsheetIssuer } from "~/features/flight/model/loadsheets.model";
 import { isSameUtcDay } from "~/shared/lib/date";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
-import { TINTED_FIGURE, TINTED_MUTED } from "~/shared/ui/Layout/tintedCard";
+import { TINTED_FIGURE, TINTED_MUTED } from "~/shared/ui/Layout/tintedCardLayout";
 
 const UNCHANGED = "No change from the preliminary loadsheet";
 

@@ -22,7 +22,7 @@ import {
   TINTED_MUTED,
   TINTED_OPENER,
   TINTED_TITLE,
-} from "~/shared/ui/Layout/tintedCard";
+} from "~/shared/ui/Layout/tintedCardLayout";
 
 const NAMED_AT_MOST = 3;
 const NOTHING_HIDDEN: ReadonlySet<string> = new Set();

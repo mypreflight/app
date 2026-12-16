@@ -11,7 +11,7 @@ import { translateWeatherInformationType, translateWeatherSource } from "~/featu
 import { type AirportWeatherReport, WeatherInformationType } from "~/features/airport/model/airport.model";
 import { resolveWeatherSource } from "~/features/airport/model/calculation/airport.calculation";
 import { PanelSection } from "~/shared/ui/Layout/PanelSection";
-import { TINTED_TILE } from "~/shared/ui/Layout/tintedCard";
+import { TINTED_TILE } from "~/shared/ui/Layout/tintedCardLayout";
 
 const CODED_TYPES = [WeatherInformationType.Metar, WeatherInformationType.Taf];
 const TILE = twMerge(TINTED_TILE, "gap-2 p-3");

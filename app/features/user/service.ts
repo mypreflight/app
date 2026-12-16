@@ -1,5 +1,4 @@
 import type { AuthSession, GoogleSignInRequest } from "~/features/auth";
-import type { UserStats } from "~/features/user/model/user.model";
 import type {
   ChangePasswordRequest,
   ConfirmEmailChangeRequest,
@@ -145,10 +144,6 @@ export class UserService extends AbstractAuthorizedApiService {
     await this.fetchWithAuth<void>(`/api/v1/user/me/session/${encodeURIComponent(id)}`, {
       method: "DELETE",
     });
-  }
-
-  async fetchUserStats() {
-    return this.fetchWithAuth<UserStats>("/api/v1/user/me/stats");
   }
 
   async fetchUserById(id: string) {

@@ -1,40 +1,32 @@
 import React from "react";
-import { CardHeader } from "~/shared/ui/Layout/CardHeader";
-import { Container } from "~/shared/ui/Layout/Container";
+import { TintedCard } from "~/shared/ui/Layout/TintedCard";
+
+const BLOCK = "rounded bg-gray-200 dark:bg-gray-700";
 
 export function NextScheduledFlightBoxLoader() {
   return (
-    <Container
-      padding="condensed"
-      className="animate-pulse motion-reduce:animate-none"
-      header={<CardHeader title="Next scheduled flight" />}
-    >
-      <div className="flex flex-row justify-between gap-3 mt-2 mb-6">
-        <div className="w-full">
-          <div className="h-8 w-24 bg-gray-200 dark:bg-gray-700 rounded mb-2" />
-          <div className="h-4 w-40 bg-gray-200 dark:bg-gray-700 rounded" />
+    <TintedCard title="Next scheduled flight" className="animate-pulse motion-reduce:animate-none">
+      <div className="flex justify-between gap-3">
+        <div className="flex flex-col gap-2">
+          <div className={`h-6 w-24 ${BLOCK}`} />
+          <div className={`h-3.5 w-32 ${BLOCK}`} />
         </div>
-        <div className="w-full flex flex-col items-end">
-          <div className="h-6 w-16 bg-gray-200 dark:bg-gray-700 rounded mb-1" />
-          <div className="h-4 w-20 bg-gray-200 dark:bg-gray-700 rounded" />
+        <div className="flex flex-col items-end gap-2">
+          <div className={`h-5 w-16 ${BLOCK}`} />
+          <div className={`h-3.5 w-20 ${BLOCK}`} />
         </div>
       </div>
-
-      <div className="flex items-center bg-gray-50 dark:bg-gray-950 justify-evenly border border-dashed border-gray-200 dark:border-gray-800 mb-6 rounded-xl p-3">
-        <div className="basis-64 flex flex-col items-center p-3">
-          <div className="h-6 w-16 bg-gray-200 dark:bg-gray-700 rounded mb-2" />
-          <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded" />
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] items-center gap-3">
+        <div className="flex flex-col gap-1.5">
+          <div className={`h-6 w-14 ${BLOCK}`} />
+          <div className={`h-3 w-20 ${BLOCK}`} />
         </div>
-        <div className="h-6 w-6 bg-gray-100 dark:bg-gray-800 rounded-full" />
-        <div className="basis-64 flex flex-col items-center p-3">
-          <div className="h-6 w-16 bg-gray-200 dark:bg-gray-700 rounded mb-2" />
-          <div className="h-4 w-24 bg-gray-200 dark:bg-gray-700 rounded" />
+        <div className="h-px bg-gray-200 dark:bg-gray-700" />
+        <div className="flex flex-col items-end gap-1.5">
+          <div className={`h-6 w-14 ${BLOCK}`} />
+          <div className={`h-3 w-20 ${BLOCK}`} />
         </div>
       </div>
-
-      <div className="flex justify-end">
-        <div className="h-10 w-28 bg-gray-200 dark:bg-gray-700 rounded-lg" />
-      </div>
-    </Container>
+    </TintedCard>
   );
 }

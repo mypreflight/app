@@ -16,7 +16,7 @@ import { formatDegrees } from "~/shared/lib/geo";
 import { metresToFeet } from "~/shared/lib/units";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { ChipFigure, ChipWord, StackedChip } from "~/shared/ui/Display/StackedChip";
-import { TINTED_FIGURE, TINTED_MUTED, TINTED_TILE, TINTED_TITLE } from "~/shared/ui/Layout/tintedCard";
+import { TINTED_FIGURE, TINTED_MUTED, TINTED_TILE, TINTED_TITLE } from "~/shared/ui/Layout/tintedCardLayout";
 
 const TILE = twMerge(TINTED_TILE, "gap-2.5 px-3 pt-2 pb-3");
 const ILLUSTRATION = "h-32 w-24 shrink-0";

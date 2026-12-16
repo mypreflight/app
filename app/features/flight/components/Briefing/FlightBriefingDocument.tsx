@@ -26,7 +26,7 @@ import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
 import { RouteProcedure } from "~/features/route/model/filedRoute.model";
 import { filedProcedure, parseFiledRoute } from "~/features/route/model/mapper/filedRoute.mapper";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
-import { TINTED_PANEL } from "~/shared/ui/Layout/tintedCard";
+import { TINTED_PANEL } from "~/shared/ui/Layout/tintedCardLayout";
 import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 
 type Props = {

@@ -31,7 +31,7 @@ import {
   TINTED_OPENER,
   TINTED_PANEL,
   TINTED_TITLE,
-} from "~/shared/ui/Layout/tintedCard";
+} from "~/shared/ui/Layout/tintedCardLayout";
 
 const CAPTIONS: Record<LoadsheetVariant, string> = {
   preliminary: "Block fuel on the preliminary loadsheet",

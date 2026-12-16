@@ -7,12 +7,10 @@ import { BlockTimeStat } from "~/features/flight/components/Dashboard/Main/Box/B
 import { FlightIdentity } from "~/features/flight/components/FlightIdentity";
 import { offBlockEvent, resolveBlockEvents } from "~/features/flight/model/calculation/blockEvents.calculation";
 import type { Flight } from "~/features/flight/model/flight.model";
-import { DetailLinkButton } from "~/shared/ui/Button/DetailLinkButton";
 import { AirportEndpoint } from "~/shared/ui/Display/AirportEndpoint";
-import { CardHeader } from "~/shared/ui/Layout/CardHeader";
-import { Container } from "~/shared/ui/Layout/Container";
 import { EmptyState } from "~/shared/ui/Layout/EmptyState";
 import { TilePlaceholder } from "~/shared/ui/Layout/TilePlaceholder";
+import { TintedCard, TintedCardOpener } from "~/shared/ui/Layout/TintedCard";
 
 export type SimbriefImportOption = {
   hasSimbriefId: boolean;
@@ -129,7 +127,7 @@ function AwaitingDispatch({ departure }: AwaitingDispatchProps) {
 export function NextScheduledFlightBox({ flight, failed, departure = null, simbriefImport = null }: Props) {
   if (failed) {
     return (
-      <Container padding="condensed" header={<CardHeader title="Next scheduled flight" />}>
+      <TintedCard title="Next scheduled flight">
         <TilePlaceholder
           icon={FaTriangleExclamation}
           hint="Upcoming flights could not be loaded. Reload the page to try again."
@@ -139,30 +137,35 @@ export function NextScheduledFlightBox({ flight, failed, departure = null, simbr
             <ImportButton simbriefImport={simbriefImport} />
           </div>
         )}
-      </Container>
+      </TintedCard>
     );
   }
 
   if (!flight) {
     return (
-      <Container padding="condensed" header={<CardHeader title="Next scheduled flight" />}>
+      <TintedCard title="Next scheduled flight">
         {simbriefImport ? <ImportPrompt simbriefImport={simbriefImport} /> : <AwaitingDispatch departure={departure} />}
-      </Container>
+      </TintedCard>
     );
   }
 
   const offBlock = offBlockEvent(resolveBlockEvents(flight.timesheet));
 
   return (
-    <Container padding="condensed" header={<CardHeader title="Next scheduled flight" />}>
+    <TintedCard
+      title="Next scheduled flight"
+      opener={<TintedCardOpener to={`/track/${flight.id}`}>Flight details</TintedCardOpener>}
+    >
       <div className="flex items-start justify-between gap-3">
-        <FlightIdentity
-          operator={flight.operator}
-          flightNumber={flight.flightNumber}
-          aircraftId={flight.aircraft.id}
-          registration={flight.aircraft.registration}
-          size="md"
-        />
+        <div className="relative z-[1] min-w-0">
+          <FlightIdentity
+            operator={flight.operator}
+            flightNumber={flight.flightNumber}
+            aircraftId={flight.aircraft.id}
+            registration={flight.aircraft.registration}
+            size="md"
+          />
+        </div>
         <BlockTimeStat event={offBlock} />
       </div>
 
@@ -182,11 +185,7 @@ export function NextScheduledFlightBox({ flight, failed, departure = null, simbr
             align="right"
           />
         </div>
-
-        <div className="flex justify-end">
-          <DetailLinkButton to={`/track/${flight.id}`}>See flight details</DetailLinkButton>
-        </div>
       </div>
-    </Container>
+    </TintedCard>
   );
 }

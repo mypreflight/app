@@ -9,10 +9,9 @@ import { TravelType, type UserTravel, type UserTravelAirport } from "~/features/
 import { AirportEndpoint } from "~/shared/ui/Display/AirportEndpoint";
 import { MetaRow } from "~/shared/ui/Display/MetaRow";
 import { BoxFooter } from "~/shared/ui/Layout/BoxFooter";
-import { CardHeader } from "~/shared/ui/Layout/CardHeader";
-import { Container } from "~/shared/ui/Layout/Container";
 import { EmptyState } from "~/shared/ui/Layout/EmptyState";
 import { TilePlaceholder } from "~/shared/ui/Layout/TilePlaceholder";
+import { TintedCard } from "~/shared/ui/Layout/TintedCard";
 
 type Props = {
   currentLocation: UserTravelAirport | null;
@@ -35,7 +34,7 @@ export function CurrentLocationBox({ currentLocation, latestTravel, flightNumber
   const Pin = inTransit ? FaForward : FaLocationDot;
 
   return (
-    <Container padding="condensed" header={<CardHeader title={inTransit ? "Travelling to" : "Current location"} />}>
+    <TintedCard title={inTransit ? "Travelling to" : "Current location"}>
       {failed ? (
         <TilePlaceholder
           icon={FaTriangleExclamation}
@@ -102,6 +101,6 @@ export function CurrentLocationBox({ currentLocation, latestTravel, flightNumber
           currentAirportId={currentLocation?.id}
         />
       )}
-    </Container>
+    </TintedCard>
   );
 }

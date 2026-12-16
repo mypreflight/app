@@ -5,7 +5,7 @@ import type { ProfilePoint } from "~/features/route/model/calculation/routeFuel.
 import { fixName } from "~/features/route/model/mapper/fixName.mapper";
 import { formatElapsed, formatTonnesFromKilograms } from "~/features/route/model/mapper/routeFigures.mapper";
 import { useElementSize } from "~/shared/hooks/useElementSize";
-import { TINTED_TILE } from "~/shared/ui/Layout/tintedCard";
+import { TINTED_TILE } from "~/shared/ui/Layout/tintedCardLayout";
 
 const FALLBACK_WIDTH = 400;
 const HEIGHT = 200;

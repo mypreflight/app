@@ -1,7 +1,7 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
 import { Container } from "~/shared/ui/Layout/Container";
-import { TINTED_CARD, TINTED_FOOTER, TINTED_TITLE } from "~/shared/ui/Layout/tintedCard";
+import { TINTED_CARD, TINTED_FOOTER, TINTED_TITLE } from "~/shared/ui/Layout/tintedCardLayout";
 
 const BLOCK = "rounded bg-gray-200 dark:bg-gray-700";
 

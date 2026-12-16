@@ -41,7 +41,7 @@ import {
   TINTED_STILL,
   TINTED_TILE,
   TINTED_TITLE,
-} from "~/shared/ui/Layout/tintedCard";
+} from "~/shared/ui/Layout/tintedCardLayout";
 
 export type AirportEnd = AtisEnd;
 

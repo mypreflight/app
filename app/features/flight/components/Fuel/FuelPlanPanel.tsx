@@ -43,7 +43,7 @@ import { useNow } from "~/shared/hooks/useNow";
 import { formatClockDuration } from "~/shared/lib/time";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
-import { TINTED_MUTED, TINTED_TILE } from "~/shared/ui/Layout/tintedCard";
+import { TINTED_MUTED, TINTED_TILE } from "~/shared/ui/Layout/tintedCardLayout";
 
 const MINUTE_MS = 60_000;
 const TONNE = 1000;

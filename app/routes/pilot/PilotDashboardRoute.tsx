@@ -44,7 +44,7 @@ export default function PilotDashboardRoute() {
   const { user } = useAuth();
   const { isDebug } = useAppEnvironment();
   const currentFlightId = user?.currentFlightId ?? null;
-  const { recentFlights, lastFlight, loading: loadingLast, failed: failedLast } = useRecentFlights();
+  const { recentFlights, closedFlights, lastFlight, loading: loadingLast, failed: failedLast } = useRecentFlights();
   const {
     currentFlight,
     loading: loadingCurrent,
@@ -169,7 +169,7 @@ export default function PilotDashboardRoute() {
             {loadingRotation ? <CurrentRotationBoxLoader /> : rotation && <CurrentRotationBox rotation={rotation} />}
           </div>
         </div>
-        <RecentActivityBox />
+        <RecentActivityBox flights={closedFlights} loadingFlights={loadingLast} failedFlights={failedLast} />
       </div>
       {isDebug && (
         <div className="pt-4">

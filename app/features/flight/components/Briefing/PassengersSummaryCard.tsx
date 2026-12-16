@@ -40,7 +40,7 @@ import {
   TINTED_STILL,
   TINTED_TILE,
   TINTED_TITLE,
-} from "~/shared/ui/Layout/tintedCard";
+} from "~/shared/ui/Layout/tintedCardLayout";
 
 const UNCHANGED = "No change from the preliminary loadsheet";
 

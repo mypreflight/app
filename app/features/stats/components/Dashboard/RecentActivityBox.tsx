@@ -1,277 +1,139 @@
-import React, { useMemo, useRef, useState } from "react";
-import { FaChartColumn } from "react-icons/fa6";
+import React, { useMemo, useRef } from "react";
 import { twMerge } from "tailwind-merge";
-import { useRecentActivity } from "~/features/stats/hooks/useRecentActivity";
-import type { ActivityTotals } from "~/features/stats/model/activityIndex.model";
-import { useUserStats } from "~/features/user/hooks/useUserStats";
-import { addUtcDays, toIsoDate } from "~/shared/lib/date";
-import { formatDuration, padZero } from "~/shared/lib/time";
+import type { Flight } from "~/features/flight/model/flight.model";
+import { MoonTripTile } from "~/features/stats/components/Dashboard/MoonTripTile";
+import { WeekTimeline } from "~/features/stats/components/Dashboard/WeekTimeline";
+import { useStatsSummary } from "~/features/stats/hooks/useStatsSummary";
+import { activityTimeline } from "~/features/stats/model/calculation/activityTimeline.calculation";
+import type { StatsSummary } from "~/features/stats/model/stats.model";
+import { useFirstSight } from "~/shared/hooks/useFirstSight";
+import { padZero } from "~/shared/lib/time";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
-import { Quantity } from "~/shared/ui/Display/Quantity";
-import { CardFooterLink } from "~/shared/ui/Layout/CardFooterLink";
-import { CardHeader } from "~/shared/ui/Layout/CardHeader";
-import { Container } from "~/shared/ui/Layout/Container";
+import { TintedCard, TintedCardOpener } from "~/shared/ui/Layout/TintedCard";
+import { TINTED_MUTED } from "~/shared/ui/Layout/tintedCardLayout";
 
-const DAYS = 7;
-const SMALLEST_SCALE_MINUTES = 60;
-const SMALLEST_VISIBLE_SHARE = 8;
+const WEEK = 7;
+const MINUTES_A_DAY = 1440;
+const BIG_UNIT = "mx-1.5 text-2xl font-normal tracking-normal text-gray-500 last:me-0 dark:text-gray-400";
+const BLOCK = "rounded bg-gray-200 dark:bg-gray-700";
 
-type DayActivity = {
-  date: Date;
-  totals: ActivityTotals;
-};
+function daysGateToGate(minutes: number): string | null {
+  const days = Math.floor(minutes / MINUTES_A_DAY);
 
-const BAR_KEYS: Record<string, (index: number) => number> = {
-  ArrowLeft: (index) => index - 1,
-  ArrowRight: (index) => index + 1,
-  Home: () => 0,
-  End: () => DAYS - 1,
-};
-
-function flightsLabel(count: number): string {
-  return count === 1 ? "1 flight" : `${count} flights`;
-}
-
-function describeDay({ date, totals }: DayActivity): string {
-  const day = dateToIcaoDate(date);
-
-  if (totals.flights === 0) {
-    return `${day}: no flights`;
+  if (days === 0) {
+    return null;
   }
 
-  return `${day}: ${formatDuration(totals.blockMinutes)} block, ${flightsLabel(totals.flights)}`;
+  return days === 1 ? "A whole day, gate to gate" : `${days.toLocaleString("en-US")} days, gate to gate`;
 }
 
-type DurationFigureProps = {
-  minutes: number;
-  size: "lg" | "sm";
+type FigureProps = {
+  label: string;
+  value: string;
+  unit?: string;
 };
 
-function DurationFigure({ minutes, size }: DurationFigureProps) {
-  const unit = twMerge(
-    "font-normal text-gray-500 dark:text-gray-400",
-    size === "lg" ? "mx-1 text-sm" : "mx-0.5 text-xs",
-  );
-
+function Figure({ label, value, unit }: FigureProps) {
   return (
-    <span
-      className={twMerge(
-        "font-mono font-bold tabular-nums text-gray-900 dark:text-white",
-        size === "lg" ? "text-3xl leading-none" : "text-sm",
-      )}
-    >
-      {Math.floor(minutes / 60).toLocaleString("en-US")}
-      <span className={unit}>h</span>
-      {padZero(minutes % 60)}
-      <span className={twMerge(unit, "me-0")}>m</span>
-    </span>
-  );
-}
-
-type LoadFailedProps = {
-  subject: string;
-};
-
-function LoadFailed({ subject }: LoadFailedProps) {
-  return (
-    <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
-      {subject} could not be loaded. Reload the page to try again.
-    </p>
-  );
-}
-
-function LifetimeTotals() {
-  const { stats, loading, failed } = useUserStats();
-
-  return (
-    <div className="px-3 pb-3 pt-2.5">
-      <FigureLabel>Total block time</FigureLabel>
-      {loading ? (
-        <div className="animate-pulse motion-reduce:animate-none" aria-hidden={true}>
-          <span className="mt-1.5 block h-7 w-32 rounded bg-gray-100 dark:bg-gray-800" />
-          <span className="mt-2.5 block h-3.5 w-48 rounded bg-gray-100 dark:bg-gray-800" />
-        </div>
-      ) : failed || stats === null ? (
-        <LoadFailed subject="Your totals" />
-      ) : (
-        <>
-          <div className="mt-1.5">
-            <DurationFigure minutes={stats.total.blockTime} size="lg" />
-          </div>
-          <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
-            <Quantity
-              value={(stats.total.totalFuelBurned / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })}
-              unit="t"
-              label="fuel burned"
-            />
-            <Quantity value={stats.total.totalGreatCircleDistance.toLocaleString("en-US")} unit="nm" label="flown" />
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-type ReadoutProps = {
-  days: DayActivity[];
-  selected: DayActivity | null;
-};
-
-function Readout({ days, selected }: ReadoutProps) {
-  if (selected !== null) {
-    return (
-      <span className="text-xs text-gray-500 dark:text-gray-400">
-        {dateToIcaoDate(selected.date)} ·{" "}
-        {selected.totals.flights === 0 ? (
-          "no flights"
-        ) : (
-          <>
-            <DurationFigure minutes={selected.totals.blockMinutes} size="sm" /> ·{" "}
-            {flightsLabel(selected.totals.flights)}
-          </>
+    <div className="flex flex-col-reverse gap-1 border-s border-gray-200 px-5 first:border-0 first:ps-0 dark:border-gray-800">
+      <dt className="whitespace-nowrap text-xs text-gray-500 dark:text-gray-400">{label}</dt>
+      <dd className="whitespace-nowrap font-mono text-xl font-bold tabular-nums text-gray-900 dark:text-white">
+        {value}
+        {unit !== undefined && (
+          <span className="ms-0.5 text-[13px] font-normal text-gray-500 dark:text-gray-400">{unit}</span>
         )}
-      </span>
-    );
-  }
-
-  const flights = days.reduce((sum, day) => sum + day.totals.flights, 0);
-  const blockMinutes = days.reduce((sum, day) => sum + day.totals.blockMinutes, 0);
-
-  if (flights === 0) {
-    return <span className="text-xs text-gray-500 dark:text-gray-400">No flights</span>;
-  }
-
-  return (
-    <span className="text-xs text-gray-500 dark:text-gray-400">
-      <DurationFigure minutes={blockMinutes} size="sm" /> · {flightsLabel(flights)}
-    </span>
-  );
-}
-
-function RecentDays() {
-  const { loading, failed, activity, from, today } = useRecentActivity(DAYS);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [focusable, setFocusable] = useState(DAYS - 1);
-  const bars = useRef<(HTMLSpanElement | null)[]>([]);
-
-  const days = useMemo(
-    () =>
-      Array.from({ length: DAYS }, (_, offset) => {
-        const date = addUtcDays(from, offset);
-        return { date, totals: activity.onDay(date) };
-      }),
-    [activity, from],
-  );
-
-  const todayKey = toIsoDate(today);
-  const scale = Math.max(SMALLEST_SCALE_MINUTES, ...days.map((day) => day.totals.blockMinutes));
-
-  function moveFocus(event: React.KeyboardEvent, index: number) {
-    const next = BAR_KEYS[event.key]?.(index);
-
-    if (next === undefined || next < 0 || next >= DAYS) {
-      return;
-    }
-
-    event.preventDefault();
-    setFocusable(next);
-    bars.current[next]?.focus();
-  }
-
-  return (
-    <div className="border-t border-gray-200 bg-gray-50 px-3 pb-3 pt-2.5 dark:border-gray-800 dark:bg-gray-800/50">
-      <div className="flex items-baseline justify-between gap-3">
-        <FieldLabel>Last {DAYS} days</FieldLabel>
-        {!loading && !failed && <Readout days={days} selected={selected === null ? null : days[selected]} />}
-      </div>
-
-      {failed ? (
-        <LoadFailed subject="Your recent activity" />
-      ) : (
-        <>
-          <ul
-            aria-label={`Block time per day, last ${DAYS} days`}
-            className={twMerge(
-              "mt-2.5 grid grid-cols-7 gap-1.5",
-              loading && "animate-pulse motion-reduce:animate-none",
-            )}
-            onMouseLeave={() => setSelected(null)}
-          >
-            {days.map((day, index) => {
-              const isToday = toIsoDate(day.date) === todayKey;
-              const share =
-                day.totals.blockMinutes === 0
-                  ? 0
-                  : Math.max(SMALLEST_VISIBLE_SHARE, Math.round((day.totals.blockMinutes / scale) * 100));
-
-              return (
-                <li key={toIsoDate(day.date)}>
-                  <span
-                    ref={(node) => {
-                      bars.current[index] = node;
-                    }}
-                    role="img"
-                    aria-label={describeDay(day)}
-                    tabIndex={loading ? undefined : index === focusable ? 0 : -1}
-                    onMouseEnter={() => setSelected(index)}
-                    onFocus={() => {
-                      setSelected(index);
-                      setFocusable(index);
-                    }}
-                    onBlur={() => setSelected(null)}
-                    onKeyDown={(event) => moveFocus(event, index)}
-                    className={twMerge(
-                      "flex h-16 flex-col justify-end rounded-lg border bg-white p-0.5 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:bg-gray-900 dark:focus-visible:ring-indigo-400",
-                      isToday ? "border-gray-900 dark:border-white" : "border-gray-200 dark:border-gray-700",
-                      selected === index && "border-indigo-500 dark:border-indigo-400",
-                    )}
-                  >
-                    {!loading && share > 0 && (
-                      <span className="rounded bg-indigo-500" style={{ height: `${share}%` }} />
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="mt-1.5 grid grid-cols-7 gap-1.5" aria-hidden={true}>
-            {days.map((day) => {
-              const isToday = toIsoDate(day.date) === todayKey;
-
-              return (
-                <span
-                  key={toIsoDate(day.date)}
-                  className={twMerge(
-                    "text-center font-mono text-xs",
-                    isToday ? "font-bold text-gray-900 dark:text-white" : "text-gray-500 dark:text-gray-400",
-                  )}
-                >
-                  {padZero(day.date.getUTCDate())}
-                </span>
-              );
-            })}
-          </div>
-        </>
-      )}
+      </dd>
     </div>
   );
 }
 
-export function RecentActivityBox() {
+type LeadProps = {
+  summary: StatsSummary;
+};
+
+function Lead({ summary }: LeadProps) {
+  const { totals, records, geography } = summary;
+  const gateToGate = daysGateToGate(totals.blockMinutes);
+
   return (
-    <Container
-      padding="none"
-      header={<CardHeader title="Your activity" />}
-      footer={
-        <CardFooterLink to="/stats" icon={FaChartColumn} title="See more stats" description="Weeks, months and years" />
-      }
-    >
-      <div>
-        <LifetimeTotals />
-        <RecentDays />
+    <div className="flex min-w-0 flex-col px-1 pt-1.5">
+      <FigureLabel>Total block time</FigureLabel>
+      <span className="mt-2.5 whitespace-nowrap font-mono text-6xl font-bold leading-none tracking-tight tabular-nums text-gray-900 @min-[640px]/activity:text-[80px] dark:text-white">
+        {Math.floor(totals.blockMinutes / 60).toLocaleString("en-US")}
+        <span className={BIG_UNIT}>h</span>
+        {padZero(totals.blockMinutes % 60)}
+        <span className={BIG_UNIT}>m</span>
+      </span>
+      {gateToGate !== null && <span className="mt-3 text-sm text-indigo-700 dark:text-indigo-300">{gateToGate}</span>}
+      {records.firstFlightAt !== null && (
+        <span className={twMerge(TINTED_MUTED, "mt-0.5 text-[13px] leading-5")}>
+          Since your first flight on{" "}
+          <span className="font-mono">{dateToIcaoDate(new Date(records.firstFlightAt))}</span>
+        </span>
+      )}
+      <dl className="mt-auto flex flex-wrap gap-y-3.5 pt-6">
+        <Figure label="Flights" value={totals.flights.toLocaleString("en-US")} />
+        <Figure
+          label="Fuel burned"
+          value={(totals.fuelBurned / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })}
+          unit="t"
+        />
+        <Figure label="Airports" value={geography.airports.toLocaleString("en-US")} />
+        <Figure label="Countries" value={geography.countries.toLocaleString("en-US")} />
+      </dl>
+    </div>
+  );
+}
+
+function LeadLoader() {
+  return (
+    <div className="flex animate-pulse flex-col gap-3 px-1 pt-1.5 motion-reduce:animate-none" aria-hidden={true}>
+      <div className={`h-3 w-24 ${BLOCK}`} />
+      <div className={`h-16 w-64 ${BLOCK}`} />
+      <div className={`h-3.5 w-40 ${BLOCK}`} />
+      <div className="mt-auto flex gap-5 pt-6">
+        {["flights", "fuel", "airports", "countries"].map((figure) => (
+          <div key={figure} className={`h-10 w-16 ${BLOCK}`} />
+        ))}
       </div>
-    </Container>
+    </div>
+  );
+}
+
+type Props = {
+  flights: Flight[];
+  loadingFlights: boolean;
+  failedFlights: boolean;
+};
+
+export function RecentActivityBox({ flights, loadingFlights, failedFlights }: Props) {
+  const { summary, loading, failed } = useStatsSummary();
+  const sightRef = useRef<HTMLDivElement>(null);
+  const seen = useFirstSight(sightRef);
+  const timeline = useMemo(() => activityTimeline(flights, new Date(), WEEK), [flights]);
+
+  return (
+    <TintedCard
+      title="Your activity"
+      className="@container/activity"
+      opener={<TintedCardOpener to="/stats">Statistics</TintedCardOpener>}
+    >
+      <div ref={sightRef} className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 items-stretch gap-3 @min-[880px]/activity:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
+          {loading ? (
+            <LeadLoader />
+          ) : failed || summary === null ? (
+            <p className={twMerge(TINTED_MUTED, "px-1 pt-1.5")}>
+              Your totals could not be loaded. Reload the page to try again.
+            </p>
+          ) : (
+            <Lead summary={summary} />
+          )}
+          {summary !== null && <MoonTripTile distanceNm={summary.totals.distanceNm} reveal={seen} />}
+        </div>
+        <WeekTimeline timeline={timeline} loading={loadingFlights} failed={failedFlights} reveal={seen} />
+      </div>
+    </TintedCard>
   );
 }

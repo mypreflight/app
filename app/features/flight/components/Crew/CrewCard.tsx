@@ -24,7 +24,7 @@ import {
   TINTED_PANEL,
   TINTED_TILE,
   TINTED_TITLE,
-} from "~/shared/ui/Layout/tintedCard";
+} from "~/shared/ui/Layout/tintedCardLayout";
 
 const FACES = 4;
 const PURSER_ROLE = "pu";

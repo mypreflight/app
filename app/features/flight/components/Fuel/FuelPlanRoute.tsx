@@ -31,7 +31,7 @@ import {
 import { ABSENT } from "~/features/route/model/routeFigures.model";
 import { formatIcaoPosition } from "~/shared/lib/formatGeo";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
-import { TINTED_MUTED, TINTED_TILE } from "~/shared/ui/Layout/tintedCard";
+import { TINTED_MUTED, TINTED_TILE } from "~/shared/ui/Layout/tintedCardLayout";
 
 const KEY = "pb-0.5 align-bottom text-xs font-normal text-gray-500 dark:text-gray-400";
 const CELL = "py-0.5 text-right align-baseline";

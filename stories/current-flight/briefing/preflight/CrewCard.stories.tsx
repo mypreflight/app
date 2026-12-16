@@ -8,7 +8,7 @@ import { CrewList } from "~/features/flight/components/Crew/CrewList";
 import type { FlightCrewState } from "~/features/flight/model/crewRoster.model";
 import { type CrewMember, FlightServiceType, type Pilot } from "~/features/flight/model/flight.model";
 import type { User } from "~/features/user/model/user.model";
-import { TINTED_PANEL } from "~/shared/ui/Layout/tintedCard";
+import { TINTED_PANEL } from "~/shared/ui/Layout/tintedCardLayout";
 import { atWidth } from "../../../support/frames";
 
 const RICK: Pilot = {

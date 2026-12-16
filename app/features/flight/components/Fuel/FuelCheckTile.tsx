@@ -11,7 +11,7 @@ import type { PlannedRouteFix } from "~/features/route/model/route.model";
 import { formatCompactDuration } from "~/shared/lib/time";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
-import { TINTED_MUTED, TINTED_TILE } from "~/shared/ui/Layout/tintedCard";
+import { TINTED_MUTED, TINTED_TILE } from "~/shared/ui/Layout/tintedCardLayout";
 
 const TONNE = 1000;
 const STEADY_KG_PER_HOUR = 5;
