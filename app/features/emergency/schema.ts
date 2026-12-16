@@ -17,7 +17,8 @@ export const declareEmergencySchema: ObjectSchema<DeclareEmergencyFormData> = ob
   category: mixed<EmergencyCategory>().oneOf(Object.values(EmergencyCategory)).required("Category is required"),
   squawk: mixed<EmergencySquawk | "">()
     .oneOf(["", ...Object.values(EmergencySquawk)])
-    .defined(),
+    .defined()
+    .default(""),
   intention: mixed<EmergencyIntention>().oneOf(Object.values(EmergencyIntention)).required("Intention is required"),
   fuelEnduranceMinutes: number()
     .typeError("Fuel endurance must be a number")

@@ -56,7 +56,7 @@ time.
 
 - **Urgency.** PAN-PAN, MAYDAY, or silent for one kept inside the company. PAN-PAN is the default.
 - **Category and threat level.** The ATA chapter or kind of event, and how bad it is.
-- **Squawk.** 7700, 7600 for a radio failure or 7500 for unlawful interference.
+- **Squawk.** None, the default, or 7700, 7600 for a radio failure or 7500 for unlawful interference.
 - **Intention, fuel endurance, dangerous goods and description.** What the crew will do, how long the fuel lasts, the
   classes of dangerous goods aboard and a description, at least 3 characters.
 
@@ -211,6 +211,44 @@ export const SilentUnlawfulInterference: Story = {
         }),
       ),
     );
+  },
+};
+
+export const WithoutSquawk: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A bird strike in the climb dents the radome but everything still works: PAN-PAN with no squawk set, continuing to Philadelphia. The squawk stays on none and the declaration goes out without one.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, "Declare emergency");
+    await userEvent.selectOptions(dialog.getByRole("combobox", { name: /^Category/ }), EmergencyCategory.BirdStrike);
+    await expect(dialog.getByRole("combobox", { name: /^Squawk/ })).toHaveValue("");
+    await userEvent.clear(dialog.getByRole("spinbutton", { name: fuelEndurance }));
+    await userEvent.type(dialog.getByRole("spinbutton", { name: fuelEndurance }), "150");
+    await userEvent.type(
+      dialog.getByRole("textbox", { name: /^Description/ }),
+      "Bird strike on the radome in the climb.",
+    );
+    await userEvent.click(dialog.getByRole("button", { name: "Declare emergency" }));
+
+    await waitFor(() =>
+      expect(args.declareEmergency).toHaveBeenCalledWith({
+        urgency: EmergencyUrgency.PanPan,
+        threatLevel: EmergencyThreatLevel.Medium,
+        category: EmergencyCategory.BirdStrike,
+        squawk: null,
+        intention: EmergencyIntention.Continue,
+        lastKnownPosition: null,
+        fuelEnduranceMinutes: 150,
+        dangerousGoodsOnBoard: [],
+        freeText: "Bird strike on the radome in the climb.",
+      }),
+    );
+    await waitFor(() => expect(args.close).toHaveBeenCalled());
   },
 };
 

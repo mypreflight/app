@@ -32,7 +32,7 @@ const filedAsDeclared = {
   threatLevel: engineShutdown.threatLevel,
   category: engineShutdown.category,
   intention: engineShutdown.intention,
-  lastKnownPosition: null,
+  lastKnownPosition: engineShutdown.lastKnownPosition,
   fuelEnduranceMinutes: engineShutdown.fuelEnduranceMinutes,
   dangerousGoodsOnBoard: engineShutdown.dangerousGoodsOnBoard,
   freeText: engineShutdown.freeText,
@@ -67,7 +67,8 @@ Opens from Edit on the active emergency in the flight's Emergencies and diversio
 emergency is active. Once it is resolved it is history and can't be edited.
 
 It holds the declaration as it stands, field for field as Declare emergency asks for it, and saves the whole of it
-again as the situation evolves. Souls on board and the time of the declaration are not part of it.
+again as the situation evolves, with the position it was declared at as stored. Souls on board and the time of the
+declaration are not part of it.
 `,
       },
     },
@@ -144,6 +145,33 @@ export const WithTheKeyboard: Story = {
         dangerousGoodsOnBoard: [DangerousGoodsClass.Class9Miscellaneous, DangerousGoodsClass.Class3FlammableLiquids],
       }),
     );
+  },
+};
+
+export const StillWithoutSquawk: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The engine stays shut down and no squawk was ever set. The crew only bring the fuel endurance down to 120 minutes, so the squawk stays on none and the update goes out without one, at the position the emergency was declared.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, "Update emergency");
+    await expect(dialog.getByRole("combobox", { name: /^Squawk/ })).toHaveValue("");
+    await userEvent.clear(dialog.getByRole("spinbutton", { name: fuelEndurance }));
+    await userEvent.type(dialog.getByRole("spinbutton", { name: fuelEndurance }), "120");
+    await userEvent.click(dialog.getByRole("button", { name: /^Save changes/ }));
+
+    await waitFor(() =>
+      expect(args.updateEmergency).toHaveBeenCalledWith(engineShutdown.id, {
+        ...filedAsDeclared,
+        squawk: null,
+        fuelEnduranceMinutes: 120,
+      }),
+    );
+    await waitFor(() => expect(args.close).toHaveBeenCalled());
   },
 };
 
