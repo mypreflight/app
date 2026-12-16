@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { BriefingPhaseHeader } from "~/features/flight/components/Briefing/BriefingPhaseHeader";
 import { FlightPlanRevisionButton } from "~/features/flight/components/Briefing/FlightPlanRevisionReview";
 import { FlightPlanRevisionModal } from "~/features/flight/components/Modal/FlightPlanRevisionModal";
@@ -12,6 +12,7 @@ import {
   type PendingFlightPlanRevision,
   type PlanTimes,
 } from "~/features/flight/model/flightPlanRevision.model";
+import { openedDialog, pressConfirmShortcut } from "../../../support/modal";
 
 const MINUTE = 60 * 1000;
 
@@ -147,13 +148,7 @@ const AFTER_BOARDING = revision(
   { scope: FlightPlanUpdateScope.PlanOnly },
 );
 
-async function openedDialog(canvasElement: HTMLElement) {
-  const page = canvasElement.ownerDocument;
-  const body = within(page.body);
-  const dialog = await body.findByRole("dialog");
-  await waitFor(() => expect(dialog.contains(page.activeElement)).toBe(true), { timeout: 3000 });
-  return body;
-}
+const TITLE = "New F-PLN revision";
 
 const meta = {
   title: "Current flight/Briefing/Preflight/F-PLN revision",
@@ -202,11 +197,13 @@ export const CorrectedDeparture: Story = {
     docs: { description: { story: "The pilot moved the departure 30 minutes later and dropped 18 passengers." } },
   },
   play: async ({ canvasElement, args }) => {
-    const dialog = await openedDialog(canvasElement);
+    const dialog = await openedDialog(canvasElement, TITLE);
     await expect(dialog.getByText("Estimated times")).toBeInTheDocument();
     await expect(dialog.getByText("Loadsheet, revision 1 to 2")).toBeInTheDocument();
     await userEvent.click(dialog.getByRole("button", { name: /Accept/ }));
-    await expect(args.accept).toHaveBeenCalled();
+    await expect(args.accept).toHaveBeenCalledTimes(1);
+    await expect(args.reject).not.toHaveBeenCalled();
+    await expect(args.close).not.toHaveBeenCalled();
   },
 };
 
@@ -221,17 +218,38 @@ export const NewRouteAndAlternate: Story = {
     },
   },
   play: async ({ canvasElement, args }) => {
-    const dialog = await openedDialog(canvasElement);
+    const dialog = await openedDialog(canvasElement, TITLE);
     await expect(dialog.getByText("adds KBOS")).toBeInTheDocument();
     await userEvent.click(dialog.getByRole("button", { name: "Reject" }));
-    await expect(args.reject).toHaveBeenCalled();
+    await expect(args.reject).toHaveBeenCalledTimes(1);
+    await expect(args.accept).not.toHaveBeenCalled();
   },
 };
 
 export const EtopsAndRenumbered: Story = {
   args: { revision: ETOPS_ADDED },
   parameters: {
-    docs: { description: { story: "The plan turns ETOPS and the flight is renumbered." } },
+    docs: {
+      description: {
+        story:
+          "Release 3 replaces release 2: the plan turns ETOPS with three more airports, and the flight is renumbered LH402. Accept is a routine confirm, so it also takes ⌘↵ (Ctrl↵ off Apple devices).",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, TITLE);
+    await expect(dialog.getByText(/SimBrief has a newer plan for/)).toHaveTextContent(
+      "SimBrief has a newer plan for LH400: release 3, replacing release 2. Accept it to update the flight, or reject it to keep the plan it has.",
+    );
+    await expect(dialog.getByText("Not ETOPS")).toBeInTheDocument();
+    await expect(dialog.getByText("adds BIKF, CYYT, CYQX")).toBeInTheDocument();
+    await expect(dialog.getByText("LH402")).toBeInTheDocument();
+    await expect(dialog.getByText("DLH402")).toBeInTheDocument();
+
+    await pressConfirmShortcut(canvasElement);
+
+    await expect(args.accept).toHaveBeenCalledTimes(1);
+    await expect(args.reject).not.toHaveBeenCalled();
   },
 };
 
@@ -244,6 +262,42 @@ export const CappedAtSeats: Story = {
           "Operations review a plan with more passengers than seats. The loadsheet is capped at the seats and replaces the revision Operations wrote.",
       },
     },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, TITLE);
+    await expect(dialog.getByText(/on the captain's behalf/)).toHaveTextContent(
+      "You decide on the captain's behalf. They see that Operations confirmed it.",
+    );
+    await expect(dialog.getByText(/SimBrief plans/)).toHaveTextContent(
+      "SimBrief plans 380 passengers and the cabin has 364 seats, so the loadsheet carries 364 with SimBrief's weights.",
+    );
+    await expect(dialog.getByText(/Replaces Operations' loadsheet revision/)).toHaveTextContent(
+      "Replaces Operations' loadsheet revision 3.",
+    );
+
+    await userEvent.click(dialog.getByRole("button", { name: /Accept/ }));
+
+    await expect(args.accept).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const NotNow: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Not now and Escape both close the dialog and leave the revision waiting, neither accepted nor rejected.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, TITLE);
+    await userEvent.click(dialog.getByRole("button", { name: /^Not now/ }));
+    await userEvent.keyboard("{Escape}");
+
+    await expect(args.close).toHaveBeenCalledTimes(2);
+    await expect(args.accept).not.toHaveBeenCalled();
+    await expect(args.reject).not.toHaveBeenCalled();
   },
 };
 
@@ -258,7 +312,7 @@ export const RefusedAboveSeats: Story = {
     },
   },
   play: async ({ canvasElement }) => {
-    const dialog = await openedDialog(canvasElement);
+    const dialog = await openedDialog(canvasElement, TITLE);
     await expect(dialog.getByRole("button", { name: /Accept/ })).toBeDisabled();
     await expect(dialog.getByText(/refuse plans with more passengers than seats/)).toBeInTheDocument();
   },
@@ -272,7 +326,7 @@ export const AfterBoarding: Story = {
     },
   },
   play: async ({ canvasElement }) => {
-    const dialog = await openedDialog(canvasElement);
+    const dialog = await openedDialog(canvasElement, TITLE);
     await expect(dialog.getByText(/the loadsheet stays at revision/)).toBeInTheDocument();
   },
 };
@@ -291,5 +345,14 @@ export const InTheBriefingHeader: StoryObj = {
         story: "Where the captain finds a waiting revision: under the Preflight briefing's summary line.",
       },
     },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "Preflight briefing" })).toBeVisible();
+    await expect(canvas.getByText("Boston · off-block 13:00z")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "New F-PLN revision available" })).toHaveAttribute(
+      "aria-haspopup",
+      "dialog",
+    );
   },
 };

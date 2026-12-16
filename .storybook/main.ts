@@ -67,6 +67,7 @@ const config: StorybookConfig = {
             "Columns",
             "Preflight",
             [
+              "F-PLN revision",
               "Airport card",
               "Stand drawing",
               "Runway drawing",

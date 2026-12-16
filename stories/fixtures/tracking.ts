@@ -112,6 +112,7 @@ export const freighterLoadsheet: FlightLoadsheet = {
   issuedById: OPERATIONS_ID,
   issuedAt: new Date(Date.now() - 35 * MINUTE),
   finalisedAt: null,
+  flightPlanRelease: null,
   flightCrew: { pilots: 2, reliefPilots: 0, cabinCrew: 0 },
   passengers: 1,
   passengersByCabin: null,
