@@ -18,11 +18,14 @@ import {
   type Schedule,
   type Tracking,
 } from "~/features/flight/model/flight.model";
+import type { FlightPlanRevisions } from "~/features/flight/model/flightPlanRevision.model";
 import { parseFlightCancellation } from "~/features/flight/model/mapper/cancellation.mapper";
+import { parseFlightPlanRevisions } from "~/features/flight/model/mapper/flightPlanRevision.mapper";
 import { parseFlightLoadsheet } from "~/features/flight/model/mapper/loadsheets.mapper";
 import type {
   ApiFlightCancellationResponse,
   ApiFlightLoadsheetResponse,
+  ApiFlightPlanRevisionsResponse,
   ApiFlightResponse,
   CancelFlightRequest,
   CloseFlightRequest,
@@ -237,6 +240,26 @@ export class FlightService extends AbstractAuthorizedApiService {
   async cancel(id: string, body: CancelFlightRequest): Promise<void> {
     return this.fetchWithAuth<void>(`/api/v1/flight/${id}/cancel`, {
       body: JSON.stringify(body),
+      method: "POST",
+    });
+  }
+
+  async fetchFlightPlanRevisions(id: string): Promise<FlightPlanRevisions> {
+    const response = await this.fetchWithAuth<ApiFlightPlanRevisionsResponse>(
+      `/api/v1/flight/${id}/flight-plan/revisions`,
+    );
+
+    return parseFlightPlanRevisions(response);
+  }
+
+  async acceptFlightPlanRevision(id: string, revisionId: string): Promise<void> {
+    return this.fetchWithAuth<void>(`/api/v1/flight/${id}/flight-plan/revisions/${revisionId}/accept`, {
+      method: "POST",
+    });
+  }
+
+  async rejectFlightPlanRevision(id: string, revisionId: string): Promise<void> {
+    return this.fetchWithAuth<void>(`/api/v1/flight/${id}/flight-plan/revisions/${revisionId}/reject`, {
       method: "POST",
     });
   }

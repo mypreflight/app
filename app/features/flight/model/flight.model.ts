@@ -125,6 +125,7 @@ export type FlightLoadsheet = Loadsheet & {
   issuedById: string | null;
   issuedAt: Date;
   finalisedAt: Date | null;
+  flightPlanRelease: number | null;
 };
 
 export type Loadsheets = {
@@ -287,6 +288,7 @@ export enum FlightEventType {
   PassengerManifestWasRegenerated = "flight.passenger-manifest-regenerated",
   ScheduledTimesheetWasUpdated = "flight.scheduled-timesheet-updated",
   PredictedTimesheetWasUpdated = "flight.predicted-timesheet-updated",
+  EstimatedTimesheetWasUpdated = "flight.estimated-timesheet-updated",
   DepartureParkingPositionWasChanged = "flight.departure-parking-position-changed",
   DepartureRunwayWasChanged = "flight.departure-runway-changed",
   ArrivalParkingPositionWasChanged = "flight.arrival-parking-position-changed",
@@ -317,6 +319,9 @@ export enum FlightEventType {
   DelayReportWasAccepted = "flight.delay-report-accepted",
   DelayReportWasRejected = "flight.delay-report-rejected",
   TurnaroundServiceWasChanged = "flight.turnaround-service-changed",
+  FlightPlanRevisionWasFound = "flight.plan-revision-found",
+  FlightPlanRevisionWasAccepted = "flight.plan-revision-accepted",
+  FlightPlanRevisionWasRejected = "flight.plan-revision-rejected",
 }
 
 export type FlightEvent = {

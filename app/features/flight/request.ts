@@ -17,6 +17,11 @@ import type {
   Pilot,
   Tracking,
 } from "~/features/flight/model/flight.model";
+import type {
+  FlightPlanChanges,
+  FlightPlanRevision,
+  PendingFlightPlanRevision,
+} from "~/features/flight/model/flightPlanRevision.model";
 import type { GsxConnection, SimulatorConnection } from "~/features/flight/model/transponderStatus.model";
 import type { Operator } from "~/features/operator";
 
@@ -105,6 +110,31 @@ export type ReportFixFuelRequest = {
   reportedAt: string;
 };
 
+export type ApiPlanTimes = {
+  offBlockTime: string;
+  takeoffTime: string;
+  arrivalTime: string;
+  onBlockTime: string;
+};
+
+export type ApiFlightPlanRevisionResponse = Omit<FlightPlanRevision, "generatedAt" | "foundAt" | "decidedAt"> & {
+  generatedAt: string | null;
+  foundAt: string;
+  decidedAt: string | null;
+};
+
+export type ApiPendingFlightPlanRevisionResponse = ApiFlightPlanRevisionResponse &
+  Omit<PendingFlightPlanRevision, keyof FlightPlanRevision | "changes"> & {
+    changes: Omit<FlightPlanChanges, "estimatedTimes"> & {
+      estimatedTimes: { before: ApiPlanTimes; after: ApiPlanTimes } | null;
+    };
+  };
+
+export type ApiFlightPlanRevisionsResponse = {
+  pending: ApiPendingFlightPlanRevisionResponse | null;
+  revisions: ApiFlightPlanRevisionResponse[];
+};
+
 export type ApiFlightLoadsheetResponse = {
   id: string;
   revision: number;
@@ -112,6 +142,7 @@ export type ApiFlightLoadsheetResponse = {
   issuedById: string | null;
   issuedAt: string;
   finalisedAt: string | null;
+  flightPlanRelease: number | null;
   flightCrew: FlightCrew;
   passengers: number;
   passengersByCabin: Partial<Record<CabinClass, number>> | null;
