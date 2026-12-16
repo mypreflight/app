@@ -221,7 +221,12 @@ function copyFieldState(from: HTMLElement, to: HTMLElement): void {
   });
 }
 
-function ghostOf(modal: OpenModal): { layer: HTMLElement; parts: MorphParts } {
+type ModalGhost = {
+  layer: HTMLElement;
+  parts: MorphParts;
+};
+
+function ghostOf(modal: OpenModal): ModalGhost {
   const { rect } = modal;
   const layer = document.createElement("div");
   layer.className = "modal-ghost";

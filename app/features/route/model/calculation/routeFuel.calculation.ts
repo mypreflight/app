@@ -109,7 +109,12 @@ export function phaseFuel(fixes: PlannedRouteFix[]): PhaseFuel[] {
   }));
 }
 
-function interpolate(samples: { at: number; value: number }[], at: number): number | null {
+type FuelSample = {
+  at: number;
+  value: number;
+};
+
+function interpolate(samples: FuelSample[], at: number): number | null {
   const after = samples.findIndex((sample) => sample.at >= at);
 
   if (after === -1) {
@@ -181,7 +186,11 @@ function fixBoundary(fix: PlannedRouteFix): SectorBoundary {
   };
 }
 
-function byElapsed(a: { elapsedSeconds: number }, b: { elapsedSeconds: number }): number {
+type Timed = {
+  elapsedSeconds: number;
+};
+
+function byElapsed(a: Timed, b: Timed): number {
   return a.elapsedSeconds - b.elapsedSeconds;
 }
 

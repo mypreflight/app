@@ -1,13 +1,14 @@
 import React from "react";
 import { LuArrowDownToLine } from "react-icons/lu";
 import { lightingTypeOptions, type Runway, surfaceTypeOptions } from "~/features/runway";
+import type { EnumOption } from "~/shared/lib/buildEnumLookup";
 import { formatDegrees } from "~/shared/lib/geo";
 
 type Props = {
   runway: Runway;
 };
 
-function labelOf(options: { value: string; label: string }[], value: string): string {
+function labelOf(options: EnumOption[], value: string): string {
   return options.find((o) => o.value === value)?.label ?? value;
 }
 

@@ -87,7 +87,7 @@ export default function CreateAirportRoute() {
           viewTransition: true,
         });
       })
-      .catch((err: { message: never }) => {
+      .catch((err: Error) => {
         setFormError(err.message);
         setFormMessage(undefined);
       });

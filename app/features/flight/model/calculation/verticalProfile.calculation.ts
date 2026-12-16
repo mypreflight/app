@@ -6,6 +6,7 @@ import type {
   ProfileSample,
   ProfileWindow,
 } from "~/features/flight/model/verticalProfile.model";
+import type { PlannedRouteFix } from "~/features/route/model/route.model";
 import { MINUTE_MS } from "~/shared/lib/time";
 
 const ALTITUDE_STEP = 5_000;
@@ -47,7 +48,7 @@ export function profileExtremes(samples: ProfileSample[]): ProfileExtremes {
 }
 
 export function plannedProfile(
-  fixes: { altitude: number; elapsedSeconds: number }[],
+  fixes: Pick<PlannedRouteFix, "altitude" | "elapsedSeconds">[],
   takeoff: Date | null | undefined,
 ): PlannedPoint[] {
   if (!takeoff || fixes.length < 2) {

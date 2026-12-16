@@ -26,12 +26,14 @@ function parseSchedule<T extends Schedule | FilledSchedule>(data: Record<string,
   } as T;
 }
 
-export function parseTimesheet(data: {
+type TimesheetResponse = {
   scheduled: Record<string, string>;
   estimated?: Record<string, string | null>;
   actual?: Record<string, string | null>;
   predicted?: Record<string, string | null>;
-}): Timesheet {
+};
+
+export function parseTimesheet(data: TimesheetResponse): Timesheet {
   const scheduled = parseSchedule<FilledSchedule>(data.scheduled);
   if (!isFilledSchedule(scheduled)) {
     throw new Error("Scheduled times must be fully populated");
