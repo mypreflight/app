@@ -1,7 +1,6 @@
 import React from "react";
 import { LuFuel } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
-import { TINTED_MUTED, TINTED_TILE } from "~/features/flight/components/Briefing/tintedCard";
 import { FuelCheckTile } from "~/features/flight/components/Fuel/FuelCheckTile";
 import { BlockFuelChange, FuelFigure, LoadsheetIssued } from "~/features/flight/components/Fuel/FuelFigures";
 import {
@@ -44,6 +43,7 @@ import { useNow } from "~/shared/hooks/useNow";
 import { formatClockDuration } from "~/shared/lib/time";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
+import { TINTED_MUTED, TINTED_TILE } from "~/shared/ui/Layout/tintedCard";
 
 const MINUTE_MS = 60_000;
 const TONNE = 1000;

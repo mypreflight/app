@@ -3,7 +3,6 @@ import { FaRoute } from "react-icons/fa6";
 import { FlightCargoPanel } from "~/features/cargo-manifest/components/FlightCargoPanel";
 import { BriefingDocumentDrawer, type DrawerWidth } from "~/features/flight/components/Briefing/BriefingDocumentDrawer";
 import { PassengerInformationList } from "~/features/flight/components/Briefing/PassengerInformationList";
-import { TINTED_PANEL } from "~/features/flight/components/Briefing/tintedCard";
 import { ManifestUnavailableState } from "~/features/flight/components/Cabin/ManifestUnavailableState";
 import { CrewList } from "~/features/flight/components/Crew/CrewList";
 import { FlightDelaysTab } from "~/features/flight/components/Dashboard/Tabs/Tab/FlightDelaysTab";
@@ -27,6 +26,7 @@ import { useRouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
 import { RouteProcedure } from "~/features/route/model/filedRoute.model";
 import { filedProcedure, parseFiledRoute } from "~/features/route/model/mapper/filedRoute.mapper";
 import { PanelEmptyState } from "~/shared/ui/Display/PanelEmptyState";
+import { TINTED_PANEL } from "~/shared/ui/Layout/tintedCard";
 import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 
 type Props = {

@@ -1,7 +1,6 @@
 import React from "react";
 import { LuArrowRight } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
-import { TINTED_MUTED, TINTED_TILE } from "~/features/flight/components/Briefing/tintedCard";
 import { FuelFigure } from "~/features/flight/components/Fuel/FuelFigures";
 import { formatTons } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
 import { Section } from "~/features/flight/components/FuelAndLoadsheet/FuelPlan";
@@ -32,6 +31,7 @@ import {
 import { ABSENT } from "~/features/route/model/routeFigures.model";
 import { formatIcaoPosition } from "~/shared/lib/formatGeo";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { TINTED_MUTED, TINTED_TILE } from "~/shared/ui/Layout/tintedCard";
 
 const KEY = "pb-0.5 align-bottom text-xs font-normal text-gray-500 dark:text-gray-400";
 const CELL = "py-0.5 text-right align-baseline";

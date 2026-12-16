@@ -355,7 +355,7 @@ export class LocationGlobeDriver {
   }
 
   private draw() {
-    const { box, cell, rim, planned, flown, plane, pin } = this.parts;
+    const { cell, rim, planned, flown, plane, pin } = this.parts;
     const { origin, destination, ground } = this.scene;
     const { progress, depth, sink } = this.motion;
     const frame = this.globeFrame();

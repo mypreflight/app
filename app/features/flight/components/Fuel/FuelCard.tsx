@@ -5,14 +5,6 @@ import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 import { BriefingDocumentDrawer } from "~/features/flight/components/Briefing/BriefingDocumentDrawer";
 import { OPENED_FROM_BRIEFING } from "~/features/flight/components/Briefing/BriefingDocumentLink";
-import {
-  TINTED_CARD,
-  TINTED_FOOTER,
-  TINTED_MUTED,
-  TINTED_OPENER,
-  TINTED_PANEL,
-  TINTED_TITLE,
-} from "~/features/flight/components/Briefing/tintedCard";
 import { BlockFuelChange, FuelFigure, LoadsheetRevisionIssued } from "~/features/flight/components/Fuel/FuelFigures";
 import { FuelPlanPanel } from "~/features/flight/components/Fuel/FuelPlanPanel";
 import { RefuellerIllustration } from "~/features/flight/components/Fuel/RefuellerIllustration";
@@ -32,6 +24,14 @@ import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import { plannedAlternate } from "~/features/route/model/calculation/routeFuel.calculation";
 import { formatClockDuration } from "~/shared/lib/time";
 import { Container } from "~/shared/ui/Layout/Container";
+import {
+  TINTED_CARD,
+  TINTED_FOOTER,
+  TINTED_MUTED,
+  TINTED_OPENER,
+  TINTED_PANEL,
+  TINTED_TITLE,
+} from "~/shared/ui/Layout/tintedCard";
 
 const CAPTIONS: Record<LoadsheetVariant, string> = {
   preliminary: "Block fuel on the preliminary loadsheet",

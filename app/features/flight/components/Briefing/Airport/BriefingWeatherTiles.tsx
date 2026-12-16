@@ -10,8 +10,8 @@ import type { AtisChoice } from "~/features/airport/hooks/useAtisChoice";
 import { translateWeatherInformationType, translateWeatherSource } from "~/features/airport/i18n";
 import { type AirportWeatherReport, WeatherInformationType } from "~/features/airport/model/airport.model";
 import { resolveWeatherSource } from "~/features/airport/model/calculation/airport.calculation";
-import { TINTED_TILE } from "~/features/flight/components/Briefing/tintedCard";
 import { PanelSection } from "~/shared/ui/Layout/PanelSection";
+import { TINTED_TILE } from "~/shared/ui/Layout/tintedCard";
 
 const CODED_TYPES = [WeatherInformationType.Metar, WeatherInformationType.Taf];
 const TILE = twMerge(TINTED_TILE, "gap-2 p-3");

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { PostcardCeremony } from "~/features/postcard/components/Ceremony/PostcardCeremony";
+import { EnvelopeCeremony } from "~/features/postcard/components/Ceremony/EnvelopeCeremony";
 import { PostcardCollectionGrid } from "~/features/postcard/components/Collection/PostcardCollectionGrid";
 import { PostcardCountryFilter } from "~/features/postcard/components/Collection/PostcardCountryFilter";
 import { PostcardModal } from "~/features/postcard/components/Collection/PostcardModal";
@@ -76,7 +76,13 @@ export default function MyPostcardsRoute() {
       {opened !== null && ceremony === null && <PostcardModal postcard={opened} close={() => setOpened(null)} />}
 
       {ceremony !== null && (
-        <PostcardCeremony postcards={ceremony} close={() => setCeremony(null)} onPresented={acknowledge} />
+        <EnvelopeCeremony
+          postcards={ceremony}
+          collection={collection ?? []}
+          total={total}
+          close={() => setCeremony(null)}
+          onPresented={acknowledge}
+        />
       )}
     </>
   );

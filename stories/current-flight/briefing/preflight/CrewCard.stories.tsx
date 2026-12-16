@@ -3,12 +3,12 @@ import React, { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { type AuthContextType, UseAuth } from "~/app-state/useAuth";
 import { BriefingDocumentDrawer } from "~/features/flight/components/Briefing/BriefingDocumentDrawer";
-import { TINTED_PANEL } from "~/features/flight/components/Briefing/tintedCard";
 import { CrewCard, CrewListButton } from "~/features/flight/components/Crew/CrewCard";
 import { CrewList } from "~/features/flight/components/Crew/CrewList";
 import type { FlightCrewState } from "~/features/flight/model/crewRoster.model";
 import { type CrewMember, FlightServiceType, type Pilot } from "~/features/flight/model/flight.model";
 import type { User } from "~/features/user/model/user.model";
+import { TINTED_PANEL } from "~/shared/ui/Layout/tintedCard";
 import { atWidth } from "../../../support/frames";
 
 const RICK: Pilot = {
