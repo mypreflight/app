@@ -4,6 +4,7 @@ import { Outlet, useLoaderData, useNavigate, useRevalidator } from "react-router
 import { useDataRefresh } from "~/app-state/useDataRefresh";
 import { useToast } from "~/app-state/useToast";
 import { type FlightServiceType, FlightSource, FlightStatus, type Tracking } from "~/features/flight";
+import { FlightPlanRevisionReview } from "~/features/flight/components/Briefing/FlightPlanRevisionReview";
 import { EmergencyInProgressAlert } from "~/features/flight/components/Header/EmergencyInProgressAlert";
 import { FlightCancellationNotice } from "~/features/flight/components/Header/FlightCancellationNotice";
 import { FlightHeader } from "~/features/flight/components/Header/FlightHeader";
@@ -14,12 +15,15 @@ import { RemoveFlightModal } from "~/features/flight/components/Modal/RemoveFlig
 import { UpdateServiceTypeModal } from "~/features/flight/components/Modal/UpdateServiceTypeModal";
 import { UpdateTrackingModal } from "~/features/flight/components/Modal/UpdateTrackingModal";
 import { TrackedFlightProvider, useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
+import { FLIGHT_PLAN_REVIEWABLE_STATUSES } from "~/features/flight/model/flightPlanRevision.model";
 import { flightListCrumb } from "~/features/flight/model/mapper/flightListCrumb.mapper";
 import { describeLoadsheetRefusal } from "~/features/flight/model/mapper/loadsheetRefusal.mapper";
 import { FlightService } from "~/features/flight/service";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
+
+const REVIEWABLE = new Set<FlightStatus>(FLIGHT_PLAN_REVIEWABLE_STATUSES);
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const service = new FlightService();
@@ -32,7 +36,7 @@ function FlightLayoutContent() {
   const { flightService } = useApi();
   const { success, error } = useToast();
   const { markRefreshed } = useDataRefresh();
-  const { activeEmergency, delayRequest, setFlightId } = useTrackedFlight();
+  const { activeEmergency, delayRequest, events, setFlightId, reload } = useTrackedFlight();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
 
@@ -117,6 +121,19 @@ function FlightLayoutContent() {
           onUpdateServiceType={() => setServiceTypePending(true)}
         />
       </div>
+      {flight.source === FlightSource.SimBrief && REVIEWABLE.has(flight.status) && (
+        <FlightPlanRevisionReview
+          flightId={flight.id}
+          flightNumber={flight.flightNumberWithoutSpaces}
+          events={events}
+          onBehalfOfCaptain={true}
+          look="notice"
+          onDecided={() => {
+            revalidator.revalidate();
+            void reload();
+          }}
+        />
+      )}
       {flight.status === FlightStatus.Cancelled && (
         <div className="mb-3">
           <FlightCancellationNotice flightId={flight.id} />
