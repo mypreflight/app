@@ -4,7 +4,12 @@ import type { CabinSeatMap } from "~/features/cabin-layout/model/cabinLayout.mod
 import { UpdatePreliminaryLoadsheetModal } from "~/features/flight/components/Modal/UpdatePreliminaryLoadsheetModal";
 import { natSeatMap } from "../../fixtures/briefing";
 import { plannedFlight, plannedFreighter } from "../../fixtures/operationsFlight";
-import { freighterLoadsheet, loadsheetAsIssued, operationsLoadsheet } from "../../fixtures/tracking";
+import {
+  freighterLoadsheet,
+  loadsheetAsIssued,
+  loadsheetWithoutCabinSplit,
+  operationsLoadsheet,
+} from "../../fixtures/tracking";
 import { withApi } from "../../support/api";
 import { openedDialog } from "../../support/modal";
 
@@ -72,6 +77,32 @@ export const UpdatingThePreliminary: Story = {
 
     await waitFor(() => expect(args.update).toHaveBeenCalledWith(flight.id, loadsheetAsIssued()));
     await expect(args.cancel).not.toHaveBeenCalled();
+  },
+};
+
+export const WithoutCabinSplit: Story = {
+  args: { preliminary: loadsheetWithoutCabinSplit },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "LH82's revision 3 plans 348 passengers with no cabin split, as a loadsheet issued before splits were recorded does. The cabins open empty, the total keeps the loadsheet's 348, and saving it unchanged sends 348 passengers with no split.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, "Plan preliminary payload");
+    await expect(await dialog.findByRole("spinbutton", { name: "Business" })).toHaveValue(null);
+    await expect(dialog.getByRole("textbox", { name: "Total passengers" })).toHaveValue("348");
+    await expect(dialog.getByText(/load factor/)).toHaveTextContent("of 364 seats · 96% load factor");
+
+    await userEvent.click(dialog.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(dialog.getByRole("heading", { name: "Plan preliminary fuel" })).toBeInTheDocument());
+    await userEvent.click(dialog.getByRole("button", { name: "Update loadsheet for flight LH82" }));
+
+    await waitFor(() =>
+      expect(args.update).toHaveBeenCalledWith(flight.id, loadsheetAsIssued({ passengersByCabin: undefined })),
+    );
   },
 };
 
