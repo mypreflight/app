@@ -7,7 +7,7 @@ import {
   EmergencyThreatLevel,
   EmergencyUrgency,
 } from "~/features/emergency/model/emergency.model";
-import type { DeclareEmergencyRequest, UpdateEmergencyRequest } from "~/features/emergency/request";
+import type { ApiCoordinates, DeclareEmergencyRequest, UpdateEmergencyRequest } from "~/features/emergency/request";
 
 export type DeclareEmergencyFormData = {
   urgency: EmergencyUrgency;
@@ -127,6 +127,9 @@ export function declareFormDataToRequest(values: DeclareEmergencyFormData): Decl
   };
 }
 
-export function updateFormDataToRequest(values: DeclareEmergencyFormData): UpdateEmergencyRequest {
-  return declareFormDataToRequest(values);
+export function updateFormDataToRequest(
+  values: DeclareEmergencyFormData,
+  lastKnownPosition: ApiCoordinates | null,
+): UpdateEmergencyRequest {
+  return { ...declareFormDataToRequest(values), lastKnownPosition };
 }

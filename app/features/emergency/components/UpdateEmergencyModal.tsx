@@ -25,7 +25,7 @@ export function UpdateEmergencyModal({ emergency, close }: Props) {
     { setErrors, setSubmitting }: FormikHelpers<DeclareEmergencyFormData>,
   ) => {
     try {
-      await updateEmergency(emergency.id, updateFormDataToRequest(values));
+      await updateEmergency(emergency.id, updateFormDataToRequest(values, emergency.lastKnownPosition));
       success("Emergency updated.");
       close();
     } catch (err) {
