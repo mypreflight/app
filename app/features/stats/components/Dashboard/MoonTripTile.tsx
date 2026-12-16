@@ -167,10 +167,15 @@ export function MoonTripTile({ distanceNm, reveal }: Props) {
         />
         <circle cx={482} cy={72} r={2.6} className="fill-gray-400/40 dark:fill-indigo-200/20" />
         <circle cx={490} cy={80} r={1.7} className="fill-gray-400/40 dark:fill-indigo-200/20" />
-        <text x={46} y={124} textAnchor="middle" className="fill-gray-500 text-[12px] dark:fill-gray-400">
+        <text
+          x={46}
+          y={124}
+          textAnchor="middle"
+          className="fill-gray-500 text-[20px] @min-[560px]/activity:text-[12px] dark:fill-gray-400"
+        >
           Earth
         </text>
-        <text x={516} y={80} className="fill-gray-500 text-[12px] dark:fill-gray-400">
+        <text x={516} y={80} className="fill-gray-500 text-[20px] @min-[560px]/activity:text-[12px] dark:fill-gray-400">
           Moon
         </text>
         <circle

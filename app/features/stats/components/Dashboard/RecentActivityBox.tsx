@@ -36,7 +36,7 @@ type FigureProps = {
 
 function Figure({ label, value, unit }: FigureProps) {
   return (
-    <div className="flex flex-col-reverse gap-1 border-s border-gray-200 px-5 first:border-0 first:ps-0 dark:border-gray-800">
+    <div className="flex flex-col-reverse gap-1 border-s border-gray-200 px-5 first:border-0 first:ps-0 @max-[479px]/activity:nth-3:border-0 @max-[479px]/activity:nth-3:ps-0 dark:border-gray-800">
       <dt className="whitespace-nowrap text-xs text-gray-500 dark:text-gray-400">{label}</dt>
       <dd className="whitespace-nowrap font-mono text-xl font-bold tabular-nums text-gray-900 dark:text-white">
         {value}
@@ -72,7 +72,7 @@ function Lead({ summary }: LeadProps) {
           <span className="font-mono">{dateToIcaoDate(new Date(records.firstFlightAt))}</span>
         </span>
       )}
-      <dl className="mt-auto flex flex-wrap gap-y-3.5 pt-6">
+      <dl className="mt-auto grid grid-cols-2 gap-y-3.5 pt-6 @min-[480px]/activity:flex @min-[480px]/activity:flex-wrap">
         <Figure label="Flights" value={totals.flights.toLocaleString("en-US")} />
         <Figure
           label="Fuel burned"
