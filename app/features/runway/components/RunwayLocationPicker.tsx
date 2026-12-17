@@ -6,6 +6,7 @@ import { twMerge } from "tailwind-merge";
 import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLayer";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
 import { FormSectionLabel } from "~/shared/ui/Form/FormSectionLabel";
+import { InputErrorList } from "~/shared/ui/Form/InputErrorList";
 
 type Props = {
   airportLocation: { latitude: number; longitude: number };
@@ -63,6 +64,7 @@ export function RunwayLocationPicker({
   });
 
   const hasSelection = latitude !== 0 || longitude !== 0;
+  const error = latMeta.touched ? latMeta.error : undefined;
 
   return (
     <div className={twMerge("flex w-full flex-col gap-2", className)}>
@@ -89,6 +91,7 @@ export function RunwayLocationPicker({
         />
         {hasSelection && <Marker position={[latitude, longitude]} icon={pinIcon} />}
       </MapContainer>
+      <InputErrorList errorFocus errors={error === undefined ? [] : [error]} />
     </div>
   );
 }
