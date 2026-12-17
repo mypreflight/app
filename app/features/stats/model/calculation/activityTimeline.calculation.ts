@@ -105,7 +105,7 @@ export function activityTimeline(
   );
 
   const timelineFlights: TimelineFlight[] = legs
-    .filter((leg) => leg.drawnFrom < end)
+    .filter((leg) => leg.current || leg.drawnFrom < end)
     .map((leg) => {
       const from = at(leg.drawnFrom);
       const to = at(leg.drawnTo);

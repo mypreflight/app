@@ -85,7 +85,9 @@ function currentLabel(flight: TimelineFlight, width: number, nowX: number): Curr
 
   const split = splitAroundNow(flight, width, nowX, centred);
 
-  return besideBar(flight, width, split.left) ? split : { left: natural, nowCentre: null };
+  const nowStaysOnItsLine = split.nowCentre !== null && Math.abs(split.nowCentre - nowX) <= NOW_LABEL_HALF + LABEL_GAP;
+
+  return besideBar(flight, width, split.left) && nowStaysOnItsLine ? split : { left: natural, nowCentre: null };
 }
 
 function labelLayout(flights: TimelineFlight[], width: number, now: number): LabelLayout {
@@ -409,9 +411,11 @@ export function WeekTimeline({ timeline, loading, failed, reveal }: Props) {
                       </span>
                     </div>
                   ))}
-                {flights.map((flight) => (
-                  <FlightBar key={flight.id} flight={flight} width={width} />
-                ))}
+                {flights
+                  .filter((flight) => flight.at < 1)
+                  .map((flight) => (
+                    <FlightBar key={flight.id} flight={flight} width={width} />
+                  ))}
                 <div
                   data-at={now}
                   aria-hidden={true}
