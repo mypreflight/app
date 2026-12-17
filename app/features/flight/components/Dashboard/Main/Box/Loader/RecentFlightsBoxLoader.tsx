@@ -1,26 +1,23 @@
 import React from "react";
-import { CardHeader } from "~/shared/ui/Layout/CardHeader";
-import { Container } from "~/shared/ui/Layout/Container";
+import { TintedCard } from "~/shared/ui/Layout/TintedCard";
+import { TINTED_TILE } from "~/shared/ui/Layout/tintedCardLayout";
 
 const ROWS = ["first", "second", "third"];
+const BLOCK = "rounded bg-gray-200 dark:bg-gray-700";
 
 export function RecentFlightsBoxLoader() {
   return (
-    <Container
-      padding="none"
-      className="animate-pulse motion-reduce:animate-none"
-      header={<CardHeader title="Recent flights" />}
-    >
-      <div className="flex flex-col py-1">
+    <TintedCard title="Recent flights" className="animate-pulse motion-reduce:animate-none">
+      <div className={`${TINTED_TILE} py-1`}>
         {ROWS.map((row) => (
           <div key={row} className="flex items-center gap-3 px-3 py-2.5">
-            <div className="size-7 rounded-md bg-gray-200 dark:bg-gray-700" />
-            <div className="h-3.5 w-14 rounded bg-gray-200 dark:bg-gray-700" />
-            <div className="ms-auto h-3.5 w-20 rounded bg-gray-200 dark:bg-gray-700" />
-            <div className="h-3 w-10 rounded bg-gray-200 dark:bg-gray-700" />
+            <div className={`size-7 ${BLOCK}`} />
+            <div className={`h-3.5 w-14 ${BLOCK}`} />
+            <div className={`ms-auto h-3.5 w-20 ${BLOCK}`} />
+            <div className={`h-3 w-10 ${BLOCK}`} />
           </div>
         ))}
       </div>
-    </Container>
+    </TintedCard>
   );
 }

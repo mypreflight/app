@@ -1,18 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { type Flight, FlightListOrder, FlightListSort, FlightPhase } from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
 
 const RECENT_FLIGHTS = 3;
+const LATEST_CLOSED_FLIGHTS = 20;
 
 type Response = {
   recentFlights: Flight[];
+  closedFlights: Flight[];
   lastFlight: Flight | null;
   loading: boolean;
   failed: boolean;
 };
 
 export function useRecentFlights(): Response {
-  const [recentFlights, setRecentFlights] = useState<Flight[]>([]);
+  const [closedFlights, setClosedFlights] = useState<Flight[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const { flightService } = useApi();
@@ -25,15 +27,15 @@ export function useRecentFlights(): Response {
         phase: FlightPhase.Closed,
         sort: FlightListSort.ActualOnBlockTime,
         order: FlightListOrder.Descending,
-        limit: RECENT_FLIGHTS,
+        limit: LATEST_CLOSED_FLIGHTS,
       })
       .then((res) => {
-        setRecentFlights(res.flights);
+        setClosedFlights(res.flights);
         setFailed(false);
       })
       .catch((err) => {
         console.error("Cannot fetch recent flights", err);
-        setRecentFlights([]);
+        setClosedFlights([]);
         setFailed(true);
       })
       .finally(() => setLoading(false));
@@ -43,5 +45,7 @@ export function useRecentFlights(): Response {
     fetchRecentFlights();
   }, [fetchRecentFlights]);
 
-  return { recentFlights, lastFlight: recentFlights[0] ?? null, loading, failed };
+  const recentFlights = useMemo(() => closedFlights.slice(0, RECENT_FLIGHTS), [closedFlights]);
+
+  return { recentFlights, closedFlights, lastFlight: closedFlights[0] ?? null, loading, failed };
 }

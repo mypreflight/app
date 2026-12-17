@@ -32,3 +32,13 @@ export function countriesHeld(postcards: CollectedPostcard[]): CountryRef[] {
 export function inCountry(postcards: CollectedPostcard[], code: string): CollectedPostcard[] {
   return code === "" ? postcards : postcards.filter(({ country }) => country.code === code);
 }
+
+export function collectionNumber(collection: CollectedPostcard[], id: string): number {
+  const index = collection.findIndex((postcard) => postcard.id === id);
+
+  return index === -1 ? collection.length : collection.length - index;
+}
+
+export function onDisplay(collection: CollectedPostcard[], hidden: ReadonlySet<string>): CollectedPostcard[] {
+  return collection.filter(({ id, seenAt }) => seenAt !== null && !hidden.has(id));
+}

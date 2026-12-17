@@ -218,10 +218,19 @@ export const TrackedFlightContext = createContext<TrackedFlightContextType>({
 type FlightStateProviderProps = {
   children: ReactNode;
   readsGsxSettings?: boolean;
+  initialFlight?: Flight | null;
 };
 
-export const TrackedFlightProvider = ({ children, readsGsxSettings = false }: FlightStateProviderProps) => {
-  const [state, dispatch] = useReducer(reducer, initialState);
+function seededState(flight: Flight | null): State {
+  return flight === null ? initialState : { ...initialState, flightId: flight.id, flight, loading: true };
+}
+
+export const TrackedFlightProvider = ({
+  children,
+  readsGsxSettings = false,
+  initialFlight = null,
+}: FlightStateProviderProps) => {
+  const [state, dispatch] = useReducer(reducer, initialFlight, seededState);
   const { flightService, emergencyService, diversionService, delayService, userService } = useApi();
   const { markRefreshed } = useDataRefresh();
   const { refresh: refreshCurrentFlight } = useCurrentFlight();

@@ -83,12 +83,3 @@ export type SimbriefAccount = {
   simbriefUserId: string;
   latestFlight: SimbriefFlight;
 };
-
-export type UserStats = {
-  total: {
-    blockTime: number;
-    totalFlightTime: number;
-    totalFuelBurned: number;
-    totalGreatCircleDistance: number;
-  };
-};

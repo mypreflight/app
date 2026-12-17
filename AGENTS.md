@@ -107,7 +107,7 @@ Global providers, mounted in `app/root.tsx`:
 - **`useApi()`** (`app/shared/api/useApi.tsx`) — singleton service instances
 - **`useAuth()`** (`app/app-state/useAuth.tsx`) — user, tokens, sign-in/out
 
-Shell slots: from `md` up, `AppShellBars` (`app/shared/ui/Shell/`) puts a top bar above the outlet, with the account menu (Settings, the Discord community, the theme switch, Sign out) at its right end, and a bottom bar below it that takes no room while empty. The sidebar ends in `SidebarStatus`: page readings above the app version and the changelog link. A page fills the three with `ShellSlotPortal` and `ShellSlot.TopBar`, `ShellSlot.SidebarStatus` and `ShellSlot.BottomBar` from `app/app-state/useShellSlots.tsx`; the flight page puts its identity line in the top bar and its AOC and ADS-B readings in the sidebar, a flight history page puts its own identity line there (`FlightHistoryTopBar`: the way back to the list, the flight, the date it was flown, the Closed badge and the History and Documents switch), the dashboard puts its greeting there, `FlightRecords` puts the load documents, records and abnormal actions in the bottom bar on both views, and below `md`, where the phone shell has no bars or sidebar, the flight, flight history and dashboard pages keep their inline headers and the strip ends the page (`useMediaQuery(SHELL_BARS_QUERY)`).
+Shell slots: from `md` up, `AppShellBars` (`app/shared/ui/Shell/`) puts a top bar above the outlet, with the account menu (Settings, the Discord community, the theme switch, Sign out) at its right end, and a bottom bar below it that takes no room while empty. The sidebar ends in `SidebarStatus`: page readings above the app version and the changelog link. A page fills the three with `ShellSlotPortal` and `ShellSlot.TopBar`, `ShellSlot.SidebarStatus` and `ShellSlot.BottomBar` from `app/app-state/useShellSlots.tsx`; the flight page puts its identity line in the top bar and its AOC and ADS-B readings in the sidebar, a flight history page puts its own identity line there (`FlightHistoryTopBar`: the way back to the list, the flight, the date it was flown, the Closed badge and the History and Documents switch), `FlightRecords` puts the load documents, records and abnormal actions in the bottom bar on both views, and below `md`, where the phone shell has no bars or sidebar, the flight and flight history pages keep their inline headers and the strip ends the page (`useMediaQuery(SHELL_BARS_QUERY)`). The dashboard's greeting stays in the page at every width: from 880px of hero width it lies in the room the hero's globe rises into, beside the globe.
 
 Page headers: every other page header goes through `PageHeader` (`app/shared/ui/Shell/PageHeader.tsx`), which takes a plain `title` or a path of `crumbs` ending in the current page, plus the page's `actions`. From `md` up it renders into the top bar; below `md` it renders inline at the top of the page, title large, path as `Breadcrumbs`. Everything in the top bar stays at `text-sm`, buttons at `xs`. A path is built from the same helpers wherever it appears: `operatorCrumbs` (`app/features/operator/navigation.ts`, operators › operator › Fleet or Rotations), `airportCrumbs` (`airportSections.ts`, list › ICAO › section, for both the Operations airports and the Airports library), and `flightListCrumb` (`app/features/flight/model/mapper/flightListCrumb.mapper.ts`, the list that holds a flight for its status). There are no back buttons in page content; the path's links and the phone header's back arrow do that job.
 
@@ -180,7 +180,9 @@ Storybook 11 (`@storybook/react-vite`) documents components in isolation. Config
 - **Fixtures:** `stories/fixtures/flights.ts` builds `Flight` objects from two trimmed seeded flights (AA4912 BOS–PHL
   passenger, AA2021 FRA–JFK cargo, also re-pointed JFK–HKG as a polar route) and lays the timesheet out around the
   current time for a given status, delay and block-time delta. `trackedFlight()` builds a `TrackedFlightContext` value with Storybook spies for every action;
-  `TrackedFlightContext` is exported from `useTrackedFlight.tsx` for this.
+  `TrackedFlightContext` is exported from `useTrackedFlight.tsx` for this. `stories/fixtures/postcards.ts` builds
+  postcards around two pieces of real art (Cape Town and Copenhagen, in `stories/fixtures/postcards/`), so the
+  Postcards card and the envelope ceremony show art as a pilot sees it.
 - **No live ADS-B:** a global `beforeEach` answers every `/api/v1/position/` request from the story's `adsbTrack`
   parameter, or with an empty track. `.env` points ADS-B at production, so never remove this guard. Other API calls are
   not stubbed: a story that makes one serves it with `withApi`.
@@ -225,9 +227,11 @@ Cabin and cargo drawings: hold proportions come from compartment volume, the one
 
 Leaflet (react-leaflet) draws every map. Every route map can also draw on a MapLibre GL globe
 (`app/shared/ui/Globe/GlobeMap.tsx`): the Briefing Route chart, the Tracking view, flight history, the public flight
-page, the rotation map and the Operations route map, plus the dashboard's Current flight card and its on-the-ground
-version (`GroundStopMap`) and the runway and parking stand pickers (`RunwayPickerMap`, `StandPickerMap`), which only use
-the globe.
+page, the rotation map and the Operations route map, plus the dashboard heroes' globe (`LocationGlobe`, in both the
+Current flight and the Current location hero) and the runway and parking stand pickers (`RunwayPickerMap`,
+`StandPickerMap`), which only use the globe. The heroes' globe is the one map that is not a `GlobeMap`:
+`LocationGlobeDriver` moves its camera frame by frame to replay the arrival or the flight so far and dive to the stand,
+and draws the route, the flown track, endpoints and plane itself.
 MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `React.lazy` imports), so it never reaches the entry chunk;
 `app/shared/lib/maplibreSetup.ts` points MapLibre at its worker through a `?url` import.
 
@@ -417,8 +421,22 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   globe never shrinks below about 85% of the map height and stops zooming in at 14.5. Insets can carry `left` and
   `right` as well as `top` and `bottom`. A target that changes while the camera is gliding glides again instead of
   jumping. `entryCamera` (`{ key, read }`) opens a map at another map's live camera, waits for the first `idle` (or
-  1.5s after `load`), reads the camera again, calls `onReady` and then glides to the target; a new key on a mounted
-  map jumps to `read()` and glides to the target. `onCameraChange` reports the raw MapLibre camera on every move. The polar SVG layer skips lines with zero opacity, caches the polar split per source object, and redraws only when the camera has changed, because MapLibre fires `render` on every repaint.
+  1.5s after `load`), reads the camera again, calls `onReady` and then glides to the target, or, when the entry carries
+  a `release` promise, once it resolves; a new key on a mounted map jumps to `read()` and glides to the target. The
+  current flight hero's globe opens the Tracking map through it (`Dashboard/Tracking/Map/globeEntry.ts`):
+  `openTrackingFromGlobe` leaves a one-shot entry carrying the flight, which `TrackFlightRoute` passes to
+  `TrackedFlightProvider` as `initialFlight` and `MapBox` takes on mount, then runs its own `document.startViewTransition`
+  whose update navigates with `flushSync` and waits up to 1s for `[data-tracking-map]`. Because the page starts from the
+  dashboard's flight, the map is there on the first commit and painting stops for one render, not for the flight's
+  requests; a click during the hero's replay or dive freezes it on that frame, and the map opens at the camera the click
+  caught. While that seeded flight's first full load runs (`loading`), `FlightTrackingDashboard` leaves out the cards,
+  the sidebar readings, the records and the briefing, which read loadsheets, delay or diversion, and the cards come down
+  (`data-entering`) once it lands. Hovering or focusing the globe warms the globe-map chunk, MapLibre's worker pool
+  (`prewarm`) and the basemap tiles at the zoom the map will open at (`prefetchBasemapTiles`; VersaTiles caches tiles for
+  six hours, while its glyphs are `no-cache` and its sprites carry no cache headers, so prefetching those gains nothing).
+  The hero globe's snapshot is scaled by the ratio of the two silhouettes (`silhouetteAtZoom`, `zoomShowingSilhouette`
+  in `globeCamera.ts`) and held until the map's `onReady`; from 60% of the morph it fades and the glide is released
+  together, so the globe flies on as it settles. `onCameraChange` reports the raw MapLibre camera on every move. The polar SVG layer skips lines with zero opacity, caches the polar split per source object, and redraws only when the camera has changed, because MapLibre fires `render` on every repaint.
 - **Follow:** dragging or arrow-key panning turns Follow off and switches Map options to Manual; scroll, pinch,
   double-click and key zooms keep following, and the chosen zoom sticks until the follow target changes. There is no
   timed return to the target. This holds on both renderers (`MapEventsHandler`, `GlobeMap`).

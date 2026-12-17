@@ -22,10 +22,10 @@ export type GlobeViewport = {
 
 const TILE_SIZE = 512;
 const CAMERA_DISTANCE_PER_HEIGHT = 1.5;
-const MAX_MERCATOR_LATITUDE = 85.051129;
+export const MAX_MERCATOR_LATITUDE = 85.051129;
 const MIN_ANGULAR_RADIUS = 0.002;
 
-function radiusShowingWholeGlobe(visible: number, cameraDistance: number): number {
+export function radiusShowingWholeGlobe(visible: number, cameraDistance: number): number {
   return (visible * (visible + Math.hypot(visible, cameraDistance))) / cameraDistance;
 }
 
@@ -72,4 +72,21 @@ export function minimumGlobeZoom(height: number): number {
   const globeRadius = radiusShowingWholeGlobe(silhouetteRadius, CAMERA_DISTANCE_PER_HEIGHT * height);
 
   return Math.log2((globeRadius * 2 * Math.PI) / TILE_SIZE);
+}
+
+function latitudeScale(latitude: number): number {
+  return Math.cos((Math.min(Math.abs(latitude), MAX_MERCATOR_LATITUDE) * Math.PI) / 180);
+}
+
+export function zoomShowingSilhouette(silhouette: number, latitude: number, height: number): number {
+  const globeRadius = radiusShowingWholeGlobe(silhouette, CAMERA_DISTANCE_PER_HEIGHT * height);
+
+  return Math.log2((globeRadius * 2 * Math.PI * latitudeScale(latitude)) / TILE_SIZE);
+}
+
+export function silhouetteAtZoom(zoom: number, latitude: number, height: number): number {
+  const globeRadius = (TILE_SIZE * 2 ** zoom) / (2 * Math.PI * latitudeScale(latitude));
+  const cameraDistance = CAMERA_DISTANCE_PER_HEIGHT * height;
+
+  return (cameraDistance * globeRadius) / Math.sqrt((cameraDistance + globeRadius) ** 2 - globeRadius ** 2);
 }

@@ -10,16 +10,6 @@ import {
   PassengersIllustration,
   TechnicalSeatsIllustration,
 } from "~/features/flight/components/Briefing/PassengersIllustration";
-import {
-  TINTED_CARD,
-  TINTED_FIGURE,
-  TINTED_FOOTER,
-  TINTED_MUTED,
-  TINTED_OPENER,
-  TINTED_STILL,
-  TINTED_TILE,
-  TINTED_TITLE,
-} from "~/features/flight/components/Briefing/tintedCard";
 import { NewManifestVersionNotice } from "~/features/flight/components/Cabin/NewManifestVersionNotice";
 import { type LoadsheetVariant, VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import { useLoadsheetVariant } from "~/features/flight/hooks/useLoadsheetVariant";
@@ -41,6 +31,16 @@ import { occupantsLabel } from "~/features/flight/model/mapper/occupants.mapper"
 import type { CabinShare } from "~/features/flight/model/passengerInformation.model";
 import { toHuman } from "~/i18n/translate";
 import { Container } from "~/shared/ui/Layout/Container";
+import {
+  TINTED_CARD,
+  TINTED_FIGURE,
+  TINTED_FOOTER,
+  TINTED_MUTED,
+  TINTED_OPENER,
+  TINTED_STILL,
+  TINTED_TILE,
+  TINTED_TITLE,
+} from "~/shared/ui/Layout/tintedCardLayout";
 
 const UNCHANGED = "No change from the preliminary loadsheet";
 

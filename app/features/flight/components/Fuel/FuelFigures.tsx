@@ -1,13 +1,13 @@
 import React from "react";
 import { LuCircleEqual } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
-import { TINTED_FIGURE, TINTED_MUTED } from "~/features/flight/components/Briefing/tintedCard";
 import { formatTons } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
 import type { LoadsheetVariant } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import { LoadsheetIssuer } from "~/features/flight/model/loadsheets.model";
 import { isSameUtcDay } from "~/shared/lib/date";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { TINTED_FIGURE, TINTED_MUTED } from "~/shared/ui/Layout/tintedCardLayout";
 
 const UNCHANGED = "No change from the preliminary loadsheet";
 

@@ -17,14 +17,6 @@ import type { Wind } from "~/features/airport/model/wind.model";
 import { AssignButton, RunwayTile, StandTile } from "~/features/flight/components/Briefing/Airport/AirportGroundTiles";
 import { BriefingWeatherTiles } from "~/features/flight/components/Briefing/Airport/BriefingWeatherTiles";
 import { DiversionNotice } from "~/features/flight/components/Briefing/Airport/DiversionNotice";
-import {
-  TINTED_CARD,
-  TINTED_FIGURE,
-  TINTED_MUTED,
-  TINTED_STILL,
-  TINTED_TILE,
-  TINTED_TITLE,
-} from "~/features/flight/components/Briefing/tintedCard";
 import { SelectParkingPositionModal } from "~/features/flight/components/Modal/SelectParkingPositionModal";
 import { SelectRunwayModal } from "~/features/flight/components/Modal/SelectRunwayModal";
 import { type EndpointAssignments, useEndpointAssignments } from "~/features/flight/hooks/useEndpointAssignments";
@@ -42,6 +34,14 @@ import { AtisElsewhereChip, AtisUseChip, WindChip } from "~/features/runway/comp
 import { useRunwayDesignators } from "~/features/runway/hooks/useRunwayDesignators";
 import { useApi } from "~/shared/api/useApi";
 import { Container } from "~/shared/ui/Layout/Container";
+import {
+  TINTED_CARD,
+  TINTED_FIGURE,
+  TINTED_MUTED,
+  TINTED_STILL,
+  TINTED_TILE,
+  TINTED_TITLE,
+} from "~/shared/ui/Layout/tintedCardLayout";
 
 export type AirportEnd = AtisEnd;
 

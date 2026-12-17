@@ -4,16 +4,6 @@ import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 import { BriefingDocumentDrawer } from "~/features/flight/components/Briefing/BriefingDocumentDrawer";
 import { OPENED_FROM_BRIEFING } from "~/features/flight/components/Briefing/BriefingDocumentLink";
-import {
-  TINTED_CARD,
-  TINTED_FIGURE,
-  TINTED_FOOTER,
-  TINTED_MUTED,
-  TINTED_OPENER,
-  TINTED_PANEL,
-  TINTED_TILE,
-  TINTED_TITLE,
-} from "~/features/flight/components/Briefing/tintedCard";
 import { CrewAvatar, type CrewAvatarTone, EmptyCrewAvatar } from "~/features/flight/components/Crew/CrewAvatar";
 import { CrewIllustration } from "~/features/flight/components/Crew/CrewIllustration";
 import { CrewList } from "~/features/flight/components/Crew/CrewList";
@@ -25,6 +15,16 @@ import { type Flight, FlightServiceType, type Pilot } from "~/features/flight/mo
 import { crewRoleLabel } from "~/features/flight/model/mapper/flight.mapper";
 import { UserName } from "~/features/user/components/UserName";
 import { Container } from "~/shared/ui/Layout/Container";
+import {
+  TINTED_CARD,
+  TINTED_FIGURE,
+  TINTED_FOOTER,
+  TINTED_MUTED,
+  TINTED_OPENER,
+  TINTED_PANEL,
+  TINTED_TILE,
+  TINTED_TITLE,
+} from "~/shared/ui/Layout/tintedCardLayout";
 
 const FACES = 4;
 const PURSER_ROLE = "pu";

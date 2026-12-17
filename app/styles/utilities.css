@@ -579,6 +579,31 @@ html[data-app-entry] [data-app-entry-content] {
   }
 }
 
+html[data-tracking-globe-entry] [data-tracking-map] {
+  view-transition-name: tracking-globe;
+}
+html[data-tracking-globe-entry] [data-tracking-overlay] {
+  view-transition-name: tracking-overlay;
+}
+::view-transition-group(tracking-globe) {
+  z-index: 1;
+  overflow: hidden;
+}
+::view-transition-old(tracking-globe),
+::view-transition-new(tracking-globe) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(tracking-globe) {
+  z-index: 1;
+}
+::view-transition-group(tracking-overlay) {
+  z-index: 2;
+}
+::view-transition-new(tracking-overlay) {
+  animation: none;
+}
+
 .location-map {
   background: radial-gradient(120% 120% at 70% 20%, #eef2ff 0%, #e7ecff 40%, #dfe6ff 100%);
 }
@@ -650,7 +675,8 @@ html[data-app-entry] [data-app-entry-content] {
   background-color: var(--color-gray-900);
 }
 
-.modal-header {
+.modal-header,
+.sky-band {
   --sky-a: #b4c6fc;
   --sky-b: #c0e3ff;
   --sky-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='white' fill-opacity='0.5'%3E%3Cg transform='translate(10 34) scale(0.55)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3Cg transform='translate(96 26) scale(0.45)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3Cg transform='translate(170 38) scale(0.6)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
@@ -661,7 +687,8 @@ html[data-app-entry] [data-app-entry-content] {
   --modal-line: var(--color-indigo-600);
   background: linear-gradient(90deg, var(--sky-a) 0%, var(--sky-b) 100%);
 }
-.dark .modal-header {
+.dark .modal-header,
+.dark .sky-band {
   --sky-a: #302d6e;
   --sky-b: #293b74;
   --sky-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='white' fill-opacity='0.05'%3E%3Cg transform='translate(10 34) scale(0.55)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3Cg transform='translate(96 26) scale(0.45)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3Cg transform='translate(170 38) scale(0.6)'%3E%3Ccircle cx='14' cy='16' r='8'/%3E%3Ccircle cx='26' cy='10' r='10'/%3E%3Ccircle cx='40' cy='14' r='8'/%3E%3Ccircle cx='50' cy='18' r='6'/%3E%3Crect x='6' y='16' width='50' height='10' rx='5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
@@ -670,31 +697,53 @@ html[data-app-entry] [data-app-entry-content] {
   --modal-track: rgb(255 255 255 / 0.18);
   --modal-line: rgb(255 255 255 / 0.9);
 }
-.modal-panel[data-sky="dawn"] .modal-header {
+.modal-panel[data-sky="dawn"] .modal-header,
+.sky-band[data-sky="dawn"] {
   --sky-a: #c4c6f5;
   --sky-b: #fcd3c1;
 }
-.modal-panel[data-sky="dusk"] .modal-header {
+.modal-panel[data-sky="dusk"] .modal-header,
+.sky-band[data-sky="dusk"] {
   --sky-a: #b9b8f2;
   --sky-b: #f1c3d6;
 }
-.modal-panel[data-sky="night"] .modal-header {
+.modal-panel[data-sky="night"] .modal-header,
+.sky-band[data-sky="night"] {
   --sky-a: #a8b2e2;
   --sky-b: #c2c8e8;
   --sky-stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='white' fill-opacity='0.9'%3E%3Ccircle cx='18' cy='14' r='1.2'/%3E%3Ccircle cx='52' cy='8' r='0.9'/%3E%3Ccircle cx='88' cy='20' r='1.1'/%3E%3Ccircle cx='126' cy='10' r='1.3'/%3E%3Ccircle cx='161' cy='22' r='0.9'/%3E%3Ccircle cx='196' cy='9' r='1.1'/%3E%3Ccircle cx='226' cy='18' r='1'/%3E%3Ccircle cx='70' cy='34' r='0.8'/%3E%3Ccircle cx='142' cy='36' r='0.9'/%3E%3C/g%3E%3C/svg%3E");
 }
-.dark .modal-panel[data-sky="dawn"] .modal-header {
+.dark .modal-panel[data-sky="dawn"] .modal-header,
+.dark .sky-band[data-sky="dawn"] {
   --sky-a: #2c2b66;
   --sky-b: #583856;
 }
-.dark .modal-panel[data-sky="dusk"] .modal-header {
+.dark .modal-panel[data-sky="dusk"] .modal-header,
+.dark .sky-band[data-sky="dusk"] {
   --sky-a: #332c6c;
   --sky-b: #4f2e62;
 }
-.dark .modal-panel[data-sky="night"] .modal-header {
+.dark .modal-panel[data-sky="night"] .modal-header,
+.dark .sky-band[data-sky="night"] {
   --sky-a: #1e2352;
   --sky-b: #252d5a;
   --sky-stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='white' fill-opacity='0.7'%3E%3Ccircle cx='18' cy='14' r='1.2'/%3E%3Ccircle cx='52' cy='8' r='0.9'/%3E%3Ccircle cx='88' cy='20' r='1.1'/%3E%3Ccircle cx='126' cy='10' r='1.3'/%3E%3Ccircle cx='161' cy='22' r='0.9'/%3E%3Ccircle cx='196' cy='9' r='1.1'/%3E%3Ccircle cx='226' cy='18' r='1'/%3E%3Ccircle cx='70' cy='34' r='0.8'/%3E%3Ccircle cx='142' cy='36' r='0.9'/%3E%3C/g%3E%3C/svg%3E");
+}
+.dark .sky-band {
+  --sky-a: #2b2c51;
+  --sky-b: #2a3657;
+}
+.dark .sky-band[data-sky="dawn"] {
+  --sky-a: #282a4b;
+  --sky-b: #483647;
+}
+.dark .sky-band[data-sky="dusk"] {
+  --sky-a: #2d2b50;
+  --sky-b: #412e4c;
+}
+.dark .sky-band[data-sky="night"] {
+  --sky-a: #1d213c;
+  --sky-b: #242943;
 }
 .modal-header::before {
   content: "";
@@ -720,6 +769,98 @@ html[data-app-entry] [data-app-entry-content] {
       0 0,
       -720px 0,
       0 0;
+  }
+}
+
+.sky-band-clouds {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  height: 64px;
+  pointer-events: none;
+  background-image: var(--sky-near), var(--sky-plane), var(--sky-far), var(--sky-stars);
+  background-repeat: repeat-x, no-repeat, repeat-x, repeat-x;
+  background-position:
+    0 0,
+    34% 0,
+    0 0,
+    0 0;
+  mask-image: linear-gradient(90deg, transparent 0, #000 30%, #000 80%, transparent 100%);
+  animation: sky-band-drift 480s steps(2400) infinite;
+}
+
+@keyframes sky-band-drift {
+  to {
+    background-position:
+      -1200px 0,
+      34% 0,
+      -720px 0,
+      0 0;
+  }
+}
+
+.location-globe-rim {
+  stroke: var(--color-indigo-500);
+  transition: stroke-width 150ms ease-out;
+}
+.location-globe-planned {
+  stroke: var(--color-indigo-500);
+}
+.location-globe-flown {
+  stroke: var(--color-indigo-600);
+}
+.location-globe-endpoint > :first-child {
+  fill: var(--color-indigo-600);
+}
+.location-globe-endpoint > :last-child {
+  fill: #ffffff;
+}
+.location-globe-plane {
+  fill: var(--color-indigo-600);
+  stroke: #ffffff;
+}
+.location-globe-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 18px;
+  padding: 0 6px;
+  border: 1px solid var(--color-indigo-200);
+  border-radius: 4px;
+  background-color: rgb(255 255 255 / 0.9);
+  color: var(--color-gray-900);
+  font: 700 12px / 16px var(--font-mono);
+  white-space: nowrap;
+  opacity: 0;
+}
+.dark .location-globe-rim {
+  stroke: var(--color-indigo-300);
+}
+[data-globe-part="cell"]:has(.location-globe-hit:hover) .location-globe-rim {
+  stroke-width: 2;
+}
+.dark .location-globe-planned {
+  stroke: var(--color-indigo-400);
+}
+.dark .location-globe-flown {
+  stroke: var(--color-indigo-300);
+}
+.dark .location-globe-endpoint > :first-child {
+  fill: var(--color-indigo-500);
+}
+.dark .location-globe-plane {
+  fill: #ffffff;
+  stroke: rgb(30 27 75 / 0.9);
+}
+.dark .location-globe-label {
+  border-color: rgb(180 198 252 / 0.3);
+  background-color: rgb(3 7 18 / 0.8);
+  color: var(--color-indigo-100);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-band-clouds {
+    animation: none;
   }
 }
 
@@ -910,9 +1051,8 @@ button:not(:disabled),
 }
 
 .confetti {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 70;
   overflow: hidden;
   pointer-events: none;
 }
@@ -920,7 +1060,7 @@ button:not(:disabled),
 .confetti__piece {
   position: absolute;
   left: 50%;
-  top: 42%;
+  top: calc(50% - 70px);
   width: var(--confetti-size);
   height: calc(var(--confetti-size) * 0.42);
   border-radius: 1px;
@@ -1173,6 +1313,21 @@ button:not(:disabled),
   }
 }
 
+[data-tracking-overlay] [data-entering] > * {
+  animation: tracking-cards-in 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes tracking-cards-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tracking-overlay] [data-entering] > * {
+    animation: none;
+  }
+}
+
 .drawer-scrim {
   animation: drawer-scrim-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -1258,4 +1413,313 @@ button:not(:disabled),
   to {
     opacity: 0;
   }
+}
+
+.postcard-paper {
+  position: absolute;
+  width: 132px;
+  height: 176px;
+  border-radius: 4px;
+  background: #f2ece0;
+  box-shadow: 0 6px 14px rgb(15 23 42 / 0.18);
+  transition:
+    translate 200ms ease-out,
+    rotate 200ms ease-out,
+    scale 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.dark .postcard-paper {
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.45);
+}
+
+.postcard-paper--art {
+  padding: 5px;
+}
+
+.postcard-paper--art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.postcard-paper--back::before {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 22px;
+  height: 27px;
+  border: 1px dashed rgb(90 74 48 / 0.4);
+  border-radius: 1px;
+}
+
+.postcard-paper--back::after {
+  content: "";
+  position: absolute;
+  left: 66px;
+  right: 10px;
+  top: 96px;
+  height: 46px;
+  background: repeating-linear-gradient(180deg, transparent 0 14px, rgb(90 74 48 / 0.28) 14px 15px);
+}
+
+.postcard-stripes {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(135deg, #c2413b 0 9px, #f2ece0 9px 14px, #2f5ea8 14px 23px, #f2ece0 23px 28px);
+}
+
+.postcard-envelope {
+  position: absolute;
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 8px 18px rgb(15 23 42 / 0.22);
+  transition:
+    translate 200ms ease-out,
+    rotate 200ms ease-out,
+    scale 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.dark .postcard-envelope {
+  box-shadow: 0 10px 22px rgb(0 0 0 / 0.5);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .postcard-card:hover .postcard-fan--back {
+    translate: 6px 2px;
+    rotate: -15deg;
+  }
+
+  .postcard-card:hover .postcard-fan--middle {
+    translate: 3px -4px;
+    rotate: -8deg;
+    transition-delay: 15ms;
+  }
+
+  .postcard-card:hover .postcard-fan--front {
+    translate: 4px -9px;
+    rotate: 3deg;
+    scale: 1.03;
+    box-shadow: 0 14px 24px rgb(15 23 42 / 0.24);
+    transition-delay: 30ms;
+  }
+
+  .dark .postcard-card:hover .postcard-fan--front {
+    box-shadow: 0 16px 28px rgb(0 0 0 / 0.55);
+  }
+
+  .postcard-card:hover .postcard-envelope {
+    translate: -2px -6px;
+    transition-delay: 45ms;
+  }
+
+  .postcard-card:hover .postcard-envelope:hover {
+    translate: -2px -9px;
+    transition-delay: 0ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard-paper,
+  .postcard-envelope {
+    transition: none;
+  }
+}
+
+.postcard-envelope__paper {
+  position: absolute;
+  inset: 6px;
+  border-radius: 2px;
+  background: #f2ece0;
+}
+
+.postcard-envelope__flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58%;
+  filter: drop-shadow(0 1px 0 rgb(90 74 48 / 0.35));
+}
+
+.postcard-envelope__flap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #e9e0cd;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.postcard-seal {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #e9e0cd;
+  border-radius: 9999px;
+  background: #5145cd;
+  color: #fff;
+  translate: -50% -50%;
+}
+
+.postcard-ceremony__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(3 7 18 / 0.76);
+  backdrop-filter: blur(6px);
+}
+
+.postcard-ceremony__stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 444px;
+  height: 296px;
+  margin: -218px 0 0 -222px;
+  perspective: 1400px;
+}
+
+.postcard-ceremony__back {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 8px;
+  background: #d6c9ad;
+}
+
+.postcard-ceremony__front {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 8px;
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+
+.postcard-ceremony__front .postcard-envelope__paper {
+  inset: 7px;
+}
+
+.postcard-ceremony__flap {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  height: 58%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+
+.postcard-ceremony__flap > div {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  backface-visibility: hidden;
+}
+
+.postcard-ceremony__flap-out::after {
+  content: "";
+  position: absolute;
+  inset: 7px 9px 12px;
+  background: #e9e0cd;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.postcard-ceremony__flap-in {
+  background: #cbbd9f;
+  transform: rotateY(180deg);
+}
+
+.postcard-ceremony__card {
+  pointer-events: none;
+  position: absolute;
+  left: 72px;
+  top: -52px;
+  z-index: 2;
+  width: 300px;
+  height: 400px;
+  transform-style: preserve-3d;
+  transform: translate(0, 14px) rotate(-90deg) scale(0.86) rotateY(0deg);
+}
+
+.postcard-ceremony__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f6f1e6;
+  backface-visibility: hidden;
+  box-shadow:
+    0 30px 60px rgb(0 0 0 / 0.5),
+    0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+.postcard-ceremony__face--art {
+  padding: 8px;
+  transform: rotateY(180deg);
+}
+
+.postcard-ceremony__face--art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.postcard-ceremony__stamp {
+  width: 66px;
+  height: 82px;
+  flex-shrink: 0;
+  padding: 6px;
+  background: #fff;
+  mask:
+    radial-gradient(circle 3.2px at 4px 4px, #0000 95%, #000) -4px -4px / 8px 8px round,
+    linear-gradient(#000 0 0) content-box;
+}
+
+.postcard-ceremony__stamp img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.postcard-ceremony__postmark {
+  position: absolute;
+  right: 10px;
+  top: 84px;
+  color: #283c80;
+  opacity: 0;
+}
+
+.postcard-ceremony__caption {
+  position: absolute;
+  inset: 372px -40px auto;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: auto;
+}
+
+.week-track[data-pending] .week-line {
+  clip-path: inset(0 100% 0 0);
+}
+
+.week-track[data-pending] .week-bar {
+  transform: scaleX(0);
+}
+
+.week-track[data-pending] [data-at] {
+  opacity: 0;
 }

@@ -1,6 +1,7 @@
 import { Button, ModalFooter, Spinner, useModalContext } from "flowbite-react";
 import React, { useEffect, useRef } from "react";
 import type { IconType } from "react-icons";
+import { modifierKey, ShortcutKeys } from "~/shared/ui/Modal/ShortcutKeys";
 
 type CancelAction = {
   label?: string;
@@ -32,38 +33,6 @@ type Props = {
   pendingLabel?: string;
   note?: React.ReactNode;
 };
-
-function modifierKey(): string {
-  if (typeof navigator === "undefined") {
-    return "Ctrl";
-  }
-
-  return /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl";
-}
-
-type KeysProps = {
-  keys: string[];
-  onFill?: boolean;
-};
-
-function Keys({ keys, onFill = false }: KeysProps) {
-  const look = onFill
-    ? "bg-black/20 text-white"
-    : "border border-gray-200 bg-gray-50 text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300";
-
-  return (
-    <span aria-hidden={true} className="ms-1 inline-flex gap-0.5 @max-[400px]:hidden pointer-coarse:hidden">
-      {keys.map((key) => (
-        <kbd
-          key={key}
-          className={`inline-grid h-5 min-w-5 place-items-center rounded px-[5px] font-sans text-xs/none font-semibold ${look}`}
-        >
-          {key}
-        </kbd>
-      ))}
-    </span>
-  );
-}
 
 export function ModalActions({ cancel, secondary, confirm, pending = false, pendingLabel, note }: Props) {
   const { dismissible } = useModalContext();
@@ -106,7 +75,7 @@ export function ModalActions({ cancel, secondary, confirm, pending = false, pend
         className="gap-2"
       >
         <span>{cancelLabel}</span>
-        {dismissible && <Keys keys={["Esc"]} />}
+        {dismissible && <ShortcutKeys keys={["Esc"]} />}
       </Button>
 
       {secondary && (
@@ -131,7 +100,7 @@ export function ModalActions({ cancel, secondary, confirm, pending = false, pend
             {Icon && <Icon className="size-4 shrink-0" aria-hidden={true} />}
             <span>{label}</span>
             {trailing}
-            {routine && <Keys keys={[modifierKey(), "↵"]} onFill={true} />}
+            {routine && <ShortcutKeys keys={[modifierKey(), "↵"]} onFill={true} />}
           </span>
           {pending && (
             <span className={cell}>

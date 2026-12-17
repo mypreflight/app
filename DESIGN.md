@@ -320,7 +320,8 @@ reading-length text.
 panel never mixes it with bold uppercase. Call a figure by the same name on every surface (MFOB, ISA dev, AFOB, ΔEFOB),
 put its unit beside the figure (`0.49 t`), not in the label, and write the label in the case it reads in: an
 abbreviation keeps its capitals (GS, V/S, ZFW), every other word is sentence case. Three places keep capitals on
-purpose: the lifecycle track's phase names, which name a phase rather than the time under it; the Runway and Parking
+purpose: the lifecycle track's phase names, which name a phase rather than the time under it (sentence case in the
+Current flight hero, where every stage sits at its narrowest); the Runway and Parking
 stand panel headers, which carry their value on the same band; and the NOTOC form, which copies the paper one.
 
 **The Block-Time Rule.** A flight time names its event and its certainty. Label it with the block event — Off-block,
@@ -346,8 +347,13 @@ Tracking map, or a maximised map, fills it and is clipped to its corners. Below 
 the screen on Canvas.
 
 Spacing runs on a 6 / 12 / 16 / 24px rhythm. Cards in a grid sit 12px apart; label-to-value pairs sit 6px apart. The
-cabin crew dashboard steps from one column to two at 1024px and to three at 1280px, with the flight cards spanning two.
-Density comes from tight groups inside cards, not from shrinking type.
+cabin crew dashboard opens with the greeting, "Good morning," at 14px over the pilot's first name at 36px, in the page
+rather than the top bar; from 880px of hero width it sits in the room the hero's globe rises into, beside the globe.
+Below it the dashboard runs in three bands, 12px apart: the Current flight hero across the full width while a flight is
+current, or the Current location hero between flights; a grid of cards that steps from one column to two at 768px and to three at 1280px, the first
+column holding Current location and Postcards, the second Recent flights and the third Next scheduled flight and the
+rotation; and Your activity across the full width. Density comes from tight groups inside cards, not from shrinking
+type.
 
 On coarse pointers every control grows to at least 44px through `pointer-coarse:` variants — buttons to 44px tall, and
 inline links gain vertical padding cancelled by negative margin, so the target grows without moving the layout.
@@ -359,13 +365,19 @@ mode it is Night Paper on Night Canvas with a Night Band edge. A tinted card is 
 gradient that gives it depth without lifting it, and it still takes no shadow. The content panel is the same step the other way: Canvas
 set into a Paper frame, with the same edge. Nothing at rest carries a shadow. Only things that float
 above the page — modals and toasts — take a soft ambient shadow, and the modal shadow deepens in dark mode because it
-sits on a near-black scrim.
+sits on a near-black scrim. The one exception is paper: the postcards and the envelope on the Postcards card are loose
+sheets lying on it, so each casts a small shadow of its own, and the card under them stays flat.
 
 ### Shadow Vocabulary
 - **Modal lift** (`box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.06)`; dark
   `0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4)`): a modal panel over its scrim.
 - **Toast lift** (`box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)`): a toast floating over
   content.
+- **Paper lift** (`box-shadow: 0 6px 14px rgb(15 23 42 / 0.18)`, the envelope `0 8px 18px rgb(15 23 42 / 0.22)`; dark
+  `0 8px 18px rgb(0 0 0 / 0.45)` and `0 10px 22px rgb(0 0 0 / 0.5)`): a postcard or the envelope lying on the Postcards
+  card.
+- **Ceremony lift** (`box-shadow: 0 30px 60px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3)`): the postcard being opened,
+  over the envelope ceremony's scrim.
 
 ### Tint Vocabulary
 - **Card tint** (`linear-gradient(160deg, #ffffff, rgb(240 245 255 / 0.7))`; dark `linear-gradient(160deg, #111827,
@@ -399,7 +411,7 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press �
 - **Primary:** Signal Indigo fill with white text; hover goes to Signal Indigo Deep. For the one primary action on a
   view.
 - **Alternative:** Paper fill, 1px Hairline border and Ink text; hover tints to Signal Indigo Tint with a light indigo
-  border and Signal Indigo Deep text. For secondary actions, such as "Open them" and "New travel".
+  border and Signal Indigo Deep text. For secondary actions, such as Open on the Postcards card and "New travel".
 - **Subtle:** transparent, Signal Indigo text, tinting on hover. For low-emphasis links, such as "See all" and
   "History".
 - **Focus:** a 2px indigo ring on every variant.
@@ -437,17 +449,18 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press �
 - **Load failure:** a card whose data failed to load says so through `TilePlaceholder` — "Your recent flights could not
   be loaded. Reload the page to try again." — never an empty state.
 - **Between flights:** a dashboard card with real data to show keeps its working shape instead of falling back to a
-  placeholder. The current flight card becomes `GroundStopBox`: the map on the airport and stand, local time, stand,
-  aircraft and a ticking time on the ground. With no flight in progress and nothing scheduled, the next flight card
+  placeholder. The Current flight hero gives way to the Current location hero (see Dashboard). With no flight in progress and nothing scheduled, the next flight card
   asks for the first step instead, as an `EmptyState` with the indigo tile: "No flight scheduled", one line of copy and
   a small primary button, Add SimBrief ID (opening the SimBrief connection, then the import) or Import from SimBrief.
-  Until the pilot's first flight closes, Recent flights is left out and the next flight card spans its row. While a flight is in progress it shows "Awaiting dispatch" with the known departure filled in and dashed slots for what
+  Until the pilot's first flight closes, Recent flights is left out and the next flight's column spans two from 1280px. While a flight is in progress it shows "Awaiting dispatch" with the known departure filled in and dashed slots for what
   Operations has yet to decide. `TilePlaceholder` remains for when the location is unknown.
 
 ### Tinted Cards (rolling out)
 A card takes this form when it summarises something with a fuller view behind it, above all a group of people. The Crew
 card (`CrewCard` in `app/features/flight/components/Crew/`) is the reference implementation; build new ones from it and
-from the shared classes in `app/features/flight/components/Briefing/tintedCard.ts`, so every tinted card reads alike.
+from the shared classes in `app/shared/ui/Layout/tintedCardLayout.ts`, so every tinted card reads alike. A card whose
+header is only a title, with an optional aside, starts from the `TintedCard` shell beside them, which sets the surface,
+the header row and, given an opener (`TintedCardOpener`, a link), the footer; without one it holds still.
 - **Surface:** the Card tint, with the usual 16px corners, 1px Hairline (Night Band) edge, `spacious` padding (14px by
   16px) and 16px between rows. Hover darkens the edge one step, to `gray-300` (dark `gray-700`).
 - **Anatomy, top to bottom:** a header row with the title in Label type and Muted colour, and the headline figure at the
@@ -507,6 +520,94 @@ from the shared classes in `app/features/flight/components/Briefing/tintedCard.t
   is reduced. A failed load is one line with a warning icon that says how to recover: "The crew could not be loaded.
   Reload the page to try again."
 
+### Dashboard
+Every card below the top band is a tinted card on the `TintedCard` shell: Current location (shown in the grid while the
+pilot travels), Postcards (opening the collection), Recent flights (its three flights in one Tile on tint, opening the
+flight history), Next scheduled flight (opening the flight), the rotation (opening it) and Your activity (opening
+Statistics). The current flight's empty and load-failure states keep the plain card. A line or a control inside a card
+that opens sits above the opener's overlay, so it stays its own target.
+- **Current flight hero** (`CurrentFlightHero` in `app/features/flight/components/Dashboard/Main/Hero/`): the top band
+  while a flight is current, from release until it closes, and the Current location hero's sibling: the same sky band,
+  card, rules, clouds and rising globe. The sky follows the time of day at the departure airport until off-block, then
+  at the destination. On the left the title with the registration; the operator's fin and the flight number in Data type
+  at 72px (48px under 480px of card width), the card's headline; "Boston to Philadelphia" at 24px and the airport names
+  below it. Three figures in Data type at 24px over captions: the reference block time (Block-Time
+  Rule) with its delay badge, the distance (the great circle until a live position arrives, then flown with the miles to
+  go, and flown once on block) and the block time, with the schedule beside it when they differ. Under 480px the figures
+  go two to a row and the delay badge moves under its caption, so every value keeps one line. Over the cloud rule the
+  phase with the countdown to the next block event, the lifecycle track in its sky tone (indigo-tinted text and segments
+  instead of gray, stage names in sentence case from 28rem; below that one line names the current stage and the next
+  with its time), then "Next step" and Manage, the card's one action: the card itself does not open the flight. The
+  globe frames the whole route, the whole planet at rest. In the air the flown ADS-B track is solid, the rest of the way
+  dashed (the great circle from the aircraft to the destination), and the plane sits at its latest position, scaled to
+  the route's length on screen and turned along its track; opening the page draws the track from departure up to the
+  aircraft. Airborne without a position, no plane is drawn. On the ground no plane is drawn either (the route dashed
+  before off-block, solid after on-block) and the stand control dives to the departure stand, or after on-block the
+  arrival stand, or the airport when none is assigned; in the air the globe offers only the globe and Replay. When two
+  endpoint labels would overlap, they part to opposite sides. Reduced motion and a globe that cannot draw behave as in
+  the Current location hero. The globe opens the flight's Tracking map: its disc is the link, and pointing at it
+  thickens the rim. From 768px, with the Tracking map on its globe projection, the globe grows into the Tracking map's
+  globe (`globeEntry.ts`): the page swaps underneath, the globe moves to the map's centre and grows to the size the map
+  opens at, 520ms with no spring, the flight's cards come down over it once the flight has loaded, and from 60% of the
+  way the hero's drawing fades into the map's as the map glides on to its usual view, so the globe never stops. Reduced motion, phones and the flat projection open the page
+  with the ordinary page transition.
+- **Current location hero** (`CurrentLocationHero` in `app/features/flight/components/Dashboard/Main/Hero/`): the top
+  band between flights. It is a sky band, the modal header's sky for the time of day at the airport (`.sky-band` with
+  `data-sky`; in dark mode a quieter version of it, 8% darker and 40% less saturated, so the band never outshines the
+  globe), in a 16px-cornered card with an Indigo 300 edge at 60% (dark 20%). On the left the title and the local
+  time with its UTC offset, the IATA code in Data type at 72px (60px on phones), the airport's name at 24px and "City,
+  Country · ICAO" below it; then up to three figures in Data type at 24px over a caption, two to a row under 480px of card width, parted by 1px rules: the time
+  on the ground, ticking, with since when below it, the stand with its terminal, and the aircraft's registration over
+  its type. A footer over a rule names how the pilot got there ("Arrived from FRA on DLH400 · 3,349 nm"), with New travel
+  and the card's opener, Airport details. Clouds drift along the top of that rule, the same drift as a modal's band.
+  On the right a MapLibre globe (`LocationGlobe`) rises out of the card's top edge by up to 120px, so the card reserves
+  that room above it and the globe is never cut. It replays the last arrival along its great circle, then rests on the
+  airport; the stand control dives to the parked aircraft at its stand (`ParkedAircraftPin`), the globe control returns
+  and Replay plays the arrival again. Under 880px of card width the globe stacks above the text. With reduced motion
+  the globe starts at rest; if the map cannot draw, the card keeps everything but the globe and its controls.
+- **Postcards** (`PostcardsBox` in `app/features/postcard/components/Dashboard/`): the header counts the cities
+  collected, waiting ones included as on the collection page ("3 of 13 cities"). A stack of real postcards stands at the left, 132 by 176px each with 4px corners and a
+  5px paper border, the latest art in front at 4°, the one before it behind at −5° and a blank back at −11° (the back's
+  stamp box and lines drawn in CSS, `.postcard-paper--back`). A postcard the pilot has not opened yet waits on top in an
+  airmail envelope at −6°, with red and blue stripes and an indigo seal carrying a plane (`SealPlane`); the side then
+  reads "New postcard awaits" or "3 new postcards await", "Your first visit to Cape Town" or the cities waiting ("A · B
+  · C and 2 more"), and an Open button. With nothing waiting the side reads "Most recent", the city, "Country · ICAO
+  date", a progress bar of the cities collected and how many are left. The footer opens the collection. Pointing at the
+  card fans the stack, a hint that it opens the collection (`.postcard-card` in `utilities.css`): the blank back turns
+  out to −15° and the middle postcard to −8°, the front one lifts 9px to 7° with a deeper shadow, and the envelope rises
+  6px without turning, because the ceremony starts from its −6°. Each moves 15 ms after the one behind it, over 200 ms
+  with no spring, and all return together when the pointer leaves. The sheets shift right as they turn so the card
+  never clips them, and under reduced motion the stack stays still.
+- **Envelope ceremony** (`EnvelopeCeremony` in `app/features/postcard/components/Ceremony/`, its timing in
+  `EnvelopeChoreography`): the one celebration in the app, and deliberately overdriven. Over a dark scrim the envelope
+  grows out of the one on the card, the seal pops, the flap folds back, the card slides out and settles, a postmark
+  strikes with the city and the date, the stage shakes once and the card turns over to its art as confetti bursts behind
+  it. A caption names the city, its country and its number in the collection, with "Add to collection" or "Add and open
+  the next"; adding flies the card into the front of the stack, which gives a small bounce. The postcard is marked seen
+  as it is shown. Escape or Close ends it at once, focus stays inside until then, and it is a dialog with a live status
+  line. With reduced motion each step is a short fade and no confetti flies. The collection page opens waiting postcards
+  with the same ceremony, without the flight to the stack.
+- **Your activity** (`RecentActivityBox` in `app/features/stats/components/Dashboard/`): the full-width band at the
+  foot. Total block time leads in Data type at 60px (72px from 640px of card width), with muted "h" and "m" units, over
+  how many days it adds up to ("22 days, gate to gate") in Signal Indigo and the date of the first flight, or "The count
+  starts with your first flight." before there is one; then four
+  figures in Data type at 20px, Flights, Fuel burned (in tonnes), Airports and Countries, side by side from 480px of
+  card width and two to a row below it. A Tile on tint, beside the lead from 880px of card width and below it under
+  that, carries the distance flown on its way to the Moon and back (`MoonTripTile`): the distance in Data type, how many
+  times around the Earth it is, and an Earth and a Moon joined by a path that fills as far as the distance goes, one
+  round trip of 415,119 nm, then "To the Moon and back · 69%" and how far is left, or the number of trips and how far into the next. Below
+  both, Last 7 days (`WeekTimeline`) in UTC: seven day columns, each flight a bar from off-block to on-block with its
+  block time inside when it fits and its flight number and route above, the stops between them a pill with the
+  airport, and a line at now. The current flight joins the week from check-in: before off-block a dashed indigo outline
+  at its expected times, starting no earlier than now; in the air solid up to now and dashed on to its expected
+  on-block; on block solid like the rest. It is the one bar always named: when its label would meet the Now label they
+  part around the line, the flight on its own side, and where Now's label could not stay on its line the flight's label
+  takes its place. A flight leaving after midnight UTC has no bar yet and is named at the week's end. The summary counts it from on-block, as the totals do, and until then reads "AA4908 in progress" from
+  520px of card width. A bar opens its flight, the current one its tracking page, and shows its times on hover or
+  focus, an estimated or scheduled time with its certainty mark. The first time the card
+  scrolls into view, the week is drawn from the left over 1.8 s with each bar growing as the line reaches it, and the
+  distance climbs to its figure over 2 s; it plays once per visit, and under reduced motion both start finished.
+
 ### Faces
 People are drawn as their initials, never as photos or generic person icons.
 - **Avatar** (`CrewAvatar`): a round tile with the first and last initials in bold, at 28px (`sm`, 12px text), 40px
@@ -551,6 +652,13 @@ kinds of one thing. Both are decoration: `aria-hidden`, and never the only place
   `--body-*`, `--box-*`, `--shade`, `--shade-deep`, `--ink`, `--hub`, `--lamp` and `--plate`): a domed tank with seams,
   a stripe, manlids, a top rail and a hazard diamond, a hose-reel cabinet at the rear, a pump cabinet, a cab with a dark
   window, and three wheels, on one Plate. It is drawn whenever the card has a loadsheet, the same at every figure.
+- **Earth and Moon:** the Your activity card draws the two in SVG at either end of the trip (`MoonTripTile`): the Earth
+  a disc in Indigo 100 with a 1.5px Indigo 400 rim at 60%, a meridian and three parallels, the Moon a smaller disc in
+  `gray-200` with a `gray-400` rim and two faint craters (dark: a deep indigo Earth with an Indigo 300 rim, a slate Moon
+  with an Indigo 200 rim), each labelled in caption Muted. The trip is a 2.5px Signal Indigo line over a dotted track,
+  with a dot where the distance has reached.
+- **Postcard art:** the art on a postcard is content, not decoration: the one raster image a card shows, always the
+  pilot's own collection, never a stock picture.
 - **Control tower:** the Airport card draws a tower beside a low terminal (`ControlTowerIllustration`, colours in
   `--wall-*`, `--cab-*`, `--trim`, `--frame`, `--ink`, `--beacon` and `--plate`), the same at every airport.
 - **Parking stand:** the stand tile draws the stand from above (`StandIllustration`; the scene from `standScene` in
@@ -674,12 +782,13 @@ visible, so the operator can verify every tonne at a glance.
 - **Don't** build a flashy gamer or sci-fi HUD — no neon, no glows, no aggressive dark-mode theatrics, no fake-cockpit
   skeuomorphism.
 - **Don't** put white text on Signal Indigo Mark; fill buttons with Signal Indigo.
-- **Don't** add drop shadows to cards or panels; only modals and toasts lift.
+- **Don't** add drop shadows to cards or panels; only modals, toasts and the postcard papers lift.
 - **Don't** set Muted text any lighter, or use `gray-300` for anything a user must read.
 - **Don't** let a second filled indigo button compete with the primary action.
 - **Don't** show a failed request as an empty state, or a passed estimate as "now".
-- **Don't** pulse or animate anything that is not changing. The one exception is the GSX passenger drawing on the
-  account page, which loops while its setting takes effect and holds still under reduced motion.
+- **Don't** pulse or animate anything that is not changing. The exceptions are the GSX passenger drawing on the
+  account page, which loops while its setting takes effect, and the clouds drifting across a sky band, in a modal's
+  header and in the Current location hero; all of them hold still under reduced motion.
 - **Don't** reach for a modal by reflex — exhaust inline and progressive-disclosure alternatives first.
 - **Don't** fade an illustration into its card or give it a shadow; end it on its plate.
 - **Don't** use the depth tint to signal anything, or mix flat and tinted surfaces in one card.

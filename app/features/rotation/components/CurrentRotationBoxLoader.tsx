@@ -1,14 +1,9 @@
 import React from "react";
-import { CardHeader } from "~/shared/ui/Layout/CardHeader";
-import { Container } from "~/shared/ui/Layout/Container";
+import { TintedCard } from "~/shared/ui/Layout/TintedCard";
 
 export function CurrentRotationBoxLoader() {
   return (
-    <Container
-      padding="condensed"
-      className="animate-pulse motion-reduce:animate-none"
-      header={<CardHeader title="Current rotation" />}
-    >
+    <TintedCard title="Current rotation" className="animate-pulse motion-reduce:animate-none">
       <div className="h-5 w-48 rounded bg-gray-200 dark:bg-gray-700" />
 
       <div className="flex flex-col gap-3">
@@ -22,10 +17,10 @@ export function CurrentRotationBoxLoader() {
         ))}
       </div>
 
-      <div className="flex items-baseline justify-between gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
+      <div className="flex items-baseline justify-between gap-3 border-t border-gray-200 pt-3 dark:border-gray-800">
         <div className="h-3 w-12 rounded bg-gray-200 dark:bg-gray-700" />
         <div className="h-4 w-10 rounded bg-gray-200 dark:bg-gray-700" />
       </div>
-    </Container>
+    </TintedCard>
   );
 }

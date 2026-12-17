@@ -1,12 +1,6 @@
 import { Button } from "flowbite-react";
 import React, { type ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
-import {
-  TINTED_FIGURE,
-  TINTED_MUTED,
-  TINTED_TILE,
-  TINTED_TITLE,
-} from "~/features/flight/components/Briefing/tintedCard";
 import { gateLocationOptions, NoiseSensitivity, type ParkingPosition } from "~/features/parking-position";
 import { StandIllustration } from "~/features/parking-position/components/StandIllustration";
 import { maxWingspanText, standSummary } from "~/features/parking-position/model/calculation/standFacts.calculation";
@@ -22,6 +16,7 @@ import { formatDegrees } from "~/shared/lib/geo";
 import { metresToFeet } from "~/shared/lib/units";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 import { ChipFigure, ChipWord, StackedChip } from "~/shared/ui/Display/StackedChip";
+import { TINTED_FIGURE, TINTED_MUTED, TINTED_TILE, TINTED_TITLE } from "~/shared/ui/Layout/tintedCardLayout";
 
 const TILE = twMerge(TINTED_TILE, "gap-2.5 px-3 pt-2 pb-3");
 const ILLUSTRATION = "h-32 w-24 shrink-0";
