@@ -616,7 +616,8 @@ names only the cities the pilot holds; the cities to come are only counted. The 
 (`order=country`, `q=`), so Back and a shared link keep them. A postcard the envelope ceremony is still opening stays off
 the page until it lands, while the counts already include it.
 - **Hero** (`PostcardAlbumHero`): the sky band (`.sky-band`) at least 360px tall, 76px below the page's top for the
-  stack. The latest city leads, bold at 60px (48px under 960px of width, 36px under 560px), balanced and hyphenated, over
+  stack, at the time of day it is now at the airport of the latest postcard's first landing (`data-sky` from its time
+  zone; day when no landing is on record). The latest city leads, bold at 60px (48px under 960px of width, 36px under 560px), balanced and hyphenated, over
   its flag, country and ICAO date in Data type, and "The latest of your 15 postcards." or "Your first postcard." in the
   on-sky muted indigo. A stack of 240 by 320px sheets with a 9px paper border rises out of the band's top edge at the
   right: the art in front at 4°, the one before it at −5° and a blank back at −11°, fanning as the dashboard's does.
@@ -652,8 +653,10 @@ the page until it lands, while the counts already include it.
   last third as the print fades back in, or fades where it stands over 160ms when the print is less than half in view.
   With reduced motion it only fades.
 - **Postcard back** (`PostcardBack` in `app/features/postcard/components/`): one back for the ceremony and the viewer.
-  It fills its card and steps up its type, stamp and postmark from 360px of card width (a container query on
-  `.postcard-back`).
+  Under the message, level with the address lines, the first landing in the city ("First landing", the airport's ICAO
+  code and the flight number in Data type, the airport's name on hover) and "Landings", how many times the pilot has
+  come on block there; both are left out when no landing is on record. It fills its card and steps up its type, stamp
+  and postmark from 360px of card width (a container query on `.postcard-back`).
 - **Loading:** the band and four prints pulse in place; a failed load reads "Your postcards could not be loaded. Reload
   the page to try again."
 

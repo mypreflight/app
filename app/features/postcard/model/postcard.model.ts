@@ -36,6 +36,24 @@ export type DrawMissingResult = {
 
 export type RedrawOutcome = "replaced" | "already-drawing";
 
+export type PostcardLandingAirport = {
+  id: string;
+  icaoCode: string;
+  name: string;
+  timezone: string;
+};
+
+export type PostcardLandingFlight = {
+  id: string;
+  flightNumber: string;
+};
+
+export type PostcardLanding = {
+  landedAt: string;
+  airport: PostcardLandingAirport;
+  flight: PostcardLandingFlight;
+};
+
 export type MyPostcard = {
   id: string;
   city: CityRef;
@@ -46,6 +64,8 @@ export type MyPostcard = {
   status: PostcardStatus;
   awardedAt: string;
   seenAt: string | null;
+  visits: number;
+  firstLanding: PostcardLanding | null;
 };
 
 export type CollectedPostcard = MyPostcard & { imageUrl: string };

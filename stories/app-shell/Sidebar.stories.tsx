@@ -58,6 +58,12 @@ const NEW_POSTCARD: MyPostcard = {
   status: PostcardStatus.Ready,
   awardedAt: "2026-12-14T18:20:00.000Z",
   seenAt: null,
+  visits: 1,
+  firstLanding: {
+    landedAt: "2026-12-14T18:20:00.000Z",
+    airport: { id: "eddf", icaoCode: "EDDF", name: "Frankfurt Rhein/Main", timezone: "Europe/Berlin" },
+    flight: { id: "lh43", flightNumber: "LH43" },
+  },
 };
 
 type InTheAppProps = {

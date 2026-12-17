@@ -5,6 +5,7 @@ import { citiesToGo } from "~/features/postcard/model/calculation/album.calculat
 import { postcardArtUrl } from "~/features/postcard/model/mapper/artUrl.mapper";
 import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 import { useElementSize } from "~/shared/hooks/useElementSize";
+import { skyPhaseAt } from "~/shared/lib/skyPhase";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
 import { HERO_FIGURE, ON_SKY_MUTED } from "~/shared/ui/Layout/skyBandLayout";
@@ -138,6 +139,7 @@ export function PostcardAlbumHero({ latest, previous, count, total, lifted, slot
   return (
     <section
       aria-labelledby={titleId}
+      data-sky={latest?.firstLanding ? skyPhaseAt(latest.firstLanding.airport.timezone) : "day"}
       className="sky-band relative isolate mt-[76px] flex min-h-[360px] flex-col rounded-2xl border border-indigo-300/60 dark:border-indigo-300/20 @max-[760px]:mt-[96px]"
     >
       <Stack latest={latest} previous={previous} lifted={lifted} onOpen={onOpen} slotRef={slotRef} />

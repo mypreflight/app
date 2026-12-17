@@ -1771,13 +1771,38 @@ button:not(:disabled),
   margin-top: 22px;
 }
 
-.postcard-back__message {
+.postcard-back__note {
+  display: flex;
   min-width: 0;
   flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 12px;
+}
+
+.postcard-back__message {
   margin: 0;
-  padding-top: 12px;
   font-size: 12px;
   line-height: 18px;
+}
+
+.postcard-back__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.postcard-back__facts dt {
+  color: #7a6a4f;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.postcard-back__facts dd {
+  margin: 0;
+  font: 600 12px / 16px var(--font-mono);
 }
 
 .postcard-back__divider {
@@ -1841,10 +1866,27 @@ button:not(:disabled),
     margin-top: 30px;
   }
 
+  .postcard-back__note {
+    padding-block: 16px;
+  }
+
   .postcard-back__message {
-    padding-top: 16px;
     font-size: 14px;
     line-height: 1.55;
+  }
+
+  .postcard-back__facts {
+    gap: 10px;
+  }
+
+  .postcard-back__facts dt {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .postcard-back__facts dd {
+    font-size: 14px;
+    line-height: 18px;
   }
 
   .postcard-back__lines {

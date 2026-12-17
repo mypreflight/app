@@ -2,6 +2,7 @@ import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { PostcardAlbumHero } from "~/features/postcard/components/Collection/PostcardAlbumHero";
+import { skyPhaseAt } from "~/shared/lib/skyPhase";
 import { capeTownPostcard, copenhagenPostcard } from "../../fixtures/postcards";
 
 function inContainer(width: number): Decorator {
@@ -37,7 +38,8 @@ const meta = {
     docs: {
       description: {
         component: `
-The top of the Postcards page, on the dashboard's sky band. The latest city in large type with its flag, country and
+The top of the Postcards page, on the dashboard's sky band, at the time of day it is now where the pilot first
+landed in the latest city. The latest city in large type with its flag, country and
 the day it arrived, and a stack of paper postcards rising out of the band: its art in front at 4°, the one before at
 −5° and a blank back at −11°, fanning out as the pointer comes near. Across the foot, over the clouds, how many cities
 the pilot holds out of every one there is and a ruler of one tick per city, filled up to the latest. When the ticks
@@ -65,6 +67,7 @@ export const Latest: Story = {
     await expect(hero.getByText("101")).toBeInTheDocument();
     await expect(hero.getByRole("img", { name: "66 of 167 cities collected" })).toBeInTheDocument();
     await expect(canvasElement.querySelectorAll("pattern")).toHaveLength(2);
+    await expect(canvasElement.querySelector(".sky-band")).toHaveAttribute("data-sky", skyPhaseAt("Europe/Copenhagen"));
 
     const front = hero.getByRole("button", { name: "See the postcard from Copenhagen larger" });
     const box = front.getBoundingClientRect();
@@ -110,6 +113,7 @@ export const NoPostcardsYet: Story = {
     docs: { description: { story: "Before the first postcard the stack is blank and nothing opens." } },
   },
   play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector(".sky-band")).toHaveAttribute("data-sky", "day");
     const hero = within(canvasElement);
 
     await expect(hero.getByRole("heading", { name: "No postcards yet" })).toBeInTheDocument();

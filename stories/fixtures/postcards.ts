@@ -8,6 +8,14 @@ import copenhagenArt from "./postcards/copenhagen.jpg";
 
 const HOUR = 3_600_000;
 
+type LandingFixture = {
+  icaoCode: string;
+  airport: string;
+  timezone: string;
+  flightNumber: string;
+  visits: number;
+};
+
 type PostcardFixture = {
   id: string;
   city: string;
@@ -16,9 +24,19 @@ type PostcardFixture = {
   art: string;
   hoursAgo: number;
   seen: boolean;
+  landing: LandingFixture;
 };
 
-function postcard({ id, city, countryCode, country, art, hoursAgo, seen }: PostcardFixture): CollectedPostcard {
+function postcard({
+  id,
+  city,
+  countryCode,
+  country,
+  art,
+  hoursAgo,
+  seen,
+  landing,
+}: PostcardFixture): CollectedPostcard {
   const awardedAt = new Date(Date.now() - hoursAgo * HOUR).toISOString();
 
   return {
@@ -31,6 +49,17 @@ function postcard({ id, city, countryCode, country, art, hoursAgo, seen }: Postc
     status: PostcardStatus.Ready,
     awardedAt,
     seenAt: seen ? awardedAt : null,
+    visits: landing.visits,
+    firstLanding: {
+      landedAt: awardedAt,
+      airport: {
+        id: `airport-${landing.icaoCode}`,
+        icaoCode: landing.icaoCode,
+        name: landing.airport,
+        timezone: landing.timezone,
+      },
+      flight: { id: `flight-${id}`, flightNumber: landing.flightNumber },
+    },
   };
 }
 
@@ -43,6 +72,13 @@ export function copenhagenPostcard(seen: boolean, hoursAgo = 96): CollectedPostc
     art: copenhagenArt,
     hoursAgo,
     seen,
+    landing: {
+      icaoCode: "EKCH",
+      airport: "Copenhagen Kastrup",
+      timezone: "Europe/Copenhagen",
+      flightNumber: "SK1415",
+      visits: 3,
+    },
   });
 }
 
@@ -55,6 +91,13 @@ export function capeTownPostcard(seen: boolean, hoursAgo = 5): CollectedPostcard
     art: capeTownArt,
     hoursAgo,
     seen,
+    landing: {
+      icaoCode: "FACT",
+      airport: "Cape Town Intl",
+      timezone: "Africa/Johannesburg",
+      flightNumber: "BA59",
+      visits: 1,
+    },
   });
 }
 
@@ -70,6 +113,7 @@ type PosterFixture = {
   sky: string;
   sea: string;
   hoursAgo: number;
+  landing: LandingFixture;
 };
 
 function posterArt(city: string, sky: string, sea: string): string {
@@ -83,8 +127,8 @@ function posterArt(city: string, sky: string, sea: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-function poster({ id, city, countryCode, country, sky, sea, hoursAgo }: PosterFixture): CollectedPostcard {
-  return postcard({ id, city, countryCode, country, art: posterArt(city, sky, sea), hoursAgo, seen: true });
+function poster({ id, city, countryCode, country, sky, sea, hoursAgo, landing }: PosterFixture): CollectedPostcard {
+  return postcard({ id, city, countryCode, country, art: posterArt(city, sky, sea), hoursAgo, seen: true, landing });
 }
 
 export function albumPostcards(): CollectedPostcard[] {
@@ -99,6 +143,7 @@ export function albumPostcards(): CollectedPostcard[] {
       sky: "#9cc3e6",
       sea: "#4f7fb0",
       hoursAgo: 240,
+      landing: { icaoCode: "EBLG", airport: "Liège", timezone: "Europe/Brussels", flightNumber: "3V4011", visits: 2 },
     }),
     poster({
       id: "postcard-madrid",
@@ -108,6 +153,13 @@ export function albumPostcards(): CollectedPostcard[] {
       sky: "#f2c38b",
       sea: "#c9895a",
       hoursAgo: 410,
+      landing: {
+        icaoCode: "LEMD",
+        airport: "Madrid Barajas",
+        timezone: "Europe/Madrid",
+        flightNumber: "IB3171",
+        visits: 1,
+      },
     }),
     poster({
       id: "postcard-venice",
@@ -117,6 +169,13 @@ export function albumPostcards(): CollectedPostcard[] {
       sky: "#a9d0e8",
       sea: "#3f86a8",
       hoursAgo: 520,
+      landing: {
+        icaoCode: "LIPZ",
+        airport: "Venice Marco Polo",
+        timezone: "Europe/Rome",
+        flightNumber: "U23901",
+        visits: 1,
+      },
     }),
     poster({
       id: "postcard-alicante",
@@ -126,6 +185,13 @@ export function albumPostcards(): CollectedPostcard[] {
       sky: "#b6dcf0",
       sea: "#2f7fb8",
       hoursAgo: 760,
+      landing: {
+        icaoCode: "LEAL",
+        airport: "Alicante-Elche",
+        timezone: "Europe/Madrid",
+        flightNumber: "FR1922",
+        visits: 4,
+      },
     }),
     poster({
       id: "postcard-lisbon",
@@ -135,6 +201,13 @@ export function albumPostcards(): CollectedPostcard[] {
       sky: "#f4d4a4",
       sea: "#5c8fbf",
       hoursAgo: 1100,
+      landing: {
+        icaoCode: "LPPT",
+        airport: "Lisbon Humberto Delgado",
+        timezone: "Europe/Lisbon",
+        flightNumber: "TP1351",
+        visits: 1,
+      },
     }),
     poster({
       id: "postcard-toronto",
@@ -144,6 +217,13 @@ export function albumPostcards(): CollectedPostcard[] {
       sky: "#8fb4d8",
       sea: "#36658f",
       hoursAgo: 1500,
+      landing: {
+        icaoCode: "CYYZ",
+        airport: "Toronto Pearson",
+        timezone: "America/Toronto",
+        flightNumber: "AC847",
+        visits: 2,
+      },
     }),
     poster({
       id: "postcard-tallinn",
@@ -153,6 +233,7 @@ export function albumPostcards(): CollectedPostcard[] {
       sky: "#b9c6dc",
       sea: "#56708f",
       hoursAgo: 1800,
+      landing: { icaoCode: "EETN", airport: "Tallinn", timezone: "Europe/Tallinn", flightNumber: "LO785", visits: 1 },
     }),
     poster({
       id: "postcard-abu-dhabi",
@@ -162,6 +243,7 @@ export function albumPostcards(): CollectedPostcard[] {
       sky: "#f1d3a1",
       sea: "#3c94a6",
       hoursAgo: 2400,
+      landing: { icaoCode: "OMAA", airport: "Zayed Intl", timezone: "Asia/Dubai", flightNumber: "EY12", visits: 1 },
     }),
   ];
 }

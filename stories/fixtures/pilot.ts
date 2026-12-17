@@ -85,6 +85,8 @@ function collected(
     status: PostcardStatus.Ready,
     awardedAt,
     seenAt,
+    visits: 0,
+    firstLanding: null,
   };
 }
 

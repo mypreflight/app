@@ -90,9 +90,25 @@ export function PostcardBack({ postcard, number, total, postmarkRef }: Props) {
           <Postmark city={postcard.city.name} awardedAt={postcard.awardedAt} />
         </svg>
         <div className="postcard-back__body">
-          <p className="postcard-back__message">
-            Your first visit to {postcard.city.name}. A new city for your collection.
-          </p>
+          <div className="postcard-back__note">
+            <p className="postcard-back__message">
+              Your first visit to {postcard.city.name}. A new city for your collection.
+            </p>
+            {postcard.firstLanding && (
+              <dl className="postcard-back__facts">
+                <div>
+                  <dt>First landing</dt>
+                  <dd title={postcard.firstLanding.airport.name}>
+                    {postcard.firstLanding.airport.icaoCode} · {postcard.firstLanding.flight.flightNumber}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Landings</dt>
+                  <dd>{postcard.visits.toLocaleString("en-US")}</dd>
+                </div>
+              </dl>
+            )}
+          </div>
           <span className="postcard-back__divider" />
           <div className="postcard-back__lines" aria-hidden={true}>
             <span />
