@@ -107,15 +107,16 @@ function LeadLoader() {
 
 type Props = {
   flights: Flight[];
+  currentFlight: Flight | null;
   loadingFlights: boolean;
   failedFlights: boolean;
 };
 
-export function RecentActivityBox({ flights, loadingFlights, failedFlights }: Props) {
+export function RecentActivityBox({ flights, currentFlight, loadingFlights, failedFlights }: Props) {
   const { summary, loading, failed } = useStatsSummary();
   const sightRef = useRef<HTMLDivElement>(null);
   const seen = useFirstSight(sightRef);
-  const timeline = useMemo(() => activityTimeline(flights, new Date(), WEEK), [flights]);
+  const timeline = useMemo(() => activityTimeline(flights, currentFlight, new Date(), WEEK), [flights, currentFlight]);
 
   return (
     <TintedCard

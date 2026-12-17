@@ -564,7 +564,13 @@ opens sits above the opener's overlay, so it stays its own target.
   round trip of 415,119 nm, then "To the Moon and back · 69%" and how far is left, or the number of trips and how far into the next. Below
   both, Last 7 days (`WeekTimeline`) in UTC: seven day columns, each flight a bar from off-block to on-block with its
   block time inside when it fits and its flight number and route above, the stops between them a pill with the
-  airport, and a line at now. A bar opens its flight and shows its times on hover or focus. The first time the card
+  airport, and a line at now. The current flight joins the week from check-in: before off-block a dashed indigo outline
+  at its expected times, starting no earlier than now; in the air solid up to now and dashed on to its expected
+  on-block; on block solid like the rest. It is the one bar always named: when its label would meet the Now label they
+  part around the line, the flight on its own side, and where the card is too narrow for both the flight's label takes
+  Now's place. The summary counts it from on-block, as the totals do, and until then reads "AA4908 in progress" from
+  520px of card width. A bar opens its flight, the current one its tracking page, and shows its times on hover or
+  focus, an estimated or scheduled time with its certainty mark. The first time the card
   scrolls into view, the week is drawn from the left over 1.8 s with each bar growing as the line reaches it, and the
   distance climbs to its figure over 2 s; it plays once per visit, and under reduced motion both start finished.
 

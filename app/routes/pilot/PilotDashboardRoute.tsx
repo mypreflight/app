@@ -170,7 +170,12 @@ export default function PilotDashboardRoute() {
             {loadingRotation ? <CurrentRotationBoxLoader /> : rotation && <CurrentRotationBox rotation={rotation} />}
           </div>
         </div>
-        <RecentActivityBox flights={closedFlights} loadingFlights={loadingLast} failedFlights={failedLast} />
+        <RecentActivityBox
+          flights={closedFlights}
+          currentFlight={currentFlight}
+          loadingFlights={loadingLast || loadingCurrent}
+          failedFlights={failedLast}
+        />
       </div>
       {isDebug && (
         <div className="pt-4">

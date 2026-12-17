@@ -1,8 +1,15 @@
 import React, { useLayoutEffect, useState } from "react";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
+import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracking/TimeCertaintyMark";
+import { translateStatus } from "~/features/flight/i18n";
 import { historyFlightPath } from "~/features/flight/model/mapper/historyView.mapper";
-import type { ActivityTimeline, TimelineFlight, TimelineGround } from "~/features/stats/model/activityTimeline.model";
+import type {
+  ActivityTimeline,
+  TimelineFlight,
+  TimelineGround,
+  TimelineTime,
+} from "~/features/stats/model/activityTimeline.model";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
 import { formatDuration, padZero } from "~/shared/lib/time";
@@ -16,6 +23,7 @@ const PILL_ROOM = 52;
 const DURATION_ROOM = 46;
 const NOW_LABEL_HALF = 26;
 const LABEL_GAP = 10;
+const NOW_SPLIT = 6;
 const WEEKDAY = new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" });
 
 function stamp(date: Date): string {
@@ -34,22 +42,81 @@ function labelWidth(flight: TimelineFlight): number {
   return Math.max(flight.flightNumber.length * 7.4, 68);
 }
 
-function labelledFlights(flights: TimelineFlight[], width: number, now: number): Set<string> {
-  const labelled = new Set<string>();
-  const nowLeft = now * width - NOW_LABEL_HALF - LABEL_GAP;
-  let free = 0;
+type LabelLayout = {
+  lefts: Map<string, number>;
+  nowCentre: number | null;
+};
 
+type CurrentLabel = {
+  left: number;
+  nowCentre: number | null;
+};
+
+function besideBar(flight: TimelineFlight, width: number, left: number): boolean {
+  const barStart = flight.at * width;
+  const barEnd = (flight.at + flight.span) * width;
+
+  return left <= barEnd + LABEL_GAP && left + labelWidth(flight) >= barStart - LABEL_GAP;
+}
+
+function splitAroundNow(flight: TimelineFlight, width: number, nowX: number, centred: number): CurrentLabel {
+  const own = labelWidth(flight);
+
+  if (flight.stage === "planned") {
+    const left = Math.min(Math.max(flight.at * width, nowX + NOW_SPLIT), width - own);
+
+    return { left, nowCentre: Math.max(NOW_LABEL_HALF, Math.min(centred, left - LABEL_GAP - NOW_LABEL_HALF)) };
+  }
+
+  const left = Math.max(0, Math.min(flight.at * width, nowX - NOW_SPLIT - own));
+  const nowCentre = Math.min(width - NOW_LABEL_HALF, Math.max(centred, left + own + LABEL_GAP + NOW_LABEL_HALF));
+
+  return { left: Math.max(0, Math.min(left, nowCentre - NOW_LABEL_HALF - LABEL_GAP - own)), nowCentre };
+}
+
+function currentLabel(flight: TimelineFlight, width: number, nowX: number): CurrentLabel {
+  const own = labelWidth(flight);
+  const centred = Math.min(Math.max(nowX, NOW_LABEL_HALF), width - NOW_LABEL_HALF);
+  const natural = Math.min(flight.at * width, width - own);
+
+  if (natural + own + LABEL_GAP <= centred - NOW_LABEL_HALF || natural >= centred + NOW_LABEL_HALF + LABEL_GAP) {
+    return { left: natural, nowCentre: centred };
+  }
+
+  const split = splitAroundNow(flight, width, nowX, centred);
+
+  return besideBar(flight, width, split.left) ? split : { left: natural, nowCentre: null };
+}
+
+function labelLayout(flights: TimelineFlight[], width: number, now: number): LabelLayout {
+  const lefts = new Map<string, number>();
+  const current = flights.find((flight) => flight.current);
+  const centred = Math.min(Math.max(now * width, NOW_LABEL_HALF), width - NOW_LABEL_HALF);
+  const placed = current === undefined ? null : currentLabel(current, width, now * width);
+  const nowCentre = placed === null ? centred : placed.nowCentre;
+  let limit = nowCentre === null ? width : nowCentre - NOW_LABEL_HALF - LABEL_GAP;
+
+  if (current !== undefined && placed !== null) {
+    lefts.set(current.id, placed.left);
+    limit = Math.min(limit, placed.left - LABEL_GAP);
+  }
+
+  let free = 0;
   for (const flight of flights) {
+    if (flight.current) {
+      continue;
+    }
+
     const left = Math.min(flight.at * width, width - labelWidth(flight));
     const right = left + labelWidth(flight);
 
-    if (left >= free && right <= nowLeft) {
-      labelled.add(flight.id);
+    if (left >= free && right <= limit) {
+      lefts.set(flight.id, left);
       free = right + LABEL_GAP;
     }
   }
 
-  return labelled;
+  return { lefts, nowCentre };
 }
 
 function groundSentence(grounds: TimelineGround[]): string {
@@ -66,31 +133,103 @@ function groundSentence(grounds: TimelineGround[]): string {
   return stays.length === 0 ? "" : `On the ground ${stays.join(", ")}.`;
 }
 
+function timePhrase(label: string, { time, provenance }: TimelineTime): string {
+  return provenance === "actual" ? `${label} ${stamp(time)}` : `${label} ${provenance} ${stamp(time)}`;
+}
+
+function barLabel(flight: TimelineFlight): string {
+  const route = `${flight.flightNumber}, ${flight.fromIata} to ${flight.toIata}`;
+
+  if (!flight.current) {
+    return `${route}, ${stamp(flight.offBlock.time)} to ${stamp(flight.onBlock.time)}, ${formatDuration(flight.blockMinutes)} block`;
+  }
+
+  return [
+    route,
+    translateStatus(flight.status, flight.serviceType).toLowerCase(),
+    timePhrase("off-block", flight.offBlock),
+    timePhrase("on-block", flight.onBlock),
+    barSummary(flight),
+  ].join(", ");
+}
+
+function barSummary(flight: TimelineFlight): string {
+  const duration = formatDuration(flight.blockMinutes);
+
+  if (flight.stage === "flying") {
+    return `${duration} so far`;
+  }
+
+  return flight.stage === "planned" ? `${duration} planned` : `${duration} block`;
+}
+
+type TipTimeProps = {
+  value: TimelineTime;
+};
+
+function TipTime({ value }: TipTimeProps) {
+  return (
+    <span
+      className={twMerge(
+        "inline-flex items-center gap-1",
+        value.provenance !== "actual" && "text-gray-500 dark:text-gray-400",
+      )}
+    >
+      {stamp(value.time)}
+      {value.provenance !== "actual" && <TimeCertaintyMark certainty={value.provenance} />}
+    </span>
+  );
+}
+
 type FlightBarProps = {
   flight: TimelineFlight;
   width: number;
 };
 
 function FlightBar({ flight, width }: FlightBarProps) {
-  const route = `${flight.fromIata} → ${flight.toIata}`;
-  const times = `${stamp(flight.offBlock)} → ${stamp(flight.onBlock)}`;
   const tipOnRight = flight.at > 0.6;
+  const flownShare = flight.span === 0 ? 1 : Math.min(1, flight.flownSpan / flight.span);
 
   return (
     <Link
-      to={historyFlightPath(flight.id)}
+      to={flight.current ? `/track/${flight.id}` : historyFlightPath(flight.id)}
       viewTransition
       data-from={flight.at}
       data-span={flight.span}
-      aria-label={`${flight.flightNumber}, ${flight.fromIata} to ${flight.toIata}, ${stamp(flight.offBlock)} to ${stamp(flight.onBlock)}, ${formatDuration(flight.blockMinutes)} block`}
+      aria-label={barLabel(flight)}
       className={twMerge(
-        "week-bar group absolute top-[50px] z-[2] flex h-4 min-w-1 origin-left items-center justify-center rounded bg-indigo-500 text-white transition-colors before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] hover:bg-indigo-400 focus:outline-none focus-visible:bg-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white motion-reduce:transition-none dark:focus-visible:ring-indigo-300 dark:focus-visible:ring-offset-gray-950",
+        "week-bar group absolute top-[50px] z-[2] flex h-4 min-w-1 origin-left items-center justify-center rounded text-white before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-indigo-300 dark:focus-visible:ring-offset-gray-950",
         flight.clippedStart && "rounded-s-none",
+        flight.clippedEnd && "rounded-e-none",
       )}
       style={{ left: `${flight.at * 100}%`, width: `${flight.span * 100}%` }}
     >
-      {flight.span * width >= DURATION_ROOM && (
-        <span aria-hidden={true} className="font-mono text-xs font-semibold tracking-tight">
+      {flownShare < 1 && (
+        <span
+          aria-hidden={true}
+          className={twMerge(
+            "absolute inset-y-0 right-0 rounded-e border border-dashed border-indigo-400 bg-indigo-500/10 transition-colors group-hover:bg-indigo-500/20 group-focus-visible:bg-indigo-500/20 motion-reduce:transition-none dark:border-indigo-300/70",
+            flownShare === 0 ? "rounded-s" : "border-s-0",
+            flight.clippedStart && "rounded-s-none",
+            flight.clippedEnd && "rounded-e-none border-e-0",
+          )}
+          style={{ left: `${flownShare * 100}%` }}
+        />
+      )}
+      {flownShare > 0 && (
+        <span
+          aria-hidden={true}
+          className={twMerge(
+            "absolute inset-y-0 left-0 rounded-s bg-indigo-500 transition-colors group-hover:bg-indigo-400 group-focus-visible:bg-indigo-400 motion-reduce:transition-none",
+            flownShare === 1 && "rounded-e",
+            flight.clippedStart && "rounded-s-none",
+            flight.clippedEnd && "rounded-e-none",
+          )}
+          style={{ width: `${flownShare * 100}%` }}
+        />
+      )}
+      {flight.stage === "flown" && flight.span * width >= DURATION_ROOM && (
+        <span aria-hidden={true} className="relative font-mono text-xs font-semibold tracking-tight">
           {compactDuration(flight.blockMinutes)}
         </span>
       )}
@@ -102,12 +241,33 @@ function FlightBar({ flight, width }: FlightBarProps) {
         )}
       >
         <b className="font-mono font-bold text-gray-900 dark:text-white">
-          {flight.flightNumber} · {route}
+          {flight.flightNumber} · {flight.fromIata} → {flight.toIata}
         </b>
-        <span className="font-mono">{times}</span>
-        <span>{formatDuration(flight.blockMinutes)} block</span>
+        <span className="inline-flex items-center gap-1 font-mono">
+          <TipTime value={flight.offBlock} /> → <TipTime value={flight.onBlock} />
+        </span>
+        <span>
+          {barSummary(flight)}
+          {flight.current && ` · ${translateStatus(flight.status, flight.serviceType)}`}
+        </span>
       </span>
     </Link>
+  );
+}
+
+function weekSummary({ blockMinutes, flightCount, inProgress }: ActivityTimeline): React.ReactNode {
+  const pending = inProgress === null ? null : `${inProgress} in progress`;
+
+  if (flightCount === 0) {
+    return pending ?? "No flights";
+  }
+
+  return (
+    <>
+      <span className={twMerge(TINTED_FIGURE, "text-xs")}>{formatDuration(blockMinutes)}</span> block ·{" "}
+      {flightsLabel(flightCount)}
+      {pending !== null && <span className="hidden @min-[520px]/activity:inline"> · {pending}</span>}
+    </>
   );
 }
 
@@ -148,7 +308,7 @@ export function WeekTimeline({ timeline, loading, failed, reveal }: Props) {
       const span = Number(bar.dataset.span);
       settle(
         bar.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], {
-          delay: (from / reach) * PEN_MS,
+          delay: (Math.min(from, reach) / reach) * PEN_MS,
           duration: Math.max((span / reach) * PEN_MS, SHORTEST_GROWTH_MS),
           easing: "linear",
           fill: "both",
@@ -169,25 +329,13 @@ export function WeekTimeline({ timeline, loading, failed, reveal }: Props) {
   }, [pending, reveal, loading, timeline, ref]);
 
   const { flights, now } = timeline;
-  const labelled = labelledFlights(flights, width, now);
-  const nowLeft = Math.min(Math.max(now * width, NOW_LABEL_HALF), width - NOW_LABEL_HALF);
+  const { lefts, nowCentre } = labelLayout(flights, width, now);
 
   return (
     <div className={twMerge(TINTED_TILE, "px-3 pb-2.5 pt-3")}>
       <div className="flex items-baseline justify-between gap-2">
         <h3 className={TINTED_TITLE}>Last 7 days</h3>
-        {!loading && !failed && (
-          <span className={TINTED_MUTED}>
-            {flights.length === 0 ? (
-              "No flights"
-            ) : (
-              <>
-                <span className={twMerge(TINTED_FIGURE, "text-xs")}>{formatDuration(timeline.blockMinutes)}</span> block
-                · {flightsLabel(flights.length)}
-              </>
-            )}
-          </span>
-        )}
+        {!loading && !failed && <span className={twMerge(TINTED_MUTED, "text-end")}>{weekSummary(timeline)}</span>}
       </div>
       {failed ? (
         <p className={twMerge(TINTED_MUTED, "py-8 text-center")}>
@@ -244,14 +392,14 @@ export function WeekTimeline({ timeline, loading, failed, reveal }: Props) {
                     </span>
                   ))}
                 {flights
-                  .filter((flight) => labelled.has(flight.id))
+                  .filter((flight) => lefts.has(flight.id))
                   .map((flight) => (
                     <div
                       key={`label-${flight.id}`}
                       data-at={flight.at}
                       aria-hidden={true}
                       className="pointer-events-none absolute top-1.5 flex flex-col whitespace-nowrap"
-                      style={{ left: `${Math.min(flight.at * width, width - labelWidth(flight))}px` }}
+                      style={{ left: `${lefts.get(flight.id)}px` }}
                     >
                       <span className="font-mono text-xs font-bold text-gray-900 dark:text-white">
                         {flight.flightNumber}
@@ -270,17 +418,19 @@ export function WeekTimeline({ timeline, loading, failed, reveal }: Props) {
                   className="absolute top-[38px] h-10 border-s border-gray-900 dark:border-white"
                   style={{ left: `${now * 100}%` }}
                 />
-                <div
-                  data-at={now}
-                  aria-hidden={true}
-                  className="pointer-events-none absolute top-1.5 flex -translate-x-1/2 flex-col items-center whitespace-nowrap"
-                  style={{ left: `${nowLeft}px` }}
-                >
-                  <span className="text-xs font-semibold text-gray-900 dark:text-white">Now</span>
-                  <span className="font-mono text-xs leading-[14px] text-gray-500 dark:text-gray-400">
-                    {dateToIcaoTime(new Date())}z
-                  </span>
-                </div>
+                {nowCentre !== null && (
+                  <div
+                    data-at={now}
+                    aria-hidden={true}
+                    className="pointer-events-none absolute top-1.5 flex -translate-x-1/2 flex-col items-center whitespace-nowrap"
+                    style={{ left: `${nowCentre}px` }}
+                  >
+                    <span className="text-xs font-semibold text-gray-900 dark:text-white">Now</span>
+                    <span className="font-mono text-xs leading-[14px] text-gray-500 dark:text-gray-400">
+                      {dateToIcaoTime(new Date())}z
+                    </span>
+                  </div>
+                )}
               </>
             )}
           </div>

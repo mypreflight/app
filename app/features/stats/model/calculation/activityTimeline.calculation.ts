@@ -1,30 +1,89 @@
-import { actualScheduleOf, blockMinutesOf } from "~/features/flight/model/calculation/flightListTimes.calculation";
-import type { FilledSchedule, Flight } from "~/features/flight/model/flight.model";
+import { resolveBlockTime } from "~/features/flight/model/calculation/blockEvents.calculation";
+import { actualScheduleOf } from "~/features/flight/model/calculation/flightListTimes.calculation";
+import type { Flight } from "~/features/flight/model/flight.model";
 import type {
   ActivityTimeline,
   TimelineDay,
   TimelineFlight,
   TimelineGround,
+  TimelineStage,
+  TimelineTime,
 } from "~/features/stats/model/activityTimeline.model";
 import { addUtcDays, startOfUtcDay } from "~/shared/lib/date";
+import { durationMinutes } from "~/shared/lib/time";
 
-type FlownLeg = {
+type Leg = {
   flight: Flight;
-  schedule: FilledSchedule;
+  current: boolean;
+  stage: TimelineStage;
+  offBlock: TimelineTime;
+  onBlock: TimelineTime;
+  drawnFrom: Date;
+  drawnTo: Date;
 };
 
-function flownLegs(flights: Flight[], start: Date, now: Date): FlownLeg[] {
-  return flights
-    .flatMap((flight) => {
-      const schedule = actualScheduleOf(flight);
-
-      return schedule === null ? [] : [{ flight, schedule }];
-    })
-    .filter(({ schedule }) => schedule.onBlockTime > start && schedule.offBlockTime < now)
-    .sort((left, right) => left.schedule.offBlockTime.getTime() - right.schedule.offBlockTime.getTime());
+function later(left: Date, right: Date): Date {
+  return left > right ? left : right;
 }
 
-export function activityTimeline(flights: Flight[], now: Date, dayCount: number): ActivityTimeline {
+function closedLegs(flights: Flight[], start: Date, now: Date): Leg[] {
+  return flights.flatMap((flight) => {
+    const schedule = actualScheduleOf(flight);
+
+    if (schedule === null || schedule.onBlockTime <= start || schedule.offBlockTime >= now) {
+      return [];
+    }
+
+    return [
+      {
+        flight,
+        current: false,
+        stage: "flown",
+        offBlock: { time: schedule.offBlockTime, provenance: "actual" },
+        onBlock: { time: schedule.onBlockTime, provenance: "actual" },
+        drawnFrom: schedule.offBlockTime,
+        drawnTo: schedule.onBlockTime,
+      },
+    ];
+  });
+}
+
+function currentLeg(flight: Flight, now: Date): Leg {
+  const off = resolveBlockTime("offBlockTime", flight.timesheet);
+  const on = resolveBlockTime("onBlockTime", flight.timesheet);
+  const times = {
+    flight,
+    current: true,
+    offBlock: { time: off.time, provenance: off.provenance },
+    onBlock: { time: on.time, provenance: on.provenance },
+  };
+
+  if (off.provenance !== "actual") {
+    const drawnFrom = later(off.time, now);
+    const plannedMs = Math.max(0, on.time.getTime() - off.time.getTime());
+
+    return { ...times, stage: "planned", drawnFrom, drawnTo: new Date(drawnFrom.getTime() + plannedMs) };
+  }
+
+  if (on.provenance !== "actual") {
+    return { ...times, stage: "flying", drawnFrom: off.time, drawnTo: later(on.time, now) };
+  }
+
+  return { ...times, stage: "flown", drawnFrom: off.time, drawnTo: on.time };
+}
+
+function blockMinutesOf(leg: Leg, now: Date): number {
+  return leg.stage === "flying"
+    ? durationMinutes(leg.offBlock.time, now)
+    : durationMinutes(leg.offBlock.time, leg.onBlock.time);
+}
+
+export function activityTimeline(
+  flights: Flight[],
+  currentFlight: Flight | null,
+  now: Date,
+  dayCount: number,
+): ActivityTimeline {
   const end = addUtcDays(startOfUtcDay(now), 1);
   const start = addUtcDays(end, -dayCount);
   const length = end.getTime() - start.getTime();
@@ -37,24 +96,39 @@ export function activityTimeline(flights: Flight[], now: Date, dayCount: number)
     today: index === dayCount - 1,
   }));
 
-  const legs = flownLegs(flights, start, now);
+  const current =
+    currentFlight === null || flights.some((flight) => flight.id === currentFlight.id)
+      ? null
+      : currentLeg(currentFlight, now);
+  const legs = [...closedLegs(flights, start, now), ...(current === null ? [] : [current])].sort(
+    (left, right) => left.drawnFrom.getTime() - right.drawnFrom.getTime(),
+  );
 
-  const timelineFlights: TimelineFlight[] = legs.map(({ flight, schedule }) => {
-    const from = at(schedule.offBlockTime);
+  const timelineFlights: TimelineFlight[] = legs
+    .filter((leg) => leg.drawnFrom < end)
+    .map((leg) => {
+      const from = at(leg.drawnFrom);
+      const to = at(leg.drawnTo);
 
-    return {
-      id: flight.id,
-      flightNumber: flight.flightNumber,
-      fromIata: flight.departureAirport.iataCode,
-      toIata: flight.destinationAirport.iataCode,
-      offBlock: schedule.offBlockTime,
-      onBlock: schedule.onBlockTime,
-      blockMinutes: blockMinutesOf(schedule),
-      at: from,
-      span: at(schedule.onBlockTime) - from,
-      clippedStart: schedule.offBlockTime < start,
-    };
-  });
+      return {
+        id: leg.flight.id,
+        flightNumber: leg.flight.flightNumber,
+        fromIata: leg.flight.departureAirport.iataCode,
+        toIata: leg.flight.destinationAirport.iataCode,
+        status: leg.flight.status,
+        serviceType: leg.flight.serviceType,
+        current: leg.current,
+        stage: leg.stage,
+        offBlock: leg.offBlock,
+        onBlock: leg.onBlock,
+        blockMinutes: blockMinutesOf(leg, now),
+        at: from,
+        span: to - from,
+        flownSpan: leg.stage === "flown" ? to - from : leg.stage === "flying" ? nowAt - from : 0,
+        clippedStart: leg.drawnFrom < start,
+        clippedEnd: leg.drawnTo > end,
+      };
+    });
 
   const ground = (iataCode: string, from: Date | null, until: Date | null): TimelineGround => {
     const left = from === null ? 0 : at(from);
@@ -62,25 +136,32 @@ export function activityTimeline(flights: Flight[], now: Date, dayCount: number)
 
     return { iataCode, from, until, at: (left + right) / 2, span: right - left };
   };
+  const departureOf = (leg: Leg) => (leg.stage === "planned" ? null : leg.drawnFrom);
 
-  const grounds: TimelineGround[] = legs.map(({ flight, schedule }, index) => {
+  const grounds: TimelineGround[] = legs.flatMap((leg, index) => {
     const next = legs[index + 1];
 
-    return next === undefined
-      ? ground(flight.destinationAirport.iataCode, schedule.onBlockTime, null)
-      : ground(next.flight.departureAirport.iataCode, schedule.onBlockTime, next.schedule.offBlockTime);
+    if (next !== undefined) {
+      return [ground(next.flight.departureAirport.iataCode, leg.drawnTo, departureOf(next))];
+    }
+
+    return leg.stage === "flown" ? [ground(leg.flight.destinationAirport.iataCode, leg.drawnTo, null)] : [];
   });
 
   const [first] = legs;
-  if (first !== undefined && first.schedule.offBlockTime > start) {
-    grounds.unshift(ground(first.flight.departureAirport.iataCode, null, first.schedule.offBlockTime));
+  if (first !== undefined && first.drawnFrom > start) {
+    grounds.unshift(ground(first.flight.departureAirport.iataCode, null, departureOf(first)));
   }
+
+  const counted = timelineFlights.filter((flight) => flight.stage === "flown");
 
   return {
     now: nowAt,
     days,
     flights: timelineFlights,
     grounds,
-    blockMinutes: timelineFlights.reduce((sum, flight) => sum + flight.blockMinutes, 0),
+    blockMinutes: counted.reduce((sum, flight) => sum + flight.blockMinutes, 0),
+    flightCount: counted.length,
+    inProgress: current === null || current.stage === "flown" ? null : current.flight.flightNumber,
   };
 }

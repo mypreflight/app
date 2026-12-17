@@ -88,12 +88,22 @@ const WEEK = [
   landedHoursAgo("short", "week-short", "AA4917", 130),
 ];
 
+const EARLIER_WEEK = WEEK.slice(1);
+
+function currentFlight(status: FlightStatus): Flight {
+  const flight = flightFixture({ route: "polar", status });
+  flight.id = "week-current";
+  flight.flightNumber = "CX845";
+  return flight;
+}
+
 const meta = {
   title: "Home/Your activity",
   component: RecentActivityBox,
   decorators: [atWidth(1136)],
   args: {
     flights: WEEK,
+    currentFlight: null,
     loadingFlights: false,
     failedFlights: false,
   },
@@ -102,7 +112,11 @@ const meta = {
       control: false,
       description: "The pilot's latest closed flights, newest first; those inside the week are drawn.",
     },
-    loadingFlights: { description: "The closed flights are still loading." },
+    currentFlight: {
+      control: false,
+      description: "The flight the pilot is checked in for, drawn in the week at whatever stage it has reached.",
+    },
+    loadingFlights: { description: "The closed flights or the current flight are still loading." },
     failedFlights: { description: "The closed flights could not be loaded." },
   },
   parameters: {
@@ -112,10 +126,12 @@ const meta = {
 The pilot's flying at a glance. Total block time leads, with the days it adds up to and the date of the first flight,
 over the flights, fuel burned, airports and countries. Beside it the distance flown travels from the Earth towards
 the Moon and back, one round trip of 415,119 nm. Below, the last seven days in UTC: each flight is a bar from off-block
-to on-block, the stops between them carry the airport, and a line marks now. A bar opens its flight; hovering or
-focusing it shows the times. The first time the card scrolls into view the week is drawn from the left and the trip
+to on-block, the stops between them carry the airport, and a line marks now. The current flight joins the week from
+check-in: a dashed bar at its expected times before off-block, solid up to now and dashed to its expected on-block in
+the air, and solid once on block, when it also counts towards the week's block time. A bar opens its flight; hovering
+or focusing it shows the times. The first time the card scrolls into view the week is drawn from the left and the trip
 climbs to its distance; with reduced motion both start finished. Totals come from the stats summary, the week from
-the closed flights the dashboard already loads.
+the closed flights the dashboard already loads and the current flight.
 `,
       },
     },
@@ -132,6 +148,53 @@ export const ThisWeek: Story = {
       description: { story: "A pilot who flew three legs this week and is part of the way to the Moon and back." },
     },
   },
+  decorators: [serving(summary(287_136, 31_947, 214))],
+};
+
+export const CheckedIn: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Checked in for the next flight: it waits as a dashed bar at its expected times, named beside now, and the summary says it is in progress without counting it yet.",
+      },
+    },
+  },
+  args: { flights: EARLIER_WEEK, currentFlight: currentFlight(FlightStatus.CheckedIn) },
+  decorators: [serving(summary(287_136, 31_947, 214))],
+};
+
+export const InTheAir: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "In cruise: the bar is solid from off-block to now and dashed on to the expected on-block, with the block time so far in its tooltip.",
+      },
+    },
+  },
+  args: { flights: EARLIER_WEEK, currentFlight: currentFlight(FlightStatus.InCruise) },
+  decorators: [serving(summary(287_136, 31_947, 214))],
+};
+
+export const InTheAirOnAPhone: Story = {
+  parameters: {
+    docs: { description: { story: "The flight in the air on a phone, named beside now." } },
+  },
+  args: { flights: EARLIER_WEEK, currentFlight: currentFlight(FlightStatus.InCruise) },
+  decorators: [serving(summary(287_136, 31_947, 214)), atWidth(CARD_WIDTHS.phone)],
+};
+
+export const JustArrived: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "On block but not yet closed: the flight is drawn and counted like a closed one, and its bar still opens the flight's tracking page.",
+      },
+    },
+  },
+  args: { flights: EARLIER_WEEK, currentFlight: currentFlight(FlightStatus.OnBlock) },
   decorators: [serving(summary(287_136, 31_947, 214))],
 };
 
