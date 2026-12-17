@@ -543,7 +543,12 @@ opens sits above the opener's overlay, so it stays its own target.
   airmail envelope at −6°, with red and blue stripes and an indigo seal carrying a plane (`SealPlane`); the side then
   reads "New postcard awaits" or "3 new postcards await", "Your first visit to Cape Town" or the cities waiting ("A · B
   · C and 2 more"), and an Open button. With nothing waiting the side reads "Most recent", the city, "Country · ICAO
-  date", a progress bar of the cities collected and how many are left. The footer opens the collection.
+  date", a progress bar of the cities collected and how many are left. The footer opens the collection. Pointing at the
+  card fans the stack, a hint that it opens the collection (`.postcard-card` in `utilities.css`): the blank back turns
+  out to −15° and the middle postcard to −8°, the front one lifts 9px to 7° with a deeper shadow, and the envelope rises
+  6px without turning, because the ceremony starts from its −6°. Each moves 15 ms after the one behind it, over 200 ms
+  with no spring, and all return together when the pointer leaves. The sheets shift right as they turn so the card
+  never clips them, and under reduced motion the stack stays still.
 - **Envelope ceremony** (`EnvelopeCeremony` in `app/features/postcard/components/Ceremony/`, its timing in
   `EnvelopeChoreography`): the one celebration in the app, and deliberately overdriven. Over a dark scrim the envelope
   grows out of the one on the card, the seal pops, the flap folds back, the card slides out and settles, a postmark

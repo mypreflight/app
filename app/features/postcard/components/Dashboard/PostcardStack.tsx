@@ -35,7 +35,7 @@ function Envelope({ label, hidden, onOpen, envelopeRef }: EnvelopeProps) {
       type="button"
       aria-label={label}
       onClick={onOpen}
-      className="postcard-envelope left-0.5 top-[110px] z-[2] h-[116px] w-[174px] -rotate-6 cursor-pointer transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-indigo-500 data-[hidden=true]:invisible dark:focus-visible:outline-indigo-400"
+      className="postcard-envelope left-0.5 top-[110px] z-[2] h-[116px] w-[174px] -rotate-6 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-indigo-500 data-[hidden=true]:invisible dark:focus-visible:outline-indigo-400"
       data-hidden={hidden}
     >
       <span className="postcard-stripes" />
@@ -64,10 +64,10 @@ type Props = {
 export function PostcardStack({ front, middle, envelope, envelopeHidden, onOpen, slotRef, envelopeRef }: Props) {
   return (
     <div className="relative h-[216px] w-[172px] shrink-0">
-      <Paper postcard={null} className="left-2 top-6 -rotate-[11deg]" />
-      <Paper postcard={middle} className="left-4 top-5 -rotate-5" />
+      <Paper postcard={null} className="postcard-fan--back left-2 top-6 -rotate-[11deg]" />
+      <Paper postcard={middle} className="postcard-fan--middle left-4 top-5 -rotate-5" />
       <div ref={slotRef} className="absolute left-[30px] top-4 h-[176px] w-[132px] rotate-4">
-        <Paper postcard={front} className="inset-0" />
+        <Paper postcard={front} className="postcard-fan--front inset-0" />
       </div>
       {envelope !== null && (
         <Envelope label={envelope} hidden={envelopeHidden} onOpen={onOpen} envelopeRef={envelopeRef} />

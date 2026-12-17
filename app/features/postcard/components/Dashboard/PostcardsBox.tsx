@@ -146,6 +146,7 @@ export function PostcardsBox() {
     <>
       <TintedCard
         title="Postcards"
+        className="postcard-card"
         aside={
           <span className={TINTED_MUTED}>
             <span className={twMerge(TINTED_FIGURE, "text-xs")}>{collection.length}</span> of{" "}
