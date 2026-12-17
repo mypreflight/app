@@ -5,15 +5,15 @@ import { useAuth } from "~/app-state/useAuth";
 import { useToast } from "~/app-state/useToast";
 import { useAirportLayout } from "~/features/airport/hooks/useAirportLayout";
 import type { Flight } from "~/features/flight";
-import { CurrentFlightBox } from "~/features/flight/components/Dashboard/Main/Box/CurrentFlightBox";
 import { CurrentFlightUnavailableBox } from "~/features/flight/components/Dashboard/Main/Box/CurrentFlightUnavailableBox";
 import { DebugFlightListBox } from "~/features/flight/components/Dashboard/Main/Box/DebugFlightListBox";
-import { CurrentFlightBoxLoader } from "~/features/flight/components/Dashboard/Main/Box/Loader/CurrentFlightBoxLoader";
 import { NextScheduledFlightBoxLoader } from "~/features/flight/components/Dashboard/Main/Box/Loader/NextScheduledFlightBoxLoader";
 import { RecentFlightsBoxLoader } from "~/features/flight/components/Dashboard/Main/Box/Loader/RecentFlightsBoxLoader";
 import { NextScheduledFlightBox } from "~/features/flight/components/Dashboard/Main/Box/NextScheduledFlightBox";
 import { NoCurrentFlightBox } from "~/features/flight/components/Dashboard/Main/Box/NoCurrentFlightBox";
 import { RecentFlightsBox } from "~/features/flight/components/Dashboard/Main/Box/RecentFlightsBox";
+import { CurrentFlightHero } from "~/features/flight/components/Dashboard/Main/Hero/CurrentFlightHero";
+import { CurrentFlightHeroLoader } from "~/features/flight/components/Dashboard/Main/Hero/CurrentFlightHeroLoader";
 import { CurrentLocationHero } from "~/features/flight/components/Dashboard/Main/Hero/CurrentLocationHero";
 import { CurrentLocationHeroLoader } from "~/features/flight/components/Dashboard/Main/Hero/CurrentLocationHeroLoader";
 import { UserHeader } from "~/features/flight/components/Dashboard/Main/UserHeader";
@@ -38,6 +38,8 @@ import { useAppEnvironment } from "~/shared/hooks/useAppEnvironment";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 
 const DASHBOARD_COLUMN = "flex min-w-0 flex-col gap-3 [&>*:last-child]:flex-1";
+const GREETING_IN_HERO_RISE =
+  "mb-4 @min-[880px]:absolute @min-[880px]:left-0 @min-[880px]:top-0 @min-[880px]:mb-0 @min-[880px]:h-[calc(min(20cqw,120px)+8px)] @min-[880px]:w-[46%] @min-[880px]:justify-end @min-[880px]:pb-6";
 
 type SimbriefModal = { kind: "connect" } | { kind: "import"; prefetchedPlan: Promise<SimbriefAccount> | null };
 
@@ -103,6 +105,7 @@ export default function PilotDashboardRoute() {
   );
   const settlingCurrentFlight = loadingCurrent || (showLocation && (loadingLast || loadingTravels || loadingGround));
   const nothingFlownYet = !loadingLast && !failedLast && recentFlights.length === 0;
+  const heroRises = settlingCurrentFlight || currentFlight !== null || (!failedCurrent && groundStop !== null);
 
   const recentFlightsBox = loadingLast ? (
     <RecentFlightsBoxLoader />
@@ -123,29 +126,31 @@ export default function PilotDashboardRoute() {
 
   return (
     <>
-      <UserHeader />
-      <div className="@container flex flex-col gap-3 pt-6 md:pt-0">
-        {settlingCurrentFlight ? (
-          currentFlightId === null ? (
-            <CurrentLocationHeroLoader />
+      <div className="@container flex flex-col gap-3 pt-4 md:pt-0">
+        <div className="relative">
+          <UserHeader className={heroRises ? GREETING_IN_HERO_RISE : "mb-4"} />
+          {settlingCurrentFlight ? (
+            currentFlightId === null ? (
+              <CurrentLocationHeroLoader />
+            ) : (
+              <CurrentFlightHeroLoader />
+            )
+          ) : currentFlight ? (
+            <CurrentFlightHero flight={currentFlight} />
+          ) : failedCurrent ? (
+            <CurrentFlightUnavailableBox />
+          ) : groundStop ? (
+            <CurrentLocationHero
+              groundStop={groundStop}
+              layout={layout}
+              latestTravel={latestTravel}
+              travelFlightNumber={travelFlightNumber}
+              onTravelCreated={refreshTravels}
+            />
           ) : (
-            <CurrentFlightBoxLoader />
-          )
-        ) : currentFlight ? (
-          <CurrentFlightBox flight={currentFlight} />
-        ) : failedCurrent ? (
-          <CurrentFlightUnavailableBox />
-        ) : groundStop ? (
-          <CurrentLocationHero
-            groundStop={groundStop}
-            layout={layout}
-            latestTravel={latestTravel}
-            travelFlightNumber={travelFlightNumber}
-            onTravelCreated={refreshTravels}
-          />
-        ) : (
-          <NoCurrentFlightBox />
-        )}
+            <NoCurrentFlightBox />
+          )}
+        </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           <div className={DASHBOARD_COLUMN}>
             {showLocation &&

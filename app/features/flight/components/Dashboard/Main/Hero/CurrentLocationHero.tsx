@@ -1,11 +1,13 @@
 import type { LatLngTuple } from "leaflet";
 import React, { Suspense, useMemo, useState } from "react";
-import { LuChevronRight, LuGlobe, LuMapPin, LuRotateCcw } from "react-icons/lu";
+import { LuChevronRight } from "react-icons/lu";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 import type { Airport } from "~/features/airport";
 import type { AirportLayout } from "~/features/airport/hooks/useAirportLayout";
+import { GlobeViewControls } from "~/features/flight/components/Dashboard/Main/Hero/GlobeViewControls";
 import { GroundClock, GroundSince } from "~/features/flight/components/Dashboard/Main/Hero/GroundClock";
+import { HERO_FIGURE, HeroFigure, ON_SKY_MUTED } from "~/features/flight/components/Dashboard/Main/Hero/HeroFigure";
 import type {
   GlobeEndpoint,
   LocationGlobeView,
@@ -40,11 +42,6 @@ const ARRIVAL_VERB: Record<TravelType, string> = {
   [TravelType.DeadHeadAutomatic]: "Repositioned from",
 };
 
-const FIGURE = "font-mono font-bold tabular-nums text-gray-900 dark:text-white";
-const ON_SKY_MUTED = "text-indigo-900/80 dark:text-indigo-200";
-const MAP_CONTROL =
-  "inline-flex size-9 items-center justify-center rounded-lg border border-indigo-300 bg-white/70 text-indigo-900 transition-colors hover:bg-white hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 aria-pressed:border-indigo-500 aria-pressed:bg-white aria-pressed:text-indigo-700 pointer-coarse:size-11 dark:border-indigo-200/25 dark:bg-gray-950/50 dark:text-indigo-200 dark:hover:bg-gray-950/70 dark:hover:text-white dark:focus-visible:outline-indigo-400 dark:aria-pressed:border-indigo-200/45 dark:aria-pressed:bg-indigo-200/15 dark:aria-pressed:text-white";
-
 type Props = {
   groundStop: GroundStop;
   layout: AirportLayout;
@@ -74,23 +71,9 @@ function LocalTime({ timezone }: LocalTimeProps) {
 
   return (
     <span className={twMerge("text-xs", ON_SKY_MUTED)}>
-      Local time <span className={twMerge(FIGURE, "text-sm")}>{dateToTimezoneTime(now, timezone)}</span>{" "}
+      Local time <span className={twMerge(HERO_FIGURE, "text-sm")}>{dateToTimezoneTime(now, timezone)}</span>{" "}
       {utcOffset(now, timezone)}
     </span>
-  );
-}
-
-type HeroFigureProps = {
-  label: React.ReactNode;
-  children: React.ReactNode;
-};
-
-function HeroFigure({ label, children }: HeroFigureProps) {
-  return (
-    <div className="flex flex-col-reverse gap-1 border-s border-indigo-900/15 px-5 first:border-s-0 first:ps-0 dark:border-indigo-200/20">
-      <dt className={twMerge("whitespace-nowrap text-xs", ON_SKY_MUTED)}>{label}</dt>
-      <dd className={twMerge(FIGURE, "whitespace-nowrap text-2xl leading-8")}>{children}</dd>
-    </div>
   );
 }
 
@@ -100,7 +83,7 @@ type ArrivalLineProps = {
 };
 
 function ArrivalLine({ travel, flightNumber }: ArrivalLineProps) {
-  const code = twMerge(FIGURE, "text-sm");
+  const code = twMerge(HERO_FIGURE, "text-sm");
 
   return (
     <span className="me-auto min-w-0 text-sm text-indigo-950 dark:text-indigo-200">
@@ -170,7 +153,7 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
         </div>
 
         <div className="mt-4 flex flex-col">
-          <span className={twMerge(FIGURE, "text-7xl leading-[64px] tracking-tight max-sm:text-6xl")}>
+          <span className={twMerge(HERO_FIGURE, "text-7xl leading-[64px] tracking-tight max-sm:text-6xl")}>
             {airport.iataCode}
           </span>
           <span className="mt-3 text-2xl font-bold leading-8 text-gray-900 dark:text-white">{airport.name}</span>
@@ -234,6 +217,7 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
             <LocationGlobe
               destination={destination}
               origin={originEndpoint}
+              flight={null}
               ground={ground}
               groundZoom={standPosition ? STAND_ZOOM : AIRPORT_ZOOM}
               view={view}
@@ -250,45 +234,20 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
         )}
 
         {!globeUnavailable && (
-          <fieldset className="absolute bottom-4 left-4 z-[3] m-0 flex gap-1.5 border-0 p-0">
-            <legend className="sr-only">Map view</legend>
-            <button
-              type="button"
-              className={MAP_CONTROL}
-              aria-label="Show the globe"
-              title="Globe"
-              aria-pressed={view === "globe"}
-              onClick={() => setView("globe")}
-            >
-              <LuGlobe className="size-4" aria-hidden={true} />
-            </button>
-            <button
-              type="button"
-              className={MAP_CONTROL}
-              aria-label={`Show ${groundName}`}
-              title={stand ? `Stand ${standName(stand.name)}` : airport.iataCode}
-              aria-pressed={view === "ground"}
-              onClick={() => setView("ground")}
-            >
-              <LuMapPin className="size-4" aria-hidden={true} />
-            </button>
-            <button
-              type="button"
-              className={MAP_CONTROL}
-              aria-label={originEndpoint ? "Replay the arrival" : "Replay"}
-              title="Replay"
-              onClick={() => {
-                setView("globe");
-                setReplay((count) => count + 1);
-              }}
-            >
-              <LuRotateCcw className="size-4" aria-hidden={true} />
-            </button>
-          </fieldset>
+          <GlobeViewControls
+            view={view}
+            ground={{ label: `Show ${groundName}`, title: stand ? `Stand ${standName(stand.name)}` : airport.iataCode }}
+            replayLabel={originEndpoint ? "Replay the arrival" : "Replay"}
+            onView={setView}
+            onReplay={() => {
+              setView("globe");
+              setReplay((count) => count + 1);
+            }}
+          />
         )}
 
         {!globeUnavailable && (
-          <MapAttribution className="bottom-2.5 right-3 z-[3] max-w-[calc(100%-10rem)] bg-transparent px-0 text-right text-xs text-indigo-900/70 dark:bg-transparent dark:text-indigo-200/70" />
+          <MapAttribution className="bottom-2.5 right-3 z-[3] max-w-[calc(100%-10rem)] bg-transparent px-0 text-right text-xs text-indigo-900 dark:bg-transparent dark:text-indigo-200" />
         )}
       </div>
 

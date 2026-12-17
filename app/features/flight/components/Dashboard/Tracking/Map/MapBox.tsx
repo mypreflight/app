@@ -3,6 +3,7 @@ import { twMerge } from "tailwind-merge";
 import { type MapIntent, MapSettingsProvider } from "~/app-state/useMapSettings";
 import { useAdsbData } from "~/features/adsb/hooks/useAdsbData";
 import { idleChromeClass } from "~/features/flight/components/Dashboard/Tracking/idleChrome";
+import { takeTrackingGlobeEntry } from "~/features/flight/components/Dashboard/Tracking/Map/globeEntry";
 import { FlightRouteMap } from "~/features/flight/components/Map/Box/FlightRouteMap";
 import { LiveTelemetry } from "~/features/flight/components/Map/Box/Overlay/LiveTelemetry";
 import { MapFixCard } from "~/features/flight/components/Map/Box/Overlay/MapFixCard";
@@ -21,6 +22,7 @@ import { useCoveredHeight } from "~/shared/hooks/useCoveredHeight";
 import { hasEtopsRings, hasFiledWaypoints } from "~/shared/lib/flightData";
 import type { MapCameraView } from "~/shared/lib/mapCameraView";
 import type { MapFocus } from "~/shared/lib/mapFocus";
+import type { GlobeEntryCamera } from "~/shared/ui/Globe/GlobeMap";
 import type { ContainerClassProps } from "~/shared/ui/Layout/Container";
 
 const FlightRouteGlobeMap = React.lazy(() =>
@@ -55,6 +57,12 @@ export function MapBox({ ref, className, mapIntent, topInset, isIdle }: MapBoxPr
   const [isFixCardOpen, setIsFixCardOpen] = useState(false);
   const [fixFocus, setFixFocus] = useState<MapFocus | null>(null);
   const [cursorIndex, setCursorIndex] = useState<number | null>(null);
+  const [globeEntry] = useState(() => (flight ? takeTrackingGlobeEntry(flight.id) : null));
+  const entryCamera = useMemo(
+    (): GlobeEntryCamera | null =>
+      globeEntry === null ? null : { key: "dashboard-globe", read: globeEntry.camera, release: globeEntry.release },
+    [globeEntry],
+  );
   const fixes = plannedRoute?.briefing?.route.fixes;
   const timesheet = flight?.timesheet;
   const planned = useMemo(
@@ -115,11 +123,12 @@ export function MapBox({ ref, className, mapIntent, topInset, isIdle }: MapBoxPr
       <MapSettingsProvider intent={mapIntent}>
         <div
           ref={strip.coverRef}
+          data-tracking-map=""
           className="relative h-[clamp(24rem,70dvh,48rem)] overflow-hidden rounded-2xl border border-gray-200 md:h-full md:rounded-none md:border-0 dark:border-gray-800"
         >
           {isGlobe ? (
             <Suspense fallback={<div className="h-full w-full animate-pulse bg-gray-100 dark:bg-gray-900" />}>
-              <FlightRouteGlobeMap {...mapProps} />
+              <FlightRouteGlobeMap {...mapProps} entryCamera={entryCamera} onReady={globeEntry?.ready} />
             </Suspense>
           ) : (
             <FlightRouteMap {...mapProps} />

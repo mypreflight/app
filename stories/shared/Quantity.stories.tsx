@@ -21,8 +21,7 @@ One labelled figure in running text: a bold tabular Roboto Mono value, its unit 
 word saying what it is. This is the Tabular Figures Rule applied inline, for figures that sit in a sentence-like row
 rather than a column.
 
-Used by the activity card ("353 t fuel burned", "14,510 nm flown") and the route gauge ("115 nm flown · 128 nm to go").
-It never wraps inside itself.
+Used by the activity card ("353 t fuel burned", "14,510 nm flown"). It never wraps inside itself.
 `,
       },
     },
@@ -50,6 +49,6 @@ export const InARow: Story = {
     </span>
   ),
   parameters: {
-    docs: { description: { story: "Two quantities joined by a middle dot, as in the route gauge." } },
+    docs: { description: { story: "Two quantities joined by a middle dot." } },
   },
 };

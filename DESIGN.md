@@ -320,7 +320,8 @@ reading-length text.
 panel never mixes it with bold uppercase. Call a figure by the same name on every surface (MFOB, ISA dev, AFOB, ΔEFOB),
 put its unit beside the figure (`0.49 t`), not in the label, and write the label in the case it reads in: an
 abbreviation keeps its capitals (GS, V/S, ZFW), every other word is sentence case. Three places keep capitals on
-purpose: the lifecycle track's phase names, which name a phase rather than the time under it; the Runway and Parking
+purpose: the lifecycle track's phase names, which name a phase rather than the time under it (sentence case in the
+Current flight hero, where every stage sits at its narrowest); the Runway and Parking
 stand panel headers, which carry their value on the same band; and the NOTOC form, which copies the paper one.
 
 **The Block-Time Rule.** A flight time names its event and its certainty. Label it with the block event — Off-block,
@@ -346,8 +347,10 @@ Tracking map, or a maximised map, fills it and is clipped to its corners. Below 
 the screen on Canvas.
 
 Spacing runs on a 6 / 12 / 16 / 24px rhythm. Cards in a grid sit 12px apart; label-to-value pairs sit 6px apart. The
-cabin crew dashboard runs in three bands, 12px apart: the current flight across the full width, or the Current location
-hero between flights; a grid of cards that steps from one column to two at 768px and to three at 1280px, the first
+cabin crew dashboard opens with the greeting, "Good morning," at 14px over the pilot's first name at 36px, in the page
+rather than the top bar; from 880px of hero width it sits in the room the hero's globe rises into, beside the globe.
+Below it the dashboard runs in three bands, 12px apart: the Current flight hero across the full width while a flight is
+current, or the Current location hero between flights; a grid of cards that steps from one column to two at 768px and to three at 1280px, the first
 column holding Current location and Postcards, the second Recent flights and the third Next scheduled flight and the
 rotation; and Your activity across the full width. Density comes from tight groups inside cards, not from shrinking
 type.
@@ -446,7 +449,7 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press �
 - **Load failure:** a card whose data failed to load says so through `TilePlaceholder` — "Your recent flights could not
   be loaded. Reload the page to try again." — never an empty state.
 - **Between flights:** a dashboard card with real data to show keeps its working shape instead of falling back to a
-  placeholder. The current flight card gives way to the Current location hero (see Dashboard). With no flight in progress and nothing scheduled, the next flight card
+  placeholder. The Current flight hero gives way to the Current location hero (see Dashboard). With no flight in progress and nothing scheduled, the next flight card
   asks for the first step instead, as an `EmptyState` with the indigo tile: "No flight scheduled", one line of copy and
   a small primary button, Add SimBrief ID (opening the SimBrief connection, then the import) or Import from SimBrief.
   Until the pilot's first flight closes, Recent flights is left out and the next flight's column spans two from 1280px. While a flight is in progress it shows "Awaiting dispatch" with the known departure filled in and dashed slots for what
@@ -521,11 +524,37 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
 Every card below the top band is a tinted card on the `TintedCard` shell: Current location (shown in the grid while the
 pilot travels), Postcards (opening the collection), Recent flights (its three flights in one Tile on tint, opening the
 flight history), Next scheduled flight (opening the flight), the rotation (opening it) and Your activity (opening
-Statistics). The Current flight card and its empty state keep the plain card. A line or a control inside a card that
-opens sits above the opener's overlay, so it stays its own target.
+Statistics). The current flight's empty and load-failure states keep the plain card. A line or a control inside a card
+that opens sits above the opener's overlay, so it stays its own target.
+- **Current flight hero** (`CurrentFlightHero` in `app/features/flight/components/Dashboard/Main/Hero/`): the top band
+  while a flight is current, from release until it closes, and the Current location hero's sibling: the same sky band,
+  card, rules, clouds and rising globe. The sky follows the time of day at the departure airport until off-block, then
+  at the destination. On the left the title with the registration; the operator's fin and the flight number in Data type
+  at 72px (48px under 480px of card width), the card's headline; "Boston to Philadelphia" at 24px and the airport names
+  below it. Three figures in Data type at 24px over captions: the reference block time (Block-Time
+  Rule) with its delay badge, the distance (the great circle until a live position arrives, then flown with the miles to
+  go, and flown once on block) and the block time, with the schedule beside it when they differ. Under 480px the figures
+  go two to a row and the delay badge moves under its caption, so every value keeps one line. Over the cloud rule the
+  phase with the countdown to the next block event, the lifecycle track in its sky tone (indigo-tinted text and segments
+  instead of gray, stage names in sentence case from 28rem; below that one line names the current stage and the next
+  with its time), then "Next step" and Manage, the card's one action: the card itself does not open the flight. The
+  globe frames the whole route, the whole planet at rest. In the air the flown ADS-B track is solid, the rest of the way
+  dashed (the great circle from the aircraft to the destination), and the plane sits at its latest position, scaled to
+  the route's length on screen and turned along its track; opening the page draws the track from departure up to the
+  aircraft. Airborne without a position, no plane is drawn. On the ground no plane is drawn either (the route dashed
+  before off-block, solid after on-block) and the stand control dives to the departure stand, or after on-block the
+  arrival stand, or the airport when none is assigned; in the air the globe offers only the globe and Replay. When two
+  endpoint labels would overlap, they part to opposite sides. Reduced motion and a globe that cannot draw behave as in
+  the Current location hero. The globe opens the flight's Tracking map: its disc is the link, and pointing at it
+  thickens the rim. From 768px, with the Tracking map on its globe projection, the globe grows into the Tracking map's
+  globe (`globeEntry.ts`): the page swaps underneath, the globe moves to the map's centre and grows to the size the map
+  opens at, 520ms with no spring, the flight's cards come down over it once the flight has loaded, and from 60% of the
+  way the hero's drawing fades into the map's as the map glides on to its usual view, so the globe never stops. Reduced motion, phones and the flat projection open the page
+  with the ordinary page transition.
 - **Current location hero** (`CurrentLocationHero` in `app/features/flight/components/Dashboard/Main/Hero/`): the top
   band between flights. It is a sky band, the modal header's sky for the time of day at the airport (`.sky-band` with
-  `data-sky`), in a 16px-cornered card with an Indigo 300 edge at 60% (dark 20%). On the left the title and the local
+  `data-sky`; in dark mode a quieter version of it, 8% darker and 40% less saturated, so the band never outshines the
+  globe), in a 16px-cornered card with an Indigo 300 edge at 60% (dark 20%). On the left the title and the local
   time with its UTC offset, the IATA code in Data type at 72px (60px on phones), the airport's name at 24px and "City,
   Country · ICAO" below it; then up to three figures in Data type at 24px over a caption, two to a row under 480px of card width, parted by 1px rules: the time
   on the ground, ticking, with since when below it, the stand with its terminal, and the aircraft's registration over

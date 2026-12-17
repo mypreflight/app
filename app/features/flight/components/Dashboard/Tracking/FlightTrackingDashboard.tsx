@@ -43,7 +43,9 @@ type Props = {
 };
 
 export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) {
-  const { flight, diversion, loadsheets, setFlightId } = useTrackedFlight();
+  const { flight, diversion, loadsheets, loading, setFlightId } = useTrackedFlight();
+  const isSettling = loading && flight !== null;
+  const [cardsEnter] = useState(isSettling);
   const trackingView = useTrackingView(flightId, flight, viewSlug, tabSlug);
   const isTracking = trackingView?.view === TrackingView.Tracking;
   const mapCover = useCoveredHeight<HTMLDivElement, HTMLDivElement>(isTracking);
@@ -78,34 +80,51 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
       <ShellSlotPortal slot={ShellSlot.TopBar}>
         <FlightTopBar flight={flight} diverted={diversion !== null} trackingView={trackingView} />
       </ShellSlotPortal>
-      <ShellSlotPortal slot={ShellSlot.SidebarStatus}>
-        <FlightQuickStatus />
-      </ShellSlotPortal>
-      <div data-full-bleed={isTracking || undefined} className={isTracking ? MAP_OVERLAY : undefined}>
+      {!isSettling && (
+        <ShellSlotPortal slot={ShellSlot.SidebarStatus}>
+          <FlightQuickStatus />
+        </ShellSlotPortal>
+      )}
+      <div
+        data-full-bleed={isTracking || undefined}
+        data-tracking-overlay=""
+        className={isTracking ? MAP_OVERLAY : undefined}
+      >
         <div className={isTracking ? MAP_OVERLAY_COLUMN : undefined}>
-          <div ref={mapCover.coverRef} className="mb-4" style={idleLift(mapCover.coveredHeight)}>
-            <div
-              data-idle-chrome=""
-              inert={areCardsHidden || undefined}
-              className={twMerge("md:pointer-events-auto", idleChromeClass("top", areCardsHidden))}
-            >
-              <DelayNotice isDelayReportShown={trackingView.document === BriefingDocument.Delay} />
-            </div>
-            <div className={twMerge("flex flex-col gap-3", isSwitchingView && "[view-transition-name:tracking-cards]")}>
-              <FlightTrackingHeader trackingView={trackingView} className="md:hidden" />
-              {diversion && (
-                <div className="relative z-10 rounded-xl bg-white max-md:hidden md:pointer-events-auto dark:bg-gray-900">
-                  <DiversionBanner diversion={diversion} />
+          <div
+            ref={mapCover.coverRef}
+            data-entering={cardsEnter || undefined}
+            className="mb-4"
+            style={idleLift(mapCover.coveredHeight)}
+          >
+            {!isSettling && (
+              <>
+                <div
+                  data-idle-chrome=""
+                  inert={areCardsHidden || undefined}
+                  className={twMerge("md:pointer-events-auto", idleChromeClass("top", areCardsHidden))}
+                >
+                  <DelayNotice isDelayReportShown={trackingView.document === BriefingDocument.Delay} />
                 </div>
-              )}
-              <div
-                data-idle-chrome=""
-                inert={areCardsHidden || undefined}
-                className={twMerge("md:pointer-events-auto", idleChromeClass("top", areCardsHidden))}
-              >
-                <FlightPhaseCard />
-              </div>
-            </div>
+                <div
+                  className={twMerge("flex flex-col gap-3", isSwitchingView && "[view-transition-name:tracking-cards]")}
+                >
+                  <FlightTrackingHeader trackingView={trackingView} className="md:hidden" />
+                  {diversion && (
+                    <div className="relative z-10 rounded-xl bg-white max-md:hidden md:pointer-events-auto dark:bg-gray-900">
+                      <DiversionBanner diversion={diversion} />
+                    </div>
+                  )}
+                  <div
+                    data-idle-chrome=""
+                    inert={areCardsHidden || undefined}
+                    className={twMerge("md:pointer-events-auto", idleChromeClass("top", areCardsHidden))}
+                  >
+                    <FlightPhaseCard />
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -121,8 +140,8 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
         />
       )}
 
-      {!isTracking && <FlightBriefing trackingView={trackingView} />}
-      <FlightRecords trackingView={trackingView} />
+      {!isTracking && !isSettling && <FlightBriefing trackingView={trackingView} />}
+      {!isSettling && <FlightRecords trackingView={trackingView} />}
     </RouteBriefingProvider>
   );
 }

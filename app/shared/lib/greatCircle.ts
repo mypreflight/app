@@ -63,6 +63,46 @@ export function pointAlongGreatCircle(from: LatLngTuple, to: LatLngTuple, fracti
   return fromVector(interpolate(start, end, angle, fraction));
 }
 
+export function cumulativeAngles(points: LatLngTuple[]): number[] {
+  const vectors = points.map(toVector);
+
+  return vectors.reduce<number[]>((totals, vector, index) => {
+    totals.push(index === 0 ? 0 : totals[index - 1] + angleBetween(vectors[index - 1], vector));
+    return totals;
+  }, []);
+}
+
+function reachedIndex(cumulative: number[], target: number): number {
+  const index = cumulative.findIndex((angle) => angle >= target);
+
+  return index === -1 ? cumulative.length - 1 : index;
+}
+
+export function pointAlongPolyline(points: LatLngTuple[], cumulative: number[], fraction: number): LatLngTuple {
+  const target = Math.max(0, Math.min(1, fraction)) * (cumulative.at(-1) ?? 0);
+  const index = reachedIndex(cumulative, target);
+
+  if (index <= 0) {
+    return points[0];
+  }
+
+  const span = cumulative[index] - cumulative[index - 1];
+
+  return span <= 0
+    ? points[index]
+    : pointAlongGreatCircle(points[index - 1], points[index], (target - cumulative[index - 1]) / span);
+}
+
+export function polylinePrefix(points: LatLngTuple[], cumulative: number[], fraction: number): LatLngTuple[] {
+  if (fraction >= 1) {
+    return points;
+  }
+
+  const target = Math.max(0, fraction) * (cumulative.at(-1) ?? 0);
+
+  return [...points.slice(0, reachedIndex(cumulative, target)), pointAlongPolyline(points, cumulative, fraction)];
+}
+
 export function greatCirclePath(waypoints: LatLngTuple[]): LatLngTuple[] {
   const path: LatLngTuple[] = [];
 

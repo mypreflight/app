@@ -1,6 +1,7 @@
 import { useThemeMode } from "flowbite-react";
 import type { LatLngTuple } from "leaflet";
 import React, {
+  type MouseEvent,
   type ReactNode,
   type RefObject,
   use,
@@ -10,31 +11,47 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { Link } from "react-router";
 import {
   type GlobeEndpoint,
+  type GlobeOrigin,
   LocationGlobeDriver,
   type LocationGlobeScene,
   type LocationGlobeView,
   PLANE_PATH,
 } from "~/features/flight/components/Dashboard/Main/Hero/LocationGlobeDriver";
+import type { GlobeFlight } from "~/features/flight/model/locationGlobe.model";
 import { locationGlobeBasemap } from "~/features/flight/model/mapper/locationGlobeStyle.mapper";
 import { clampUnit } from "~/shared/lib/easing";
 import { composeGlobeStyle, type GlobeOverlay } from "~/shared/lib/globeStyle";
 import { loadBasemapStyles, OFFLINE_BASEMAP_STYLES } from "~/shared/lib/versatilesBasemap";
 
+export type GlobeLink = {
+  to: string;
+  label: string;
+  onIntent: (origin: GlobeOrigin | null) => void;
+  onOpen: (origin: GlobeOrigin | null) => void;
+};
+
 type Props = {
   destination: GlobeEndpoint;
   origin: GlobeEndpoint | null;
+  flight: GlobeFlight | null;
   ground: LatLngTuple;
   groundZoom: number;
   view: LocationGlobeView;
   replay: number;
   stacked: boolean;
   pin: ReactNode;
+  link?: GlobeLink;
   onUnavailable: () => void;
 };
 
 const NO_OVERLAY: GlobeOverlay = { sources: {}, layers: [] };
+
+function isPlainClick(event: MouseEvent<HTMLAnchorElement>): boolean {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
 
 function scrollParent(element: HTMLElement): HTMLElement | null {
   let parent = element.parentElement;
@@ -91,12 +108,14 @@ function useScrollSink(room: RefObject<HTMLDivElement | null>, driver: RefObject
 export function LocationGlobe({
   destination,
   origin,
+  flight,
   ground,
   groundZoom,
   view,
   replay,
   stacked,
   pin,
+  link,
   onUnavailable,
 }: Props) {
   const { computedMode } = useThemeMode();
@@ -108,8 +127,8 @@ export function LocationGlobe({
   );
   const [initialStyle] = useState(style);
   const scene = useMemo(
-    (): LocationGlobeScene => ({ destination, origin, ground, groundZoom, stacked }),
-    [destination, origin, ground, groundZoom, stacked],
+    (): LocationGlobeScene => ({ destination, origin, ground, groundZoom, stacked, flight }),
+    [destination, origin, ground, groundZoom, stacked, flight],
   );
   const [initialScene] = useState(scene);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -159,10 +178,9 @@ export function LocationGlobe({
       <div ref={roomRef} aria-hidden={true} className="pointer-events-none absolute inset-x-0 bottom-full h-[22cqw]" />
       <div
         data-globe-part="cell"
-        aria-hidden={true}
         className="pointer-events-none absolute bottom-0 left-0 h-[calc(100%+28.3333cqw)] w-full origin-[50%_50cqw] opacity-0 will-change-transform"
       >
-        <div className="absolute inset-0">
+        <div aria-hidden={true} className="absolute inset-0">
           <div data-globe-part="map" className="size-full [&_canvas]:outline-none" />
         </div>
         <svg aria-hidden={true} className="absolute inset-0 size-full overflow-visible">
@@ -193,15 +211,31 @@ export function LocationGlobe({
           </g>
           <path data-globe-part="plane" className="location-globe-plane" d={PLANE_PATH} strokeWidth={1} />
         </svg>
-        <span data-globe-part="origin-label" className="location-globe-label">
+        <span data-globe-part="origin-label" aria-hidden={true} className="location-globe-label">
           {origin?.code}
         </span>
-        <span data-globe-part="destination-label" className="location-globe-label">
+        <span data-globe-part="destination-label" aria-hidden={true} className="location-globe-label">
           {destination.code}
         </span>
-        <div data-globe-part="pin" className="absolute left-0 top-0 size-0 opacity-0">
+        <div data-globe-part="pin" aria-hidden={true} className="absolute left-0 top-0 size-0 opacity-0">
           {pin}
         </div>
+        {link !== undefined && (
+          <Link
+            to={link.to}
+            prefetch="intent"
+            onPointerEnter={() => link.onIntent(driver.current?.origin() ?? null)}
+            onFocus={() => link.onIntent(driver.current?.origin() ?? null)}
+            data-globe-part="hit"
+            aria-label={link.label}
+            onClick={(event) => {
+              if (event.defaultPrevented || !isPlainClick(event)) return;
+              event.preventDefault();
+              link.onOpen(driver.current?.origin() ?? null);
+            }}
+            className="location-globe-hit pointer-events-auto absolute rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+          />
+        )}
       </div>
     </div>
   );

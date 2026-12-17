@@ -37,6 +37,7 @@ export type GlobeCameraState = {
 export type GlobeEntryCamera = {
   key: string;
   read: () => GlobeCameraState | null;
+  release?: Promise<void>;
 };
 
 export type GlobeCameraTarget =
@@ -542,6 +543,7 @@ export function GlobeMap({
     }
 
     let settleTimer: number | undefined;
+    let isRemoved = false;
     instance.once("load", () => {
       setMap(instance);
 
@@ -552,7 +554,14 @@ export function GlobeMap({
         if (camera.current.glideIn) {
           const entryNow = openingEntry?.read() ?? null;
           if (entryNow !== null) instance.jumpTo(cameraOptions(entryNow));
-          setIsSettled(true);
+          const release = openingEntry?.release;
+          if (release === undefined) {
+            setIsSettled(true);
+          } else {
+            void release.then(() => {
+              if (!isRemoved) setIsSettled(true);
+            });
+          }
         }
         latest.current.onReady?.();
       };
@@ -561,6 +570,7 @@ export function GlobeMap({
     });
 
     return () => {
+      isRemoved = true;
       window.clearTimeout(settleTimer);
       for (const entry of markersOnMap.values()) {
         entry.marker.remove();

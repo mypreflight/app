@@ -579,6 +579,31 @@ html[data-app-entry] [data-app-entry-content] {
   }
 }
 
+html[data-tracking-globe-entry] [data-tracking-map] {
+  view-transition-name: tracking-globe;
+}
+html[data-tracking-globe-entry] [data-tracking-overlay] {
+  view-transition-name: tracking-overlay;
+}
+::view-transition-group(tracking-globe) {
+  z-index: 1;
+  overflow: hidden;
+}
+::view-transition-old(tracking-globe),
+::view-transition-new(tracking-globe) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(tracking-globe) {
+  z-index: 1;
+}
+::view-transition-group(tracking-overlay) {
+  z-index: 2;
+}
+::view-transition-new(tracking-overlay) {
+  animation: none;
+}
+
 .location-map {
   background: radial-gradient(120% 120% at 70% 20%, #eef2ff 0%, #e7ecff 40%, #dfe6ff 100%);
 }
@@ -704,6 +729,22 @@ html[data-app-entry] [data-app-entry-content] {
   --sky-b: #252d5a;
   --sky-stars: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cg fill='white' fill-opacity='0.7'%3E%3Ccircle cx='18' cy='14' r='1.2'/%3E%3Ccircle cx='52' cy='8' r='0.9'/%3E%3Ccircle cx='88' cy='20' r='1.1'/%3E%3Ccircle cx='126' cy='10' r='1.3'/%3E%3Ccircle cx='161' cy='22' r='0.9'/%3E%3Ccircle cx='196' cy='9' r='1.1'/%3E%3Ccircle cx='226' cy='18' r='1'/%3E%3Ccircle cx='70' cy='34' r='0.8'/%3E%3Ccircle cx='142' cy='36' r='0.9'/%3E%3C/g%3E%3C/svg%3E");
 }
+.dark .sky-band {
+  --sky-a: #2b2c51;
+  --sky-b: #2a3657;
+}
+.dark .sky-band[data-sky="dawn"] {
+  --sky-a: #282a4b;
+  --sky-b: #483647;
+}
+.dark .sky-band[data-sky="dusk"] {
+  --sky-a: #2d2b50;
+  --sky-b: #412e4c;
+}
+.dark .sky-band[data-sky="night"] {
+  --sky-a: #1d213c;
+  --sky-b: #242943;
+}
 .modal-header::before {
   content: "";
   position: absolute;
@@ -760,6 +801,7 @@ html[data-app-entry] [data-app-entry-content] {
 
 .location-globe-rim {
   stroke: var(--color-indigo-500);
+  transition: stroke-width 150ms ease-out;
 }
 .location-globe-planned {
   stroke: var(--color-indigo-500);
@@ -793,6 +835,9 @@ html[data-app-entry] [data-app-entry-content] {
 }
 .dark .location-globe-rim {
   stroke: var(--color-indigo-300);
+}
+[data-globe-part="cell"]:has(.location-globe-hit:hover) .location-globe-rim {
+  stroke-width: 2;
 }
 .dark .location-globe-planned {
   stroke: var(--color-indigo-400);
@@ -1265,6 +1310,21 @@ button:not(:disabled),
   ::view-transition-old(history-cards),
   ::view-transition-old(history-profile) {
     animation-duration: 0.01ms;
+  }
+}
+
+[data-tracking-overlay] [data-entering] > * {
+  animation: tracking-cards-in 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes tracking-cards-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-tracking-overlay] [data-entering] > * {
+    animation: none;
   }
 }
 

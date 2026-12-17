@@ -31,7 +31,7 @@ const config: StorybookConfig = {
           "Current location",
           ["Hero", "Initiate travel"],
           "Current flight",
-          ["Card", "Route gauge", "Map", "Loading skeleton"],
+          ["Hero"],
           "Postcards",
           ["Card", "Envelope ceremony"],
           "Recent flights",
