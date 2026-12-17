@@ -182,7 +182,8 @@ Storybook 11 (`@storybook/react-vite`) documents components in isolation. Config
   current time for a given status, delay and block-time delta. `trackedFlight()` builds a `TrackedFlightContext` value with Storybook spies for every action;
   `TrackedFlightContext` is exported from `useTrackedFlight.tsx` for this. `stories/fixtures/postcards.ts` builds
   postcards around two pieces of real art (Cape Town and Copenhagen, in `stories/fixtures/postcards/`), so the
-  Postcards card and the envelope ceremony show art as a pilot sees it.
+  Postcards card and the envelope ceremony show art as a pilot sees it. `albumPostcards()` adds eight more cities as
+  flat generated posters (an SVG data URL each), so the Postcards page has a wall; they are placeholders, not art.
 - **No live ADS-B:** a global `beforeEach` answers every `/api/v1/position/` request from the story's `adsbTrack`
   parameter, or with an empty track. `.env` points ADS-B at production, so never remove this guard. Other API calls are
   not stubbed: a story that makes one serves it with `withApi`.

@@ -7,7 +7,7 @@ import type { Airport } from "~/features/airport";
 import type { AirportLayout } from "~/features/airport/hooks/useAirportLayout";
 import { GlobeViewControls } from "~/features/flight/components/Dashboard/Main/Hero/GlobeViewControls";
 import { GroundClock, GroundSince } from "~/features/flight/components/Dashboard/Main/Hero/GroundClock";
-import { HERO_FIGURE, HeroFigure, ON_SKY_MUTED } from "~/features/flight/components/Dashboard/Main/Hero/HeroFigure";
+import { HeroFigure } from "~/features/flight/components/Dashboard/Main/Hero/HeroFigure";
 import type {
   GlobeEndpoint,
   LocationGlobeView,
@@ -22,6 +22,7 @@ import { useElementSize } from "~/shared/hooks/useElementSize";
 import { useNow } from "~/shared/hooks/useNow";
 import { skyPhaseAt } from "~/shared/lib/skyPhase";
 import { dateToTimezoneTime } from "~/shared/ui/Date/FormattedTimezoneTime";
+import { HERO_FIGURE, ON_SKY_MUTED } from "~/shared/ui/Layout/skyBandLayout";
 import { MapAttribution } from "~/shared/ui/Map/MapAttribution";
 
 const LocationGlobe = React.lazy(() =>

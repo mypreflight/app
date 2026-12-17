@@ -1,9 +1,6 @@
 import type React from "react";
 import { twMerge } from "tailwind-merge";
-
-export const HERO_FIGURE = "font-mono font-bold tabular-nums text-gray-900 dark:text-white";
-
-export const ON_SKY_MUTED = "text-indigo-900 dark:text-indigo-200";
+import { HERO_FIGURE, ON_SKY_MUTED } from "~/shared/ui/Layout/skyBandLayout";
 
 type Props = {
   label: React.ReactNode;

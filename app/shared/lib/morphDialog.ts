@@ -1,9 +1,9 @@
 import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
 
-const SPRING =
+export const MORPH_SPRING =
   "linear(0, 0.0165, 0.0596, 0.1212, 0.1946, 0.2743, 0.3563, 0.4375, 0.5154, 0.5884, 0.6556, 0.7163, 0.7703, 0.8176, 0.8584, 0.8932, 0.9224, 0.9465, 0.9661, 0.9817, 0.9938, 1.003, 1.0098, 1.0145, 1.0175, 1.0192, 1.0199, 1.0198, 1.019, 1.0179, 1.0165, 1.0149, 1.0133, 1.0117, 1.0101, 1.0086, 1.0072, 1.006, 1.0049, 1.0039, 1.003, 1.0023, 1.0017, 1.0012, 1)";
 const ENTER = "cubic-bezier(0.16, 1, 0.3, 1)";
-const FOLD = "cubic-bezier(0.4, 0, 0.2, 1)";
+export const MORPH_FOLD = "cubic-bezier(0.4, 0, 0.2, 1)";
 const NO_LIFT = "drop-shadow(0 0 0 rgb(0 0 0 / 0)) drop-shadow(0 0 0 rgb(0 0 0 / 0))";
 const FULL = { clipPath: "inset(0px 0px 0px 0px round 12px)", transform: "translate(0px, 0px) scale(1, 1)" };
 
@@ -113,7 +113,7 @@ export function morphIn(parts: MorphParts, trigger: Element | null): Animation[]
         { ...windowOnto(box(trigger), box(panel)), transformOrigin: "0 0" },
         { ...FULL, transformOrigin: "0 0" },
       ],
-      { duration: 420, easing: SPRING },
+      { duration: 420, easing: MORPH_SPRING },
     ),
     veil.animate(
       [
@@ -227,7 +227,7 @@ export function morphOut(
       { ...FULL, transformOrigin: "0 0" },
       { ...windowOnto(box(target), box(panel)), transformOrigin: "0 0" },
     ],
-    { duration: 320, easing: FOLD, fill: "forwards" },
+    { duration: 320, easing: MORPH_FOLD, fill: "forwards" },
   );
   played.push(
     fold,
