@@ -646,7 +646,8 @@ the page until it lands, while the counts already include it.
   Ceremony lift with 8px corners. Under it the city at 30px in white, "Country · ICAO date · postcard 13 of 167" in
   `slate-300`, Turn over (then Show the art) and the key hints, which hide on touch screens. Turn over flips the card
   over 450ms to the back the ceremony prints (`PostcardBack`). The round 48px arrows at the sides and ←/→ step through
-  the wall's order, sliding the next card 48px in from its side over 220ms. Close, Escape and a click beside the card
+  the wall's order, sliding the next card 48px in from its side over 220ms. Under 640px the arrows, at 44px, sit either
+  side of Turn over, so the card can take the width less 24px a side. Close, Escape and a click beside the card
   close it at once; a copy that takes no clicks folds back into the print over 320ms on the morph fold, fading in its
   last third as the print fades back in, or fades where it stands over 160ms when the print is less than half in view.
   With reduced motion it only fades.

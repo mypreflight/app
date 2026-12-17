@@ -1938,6 +1938,12 @@ button:not(:disabled),
   perspective: 1600px;
 }
 
+@media (max-width: 639px) {
+  .postcard-viewer__card {
+    width: min(420px, calc(100vw - 48px), calc((100dvh - 248px) * 0.75));
+  }
+}
+
 .postcard-viewer__flip {
   position: absolute;
   inset: 0;

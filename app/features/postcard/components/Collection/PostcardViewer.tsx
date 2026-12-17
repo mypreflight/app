@@ -18,6 +18,27 @@ const ON_SCRIM_BUTTON =
 const KEY =
   "inline-grid h-5 min-w-5 place-items-center rounded bg-white/10 px-[5px] font-sans text-xs/none font-semibold";
 
+type BrowseButtonProps = {
+  step: number;
+  onBrowse: (step: number) => void;
+  className: string;
+};
+
+function BrowseButton({ step, onBrowse, className }: BrowseButtonProps) {
+  const Chevron = step < 0 ? LuChevronLeft : LuChevronRight;
+
+  return (
+    <button
+      type="button"
+      onClick={() => onBrowse(step)}
+      aria-label={step < 0 ? "Previous postcard" : "Next postcard"}
+      className={`${ON_SCRIM_BUTTON} ${className}`}
+    >
+      <Chevron className="size-5" aria-hidden={true} />
+    </button>
+  );
+}
+
 type Props = {
   postcard: CollectedPostcard;
   number: number;
@@ -121,7 +142,9 @@ export function PostcardViewer({ postcard, number, total, browsable, origin, lan
       return;
     }
 
-    const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLButtonElement>("button:not([disabled])"));
+    const focusable = Array.from(
+      dialogRef.current.querySelectorAll<HTMLButtonElement>("button:not([disabled])"),
+    ).filter((button) => button.checkVisibility());
     const at = focusable.indexOf(document.activeElement as HTMLButtonElement);
     const next = event.shiftKey ? at - 1 : at + 1;
     event.preventDefault();
@@ -160,22 +183,16 @@ export function PostcardViewer({ postcard, number, total, browsable, origin, lan
         </button>
         {browsable && (
           <>
-            <button
-              type="button"
-              onClick={() => browse(-1)}
-              aria-label="Previous postcard"
-              className={`${ON_SCRIM_BUTTON} absolute left-4 top-1/2 size-12 -translate-y-1/2 sm:left-6`}
-            >
-              <LuChevronLeft className="size-5" aria-hidden={true} />
-            </button>
-            <button
-              type="button"
-              onClick={() => browse(1)}
-              aria-label="Next postcard"
-              className={`${ON_SCRIM_BUTTON} absolute right-4 top-1/2 size-12 -translate-y-1/2 sm:right-6`}
-            >
-              <LuChevronRight className="size-5" aria-hidden={true} />
-            </button>
+            <BrowseButton
+              step={-1}
+              onBrowse={browse}
+              className="absolute left-6 top-1/2 size-12 -translate-y-1/2 max-sm:hidden"
+            />
+            <BrowseButton
+              step={1}
+              onBrowse={browse}
+              className="absolute right-6 top-1/2 size-12 -translate-y-1/2 max-sm:hidden"
+            />
           </>
         )}
 
@@ -212,14 +229,18 @@ export function PostcardViewer({ postcard, number, total, browsable, origin, lan
               · postcard <span className="font-mono font-bold tabular-nums">{number.toLocaleString("en-US")}</span> of{" "}
               <span className="font-mono font-bold tabular-nums">{total.toLocaleString("en-US")}</span>
             </span>
-            <button
-              type="button"
-              onClick={turn}
-              className={`${ON_SCRIM_BUTTON} mt-3 h-10 gap-2 rounded-lg px-4 text-sm font-semibold pointer-coarse:h-11`}
-            >
-              <LuRefreshCw className="size-4" aria-hidden={true} />
-              {turned ? "Show the art" : "Turn over"}
-            </button>
+            <div className="mt-3 flex items-center gap-4">
+              {browsable && <BrowseButton step={-1} onBrowse={browse} className="size-11 sm:hidden" />}
+              <button
+                type="button"
+                onClick={turn}
+                className={`${ON_SCRIM_BUTTON} h-10 gap-2 rounded-lg px-4 text-sm font-semibold pointer-coarse:h-11`}
+              >
+                <LuRefreshCw className="size-4" aria-hidden={true} />
+                {turned ? "Show the art" : "Turn over"}
+              </button>
+              {browsable && <BrowseButton step={1} onBrowse={browse} className="size-11 sm:hidden" />}
+            </div>
             <span
               aria-hidden={true}
               className="mt-2 flex items-center gap-1 text-xs text-slate-400 pointer-coarse:hidden"
