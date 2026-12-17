@@ -18,7 +18,10 @@ export const createRunwaySchema: ObjectSchema<CreateRunwayFormData> = object().s
   latitude: number()
     .required("Latitude is required")
     .min(-90, "Latitude must be between -90 and 90")
-    .max(90, "Latitude must be between -90 and 90"),
+    .max(90, "Latitude must be between -90 and 90")
+    .test("threshold-picked", "Pick the threshold on the map", (latitude, context) => {
+      return latitude !== 0 || context.parent.longitude !== 0;
+    }),
   longitude: number()
     .required("Longitude is required")
     .min(-180, "Longitude must be between -180 and 180")

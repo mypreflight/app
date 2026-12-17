@@ -144,9 +144,35 @@ export const RequiredFields: Story = {
     await expect(dialog.getByText("Length is required")).toBeVisible();
     await expect(dialog.getByText("Width is required")).toBeVisible();
     await expect(dialog.getByText("Magnetic heading is required")).toBeVisible();
+    await expect(dialog.getByText("Pick the threshold on the map")).toBeVisible();
     await expect(dialog.getByRole("textbox", { name: /Designator/ })).toHaveFocus();
     await expect(created).not.toHaveBeenCalled();
     await expect(args.close).not.toHaveBeenCalled();
+  },
+};
+
+export const NoThreshold: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Runway 36 is filled in but its threshold was never put down on the map, so the map says to pick it and nothing is sent.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, "Add runway");
+    await fillRunway36(dialog);
+    await userEvent.click(dialog.getByRole("button", { name: /Create runway/ }));
+
+    await waitFor(() => expect(dialog.getByText("Pick the threshold on the map")).toBeVisible());
+    await expect(dialog.getByText("no point — click the map")).toBeVisible();
+    await expect(created).not.toHaveBeenCalled();
+    await expect(args.close).not.toHaveBeenCalled();
+
+    await pickThresholdAtTheMapCentre(canvasElement);
+
+    await waitFor(() => expect(dialog.queryByText("Pick the threshold on the map")).not.toBeInTheDocument());
   },
 };
 
