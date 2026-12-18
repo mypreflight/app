@@ -679,6 +679,34 @@ the page until it lands, while the counts already include it.
 - **Loading:** the band and four prints pulse in place; a failed load reads "Your postcards could not be loaded. Reload
   the page to try again."
 
+### Flight History Page
+The pilot's logbook at `/flight-history`: every closed flight they captained, in a Paper panel over a full-bleed globe
+(`FlightHistoryPanel` and `FlightHistoryStage` in `app/features/flight/components/List/History/`). Cancelled flights
+are not in it.
+- **Stage:** the globe on a quiet sky tint (`.history-sky`): the day sky band's two blues at 40% over Canvas, `#d8e0f8`
+  to `#dde9f8` left to right, and `#13162b` to `#131a2e` in dark, a step above `gray-950`. The sky band itself was too
+  loud for a page the routes should lead. The flight page's globe sits on the same tint, so opening a flight doesn't
+  change colour.
+- **Panel:** 24px in from the stage's top, bottom and left, `clamp(20rem, 32%, 25rem)` wide, 16px corners. The header
+  holds "Flight history" (bold 20px) with the count at the right in Data type ("12 flights", or "3 of 12 flights" while
+  filtered), the search ("Find a flight, airport or city", 40px) and, with more than one airline flown, a chip for each
+  in a row that scrolls sideways: All, then each airline's fin and IATA code in Data type, 30px tall with 8px corners.
+  The pressed chip is Signal Indigo Tint with an indigo border.
+- **Months:** a sticky header per month the flights left the stand ("DECEMBER 2026", bold 12px caps at 0.08em) with its
+  flights and block time at the right, the figures in Data type ("3 flights · 11h 43m").
+- **Row:** the fin in a 32px column; the flight number in bold Data type, the IATA codes with an arrow and, for the
+  pilot's first landing in a city, a postage stamp (a 14px dashed-edged stamp with an aircraft, named "First landing in
+  New York"); the block time at the right. Under them "Frankfurt to New York" in Muted and the ICAO date in Data type at
+  the right. Pointing at or focusing a row tints it Signal Indigo Tint and draws its flight in Signal Indigo on the
+  globe.
+- **Globe:** every flight shown as a grey line, 1.75px (`gray-500` at 60%, `gray-400` at 50% in dark), the great circle
+  dashed where no path was recorded, with a small dot at each airport. The flight pointed at is 3px Signal Indigo with
+  its two airport codes.
+- **Filtering:** the rows follow the search as it is typed. Another airline fades the list out over 100ms, swaps its
+  rows and scrolls to the top while unseen, and fades them in over 160ms; the globe's routes fade out and back in on the
+  same beat. A filter that matches nothing reads "No flights match. Clear the filter".
+- **Loading:** six skeleton rows pulse; a failed load reads "Your flight history could not be loaded." with Try again.
+
 ### Faces
 People are drawn as their initials, never as photos or generic person icons.
 - **Avatar** (`CrewAvatar`): a round tile with the first and last initials in bold, at 28px (`sm`, 12px text), 40px

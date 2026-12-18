@@ -21,6 +21,7 @@ type Props = {
   entryCamera?: GlobeEntryCamera | null;
   onCameraChange?: (camera: GlobeCameraState) => void;
   onReady?: () => void;
+  className?: string;
 };
 
 export function FlightRouteGlobeMap({
@@ -36,6 +37,7 @@ export function FlightRouteGlobeMap({
   entryCamera,
   onCameraChange,
   onReady,
+  className,
 }: Props) {
   const plannedRoute = usePlannedRoute();
   const layoutServices = useAuthorizedLayoutServices();
@@ -57,6 +59,7 @@ export function FlightRouteGlobeMap({
       entryCamera={entryCamera}
       onCameraChange={onCameraChange}
       onReady={onReady}
+      className={className}
     />
   );
 }

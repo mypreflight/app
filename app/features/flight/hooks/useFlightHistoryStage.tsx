@@ -10,17 +10,24 @@ import React, {
 } from "react";
 import { useNavigate } from "react-router";
 import { useDataRefresh } from "~/app-state/useDataRefresh";
-import { historyTrack } from "~/features/flight/model/calculation/historyOverview.calculation";
-import { type Flight, type FlightPathElement, FlightPhase } from "~/features/flight/model/flight.model";
-import type { HistoryTrack } from "~/features/flight/model/historyOverview.model";
+import { filterHistory } from "~/features/flight/model/calculation/flightHistory.calculation";
+import { historyTracks } from "~/features/flight/model/calculation/historyOverview.calculation";
+import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
+import { type HistoryFilter, type HistoryFlight, NO_HISTORY_FILTER } from "~/features/flight/model/flightHistory.model";
+import type { HistoryTracks } from "~/features/flight/model/historyOverview.model";
+import { toHistoryFlight } from "~/features/flight/model/mapper/flightHistory.mapper";
 import { historyFlightPath } from "~/features/flight/model/mapper/historyView.mapper";
+import type { MyPostcardCollection } from "~/features/postcard/model/postcard.model";
 import { useApi } from "~/shared/api/useApi";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import type { GlobeCameraState, GlobeEntryCamera } from "~/shared/ui/Globe/GlobeMap";
 
-const PAGE_SIZE = 10;
 const HANDOFF_TIMEOUT_MS = 5000;
 const FULL_BLEED_QUERY = "(min-width: 768px)";
+// Pointing at a flight this long loads it, so opening it rarely waits
+const PREFETCH_DELAY_MS = 120;
+// Opening a flight waits at most this long for it to load before the flight page shows its own loading state
+const OPEN_WAIT_MS = 1200;
 
 export type HistoryListStatus = "loading" | "ready" | "failed";
 
@@ -31,19 +38,17 @@ export type FlightHistoryHandoff = {
 };
 
 type FlightHistoryList = {
-  flights: Flight[];
-  totalCount: number;
+  flights: HistoryFlight[];
   status: HistoryListStatus;
-  hasMore: boolean;
-  isLoadingMore: boolean;
-  moreFailed: boolean;
-  loadMore: () => void;
   retry: () => void;
-  tracks: ReadonlyMap<string, HistoryTrack>;
+  filter: HistoryFilter;
+  setFilter: (filter: HistoryFilter) => void;
+  shownFlights: HistoryFlight[];
+  tracks: HistoryTracks;
   hoveredId: string | null;
   setHoveredId: (id: string | null) => void;
   selectedId: string | null;
-  open: (flight: Flight) => void;
+  open: (flightId: string) => void;
   readListScroll: () => number;
   rememberListScroll: (top: number) => void;
 };
@@ -75,27 +80,19 @@ type Props = {
   children: ReactNode;
 };
 
-function withoutDuplicates(flights: Flight[]): Flight[] {
-  const seen = new Set<string>();
-
-  return flights.filter((flight) => {
-    if (seen.has(flight.id)) return false;
-    seen.add(flight.id);
-    return true;
-  });
+function firstLandingFlightIds(collection: MyPostcardCollection): ReadonlySet<string> {
+  return new Set(
+    collection.postcards.flatMap((postcard) => (postcard.firstLanding ? [postcard.firstLanding.flight.id] : [])),
+  );
 }
 
 export function FlightHistoryStageProvider({ flightId, children }: Props) {
-  const { flightService } = useApi();
+  const { flightService, myPostcardService } = useApi();
   const { markRefreshed } = useDataRefresh();
   const navigate = useNavigate();
-  const [flights, setFlights] = useState<Flight[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
+  const [flights, setFlights] = useState<HistoryFlight[]>([]);
   const [status, setStatus] = useState<HistoryListStatus>("loading");
-  const [loadedPages, setLoadedPages] = useState(0);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [moreFailed, setMoreFailed] = useState(false);
-  const [tracks, setTracks] = useState<ReadonlyMap<string, HistoryTrack>>(new Map());
+  const [filter, setFilter] = useState<HistoryFilter>(NO_HISTORY_FILTER);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [handoff, setHandoff] = useState<FlightHistoryHandoff | null>(null);
@@ -104,9 +101,11 @@ export function FlightHistoryStageProvider({ flightId, children }: Props) {
   const [panelInset, setPanelInset] = useState(0);
   const [flightInsets, setFlightInsets] = useState<GlobeInsets | null>(null);
   const isListVisited = useRef(flightId === undefined);
-  const pageInFlight = useRef<number | null>(null);
-  const requestedPaths = useRef(new Set<string>());
-  const paths = useRef(new Map<string, FlightPathElement[]>());
+  const isLoading = useRef(false);
+  const loadedFlights = useRef(new Map<string, Flight>());
+  const loadedPaths = useRef(new Map<string, FlightPathElement[]>());
+  const flightRequests = useRef(new Map<string, Promise<void>>());
+  const openingId = useRef<string | null>(null);
   const listScroll = useRef(0);
   const stageCamera = useRef<GlobeCameraState | null>(null);
   const flightCamera = useRef<GlobeCameraState | null>(null);
@@ -119,67 +118,73 @@ export function FlightHistoryStageProvider({ flightId, children }: Props) {
     };
   }, []);
 
-  const fetchPage = useCallback(
-    (page: number) => {
-      if (pageInFlight.current !== null) return;
+  const load = useCallback(() => {
+    if (isLoading.current) return;
+    isLoading.current = true;
 
-      pageInFlight.current = page;
-      if (page > 1) {
-        setIsLoadingMore(true);
-        setMoreFailed(false);
-      }
+    // The stamp for a first landing in a city is a nicety: without the postcards the list still loads
+    const firstLandings = myPostcardService
+      .fetchMine()
+      .then(firstLandingFlightIds)
+      .catch((error): ReadonlySet<string> => {
+        console.error("Failed to load the postcards for the flight history", error);
+        return new Set();
+      });
 
-      flightService
-        .fetchAllFlights({ captain: "me", phase: FlightPhase.Finished, page, limit: PAGE_SIZE })
-        .then((response) => {
-          if (!alive.current) return;
-          setFlights((current) => withoutDuplicates(page === 1 ? response.flights : [...current, ...response.flights]));
-          setTotalCount(response.totalCount);
-          setLoadedPages(page);
-          setStatus("ready");
-          markRefreshed();
-        })
-        .catch((error) => {
-          console.error("Failed to load the flight history", error);
-          if (!alive.current) return;
-          if (page === 1) {
-            setStatus("failed");
-          } else {
-            setMoreFailed(true);
-          }
-        })
-        .finally(() => {
-          pageInFlight.current = null;
-          if (alive.current) setIsLoadingMore(false);
-        });
-    },
-    [flightService, markRefreshed],
-  );
+    Promise.all([flightService.fetchMyHistory(), firstLandings])
+      .then(([entries, firstLandingIds]) => {
+        if (!alive.current) return;
+        setFlights(entries.map((entry) => toHistoryFlight(entry, firstLandingIds)));
+        setStatus("ready");
+        markRefreshed();
+      })
+      .catch((error) => {
+        console.error("Failed to load the flight history", error);
+        if (alive.current) setStatus("failed");
+      })
+      .finally(() => {
+        isLoading.current = false;
+      });
+  }, [flightService, myPostcardService, markRefreshed]);
 
   useEffect(() => {
     if (flightId === undefined) isListVisited.current = true;
-    if (isListVisited.current && status === "loading") fetchPage(1);
-  }, [fetchPage, flightId, status]);
+    if (isListVisited.current && status === "loading") load();
+  }, [load, flightId, status]);
+
+  const tracks = useMemo(() => historyTracks(flights), [flights]);
+  const shownFlights = useMemo(() => filterHistory(flights, filter), [flights, filter]);
+
+  // The flight and the whole path flown, for the flight page to open on. A failed load is left for the page to
+  // try again.
+  const loadFlight = useCallback(
+    (id: string): Promise<void> => {
+      const pending = flightRequests.current.get(id);
+      if (pending !== undefined) return pending;
+
+      const request = flightService
+        .fetchById(id)
+        .then(async (flight) => {
+          loadedFlights.current.set(id, flight);
+          if (!flight.hasFlightPath) return;
+          loadedPaths.current.set(id, await flightService.fetchFlightPath(id));
+        })
+        .catch((error) => {
+          console.error("Failed to load the flight", error);
+          flightRequests.current.delete(id);
+        });
+      flightRequests.current.set(id, request);
+      return request;
+    },
+    [flightService],
+  );
 
   useEffect(() => {
-    for (const flight of flights) {
-      if (requestedPaths.current.has(flight.id)) continue;
-      requestedPaths.current.add(flight.id);
+    if (hoveredId === null) return;
 
-      const request = flight.hasFlightPath
-        ? flightService.fetchFlightPath(flight.id).catch((error) => {
-            console.error("Failed to load the flight path", error);
-            return null;
-          })
-        : Promise.resolve(null);
-
-      request.then((path) => {
-        if (!alive.current) return;
-        if (path !== null) paths.current.set(flight.id, path);
-        setTracks((current) => new Map(current).set(flight.id, historyTrack(flight, path)));
-      });
-    }
-  }, [flights, flightService]);
+    const timer = window.setTimeout(() => loadFlight(hoveredId), PREFETCH_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [hoveredId, loadFlight]);
 
   useEffect(() => {
     if (handoff === null) return;
@@ -194,6 +199,7 @@ export function FlightHistoryStageProvider({ flightId, children }: Props) {
     setShownFlightId(flightId);
 
     if (flightId === undefined) {
+      openingId.current = null;
       setSelectedId(null);
       setHoveredId(null);
       setHandoff(null);
@@ -203,32 +209,42 @@ export function FlightHistoryStageProvider({ flightId, children }: Props) {
     }
   }, [flightId, shownFlightId]);
 
+  // The list slides away and the globe sets off at once; the flight page follows as soon as its flight has loaded,
+  // usually already, from pointing at it, so it opens without a loading state
   const open = useCallback(
-    (flight: Flight) => {
+    (id: string) => {
       const fullBleed = window.matchMedia(FULL_BLEED_QUERY).matches;
 
-      setSelectedId(flight.id);
+      setSelectedId(id);
       flightCamera.current = null;
       setHandoff(
         fullBleed && stageCamera.current !== null
           ? {
-              flightId: flight.id,
-              camera: { key: `handoff-${flight.id}-${Date.now()}`, read: () => stageCamera.current },
+              flightId: id,
+              camera: { key: `handoff-${id}-${Date.now()}`, read: () => stageCamera.current },
               startedAt: performance.now(),
             }
           : null,
       );
-      navigate(historyFlightPath(flight.id));
+      openingId.current = id;
+      const waited = new Promise<void>((resolve) => window.setTimeout(resolve, OPEN_WAIT_MS));
+      Promise.race([loadFlight(id), waited]).then(() => {
+        if (alive.current && openingId.current === id) navigate(historyFlightPath(id));
+      });
     },
-    [navigate],
+    [navigate, loadFlight],
   );
 
   const completeHandoff = useCallback((id: string) => {
     setHandoff((current) => (current?.flightId === id ? null : current));
   }, []);
 
-  const cachedFlight = useCallback((id: string) => flights.find((flight) => flight.id === id) ?? null, [flights]);
-  const cachedPath = useCallback((id: string) => paths.current.get(id) ?? null, []);
+  const cachedFlight = useCallback((id: string) => loadedFlights.current.get(id) ?? null, []);
+  const cachedPath = useCallback((id: string) => {
+    const flight = loadedFlights.current.get(id);
+    if (flight === undefined) return null;
+    return loadedPaths.current.get(id) ?? (flight.hasFlightPath ? null : []);
+  }, []);
 
   const rememberStageCamera = useCallback((camera: GlobeCameraState) => {
     stageCamera.current = camera;
@@ -246,29 +262,19 @@ export function FlightHistoryStageProvider({ flightId, children }: Props) {
     );
   }, []);
 
-  const loadMore = useCallback(() => {
-    if (loadedPages * PAGE_SIZE < totalCount) fetchPage(loadedPages + 1);
-  }, [fetchPage, loadedPages, totalCount]);
-
   const retry = useCallback(() => {
-    if (status === "failed") {
-      setStatus("loading");
-      fetchPage(1);
-    } else {
-      fetchPage(loadedPages + 1);
-    }
-  }, [fetchPage, loadedPages, status]);
+    setStatus("loading");
+    load();
+  }, [load]);
 
   const value = useMemo(
     (): FlightHistoryStage => ({
       flights,
-      totalCount,
       status,
-      hasMore: loadedPages * PAGE_SIZE < totalCount,
-      isLoadingMore,
-      moreFailed,
-      loadMore,
       retry,
+      filter,
+      setFilter,
+      shownFlights,
       tracks,
       hoveredId,
       setHoveredId,
@@ -290,13 +296,10 @@ export function FlightHistoryStageProvider({ flightId, children }: Props) {
     }),
     [
       flights,
-      totalCount,
       status,
-      loadedPages,
-      isLoadingMore,
-      moreFailed,
-      loadMore,
       retry,
+      filter,
+      shownFlights,
       tracks,
       hoveredId,
       selectedId,
