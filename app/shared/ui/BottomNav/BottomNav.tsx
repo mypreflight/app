@@ -15,9 +15,10 @@ import { useAuth } from "~/app-state/useAuth";
 import { usePendingChangeRequestCount } from "~/features/change-request/hooks/usePendingChangeRequests";
 import { usePendingDelayCount } from "~/features/delay/hooks/usePendingDelays";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
+import { useNextFlight } from "~/features/flight/hooks/useNextFlight";
 import { UserRole } from "~/features/user";
 import { useInstalledApp } from "~/shared/hooks/useInstalledApp";
-import { BottomNavRaisedTab } from "~/shared/ui/BottomNav/BottomNavRaisedTab";
+import { BottomNavRaisedTab, type RaisedTabTone } from "~/shared/ui/BottomNav/BottomNavRaisedTab";
 import { BottomNavTab } from "~/shared/ui/BottomNav/BottomNavTab";
 
 type Tab = {
@@ -26,11 +27,38 @@ type Tab = {
   to: string | null;
   isActive: boolean;
   badge?: number;
-  isRaised?: boolean;
+  raised?: RaisedTabTone;
 };
 
-function usePilotTabs(path: string): Tab[] {
+function useFlightTab(path: string): Tab {
   const { currentFlight } = useCurrentFlight();
+  const { nextFlight } = useNextFlight();
+
+  if (currentFlight) {
+    return {
+      label: "Tracking",
+      icon: LuPlane,
+      to: `/track/${currentFlight.id}`,
+      isActive: path.startsWith("/track"),
+      raised: "filled",
+    };
+  }
+
+  if (nextFlight) {
+    return {
+      label: "Next flight",
+      icon: LuPlane,
+      to: `/track/${nextFlight.id}`,
+      isActive: path.startsWith(`/track/${nextFlight.id}`),
+      raised: "outline",
+    };
+  }
+
+  return { label: "No flight", icon: LuPlane, to: null, isActive: false };
+}
+
+function usePilotTabs(path: string): Tab[] {
+  const flightTab = useFlightTab(path);
 
   return [
     {
@@ -45,13 +73,7 @@ function usePilotTabs(path: string): Tab[] {
       to: "/airports-library",
       isActive: path.startsWith("/airports-library"),
     },
-    {
-      label: "Tracking",
-      icon: LuPlane,
-      to: currentFlight ? `/track/${currentFlight.id}` : null,
-      isActive: path.startsWith("/track"),
-      isRaised: true,
-    },
+    flightTab,
     {
       label: "Statistics",
       icon: LuChartColumn,
@@ -219,8 +241,14 @@ export function BottomNav() {
       <ul ref={listRef} className="flex items-stretch">
         {tabs.map((tab) => (
           <li key={tab.label} className="bottom-nav-slot flex flex-1">
-            {tab.isRaised ? (
-              <BottomNavRaisedTab label={tab.label} icon={tab.icon} to={tab.to} isActive={tab.isActive} />
+            {tab.raised !== undefined && tab.to !== null ? (
+              <BottomNavRaisedTab
+                label={tab.label}
+                icon={tab.icon}
+                to={tab.to}
+                isActive={tab.isActive}
+                tone={tab.raised}
+              />
             ) : (
               <BottomNavTab label={tab.label} icon={tab.icon} to={tab.to} isActive={tab.isActive} badge={tab.badge} />
             )}

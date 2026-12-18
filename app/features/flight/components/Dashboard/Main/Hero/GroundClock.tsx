@@ -30,9 +30,10 @@ export function GroundSince({ since }: GroundSinceProps) {
 
 type GroundClockProps = {
   since: Date;
+  withSeconds?: boolean;
 };
 
-export function GroundClock({ since }: GroundClockProps) {
+export function GroundClock({ since, withSeconds = true }: GroundClockProps) {
   const elapsed = Math.max(0, -useCountdown(since));
   const days = Math.floor(elapsed / SECONDS_PER_DAY);
   const hours = Math.floor((elapsed % SECONDS_PER_DAY) / 3600);
@@ -52,7 +53,7 @@ export function GroundClock({ since }: GroundClockProps) {
           </>
         )}
         {padZero(hours)}:{padZero(minutes)}
-        <span className="text-indigo-900/70 dark:text-indigo-200">:{padZero(seconds)}</span>
+        {withSeconds && <span className="text-indigo-900/70 dark:text-indigo-200">:{padZero(seconds)}</span>}
       </span>
     </span>
   );

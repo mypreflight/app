@@ -6,14 +6,15 @@ type CurrentRotation = {
   rotation: Rotation | null;
   active: Rotation[];
   loading: boolean;
+  refresh: () => void;
 };
 
 function firstLegStart(rotation: Rotation): number {
   return rotation.firstLeg?.offBlockTime.getTime() ?? Number.POSITIVE_INFINITY;
 }
 
-export function useCurrentRotation(): CurrentRotation {
-  const { active, loading } = useAssignedRotations();
+export function useCurrentRotation(enabled = true): CurrentRotation {
+  const { active, loading, refresh } = useAssignedRotations(enabled);
 
   const rotation = useMemo(() => {
     const inProgress = active.filter((candidate) => candidate.status === RotationStatus.InProgress);
@@ -21,5 +22,5 @@ export function useCurrentRotation(): CurrentRotation {
     return [...candidates].sort((a, b) => firstLegStart(a) - firstLegStart(b))[0] ?? null;
   }, [active]);
 
-  return { rotation, active, loading };
+  return { rotation, active, loading, refresh };
 }

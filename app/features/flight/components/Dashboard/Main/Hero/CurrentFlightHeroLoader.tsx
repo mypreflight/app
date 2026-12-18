@@ -7,7 +7,7 @@ export function CurrentFlightHeroLoader() {
     <div
       data-sky="day"
       aria-hidden={true}
-      className="sky-band relative mt-[calc(min(20cqw,120px)+8px)] flex animate-pulse flex-wrap rounded-2xl border border-indigo-300/60 motion-reduce:animate-none dark:border-indigo-300/20"
+      className="sky-band relative mt-[calc(min(20cqw,120px)+8px)] flex animate-pulse @max-[480px]:mt-[108px] flex-wrap rounded-2xl border border-indigo-300/60 motion-reduce:animate-none dark:border-indigo-300/20"
     >
       <div className="flex min-w-0 flex-[1_1_0%] flex-col px-8 pb-[22px] pt-7 max-sm:px-4 max-sm:pt-5">
         <div className="flex items-center justify-between gap-3">

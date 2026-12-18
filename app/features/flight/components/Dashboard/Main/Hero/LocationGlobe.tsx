@@ -33,6 +33,11 @@ export type GlobeLink = {
   onOpen: (origin: GlobeOrigin | null) => void;
 };
 
+export type GlobePress = {
+  label: string;
+  onPress: () => void;
+};
+
 type Props = {
   destination: GlobeEndpoint;
   origin: GlobeEndpoint | null;
@@ -44,8 +49,13 @@ type Props = {
   stacked: boolean;
   pin: ReactNode;
   link?: GlobeLink;
+  press?: GlobePress;
+  opensWithReplay?: boolean;
   onUnavailable: () => void;
 };
+
+const GLOBE_HIT =
+  "location-globe-hit pointer-events-auto absolute rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500";
 
 const NO_OVERLAY: GlobeOverlay = { sources: {}, layers: [] };
 
@@ -116,6 +126,8 @@ export function LocationGlobe({
   stacked,
   pin,
   link,
+  press,
+  opensWithReplay = true,
   onUnavailable,
 }: Props) {
   const { computedMode } = useThemeMode();
@@ -136,6 +148,7 @@ export function LocationGlobe({
   const driver = useRef<LocationGlobeDriver | null>(null);
   const shown = useRef({ view, replay, style });
   const [unavailable] = useState(() => onUnavailable);
+  const [replaysOnOpen] = useState(opensWithReplay);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -143,7 +156,7 @@ export function LocationGlobe({
 
     let instance: LocationGlobeDriver;
     try {
-      instance = new LocationGlobeDriver(box, initialScene, initialStyle);
+      instance = new LocationGlobeDriver(box, initialScene, initialStyle, replaysOnOpen);
     } catch (err) {
       console.error("Cannot draw the location globe", err);
       unavailable();
@@ -155,7 +168,7 @@ export function LocationGlobe({
       instance.destroy();
       driver.current = null;
     };
-  }, [initialScene, initialStyle, unavailable]);
+  }, [initialScene, initialStyle, unavailable, replaysOnOpen]);
 
   useLayoutEffect(() => {
     driver.current?.update(scene);
@@ -233,7 +246,17 @@ export function LocationGlobe({
               event.preventDefault();
               link.onOpen(driver.current?.origin() ?? null);
             }}
-            className="location-globe-hit pointer-events-auto absolute rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+            className={GLOBE_HIT}
+          />
+        )}
+        {link === undefined && press !== undefined && (
+          <button
+            type="button"
+            data-globe-part="hit"
+            aria-label={press.label}
+            aria-haspopup="dialog"
+            onClick={press.onPress}
+            className={GLOBE_HIT}
           />
         )}
       </div>

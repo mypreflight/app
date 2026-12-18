@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
+import { expect, waitFor } from "storybook/test";
 import { CurrentLocationHero } from "~/features/flight/components/Dashboard/Main/Hero/CurrentLocationHero";
 import { CurrentLocationHeroLoader } from "~/features/flight/components/Dashboard/Main/Hero/CurrentLocationHeroLoader";
 import { TravelType } from "~/features/travel/model/travel.model";
@@ -52,6 +53,9 @@ The top of the dashboard while the pilot is on the ground between flights. A liv
 replays the last arrival along its great circle, then rests on the airport; the stand view dives to the aircraft
 parked at its stand. Beside it, the airport, the local time, how long the pilot has been on the ground and the flight
 that brought them. The sky band follows the time of day at the airport. On narrow cards the globe stacks above the text.
+On a phone, under 480px, the globe becomes an orb rising out of the card's corner beside the greeting, and the local
+time joins the clock, the stand and the aircraft as a fourth figure, two to a row, with the clock in hours and minutes.
+Tapping the orb opens the globe in a sheet with the globe, stand and replay buttons; its credits fold into a © button.
 With reduced motion the globe starts at rest. If the map cannot draw, the card keeps everything but the globe.
 `,
       },
@@ -104,7 +108,14 @@ export const NoStand: Story = {
 };
 
 export const Phone: Story = {
-  parameters: { docs: { description: { story: "On a phone the globe stacks above the airport." } } },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "On a phone the globe is an orb in the card's corner that opens the globe sheet, and the clock, local time, stand and aircraft sit two to a row.",
+      },
+    },
+  },
   decorators: [
     (Story) => (
       <div className="@container" style={{ width: CARD_WIDTHS.phone }}>
@@ -112,6 +123,22 @@ export const Phone: Story = {
       </div>
     ),
   ],
+  play: async ({ canvas }) => {
+    const figures = canvas.getByText(/^On the ground since/).closest("dl");
+
+    await waitFor(() => expect(figures).toHaveClass("grid-cols-2"));
+    await expect(figures?.children).toHaveLength(4);
+    await expect(canvas.getByText(/^Local time · UTC/)).toBeVisible();
+    await expect(canvas.getByText("A2B")).toBeVisible();
+    await expect(canvas.getByText("Stand · T4")).toBeVisible();
+    await expect(canvas.getByRole("timer")).not.toHaveTextContent(/:\d\d:\d\d/);
+    await expect(await canvas.findByRole("button", { name: "Open the globe" })).toHaveAttribute(
+      "aria-haspopup",
+      "dialog",
+    );
+    await expect(canvas.getByRole("button", { name: "Map credits" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Show the globe" })).toBeNull();
+  },
 };
 
 export const Loading: Story = {

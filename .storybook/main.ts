@@ -29,7 +29,7 @@ const config: StorybookConfig = {
         "Home",
         [
           "Current location",
-          ["Hero", "Initiate travel"],
+          ["Hero", "Globe", "Map credits", "Initiate travel"],
           "Current flight",
           ["Hero"],
           "Postcards",
@@ -197,6 +197,7 @@ const config: StorybookConfig = {
           "Sidebar",
           "Sidebar status",
           "Bottom bar",
+          "Bottom navigation",
           "Update notice",
         ],
         "Shared",

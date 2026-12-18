@@ -5,9 +5,15 @@ import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 import type { Airport } from "~/features/airport";
 import type { AirportLayout } from "~/features/airport/hooks/useAirportLayout";
+import { GlobeSheet } from "~/features/flight/components/Dashboard/Main/Hero/GlobeSheet";
 import { GlobeViewControls } from "~/features/flight/components/Dashboard/Main/Hero/GlobeViewControls";
 import { GroundClock, GroundSince } from "~/features/flight/components/Dashboard/Main/Hero/GroundClock";
 import { HeroFigure } from "~/features/flight/components/Dashboard/Main/Hero/HeroFigure";
+import {
+  ORB_GLOBE,
+  ORB_HERO_MAX_WIDTH,
+  PAIRED_FIGURES,
+} from "~/features/flight/components/Dashboard/Main/Hero/heroLayout";
 import type {
   GlobeEndpoint,
   LocationGlobeView,
@@ -23,6 +29,7 @@ import { useNow } from "~/shared/hooks/useNow";
 import { skyPhaseAt } from "~/shared/lib/skyPhase";
 import { dateToTimezoneTime } from "~/shared/ui/Date/FormattedTimezoneTime";
 import { HERO_FIGURE, ON_SKY_MUTED } from "~/shared/ui/Layout/skyBandLayout";
+import { CompactMapAttribution } from "~/shared/ui/Map/CompactMapAttribution";
 import { MapAttribution } from "~/shared/ui/Map/MapAttribution";
 
 const LocationGlobe = React.lazy(() =>
@@ -32,7 +39,6 @@ const LocationGlobe = React.lazy(() =>
 );
 
 const WIDE_HERO_MIN_WIDTH = 880;
-const ONE_ROW_FIGURES_MIN_WIDTH = 480;
 const STAND_ZOOM = 14.6;
 const AIRPORT_ZOOM = 13;
 const LOCAL_TIME_REFRESH_MS = 15_000;
@@ -78,6 +84,14 @@ function LocalTime({ timezone }: LocalTimeProps) {
   );
 }
 
+function LocalTimeFigure({ timezone }: LocalTimeProps) {
+  const now = useNow(LOCAL_TIME_REFRESH_MS);
+
+  return (
+    <HeroFigure label={`Local time · ${utcOffset(now, timezone)}`}>{dateToTimezoneTime(now, timezone)}</HeroFigure>
+  );
+}
+
 type ArrivalLineProps = {
   travel: UserTravel;
   flightNumber?: string;
@@ -107,8 +121,9 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
   const [view, setView] = useState<LocationGlobeView>("globe");
   const [replay, setReplay] = useState(0);
   const [showTravelModal, setShowTravelModal] = useState(false);
-  const stacked = width > 0 && width < WIDE_HERO_MIN_WIDTH;
-  const figuresInPairs = width > 0 && width < ONE_ROW_FIGURES_MIN_WIDTH;
+  const [showGlobeSheet, setShowGlobeSheet] = useState(false);
+  const orb = width > 0 && width < ORB_HERO_MAX_WIDTH;
+  const stacked = width > 0 && width < WIDE_HERO_MIN_WIDTH && !orb;
   const stand = layout.stand;
   const standPosition = stand?.coordinates ?? null;
   const { airport: origin, settled: originSettled } = useTravelOrigin(latestTravel, arrivedOn, airport);
@@ -128,6 +143,10 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
   );
   const aircraft = arrivedOn ? { registration: arrivedOn.aircraft.registration, operator: arrivedOn.operator } : null;
   const groundName = stand ? `stand ${standName(stand.name)}` : airport.iataCode;
+  const pin =
+    aircraft || stand ? (
+      <ParkedAircraftPin aircraft={aircraft} standName={stand ? standName(stand.name) : null} />
+    ) : null;
 
   return (
     <section
@@ -135,12 +154,12 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
       ref={heroRef}
       aria-labelledby="current-location-title"
       data-sky={skyPhaseAt(airport.timezone)}
-      className="sky-band relative isolate mt-[calc(min(20cqw,120px)+8px)] flex flex-wrap rounded-2xl border border-indigo-300/60 dark:border-indigo-300/20"
+      className="sky-band relative isolate mt-[calc(min(20cqw,120px)+8px)] flex flex-wrap rounded-2xl border border-indigo-300/60 @max-[480px]:mt-[108px] dark:border-indigo-300/20"
     >
       <div
         className={twMerge(
           "relative z-[2] flex min-w-0 grow flex-col px-8 pb-[22px] pt-7 max-sm:px-4 max-sm:pt-5",
-          stacked ? "basis-full" : "basis-0",
+          stacked || orb ? "basis-full" : "basis-0",
         )}
       >
         <div className="flex items-baseline justify-between gap-3">
@@ -150,7 +169,7 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
           >
             Current location
           </h2>
-          <LocalTime timezone={airport.timezone} />
+          {!orb && <LocalTime timezone={airport.timezone} />}
         </div>
 
         <div className="mt-4 flex flex-col">
@@ -163,17 +182,13 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
           </span>
         </div>
 
-        <dl
-          className={twMerge(
-            "mb-14 mt-7 flex flex-wrap gap-y-3.5",
-            figuresInPairs && "grid grid-cols-2 [&>:nth-child(3)]:border-s-0 [&>:nth-child(3)]:ps-0",
-          )}
-        >
+        <dl className={twMerge("mb-14 mt-7 flex flex-wrap gap-y-3.5", orb && PAIRED_FIGURES)}>
           {since && (
             <HeroFigure label={<GroundSince since={since} />}>
-              <GroundClock since={since} />
+              <GroundClock since={since} withSeconds={!orb} />
             </HeroFigure>
           )}
+          {orb && <LocalTimeFigure timezone={airport.timezone} />}
           {stand && (
             <HeroFigure label={layout.standTerminal ? `Stand · ${layout.standTerminal.shortName}` : "Stand"}>
               {standName(stand.name)}
@@ -211,30 +226,31 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
         className={twMerge(
           "relative aspect-[3/2] w-[min(600px,52%)] shrink-0 self-stretch",
           stacked && "order-first mx-auto w-full max-w-[600px] basis-full",
+          orb && ORB_GLOBE,
         )}
       >
         {width > 0 && originSettled && !globeUnavailable && (
           <Suspense fallback={null}>
             <LocationGlobe
+              key={orb ? "orb" : "card"}
               destination={destination}
               origin={originEndpoint}
               flight={null}
               ground={ground}
               groundZoom={standPosition ? STAND_ZOOM : AIRPORT_ZOOM}
-              view={view}
+              view={orb ? "globe" : view}
               replay={replay}
               stacked={stacked}
               onUnavailable={() => setGlobeUnavailable(true)}
-              pin={
-                aircraft || stand ? (
-                  <ParkedAircraftPin aircraft={aircraft} standName={stand ? standName(stand.name) : null} />
-                ) : null
-              }
+              press={orb ? { label: "Open the globe", onPress: () => setShowGlobeSheet(true) } : undefined}
+              pin={pin}
             />
           </Suspense>
         )}
 
-        {!globeUnavailable && (
+        {orb && !globeUnavailable && <CompactMapAttribution className="bottom-[9px] right-[19px]" />}
+
+        {!orb && !globeUnavailable && (
           <GlobeViewControls
             view={view}
             ground={{ label: `Show ${groundName}`, title: stand ? `Stand ${standName(stand.name)}` : airport.iataCode }}
@@ -247,10 +263,28 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
           />
         )}
 
-        {!globeUnavailable && (
+        {!orb && !globeUnavailable && (
           <MapAttribution className="bottom-2.5 right-3 z-[3] max-w-[calc(100%-10rem)] bg-transparent px-0 text-right text-xs text-indigo-900 dark:bg-transparent dark:text-indigo-200" />
         )}
       </div>
+
+      {showGlobeSheet && (
+        <GlobeSheet
+          destination={destination}
+          origin={originEndpoint}
+          ground={ground}
+          groundZoom={standPosition ? STAND_ZOOM : AIRPORT_ZOOM}
+          groundControl={{
+            label: `Show ${groundName}`,
+            title: stand ? standName(stand.name) : airport.iataCode,
+          }}
+          replayLabel={originEndpoint ? "Replay the arrival" : "Replay"}
+          pin={pin}
+          airport={airport}
+          arrival={latestTravel && <ArrivalLine travel={latestTravel} flightNumber={travelFlightNumber} />}
+          close={() => setShowGlobeSheet(false)}
+        />
+      )}
 
       {showTravelModal && (
         <InitiateTravelModal
