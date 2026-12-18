@@ -1,5 +1,6 @@
 import type {
   AirportOsmProposal,
+  AirportOsmPullState,
   AirportOsmPushResult,
   AirportWeatherReport,
   Continent,
@@ -48,9 +49,16 @@ export class AirportService extends AbstractAuthorizedApiService {
     });
   }
 
-  async pullOpenStreetMapProposal(airportId: string, refresh = false) {
-    const query = refresh ? "?refresh=true" : "";
-    return this.fetchWithAuth<AirportOsmProposal>(`/api/v1/airport/${airportId}/enrich${query}`);
+  async startOpenStreetMapPull(airportId: string) {
+    return this.fetchWithAuth<AirportOsmPullState>(`/api/v1/airport/${airportId}/enrich/pull`, { method: "POST" });
+  }
+
+  async fetchOpenStreetMapPull(airportId: string) {
+    return this.fetchWithAuth<AirportOsmPullState>(`/api/v1/airport/${airportId}/enrich/pull`);
+  }
+
+  async fetchOpenStreetMapProposal(airportId: string) {
+    return this.fetchWithAuth<AirportOsmProposal>(`/api/v1/airport/${airportId}/enrich`);
   }
 
   async pushOpenStreetMapProposal(airportId: string, items: string[]) {

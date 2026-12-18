@@ -1,17 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor } from "storybook/test";
+import { expect, fn, type Mock, userEvent, waitFor } from "storybook/test";
 import { EnrichAirportDataModal } from "~/features/airport/components/Enrichment/EnrichAirportDataModal";
 import {
   type AirportOsmProposal,
+  type AirportOsmPullState,
   type AirportOsmPushResult,
   OsmChangeStatus,
   type OsmProposedChange,
+  OsmPullFailureReason,
+  OsmPullStatus,
   OsmPushOutcome,
   OsmResource,
 } from "~/features/airport/model/airport.model";
 import { MINUTE_MS } from "~/shared/lib/time";
 import { frankfurt } from "../../fixtures/frankfurt";
-import { withApi } from "../../support/api";
+import { type ServiceStubs, withApi } from "../../support/api";
 import { openedDialog } from "../../support/modal";
 
 type Dialog = Awaited<ReturnType<typeof openedDialog>>;
@@ -132,8 +135,6 @@ const heldProposal: AirportOsmProposal = {
   changes,
 };
 
-const freshProposal: AirportOsmProposal = { ...heldProposal, pulledAt: new Date().toISOString(), fromCache: false };
-
 const nothingToApply: AirportOsmProposal = {
   ...heldProposal,
   summary: { added: 0, updated: 0, removed: 0, notChanged: 11 },
@@ -180,23 +181,71 @@ const partlyApplied: AirportOsmPushResult = {
   ],
 };
 
-const pulled = fn(async (_airportId: string, refresh?: boolean) => (refresh ? freshProposal : heldProposal));
-const refreshing = fn((_airportId: string, refresh?: boolean) =>
-  refresh ? new Promise<never>(() => {}) : Promise.resolve(heldProposal),
-);
-const pullPending = fn((_airportId: string, _refresh?: boolean) => new Promise<never>(() => {}));
-const unreachable = fn(async (_airportId: string, _refresh?: boolean) => {
-  throw { statusCode: 502, error: "Bad Gateway", message: "OpenStreetMap provider is unavailable." };
+function pullState(state: Partial<AirportOsmPullState> = {}): AirportOsmPullState {
+  return {
+    airportId: frankfurt.id,
+    status: OsmPullStatus.Idle,
+    held: false,
+    elapsedSeconds: null,
+    attempt: null,
+    failure: null,
+    ...state,
+  };
+}
+
+const UNAVAILABLE = { reason: OsmPullFailureReason.Unavailable, message: "OpenStreetMap airport data is unavailable." };
+
+const nothingHeld = pullState();
+const pullHeld = pullState({ held: true });
+const reading = pullState({ status: OsmPullStatus.Pulling, elapsedSeconds: 0, attempt: 1 });
+const readingAgain = pullState({ status: OsmPullStatus.Pulling, elapsedSeconds: 75, attempt: 2, failure: UNAVAILABLE });
+const unreachableAfterThreeTries = pullState({ status: OsmPullStatus.Failed, attempt: 3, failure: UNAVAILABLE });
+const noAerodromeUnderEddf = pullState({
+  status: OsmPullStatus.Failed,
+  attempt: 1,
+  failure: {
+    reason: OsmPullFailureReason.AerodromeNotFound,
+    message: "OpenStreetMap holds no aerodrome for ICAO code EDDF.",
+  },
 });
-const noAerodrome = fn(async (_airportId: string, _refresh?: boolean) => {
-  throw { statusCode: 404, error: "Not Found", message: "Aerodrome not found." };
-});
+
+type PullStub = Mock<(airportId: string) => Promise<AirportOsmPullState>>;
+
+/** Answers the dialog's look on opening with nothing held, and every later look with `state`. */
+function opensOnNothingThen(state: AirportOsmPullState): PullStub {
+  const stub: PullStub = fn(async (_airportId: string) => (stub.mock.calls.length > 1 ? state : nothingHeld));
+  return stub;
+}
+
+const opensOnNothing = fn(async (_airportId: string) => nothingHeld);
+const stillReading = opensOnNothingThen(reading);
+const stillReadingAgain = opensOnNothingThen(readingAgain);
+const readAtOnce = fn(async (_airportId: string) => pullHeld);
+const readingStarted = fn(async (_airportId: string) => reading);
+const readingAgainStarted = fn(async (_airportId: string) => readingAgain);
+const refreshing: PullStub = fn(async (_airportId: string) => (refreshing.mock.calls.length > 1 ? reading : pullHeld));
+const unreachable = fn(async (_airportId: string) => unreachableAfterThreeTries);
+const noAerodrome = fn(async (_airportId: string) => noAerodromeUnderEddf);
+const proposed = fn(async (_airportId: string) => heldProposal);
 const pushed = fn(async (_airportId: string, items: string[]) => appliedAsSelected(items));
 const pushedInPart = fn(async (_airportId: string, _items: string[]) => partlyApplied);
 const pushPending = fn((_airportId: string, _items: string[]) => new Promise<never>(() => {}));
 const pullExpired = fn(async (_airportId: string, _items: string[]) => {
   throw { statusCode: 409, error: "Conflict", message: "No OpenStreetMap pull is held for this airport." };
 });
+
+/** OpenStreetMap answers before the dialog first looks, and the review comes from the pull it leaves held. */
+function airportApi(stubs: NonNullable<ServiceStubs["airportService"]> = {}) {
+  return withApi({
+    airportService: {
+      fetchOpenStreetMapPull: opensOnNothing,
+      startOpenStreetMapPull: readAtOnce,
+      fetchOpenStreetMapProposal: proposed,
+      pushOpenStreetMapProposal: pushed,
+      ...stubs,
+    },
+  });
+}
 
 function sortedItems(call: [string, string[]] | undefined): string[] {
   return [...(call?.[1] ?? [])].sort();
@@ -210,7 +259,7 @@ async function readOpenStreetMap(dialog: Dialog) {
 const meta = {
   title: "Operations/Airports/Enrich from OpenStreetMap",
   component: EnrichAirportDataModal,
-  decorators: [withApi({ airportService: { pullOpenStreetMapProposal: pulled, pushOpenStreetMapProposal: pushed } })],
+  decorators: [airportApi()],
   args: {
     airport: frankfurt,
     close: fn(),
@@ -225,7 +274,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Opens from Enrich data in an airport's header and from Enrich on an Airports list row, for Operations. Pulling reads OpenStreetMap for the airport's ICAO code and compares it, record by record, with the airport's boundary, location, runways, terminals, stands and gates; the read writes nothing and can take up to a minute, and a pull held from the last hour is reused unless fresh data is asked for. The review lists each record OpenStreetMap would add, update or remove, with the fields beside the values held today; records that already match stay hidden unless asked for. Nothing is selected to begin with. Selecting a record also selects what it needs, such as a new gate's new terminal and stand, and unselecting one drops what needs it. Only the selected records are applied, and the confirm turns red once a removal is among them, because a removal deletes the record. The outcome lists what was written and what failed, and why.",
+          "Opens from Enrich data in an airport's header and from Enrich on an Airports list row, for Operations. Pulling reads OpenStreetMap for the airport's ICAO code in the background and compares it, record by record, with the airport's boundary, location, runways, terminals, stands and gates. The read writes nothing and can take a few minutes; it carries on with the dialog closed, and the dialog picks it up, or the pull it left, when it opens again. When OpenStreetMap can't be reached it is read again, up to three times. A pull is held for an hour, and the dialog opens straight on its review. The review lists each record OpenStreetMap would add, update or remove, with the fields beside the values held today; records that already match stay hidden unless asked for. Nothing is selected to begin with. Selecting a record also selects what it needs, such as a new gate's new terminal and stand, and unselecting one drops what needs it. Only the selected records are applied, and the confirm turns red once a removal is among them, because a removal deletes the record. The outcome lists what was written and what failed, and why.",
       },
     },
   },
@@ -262,19 +311,18 @@ export const BeforeTheRead: Story = {
     await userEvent.keyboard("{Escape}");
 
     await expect(args.close).toHaveBeenCalledTimes(2);
-    await expect(pulled).not.toHaveBeenCalled();
+    await expect(opensOnNothing).toHaveBeenCalledWith(frankfurt.id);
+    await expect(readAtOnce).not.toHaveBeenCalled();
   },
 };
 
 export const Reading: Story = {
-  decorators: [
-    withApi({ airportService: { pullOpenStreetMapProposal: pullPending, pushOpenStreetMapProposal: pushed } }),
-  ],
+  decorators: [airportApi({ fetchOpenStreetMapPull: stillReading, startOpenStreetMapPull: readingStarted })],
   parameters: {
     docs: {
       description: {
         story:
-          "Operations started the pull with ⌘↵ (Ctrl↵ off Apple devices) and Overpass hasn't answered. A clock counts how long it has taken, and the pull can't be started twice.",
+          "Operations started the pull with ⌘↵ (Ctrl↵ off Apple devices) and Overpass hasn't answered. A clock counts how long it has taken, the dialog says it can be closed while the read carries on, and the pull can't be started twice.",
       },
     },
   },
@@ -282,9 +330,69 @@ export const Reading: Story = {
     const dialog = await openedDialog(canvasElement, "Enrich airport from OpenStreetMap");
     await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
 
-    await expect(pullPending).toHaveBeenCalledWith(frankfurt.id, false);
+    await expect(readingStarted).toHaveBeenCalledWith(frankfurt.id);
+    await expect(await dialog.findByRole("progressbar", { name: "Reading OpenStreetMap" })).toBeInTheDocument();
+    await expect(dialog.getByText(/You can close this window: the read carries on/)).toBeInTheDocument();
+    await expect(dialog.getByRole("button", { name: "Pull data from OpenStreetMap" })).toBeDisabled();
+  },
+};
+
+export const ReadingAgain: Story = {
+  decorators: [airportApi({ fetchOpenStreetMapPull: stillReadingAgain, startOpenStreetMapPull: readingAgainStarted })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "OpenStreetMap couldn't be reached on the first read, so the API is reading it again. The clock keeps counting from when the pull started, a minute and a quarter ago.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Enrich airport from OpenStreetMap");
+    await userEvent.click(dialog.getByRole("button", { name: "Pull data from OpenStreetMap" }));
+
+    await expect(
+      await dialog.findByText(/OpenStreetMap couldn't be reached, so it's being read again/),
+    ).toBeInTheDocument();
+    await expect(dialog.getByText("1:15")).toBeInTheDocument();
+  },
+};
+
+export const PickingUpARead: Story = {
+  decorators: [airportApi({ fetchOpenStreetMapPull: fn(async (_airportId: string) => readingAgain) })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Operations started a pull, closed the dialog and opened it again while OpenStreetMap was still being read. The dialog picks the read up where it is rather than starting another.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Enrich airport from OpenStreetMap");
+
     await expect(await dialog.findByRole("progressbar", { name: "Reading OpenStreetMap" })).toBeInTheDocument();
     await expect(dialog.getByRole("button", { name: "Pull data from OpenStreetMap" })).toBeDisabled();
+    await expect(readAtOnce).not.toHaveBeenCalled();
+  },
+};
+
+export const OpeningOnAHeldPull: Story = {
+  decorators: [airportApi({ fetchOpenStreetMapPull: fn(async (_airportId: string) => pullHeld) })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A pull from the last hour is held for Frankfurt, so the dialog opens straight on its review without reading OpenStreetMap again.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Enrich airport from OpenStreetMap");
+
+    await expect(await dialog.findByText("OpenStreetMap via Overpass")).toBeInTheDocument();
+    await expect(proposed).toHaveBeenCalledWith(frankfurt.id);
+    await expect(readAtOnce).not.toHaveBeenCalled();
   },
 };
 
@@ -293,7 +401,7 @@ export const Review: Story = {
     docs: {
       description: {
         story:
-          "OpenStreetMap answers from the pull held for Frankfurt: Terminal 3 with its stand H1 and gate H1 to add, the boundary and runway 25C to update, and stand V152 to remove. The eleven records that already match stay out of the way until asked for, nothing is selected yet, and a record opens to show its fields.",
+          "OpenStreetMap answers for Frankfurt: Terminal 3 with its stand H1 and gate H1 to add, the boundary and runway 25C to update, and stand V152 to remove. The eleven records that already match stay out of the way until asked for, nothing is selected yet, and a record opens to show its fields.",
       },
     },
   },
@@ -301,9 +409,9 @@ export const Review: Story = {
     const dialog = await openedDialog(canvasElement, "Enrich airport from OpenStreetMap");
     await readOpenStreetMap(dialog);
 
-    await expect(pulled).toHaveBeenCalledWith(frankfurt.id, false);
+    await expect(readAtOnce).toHaveBeenCalledWith(frankfurt.id);
+    await expect(proposed).toHaveBeenCalledWith(frankfurt.id);
     await expect(dialog.getByText(/listed as Flughafen Frankfurt am Main/)).toBeInTheDocument();
-    await expect(dialog.getByText("from the pull already held for this airport")).toBeInTheDocument();
     await expect(dialog.getByRole("checkbox", { name: /3\s*to add/ })).not.toBeChecked();
     await expect(dialog.getByRole("checkbox", { name: /2\s*to update/ })).not.toBeChecked();
     await expect(dialog.getByRole("checkbox", { name: /1\s*to remove/ })).not.toBeChecked();
@@ -392,9 +500,7 @@ export const Applying: Story = {
 };
 
 export const WaitingForTheApply: Story = {
-  decorators: [
-    withApi({ airportService: { pullOpenStreetMapProposal: pulled, pushOpenStreetMapProposal: pushPending } }),
-  ],
+  decorators: [airportApi({ pushOpenStreetMapProposal: pushPending })],
   parameters: {
     docs: {
       description: {
@@ -444,7 +550,7 @@ export const PullingFreshData: Story = {
     docs: {
       description: {
         story:
-          "The review came from the pull already held, so Operations ask for fresh data. The new review replaces the old one and starts with nothing selected again.",
+          "Operations ask for fresh data. OpenStreetMap is read again, and the new review replaces the old one and starts with nothing selected again.",
       },
     },
   },
@@ -454,19 +560,15 @@ export const PullingFreshData: Story = {
     await userEvent.click(dialog.getByRole("checkbox", { name: "Add gate H1" }));
     await userEvent.click(dialog.getByRole("button", { name: "Pull fresh data" }));
 
-    await expect(pulled).toHaveBeenLastCalledWith(frankfurt.id, true);
-    await waitFor(() =>
-      expect(dialog.queryByText("from the pull already held for this airport")).not.toBeInTheDocument(),
-    );
-    await expect(dialog.getByRole("checkbox", { name: "Add gate H1" })).not.toBeChecked();
+    await expect(readAtOnce).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(proposed).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(dialog.getByRole("checkbox", { name: "Add gate H1" })).not.toBeChecked());
     await expect(dialog.getByRole("button", { name: "Apply changes" })).toBeDisabled();
   },
 };
 
 export const ReadingFreshData: Story = {
-  decorators: [
-    withApi({ airportService: { pullOpenStreetMapProposal: refreshing, pushOpenStreetMapProposal: pushed } }),
-  ],
+  decorators: [airportApi({ fetchOpenStreetMapPull: stillReading, startOpenStreetMapPull: refreshing })],
   parameters: {
     docs: {
       description: {
@@ -481,7 +583,7 @@ export const ReadingFreshData: Story = {
     await userEvent.click(dialog.getByRole("checkbox", { name: "Update runway 25C" }));
     await userEvent.click(dialog.getByRole("button", { name: "Pull fresh data" }));
 
-    await expect(refreshing).toHaveBeenLastCalledWith(frankfurt.id, true);
+    await expect(refreshing).toHaveBeenCalledTimes(2);
     await expect(await dialog.findByRole("progressbar", { name: "Reading OpenStreetMap" })).toBeInTheDocument();
     await expect(dialog.queryByRole("button", { name: "Pull fresh data" })).not.toBeInTheDocument();
     await expect(dialog.getByRole("checkbox", { name: "Update runway 25C" })).toBeChecked();
@@ -490,11 +592,7 @@ export const ReadingFreshData: Story = {
 };
 
 export const NothingToApply: Story = {
-  decorators: [
-    withApi({
-      airportService: { pullOpenStreetMapProposal: async () => nothingToApply, pushOpenStreetMapProposal: pushed },
-    }),
-  ],
+  decorators: [airportApi({ fetchOpenStreetMapProposal: async (_airportId: string) => nothingToApply })],
   parameters: {
     docs: {
       description: {
@@ -515,9 +613,7 @@ export const NothingToApply: Story = {
 };
 
 export const NoPullHeld: Story = {
-  decorators: [
-    withApi({ airportService: { pullOpenStreetMapProposal: pulled, pushOpenStreetMapProposal: pullExpired } }),
-  ],
+  decorators: [airportApi({ pushOpenStreetMapProposal: pullExpired })],
   parameters: {
     docs: {
       description: {
@@ -542,14 +638,12 @@ export const NoPullHeld: Story = {
 };
 
 export const PartlyApplied: Story = {
-  decorators: [
-    withApi({ airportService: { pullOpenStreetMapProposal: pulled, pushOpenStreetMapProposal: pushedInPart } }),
-  ],
+  decorators: [airportApi({ pushOpenStreetMapProposal: pushedInPart })],
   parameters: {
     docs: {
       description: {
         story:
-          "Terminal 3 and stand H1 were written but gate H1 failed, and the outcome says why against it. Review again reads OpenStreetMap once more and opens a new review.",
+          "Terminal 3 and stand H1 were written but gate H1 failed, and the outcome says why against it. Review again compares the pull held for Frankfurt with what the airport holds now and opens a new review, without reading OpenStreetMap again.",
       },
     },
   },
@@ -570,21 +664,20 @@ export const PartlyApplied: Story = {
     await expect(args.onApplied).toHaveBeenCalled();
 
     await userEvent.click(dialog.getByRole("button", { name: /Review again/ }));
-    await waitFor(() => expect(pulled).toHaveBeenCalledTimes(2));
-    await expect(pulled).toHaveBeenLastCalledWith(frankfurt.id, false);
+    await waitFor(() => expect(proposed).toHaveBeenCalledTimes(2));
+    await expect(readAtOnce).toHaveBeenCalledTimes(1);
     await expect(await dialog.findByRole("button", { name: "Apply changes" })).toBeDisabled();
     await expect(args.close).not.toHaveBeenCalled();
   },
 };
 
 export const OpenStreetMapUnreachable: Story = {
-  decorators: [
-    withApi({ airportService: { pullOpenStreetMapProposal: unreachable, pushOpenStreetMapProposal: pushed } }),
-  ],
+  decorators: [airportApi({ startOpenStreetMapPull: unreachable })],
   parameters: {
     docs: {
       description: {
-        story: "Overpass couldn't be reached, so the dialog says so under the prompt and the pull can be tried again.",
+        story:
+          "OpenStreetMap couldn't be reached in three reads, so the dialog says so under the prompt and the pull can be tried again.",
       },
     },
   },
@@ -593,17 +686,15 @@ export const OpenStreetMapUnreachable: Story = {
     await userEvent.click(dialog.getByRole("button", { name: "Pull data from OpenStreetMap" }));
 
     await expect(
-      await dialog.findByText("OpenStreetMap could not be reached. Try again in a moment."),
+      await dialog.findByText("OpenStreetMap could not be reached in 3 tries. Try again in a few minutes."),
     ).toBeInTheDocument();
-    await expect(unreachable).toHaveBeenCalledWith(frankfurt.id, false);
+    await expect(unreachable).toHaveBeenCalledWith(frankfurt.id);
     await expect(dialog.getByRole("button", { name: "Pull data from OpenStreetMap" })).toBeEnabled();
   },
 };
 
 export const NoAerodromeInOpenStreetMap: Story = {
-  decorators: [
-    withApi({ airportService: { pullOpenStreetMapProposal: noAerodrome, pushOpenStreetMapProposal: pushed } }),
-  ],
+  decorators: [airportApi({ startOpenStreetMapPull: noAerodrome })],
   parameters: {
     docs: {
       description: {
@@ -617,6 +708,49 @@ export const NoAerodromeInOpenStreetMap: Story = {
     await userEvent.click(dialog.getByRole("button", { name: "Pull data from OpenStreetMap" }));
 
     await expect(await dialog.findByText("OpenStreetMap holds no aerodrome under EDDF.")).toBeInTheDocument();
-    await expect(noAerodrome).toHaveBeenCalledWith(frankfurt.id, false);
+    await expect(noAerodrome).toHaveBeenCalledWith(frankfurt.id);
+  },
+};
+
+export const ReadInterrupted: Story = {
+  decorators: [airportApi({ startOpenStreetMapPull: readingStarted })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The API restarted while it was reading OpenStreetMap, so the read was lost and no pull is held. The dialog says so and the pull can be started again.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Enrich airport from OpenStreetMap");
+    await userEvent.click(dialog.getByRole("button", { name: "Pull data from OpenStreetMap" }));
+
+    await expect(
+      await dialog.findByText("The read stopped before OpenStreetMap answered. Pull the data again.", undefined, {
+        timeout: 5000,
+      }),
+    ).toBeInTheDocument();
+    await expect(dialog.getByRole("button", { name: "Pull data from OpenStreetMap" })).toBeEnabled();
+  },
+};
+
+export const OpeningAfterAFailedRead: Story = {
+  decorators: [airportApi({ fetchOpenStreetMapPull: fn(async (_airportId: string) => unreachableAfterThreeTries) })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The last pull, started before the dialog was closed, failed and left nothing held. The dialog opens on why, ready to pull again.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Enrich airport from OpenStreetMap");
+
+    await expect(
+      await dialog.findByText("OpenStreetMap could not be reached in 3 tries. Try again in a few minutes."),
+    ).toBeInTheDocument();
+    await expect(dialog.getByRole("button", { name: "Pull data from OpenStreetMap" })).toBeEnabled();
   },
 };
