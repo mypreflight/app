@@ -414,9 +414,11 @@ export class LocationGlobeDriver {
 
   private showPin(shown: boolean, instant: boolean) {
     const { pin } = this.parts;
+    if (shown) pin.hidden = false;
 
     if (instant || prefersReducedMotion()) {
       pin.style.opacity = shown ? "1" : "0";
+      pin.hidden = !shown;
       return;
     }
 
@@ -429,6 +431,7 @@ export class LocationGlobeDriver {
     const animation = pin.animate(keyframes, { duration: shown ? PIN_IN_MS : PIN_OUT_MS, easing: PIN_EASING });
     animation.onfinish = () => {
       pin.style.opacity = shown ? "1" : "0";
+      pin.hidden = !shown;
     };
   }
 

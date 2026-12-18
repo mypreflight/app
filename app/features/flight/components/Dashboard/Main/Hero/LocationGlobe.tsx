@@ -230,7 +230,7 @@ export function LocationGlobe({
         <span data-globe-part="destination-label" aria-hidden={true} className="location-globe-label">
           {destination.code}
         </span>
-        <div data-globe-part="pin" aria-hidden={true} className="absolute left-0 top-0 size-0 opacity-0">
+        <div data-globe-part="pin" aria-hidden={true} hidden={true} className="absolute left-0 top-0 size-0 opacity-0">
           {pin}
         </div>
         {link !== undefined && (

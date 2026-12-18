@@ -7,7 +7,8 @@ import { CurrentFlightHeroLoader } from "~/features/flight/components/Dashboard/
 import { type FlightFixtureOptions, flightFixture, recordedTrack, syntheticTrack } from "../../fixtures/flights";
 import { frankfurtStand } from "../../fixtures/frankfurt";
 import { withApi } from "../../support/api";
-import { CARD_WIDTHS } from "../../support/frames";
+import { CARD_WIDTHS, expectPhonePageFits, onPhonePage } from "../../support/frames";
+import { expectParkedLabelOutOfLayout, waitForGlobeToRise } from "../../support/globe";
 
 function inContainer(width: number): Decorator {
   return (Story) => (
@@ -231,17 +232,17 @@ export const CargoUnloaded: Story = {
 
 export const Phone: Story = {
   args: { status: FlightStatus.InCruise, delayMinutes: 25 },
-  decorators: [inContainer(CARD_WIDTHS.phone)],
+  decorators: [onPhonePage(CARD_WIDTHS.phone)],
   parameters: {
     adsbTrack: recordedTrack,
     docs: {
       description: {
         story:
-          "On a phone the globe is an orb rising out of the card's corner, and tapping it still opens the tracking map. The registration sits beside the flight number, the three figures share one row with the delay under its caption, and one line under the track names the current and next stage.",
+          "On a phone the globe is an orb rising out of the card's corner, and tapping it still opens the tracking map. The registration sits beside the flight number, the three figures share one row with the delay under its caption, and one line under the track names the current and next stage. The orb never shows the stand view, so the aircraft's label stays out of the layout and the page can't scroll sideways.",
       },
     },
   },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText("Boston to Philadelphia")).toBeVisible();
     await expect(canvas.getByText("+25 min late")).toBeVisible();
     await expect(canvas.getByText("Next: Taxi in")).toBeVisible();
@@ -251,6 +252,9 @@ export const Phone: Story = {
     await expect(canvas.getByRole("button", { name: "Map credits" })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Show the globe" })).toBeNull();
     await waitFor(() => expect(canvas.getByText(/^Flown/).closest("dl")).toHaveClass("grid-cols-3"));
+    await waitForGlobeToRise(canvasElement);
+    await expectParkedLabelOutOfLayout(canvasElement);
+    await expectPhonePageFits(canvasElement);
   },
 };
 
@@ -276,4 +280,20 @@ export const NarrowPhone: Story = {
 export const Loading: Story = {
   parameters: { docs: { description: { story: "While the dashboard loads the current flight." } } },
   render: () => <CurrentFlightHeroLoader />,
+};
+
+export const LoadingOnAPhone: Story = {
+  decorators: [onPhonePage(CARD_WIDTHS.phone)],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "While the dashboard loads the current flight on a phone. The figures wrap, so the page doesn't scroll sideways.",
+      },
+    },
+  },
+  render: () => <CurrentFlightHeroLoader />,
+  play: async ({ canvasElement }) => {
+    await expectPhonePageFits(canvasElement);
+  },
 };
