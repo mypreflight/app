@@ -667,8 +667,15 @@ the page until it lands, while the counts already include it.
 - **Postcard back** (`PostcardBack` in `app/features/postcard/components/`): one back for the ceremony and the viewer.
   Under the message, level with the address lines, the first landing in the city ("First landing", the airport's ICAO
   code and the flight number in Data type, the airport's name on hover) and "Landings", how many times the pilot has
-  come on block there; both are left out when no landing is on record. It fills its card and steps up its type, stamp
-  and postmark from 360px of card width (a container query on `.postcard-back`).
+  come on block there; both are left out when no landing is on record. The postmark on the stamp is the one that
+  earned the card; every later landing adds a round date stamp in the same indigo over the address side
+  (`landingPostmarks`, `postmark.calculation.ts`), in one of seven hand-placed slots with a tilt and a nudge seeded from
+  the flight, so a card looks the same on every visit and a new landing never moves the others. Every postmark names
+  the city on its upper arc and the airport's ICAO code on its lower arc, the earning one the first landing's airport
+  and none when no landing is on record. Older stamps are lighter and the latest sits on top; the API sends the first
+  landing and the seven latest, and the count keeps them all. The ceremony shows only the earning postmark. It fills
+  its card and steps up its type, stamp, postmark and date stamps from 360px of card width (a container query on
+  `.postcard-back`).
 - **Loading:** the band and four prints pulse in place; a failed load reads "Your postcards could not be loaded. Reload
   the page to try again."
 
