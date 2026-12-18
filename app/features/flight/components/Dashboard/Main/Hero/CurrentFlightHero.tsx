@@ -11,7 +11,7 @@ import {
   type GlobeGroundControl,
   GlobeViewControls,
 } from "~/features/flight/components/Dashboard/Main/Hero/GlobeViewControls";
-import { HERO_FIGURE, HeroFigure, ON_SKY_MUTED } from "~/features/flight/components/Dashboard/Main/Hero/HeroFigure";
+import { HeroFigure } from "~/features/flight/components/Dashboard/Main/Hero/HeroFigure";
 import type {
   GlobeEndpoint,
   GlobeOrigin,
@@ -54,6 +54,7 @@ import { skyPhaseAt } from "~/shared/lib/skyPhase";
 import { formatDuration } from "~/shared/lib/time";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
+import { HERO_FIGURE, ON_SKY_MUTED } from "~/shared/ui/Layout/skyBandLayout";
 import { MapAttribution } from "~/shared/ui/Map/MapAttribution";
 
 const LocationGlobe = React.lazy(() =>

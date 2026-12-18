@@ -365,8 +365,9 @@ mode it is Night Paper on Night Canvas with a Night Band edge. A tinted card is 
 gradient that gives it depth without lifting it, and it still takes no shadow. The content panel is the same step the other way: Canvas
 set into a Paper frame, with the same edge. Nothing at rest carries a shadow. Only things that float
 above the page — modals and toasts — take a soft ambient shadow, and the modal shadow deepens in dark mode because it
-sits on a near-black scrim. The one exception is paper: the postcards and the envelope on the Postcards card are loose
-sheets lying on it, so each casts a small shadow of its own, and the card under them stays flat.
+sits on a near-black scrim. The one exception is paper: the postcards and the envelope on the Postcards card, and the
+prints and the stack on the Postcards page, are loose sheets lying on it, so each casts a small shadow of its own, and
+the surface under them stays flat.
 
 ### Shadow Vocabulary
 - **Modal lift** (`box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.06)`; dark
@@ -375,9 +376,9 @@ sheets lying on it, so each casts a small shadow of its own, and the card under 
   content.
 - **Paper lift** (`box-shadow: 0 6px 14px rgb(15 23 42 / 0.18)`, the envelope `0 8px 18px rgb(15 23 42 / 0.22)`; dark
   `0 8px 18px rgb(0 0 0 / 0.45)` and `0 10px 22px rgb(0 0 0 / 0.5)`): a postcard or the envelope lying on the Postcards
-  card.
+  card, and a print or the stack on the Postcards page.
 - **Ceremony lift** (`box-shadow: 0 30px 60px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3)`): the postcard being opened,
-  over the envelope ceremony's scrim.
+  over the envelope ceremony's scrim, and the postcard open on the Postcards page.
 
 ### Tint Vocabulary
 - **Card tint** (`linear-gradient(160deg, #ffffff, rgb(240 245 255 / 0.7))`; dark `linear-gradient(160deg, #111827,
@@ -585,8 +586,8 @@ that opens sits above the opener's overlay, so it stays its own target.
   it. A caption names the city, its country and its number in the collection, with "Add to collection" or "Add and open
   the next"; adding flies the card into the front of the stack, which gives a small bounce. The postcard is marked seen
   as it is shown. Escape or Close ends it at once, focus stays inside until then, and it is a dialog with a live status
-  line. With reduced motion each step is a short fade and no confetti flies. The collection page opens waiting postcards
-  with the same ceremony, without the flight to the stack.
+  line. With reduced motion each step is a short fade and no confetti flies. The Postcards page opens waiting postcards
+  with the same ceremony, and adding flies the card into the front of the album's stack.
 - **Your activity** (`RecentActivityBox` in `app/features/stats/components/Dashboard/`): the full-width band at the
   foot. Total block time leads in Data type at 60px (72px from 640px of card width), with muted "h" and "m" units, over
   how many days it adds up to ("22 days, gate to gate") in Signal Indigo and the date of the first flight, or "The count
@@ -607,6 +608,57 @@ that opens sits above the opener's overlay, so it stays its own target.
   focus, an estimated or scheduled time with its certainty mark. The first time the card
   scrolls into view, the week is drawn from the left over 1.8 s with each bar growing as the line reaches it, and the
   distance climbs to its figure over 2 s; it plays once per visit, and under reduced motion both start finished.
+
+### Postcards Page
+The pilot's collection at `/my-postcards` is an album (`PostcardAlbum` in `app/features/postcard/components/Collection/`):
+the latest postcard on a sky band, the wall of prints, and the cities still to come, in one `@container` column. It
+names only the cities the pilot holds; the cities to come are only counted. The order and the search live in the URL
+(`order=country`, `q=`), so Back and a shared link keep them. A postcard the envelope ceremony is still opening stays off
+the page until it lands, while the counts already include it.
+- **Hero** (`PostcardAlbumHero`): the sky band (`.sky-band`) at least 360px tall, 76px below the page's top for the
+  stack, at the time of day it is now at the airport of the latest postcard's first landing (`data-sky` from its time
+  zone; day when no landing is on record). The latest city leads, bold at 60px (48px under 960px of width, 36px under 560px), balanced and hyphenated, over
+  its flag, country and ICAO date in Data type, and "The latest of your 15 postcards." or "Your first postcard." in the
+  on-sky muted indigo. A stack of 240 by 320px sheets with a 9px paper border rises out of the band's top edge at the
+  right: the art in front at 4°, the one before it at −5° and a blank back at −11°, fanning as the dashboard's does.
+  Under 760px the stack stands above the text at 80% and the text centres. A footer under a thin rule, below the
+  clouds, counts the cities ("15 of 167 cities", the count in Data type at 30px) and how many are to go ("152 to go", or
+  "Every city collected") over the ruler. Before the first postcard the stack is blank and the band reads "No postcards
+  yet" and "The cities you reach send you a postcard."
+- **Ruler:** one tick per city there is, 2px on a 3px pitch and 14px tall, Signal Indigo up to the cities collected
+  (Indigo 300 in dark) and Indigo 950 at 20% after (Indigo 100 at 20% in dark), with a 2px Ink marker at the latest.
+  Where a tick would be under 2.5 device pixels the ticks give way to two plain bands, at 70% and 15%. It is an image
+  named "15 of 167 cities collected".
+- **Toolbar:** Newest first and By country as filter choices, and "Find a city or country" (288px, the full width under
+  600px), shown once the pilot holds two postcards. The search ignores case and accents; By country sorts by country,
+  then city. A search with no match shows the filter empty state with Clear filter.
+- **Wall** (`PostcardWall`): four prints to a row from 880px of width, three from 600px and two below, 28px apart (20px
+  under 600px) and 40px between rows (36px under 880px). A print is the art on cream paper (`#f2ece0`, a 7px border,
+  4px corners) with Paper lift, tilted by one of six angles between −1.2° and 1.3° that the postcard's id picks, so the
+  wall never reshuffles as it is searched. Pointing at it straightens it and lifts it 6px with a deeper shadow over
+  200ms. Under it the city in semibold, the ICAO date in Data type at the right, and the flag and country, the date and
+  country in `gray-600` (dark `gray-400`), because Muted fails on Canvas.
+- **Cities to go:** a pile of three blank backs, then "152 cities still to send you a postcard." and "Land somewhere new,
+  and its postcard arrives here in an airmail envelope." It never names a city, and it goes once every city is
+  collected.
+- **Viewer** (`PostcardViewer`, its motion in `PostcardViewerMotion`): a print, or the front of the stack, opens it. The
+  card grows out of the print in 420ms on the morph spring, from the print's size, place and tilt, while the scrim
+  fades and blurs in and the print steps out (`data-lifted`). The card is up to 420px wide at 3:4, the art on the
+  Ceremony lift with 8px corners. Under it the city at 30px in white, "Country · ICAO date · postcard 13 of 167" in
+  `slate-300`, Turn over (then Show the art) and the key hints, which hide on touch screens. Turn over flips the card
+  over 450ms to the back the ceremony prints (`PostcardBack`). The round 48px arrows at the sides and ←/→ step through
+  the wall's order, sliding the next card 48px in from its side over 220ms. Under 640px the arrows, at 44px, sit either
+  side of Turn over, so the card can take the width less 24px a side. Close, Escape and a click beside the card
+  close it at once; a copy that takes no clicks folds back into the print over 320ms on the morph fold, fading in its
+  last third as the print fades back in, or fades where it stands over 160ms when the print is less than half in view.
+  With reduced motion it only fades.
+- **Postcard back** (`PostcardBack` in `app/features/postcard/components/`): one back for the ceremony and the viewer.
+  Under the message, level with the address lines, the first landing in the city ("First landing", the airport's ICAO
+  code and the flight number in Data type, the airport's name on hover) and "Landings", how many times the pilot has
+  come on block there; both are left out when no landing is on record. It fills its card and steps up its type, stamp
+  and postmark from 360px of card width (a container query on `.postcard-back`).
+- **Loading:** the band and four prints pulse in place; a failed load reads "Your postcards could not be loaded. Reload
+  the page to try again."
 
 ### Faces
 People are drawn as their initials, never as photos or generic person icons.
