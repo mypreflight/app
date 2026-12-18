@@ -134,7 +134,7 @@ export const SeveralPostcards: Story = {
     docs: {
       description: {
         story:
-          "Two cities are waiting after a rotation. Add and open the next flies the first card away and opens the second from a new envelope; ⌘↵ adds the last, and each is marked seen as it appears.",
+          "Two cities are waiting after a rotation. Add and open the next flies the first card away and opens the second from a new envelope; ⌘↵ adds the last, and each is marked seen as it appears. Copenhagen has been landed at three times, but the ceremony strikes only the postmark that earned it.",
       },
     },
   },
@@ -144,6 +144,14 @@ export const SeveralPostcards: Story = {
     await expect(dialog.getByText("New postcard · 1 of 2")).toBeInTheDocument();
     await expect(args.onPresented).toHaveBeenCalledTimes(1);
     await expect(args.onPresented).toHaveBeenLastCalledWith(copenhagenPostcard(false).id);
+
+    const laterLandings = canvasElement.ownerDocument.querySelectorAll(
+      ".postcard-ceremony__card .postcard-back__landing-postmark",
+    );
+    await expect(laterLandings).toHaveLength(2);
+    for (const stamp of laterLandings) {
+      await expect(stamp).not.toBeVisible();
+    }
 
     await userEvent.click(dialog.getByRole("button", { name: /^Add and open the next/ }));
 

@@ -1,49 +1,109 @@
 import React, { type Ref, useId, useState } from "react";
+import { landingPostmarks } from "~/features/postcard/model/calculation/postmark.calculation";
 import { postcardArtUrl } from "~/features/postcard/model/mapper/artUrl.mapper";
 import { postmarkDay, postmarkYear } from "~/features/postcard/model/mapper/postmark.mapper";
 import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 
-type PostmarkProps = {
+type PostmarkDialProps = {
   city: string;
-  awardedAt: string;
+  airport: string | null;
+  at: string;
+  cx: number;
+  cy: number;
 };
 
-function Postmark({ city, awardedAt }: PostmarkProps) {
+function PostmarkDial({ city, airport, at, cx, cy }: PostmarkDialProps) {
   const arc = useId();
+  const lowerArc = useId();
 
   return (
     <>
-      <g fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-        <circle cx={70} cy={42} r={33} />
-        <circle cx={70} cy={42} r={24} strokeWidth={1.2} />
-        <path d="M10 30c6-5 12 5 18 0s12-5 18 0" />
-        <path d="M10 42c6-5 12 5 18 0s12-5 18 0" />
-        <path d="M10 54c6-5 12 5 18 0s12-5 18 0" />
+      <g fill="none" stroke="currentColor" strokeWidth={2}>
+        <circle cx={cx} cy={cy} r={33} />
+        <circle cx={cx} cy={cy} r={24} strokeWidth={1.2} />
       </g>
       <defs>
-        <path id={arc} d="M43 42a27 27 0 0 1 54 0" />
+        <path id={arc} d={`M${cx - 27} ${cy}a27 27 0 0 1 54 0`} />
+        <path id={lowerArc} d={`M${cx - 30.5} ${cy}a30.5 30.5 0 0 0 61 0`} />
       </defs>
       <text fontFamily="Roboto Mono, monospace" fontSize={8.5} fontWeight={700} fill="currentColor" letterSpacing={1.2}>
         <textPath href={`#${arc}`} startOffset="50%" textAnchor="middle">
           {city.toUpperCase()}
         </textPath>
       </text>
+      {airport && (
+        <text
+          fontFamily="Roboto Mono, monospace"
+          fontSize={7.5}
+          fontWeight={700}
+          fill="currentColor"
+          letterSpacing={1.6}
+        >
+          <textPath href={`#${lowerArc}`} startOffset="50%" textAnchor="middle">
+            {airport}
+          </textPath>
+        </text>
+      )}
       <text
-        x={70}
-        y={46}
+        x={cx}
+        y={cy + 4}
         fontFamily="Roboto Mono, monospace"
         fontSize={9}
         fontWeight={700}
         fill="currentColor"
         textAnchor="middle"
       >
-        {postmarkDay(awardedAt)}
+        {postmarkDay(at)}
       </text>
-      <text x={70} y={57} fontFamily="Roboto Mono, monospace" fontSize={7.5} fill="currentColor" textAnchor="middle">
-        {postmarkYear(awardedAt)}
+      <text
+        x={cx}
+        y={cy + 15}
+        fontFamily="Roboto Mono, monospace"
+        fontSize={7.5}
+        fill="currentColor"
+        textAnchor="middle"
+      >
+        {postmarkYear(at)}
       </text>
     </>
   );
+}
+
+type PostmarkProps = {
+  city: string;
+  airport: string | null;
+  awardedAt: string;
+};
+
+function Postmark({ city, airport, awardedAt }: PostmarkProps) {
+  return (
+    <>
+      <g fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
+        <path d="M10 30c6-5 12 5 18 0s12-5 18 0" />
+        <path d="M10 42c6-5 12 5 18 0s12-5 18 0" />
+        <path d="M10 54c6-5 12 5 18 0s12-5 18 0" />
+      </g>
+      <PostmarkDial city={city} airport={airport} at={awardedAt} cx={70} cy={42} />
+    </>
+  );
+}
+
+type LandingPostmarksProps = {
+  postcard: CollectedPostcard;
+};
+
+function LandingPostmarks({ postcard }: LandingPostmarksProps) {
+  return landingPostmarks(postcard).map(({ key, airport, landedAt, x, y, angle, ink }) => (
+    <svg
+      key={key}
+      className="postcard-back__landing-postmark"
+      style={{ left: `${x}%`, top: `${y}%`, opacity: ink, transform: `translate(-50%, -50%) rotate(${angle}deg)` }}
+      viewBox="0 0 72 72"
+      aria-hidden={true}
+    >
+      <PostmarkDial city={postcard.city.name} airport={airport} at={landedAt} cx={36} cy={36} />
+    </svg>
+  ));
 }
 
 type StampProps = {
@@ -87,7 +147,11 @@ export function PostcardBack({ postcard, number, total, postmarkRef }: Props) {
           viewBox="0 0 112 84"
           aria-hidden={true}
         >
-          <Postmark city={postcard.city.name} awardedAt={postcard.awardedAt} />
+          <Postmark
+            city={postcard.city.name}
+            airport={postcard.firstLanding?.airport.icaoCode ?? null}
+            awardedAt={postcard.awardedAt}
+          />
         </svg>
         <div className="postcard-back__body">
           <div className="postcard-back__note">
@@ -116,6 +180,7 @@ export function PostcardBack({ postcard, number, total, postmarkRef }: Props) {
             <span />
           </div>
         </div>
+        <LandingPostmarks postcard={postcard} />
         <span className="postcard-back__footer">
           MyPreflight · Postcard {number.toLocaleString("en-US")} of {total.toLocaleString("en-US")}
         </span>

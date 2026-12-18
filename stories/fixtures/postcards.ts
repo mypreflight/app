@@ -1,8 +1,10 @@
 import {
   type CollectedPostcard,
   type MyPostcardCollection,
+  type PostcardLanding,
   PostcardStatus,
 } from "~/features/postcard/model/postcard.model";
+import { LANDING_POSTMARK_SLOTS } from "~/features/postcard/model/postmark.model";
 import capeTownArt from "./postcards/cape-town.jpg";
 import copenhagenArt from "./postcards/copenhagen.jpg";
 
@@ -27,6 +29,30 @@ type PostcardFixture = {
   landing: LandingFixture;
 };
 
+function landingsOf(id: string, awardedAt: string, hoursAgo: number, landing: LandingFixture): PostcardLanding[] {
+  const airport = {
+    id: `airport-${landing.icaoCode}`,
+    icaoCode: landing.icaoCode,
+    name: landing.airport,
+    timezone: landing.timezone,
+  };
+  const spacing = (hoursAgo * HOUR) / Math.max(landing.visits, 1);
+  const shown = Math.min(landing.visits, LANDING_POSTMARK_SLOTS.length + 1);
+
+  return Array.from({ length: shown }, (_, index) => {
+    const ordinal = index === 0 ? 1 : landing.visits - shown + index + 1;
+
+    return {
+      landedAt: new Date(Date.parse(awardedAt) + (ordinal - 1) * spacing).toISOString(),
+      airport,
+      flight: {
+        id: ordinal === 1 ? `flight-${id}` : `flight-${id}-${ordinal}`,
+        flightNumber: landing.flightNumber,
+      },
+    };
+  });
+}
+
 function postcard({
   id,
   city,
@@ -38,6 +64,7 @@ function postcard({
   landing,
 }: PostcardFixture): CollectedPostcard {
   const awardedAt = new Date(Date.now() - hoursAgo * HOUR).toISOString();
+  const landings = landingsOf(id, awardedAt, hoursAgo, landing);
 
   return {
     id,
@@ -50,16 +77,8 @@ function postcard({
     awardedAt,
     seenAt: seen ? awardedAt : null,
     visits: landing.visits,
-    firstLanding: {
-      landedAt: awardedAt,
-      airport: {
-        id: `airport-${landing.icaoCode}`,
-        icaoCode: landing.icaoCode,
-        name: landing.airport,
-        timezone: landing.timezone,
-      },
-      flight: { id: `flight-${id}`, flightNumber: landing.flightNumber },
-    },
+    firstLanding: landings[0] ?? null,
+    landings,
   };
 }
 
@@ -78,6 +97,25 @@ export function copenhagenPostcard(seen: boolean, hoursAgo = 96): CollectedPostc
       timezone: "Europe/Copenhagen",
       flightNumber: "SK1415",
       visits: 3,
+    },
+  });
+}
+
+export function homeBasePostcard(visits: number): CollectedPostcard {
+  return postcard({
+    id: "postcard-copenhagen",
+    city: "Copenhagen",
+    countryCode: "DK",
+    country: "Denmark",
+    art: copenhagenArt,
+    hoursAgo: 4_000,
+    seen: true,
+    landing: {
+      icaoCode: "EKCH",
+      airport: "Copenhagen Kastrup",
+      timezone: "Europe/Copenhagen",
+      flightNumber: "SK1415",
+      visits,
     },
   });
 }

@@ -48,6 +48,12 @@ function pendingDelay(index: number): DelayRequest {
   });
 }
 
+const FRANKFURT_LANDING = {
+  landedAt: "2026-12-14T18:20:00.000Z",
+  airport: { id: "eddf", icaoCode: "EDDF", name: "Frankfurt Rhein/Main", timezone: "Europe/Berlin" },
+  flight: { id: "lh43", flightNumber: "LH43" },
+};
+
 const NEW_POSTCARD: MyPostcard = {
   id: "5d2a8f61-3c7e-4b90-a14d-9e6f2c8b0a37",
   city: { id: "frankfurt", name: "Frankfurt" },
@@ -59,11 +65,8 @@ const NEW_POSTCARD: MyPostcard = {
   awardedAt: "2026-12-14T18:20:00.000Z",
   seenAt: null,
   visits: 1,
-  firstLanding: {
-    landedAt: "2026-12-14T18:20:00.000Z",
-    airport: { id: "eddf", icaoCode: "EDDF", name: "Frankfurt Rhein/Main", timezone: "Europe/Berlin" },
-    flight: { id: "lh43", flightNumber: "LH43" },
-  },
+  firstLanding: FRANKFURT_LANDING,
+  landings: [FRANKFURT_LANDING],
 };
 
 type InTheAppProps = {

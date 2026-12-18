@@ -87,6 +87,7 @@ function collected(
     seenAt,
     visits: 0,
     firstLanding: null,
+    landings: [],
   };
 }
 
