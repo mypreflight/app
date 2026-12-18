@@ -1763,6 +1763,14 @@ button:not(:disabled),
   transform: rotate(-14deg);
 }
 
+.postcard-back__landing-postmark {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  color: #283c80;
+  pointer-events: none;
+}
+
 .postcard-back__body {
   display: flex;
   min-height: 0;
@@ -1861,6 +1869,11 @@ button:not(:disabled),
     height: 99px;
   }
 
+  .postcard-back__landing-postmark {
+    width: 85px;
+    height: 85px;
+  }
+
   .postcard-back__body {
     gap: 16px;
     margin-top: 30px;
@@ -1902,6 +1915,10 @@ button:not(:disabled),
 .postcard-ceremony__card .postcard-back__postmark {
   opacity: 0;
   transform: none;
+}
+
+.postcard-ceremony__card .postcard-back__landing-postmark {
+  display: none;
 }
 
 .postcard-ceremony__caption {

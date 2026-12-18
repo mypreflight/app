@@ -66,6 +66,7 @@ export type MyPostcard = {
   seenAt: string | null;
   visits: number;
   firstLanding: PostcardLanding | null;
+  landings: PostcardLanding[];
 };
 
 export type CollectedPostcard = MyPostcard & { imageUrl: string };
