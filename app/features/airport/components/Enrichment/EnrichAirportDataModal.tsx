@@ -1,20 +1,26 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { HiCloudDownload } from "react-icons/hi";
 import { useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
 import { OsmProposalReview } from "~/features/airport/components/Enrichment/OsmProposalReview";
 import { OsmPullPrompt } from "~/features/airport/components/Enrichment/OsmPullPrompt";
 import { OsmPushReport } from "~/features/airport/components/Enrichment/OsmPushReport";
+import { useOsmPull } from "~/features/airport/hooks/useOsmPull";
 import { useOsmSelection } from "~/features/airport/hooks/useOsmSelection";
 import type {
   Airport,
   AirportOsmProposal,
+  AirportOsmPullState,
   AirportOsmPushResult,
   OsmProposedChange,
 } from "~/features/airport/model/airport.model";
-import { OsmChangeStatus } from "~/features/airport/model/airport.model";
-import { describeOsmPullFailure, describeOsmPushFailure } from "~/features/airport/model/mapper/osmFailure.mapper";
+import { OsmChangeStatus, OsmPullStatus } from "~/features/airport/model/airport.model";
+import {
+  describeOsmPullFailure,
+  describeOsmPushFailure,
+  describeOsmStartFailure,
+} from "~/features/airport/model/mapper/osmFailure.mapper";
 import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 
@@ -39,6 +45,8 @@ function countChanges(count: number): string {
   return `${count} ${count === 1 ? "change" : "changes"}`;
 }
 
+const PULL_EXPIRED = "The pull held for this airport has expired. Pull the data again.";
+
 export function EnrichAirportDataModal({ airport, close, onApplied }: Props) {
   const { airportService } = useApi();
   const { error: showError, success, warning } = useToast();
@@ -47,11 +55,71 @@ export function EnrichAirportDataModal({ airport, close, onApplied }: Props) {
   const [proposal, setProposal] = useState<AirportOsmProposal | null>(null);
   const [pullNumber, setPullNumber] = useState(0);
   const [report, setReport] = useState<AirportOsmPushResult | null>(null);
-  const [pullStartedAt, setPullStartedAt] = useState<number | null>(null);
+  const [isChecking, setIsChecking] = useState(true);
+  const [isStarting, setIsStarting] = useState(false);
   const [isPushing, setIsPushing] = useState(false);
   const [pullError, setPullError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const isPulling = pullStartedAt !== null;
+
+  const showFailure = (message: string) => {
+    if (proposal === null) {
+      setPullError(message);
+    } else {
+      showError(message);
+    }
+  };
+
+  const loadProposal = async () => {
+    try {
+      setProposal(await airportService.fetchOpenStreetMapProposal(airport.id));
+      setPullNumber((current) => current + 1);
+      setReport(null);
+    } catch (failure) {
+      showFailure(describeOsmStartFailure(failure));
+    }
+  };
+
+  const settle = (state: AirportOsmPullState) => {
+    if (state.status === OsmPullStatus.Idle && state.held) {
+      loadProposal();
+    } else {
+      showFailure(describeOsmPullFailure(state, airport.icaoCode));
+    }
+  };
+
+  const osmPull = useOsmPull(airport.id, settle);
+  const pullRun = osmPull.run;
+  const isPulling = pullRun !== null || isStarting;
+
+  const openWith = (state: AirportOsmPullState) => {
+    if (state.status === OsmPullStatus.Pulling) {
+      osmPull.follow(state);
+    } else if (state.status === OsmPullStatus.Failed && !state.held) {
+      setPullError(describeOsmPullFailure(state, airport.icaoCode));
+    }
+
+    if (state.held) {
+      loadProposal();
+    }
+  };
+
+  const latestOpenWith = useRef(openWith);
+  latestOpenWith.current = openWith;
+
+  // A read started earlier carries on while the dialog is closed: pick it up, or the pull it left, on opening.
+  useEffect(() => {
+    let active = true;
+
+    airportService
+      .fetchOpenStreetMapPull(airport.id)
+      .then((state) => active && latestOpenWith.current(state))
+      .catch(() => undefined)
+      .finally(() => active && setIsChecking(false));
+
+    return () => {
+      active = false;
+    };
+  }, [airport.id, airportService]);
 
   const dismiss = () => {
     if (outcome !== null) {
@@ -66,23 +134,16 @@ export function EnrichAirportDataModal({ airport, close, onApplied }: Props) {
     (change) => change.status === OsmChangeStatus.Removed && selection.keys.has(change.key),
   ).length;
 
-  const pull = async (refresh: boolean) => {
-    setPullStartedAt(Date.now());
+  const pull = async () => {
+    setIsStarting(true);
     setPullError(null);
 
     try {
-      setProposal(await airportService.pullOpenStreetMapProposal(airport.id, refresh));
-      setPullNumber((current) => current + 1);
-      setReport(null);
+      osmPull.follow(await airportService.startOpenStreetMapPull(airport.id));
     } catch (failure) {
-      const message = describeOsmPullFailure(failure, airport.icaoCode);
-      if (proposal === null) {
-        setPullError(message);
-      } else {
-        showError(message);
-      }
+      showFailure(describeOsmStartFailure(failure));
     } finally {
-      setPullStartedAt(null);
+      setIsStarting(false);
     }
   };
 
@@ -118,22 +179,26 @@ export function EnrichAirportDataModal({ airport, close, onApplied }: Props) {
     }
 
     if (proposal !== null) {
-      return (
-        <OsmProposalReview
-          proposal={proposal}
-          selection={selection}
-          refreshStartedAt={pullStartedAt}
-          onRefresh={() => pull(true)}
-        />
-      );
+      return <OsmProposalReview proposal={proposal} selection={selection} refresh={pullRun} onRefresh={pull} />;
     }
 
-    return <OsmPullPrompt icaoCode={airport.icaoCode} startedAt={pullStartedAt} error={pullError} />;
+    return <OsmPullPrompt icaoCode={airport.icaoCode} run={pullRun} error={pullError} />;
   };
 
-  const reviewAgain = () => {
+  // With no pull held, GET enrich would read OpenStreetMap itself behind an unseen wait, so look first.
+  const reviewAgain = async () => {
     setReport(null);
-    pull(false);
+
+    try {
+      const state = await airportService.fetchOpenStreetMapPull(airport.id);
+      if (!state.held) {
+        setProposal(null);
+        setPullError(state.status === OsmPullStatus.Idle ? PULL_EXPIRED : null);
+      }
+      openWith(state);
+    } catch (failure) {
+      showError(describeOsmStartFailure(failure));
+    }
   };
 
   const actions = () => {
@@ -172,9 +237,9 @@ export function EnrichAirportDataModal({ airport, close, onApplied }: Props) {
         cancel={{ label: "Close", onClick: dismiss }}
         confirm={{
           label: "Pull data from OpenStreetMap",
-          onClick: () => pull(false),
+          onClick: pull,
           icon: HiCloudDownload,
-          disabled: isPulling,
+          disabled: isPulling || isChecking,
         }}
       />
     );

@@ -4,24 +4,24 @@ import { OsmChangeList } from "~/features/airport/components/Enrichment/OsmChang
 import { OsmProvenance } from "~/features/airport/components/Enrichment/OsmProvenance";
 import { OsmStatusChips } from "~/features/airport/components/Enrichment/OsmStatusChips";
 import type { OsmSelection } from "~/features/airport/hooks/useOsmSelection";
-import type { AirportOsmProposal } from "~/features/airport/model/airport.model";
+import type { AirportOsmProposal, OsmPullRun } from "~/features/airport/model/airport.model";
 import { writesRecords } from "~/features/airport/model/calculation/osmProposal.calculation";
 import { ContainerEmptyState } from "~/shared/ui/Layout/ContainerEmptyState";
 
 type Props = {
   proposal: AirportOsmProposal;
   selection: OsmSelection;
-  refreshStartedAt: number | null;
+  refresh: OsmPullRun | null;
   onRefresh: () => void;
 };
 
-export function OsmProposalReview({ proposal, selection, refreshStartedAt, onRefresh }: Props) {
+export function OsmProposalReview({ proposal, selection, refresh, onRefresh }: Props) {
   const [showMatching, setShowMatching] = useState(false);
   const hasWrites = proposal.changes.some(writesRecords);
 
   return (
     <div className="flex flex-col gap-4">
-      <OsmProvenance proposal={proposal} refreshStartedAt={refreshStartedAt} onRefresh={onRefresh} />
+      <OsmProvenance proposal={proposal} refresh={refresh} onRefresh={onRefresh} />
 
       {hasWrites ? (
         <>

@@ -127,6 +127,38 @@ export type AirportOsmProposal = {
   changes: OsmProposedChange[];
 };
 
+export enum OsmPullStatus {
+  Idle = "idle",
+  Pulling = "pulling",
+  Failed = "failed",
+}
+
+export enum OsmPullFailureReason {
+  AerodromeNotFound = "aerodrome_not_found",
+  TooLarge = "too_large",
+  Unavailable = "unavailable",
+}
+
+export type AirportOsmPullFailure = {
+  reason: OsmPullFailureReason;
+  message: string;
+};
+
+export type AirportOsmPullState = {
+  airportId: string;
+  status: OsmPullStatus;
+  held: boolean;
+  elapsedSeconds: number | null;
+  attempt: number | null;
+  failure: AirportOsmPullFailure | null;
+};
+
+/** A background read of OpenStreetMap as the dialog follows it, timed by this browser's clock. */
+export type OsmPullRun = {
+  startedAt: number;
+  attempt: number;
+};
+
 export type OsmPushTotals = {
   added: number;
   removed: number;

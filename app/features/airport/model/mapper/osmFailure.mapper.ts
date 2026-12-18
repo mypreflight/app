@@ -1,19 +1,35 @@
+import { type AirportOsmPullState, OsmPullFailureReason } from "~/features/airport/model/airport.model";
 import type { ErrorResponse } from "~/shared/api/api.service";
 
 function asResponse(error: unknown): ErrorResponse<unknown> | undefined {
   return error as ErrorResponse<unknown> | undefined;
 }
 
-export function describeOsmPullFailure(error: unknown, icaoCode: string): string {
+/**
+ * Words a background read that ended without a pull to review. An idle read with nothing held was lost on the
+ * way, which happens when the API restarts mid-read.
+ */
+export function describeOsmPullFailure(state: AirportOsmPullState, icaoCode: string): string {
+  switch (state.failure?.reason) {
+    case OsmPullFailureReason.AerodromeNotFound:
+      return `OpenStreetMap holds no aerodrome under ${icaoCode}.`;
+    case OsmPullFailureReason.TooLarge:
+      return `OpenStreetMap holds more for ${icaoCode} than one read can return.`;
+    case OsmPullFailureReason.Unavailable:
+      return (state.attempt ?? 1) > 1
+        ? `OpenStreetMap could not be reached in ${state.attempt} tries. Try again in a few minutes.`
+        : "OpenStreetMap could not be reached. Try again in a few minutes.";
+    default:
+      return "The read stopped before OpenStreetMap answered. Pull the data again.";
+  }
+}
+
+export function describeOsmStartFailure(error: unknown): string {
   const response = asResponse(error);
 
   switch (response?.statusCode) {
     case 403:
       return "Reading OpenStreetMap for an airport is limited to operations.";
-    case 404:
-      return `OpenStreetMap holds no aerodrome under ${icaoCode}.`;
-    case 502:
-      return "OpenStreetMap could not be reached. Try again in a moment.";
     default:
       return response?.message ?? "OpenStreetMap could not be read.";
   }
