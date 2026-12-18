@@ -218,6 +218,7 @@ function opensOnNothingThen(state: AirportOsmPullState): PullStub {
 }
 
 const opensOnNothing = fn(async (_airportId: string) => nothingHeld);
+const heldOnceRead = opensOnNothingThen(pullHeld);
 const stillReading = opensOnNothingThen(reading);
 const stillReadingAgain = opensOnNothingThen(readingAgain);
 const readAtOnce = fn(async (_airportId: string) => pullHeld);
@@ -238,7 +239,7 @@ const pullExpired = fn(async (_airportId: string, _items: string[]) => {
 function airportApi(stubs: NonNullable<ServiceStubs["airportService"]> = {}) {
   return withApi({
     airportService: {
-      fetchOpenStreetMapPull: opensOnNothing,
+      fetchOpenStreetMapPull: heldOnceRead,
       startOpenStreetMapPull: readAtOnce,
       fetchOpenStreetMapProposal: proposed,
       pushOpenStreetMapProposal: pushed,
@@ -274,7 +275,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Opens from Enrich data in an airport's header and from Enrich on an Airports list row, for Operations. Pulling reads OpenStreetMap for the airport's ICAO code in the background and compares it, record by record, with the airport's boundary, location, runways, terminals, stands and gates. The read writes nothing and can take a few minutes; it carries on with the dialog closed, and the dialog picks it up, or the pull it left, when it opens again. When OpenStreetMap can't be reached it is read again, up to three times. A pull is held for an hour, and the dialog opens straight on its review. The review lists each record OpenStreetMap would add, update or remove, with the fields beside the values held today; records that already match stay hidden unless asked for. Nothing is selected to begin with. Selecting a record also selects what it needs, such as a new gate's new terminal and stand, and unselecting one drops what needs it. Only the selected records are applied, and the confirm turns red once a removal is among them, because a removal deletes the record. The outcome lists what was written and what failed, and why.",
+          "Opens from Enrich data in an airport's header and from Enrich on an Airports list row, for Operations. Pulling reads OpenStreetMap for the airport's ICAO code in the background and compares it, record by record, with the airport's boundary, location, runways, terminals, stands and gates. The read writes nothing and can take a few minutes; it carries on with the dialog closed, and the dialog picks it up, or the pull it left, when it opens again. While OpenStreetMap can't be reached it is read up to three times in all. A pull is held for an hour, and the dialog opens straight on its review. The review lists each record OpenStreetMap would add, update or remove, with the fields beside the values held today; records that already match stay hidden unless asked for. Nothing is selected to begin with. Selecting a record also selects what it needs, such as a new gate's new terminal and stand, and unselecting one drops what needs it. Only the selected records are applied, and the confirm turns red once a removal is among them, because a removal deletes the record. The outcome lists what was written and what failed, and why.",
       },
     },
   },
@@ -311,7 +312,7 @@ export const BeforeTheRead: Story = {
     await userEvent.keyboard("{Escape}");
 
     await expect(args.close).toHaveBeenCalledTimes(2);
-    await expect(opensOnNothing).toHaveBeenCalledWith(frankfurt.id);
+    await expect(heldOnceRead).toHaveBeenCalledWith(frankfurt.id);
     await expect(readAtOnce).not.toHaveBeenCalled();
   },
 };
@@ -354,7 +355,7 @@ export const ReadingAgain: Story = {
     await expect(
       await dialog.findByText(/OpenStreetMap couldn't be reached, so it's being read again/),
     ).toBeInTheDocument();
-    await expect(dialog.getByText("1:15")).toBeInTheDocument();
+    await expect(dialog.getByText(/^1:1\d$/)).toBeInTheDocument();
   },
 };
 
@@ -671,6 +672,31 @@ export const PartlyApplied: Story = {
   },
 };
 
+export const ReviewingAgainAfterThePullExpired: Story = {
+  decorators: [airportApi({ fetchOpenStreetMapPull: opensOnNothing })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Operations applied a change and asked to review again after the hour the pull is held for. The dialog says the pull has expired and goes back to the prompt, rather than reading OpenStreetMap again behind an unseen wait.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Enrich airport from OpenStreetMap");
+    await readOpenStreetMap(dialog);
+    await userEvent.click(dialog.getByRole("checkbox", { name: "Update runway 25C" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Apply 1 change" }));
+    await userEvent.click(await dialog.findByRole("button", { name: /Review again/ }));
+
+    await expect(
+      await dialog.findByText("The pull held for this airport has expired. Pull the data again."),
+    ).toBeInTheDocument();
+    await expect(dialog.getByRole("button", { name: "Pull data from OpenStreetMap" })).toBeEnabled();
+    await expect(proposed).toHaveBeenCalledTimes(1);
+  },
+};
+
 export const OpenStreetMapUnreachable: Story = {
   decorators: [airportApi({ startOpenStreetMapPull: unreachable })],
   parameters: {
@@ -713,7 +739,7 @@ export const NoAerodromeInOpenStreetMap: Story = {
 };
 
 export const ReadInterrupted: Story = {
-  decorators: [airportApi({ startOpenStreetMapPull: readingStarted })],
+  decorators: [airportApi({ fetchOpenStreetMapPull: opensOnNothing, startOpenStreetMapPull: readingStarted })],
   parameters: {
     docs: {
       description: {

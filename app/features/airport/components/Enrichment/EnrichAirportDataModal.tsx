@@ -45,6 +45,8 @@ function countChanges(count: number): string {
   return `${count} ${count === 1 ? "change" : "changes"}`;
 }
 
+const PULL_EXPIRED = "The pull held for this airport has expired. Pull the data again.";
+
 export function EnrichAirportDataModal({ airport, close, onApplied }: Props) {
   const { airportService } = useApi();
   const { error: showError, success, warning } = useToast();
@@ -183,9 +185,20 @@ export function EnrichAirportDataModal({ airport, close, onApplied }: Props) {
     return <OsmPullPrompt icaoCode={airport.icaoCode} run={pullRun} error={pullError} />;
   };
 
-  const reviewAgain = () => {
+  // With no pull held, GET enrich would read OpenStreetMap itself behind an unseen wait, so look first.
+  const reviewAgain = async () => {
     setReport(null);
-    loadProposal();
+
+    try {
+      const state = await airportService.fetchOpenStreetMapPull(airport.id);
+      if (!state.held) {
+        setProposal(null);
+        setPullError(state.status === OsmPullStatus.Idle ? PULL_EXPIRED : null);
+      }
+      openWith(state);
+    } catch (failure) {
+      showError(describeOsmStartFailure(failure));
+    }
   };
 
   const actions = () => {
