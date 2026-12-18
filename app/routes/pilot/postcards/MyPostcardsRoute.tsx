@@ -1,25 +1,29 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { EnvelopeCeremony } from "~/features/postcard/components/Ceremony/EnvelopeCeremony";
-import { PostcardCollectionGrid } from "~/features/postcard/components/Collection/PostcardCollectionGrid";
-import { PostcardCountryFilter } from "~/features/postcard/components/Collection/PostcardCountryFilter";
-import { PostcardModal } from "~/features/postcard/components/Collection/PostcardModal";
+import { PostcardAlbum } from "~/features/postcard/components/Collection/PostcardAlbum";
+import { PostcardAlbumLoader } from "~/features/postcard/components/Collection/PostcardAlbumLoader";
 import { usePostcards } from "~/features/postcard/hooks/usePostcards";
-import { inCountry } from "~/features/postcard/model/calculation/collection.calculation";
 import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
+import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
 import { ContainerEmptyState } from "~/shared/ui/Layout/ContainerEmptyState";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
-import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
+
+function settle(slot: HTMLElement | null) {
+  if (slot === null || prefersReducedMotion()) {
+    return;
+  }
+
+  slot.animate([{ scale: 1.06 }, { scale: 0.98, offset: 0.5 }, { scale: 1 }], { duration: 380, easing: "ease-out" });
+}
 
 export default function MyPostcardsRoute() {
   usePageTitle("Postcards");
 
-  const { collection, total, waiting, acknowledge } = usePostcards();
-  const [country, setCountry] = useState("");
-  const [opened, setOpened] = useState<CollectedPostcard | null>(null);
+  const { collection, failed, total, waiting, acknowledge } = usePostcards();
   const [ceremony, setCeremony] = useState<CollectedPostcard[] | null>(null);
   const offered = useRef(new Set<string>());
+  const slotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (collection === null) {
@@ -39,48 +43,37 @@ export default function MyPostcardsRoute() {
     setCeremony(unoffered);
   }, [collection, waiting]);
 
-  const shown = useMemo(() => (collection === null ? [] : inCountry(collection, country)), [collection, country]);
+  const held = useMemo(
+    () => new Set((ceremony ?? waiting.filter(({ id }) => !offered.current.has(id))).map(({ id }) => id)),
+    [ceremony, waiting],
+  );
+
+  const landed = () => {
+    setCeremony(null);
+    settle(slotRef.current);
+  };
 
   return (
     <>
       <PageHeader title="Postcards" />
 
       {collection === null ? (
-        <LoadingData />
-      ) : collection.length === 0 ? (
-        <ContainerEmptyState>No postcard has arrived yet. The cities you reach send you one.</ContainerEmptyState>
+        failed ? (
+          <ContainerEmptyState>Your postcards could not be loaded. Reload the page to try again.</ContainerEmptyState>
+        ) : (
+          <PostcardAlbumLoader />
+        )
       ) : (
-        <>
-          <PostcardCountryFilter postcards={collection} selected={country} onSelect={setCountry} />
-
-          <div className="mb-3 flex items-baseline justify-between gap-3">
-            <FieldLabel>
-              {country === "" ? "Collected" : "Collected here"}
-              <span className="ms-2 font-mono tracking-normal tabular-nums text-gray-500 dark:text-gray-400">
-                {shown.length}
-              </span>
-            </FieldLabel>
-            <span className="font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">
-              {collection.length} of {total}
-            </span>
-          </div>
-
-          {shown.length === 0 ? (
-            <ContainerEmptyState>No postcard from this country yet.</ContainerEmptyState>
-          ) : (
-            <PostcardCollectionGrid postcards={shown} onOpen={setOpened} />
-          )}
-        </>
+        <PostcardAlbum collection={collection} total={total} held={held} slotRef={slotRef} />
       )}
-
-      {opened !== null && ceremony === null && <PostcardModal postcard={opened} close={() => setOpened(null)} />}
 
       {ceremony !== null && (
         <EnvelopeCeremony
           postcards={ceremony}
           collection={collection ?? []}
           total={total}
-          close={() => setCeremony(null)}
+          landing={slotRef}
+          close={landed}
           onPresented={acknowledge}
         />
       )}

@@ -5,9 +5,9 @@ import { LuX } from "react-icons/lu";
 import { Confetti } from "~/features/postcard/components/Ceremony/Confetti";
 import { EnvelopeChoreography, type EnvelopeParts } from "~/features/postcard/components/Ceremony/EnvelopeChoreography";
 import { SealPlane } from "~/features/postcard/components/Ceremony/SealPlane";
+import { PostcardBack } from "~/features/postcard/components/PostcardBack";
 import { collectionNumber } from "~/features/postcard/model/calculation/collection.calculation";
 import { postcardArtUrl } from "~/features/postcard/model/mapper/artUrl.mapper";
-import { postmarkDay, postmarkYear } from "~/features/postcard/model/mapper/postmark.mapper";
 import type { CollectedPostcard } from "~/features/postcard/model/postcard.model";
 import { modifierKey, ShortcutKeys } from "~/shared/ui/Modal/ShortcutKeys";
 
@@ -25,49 +25,6 @@ const STAGE_WIDTH = 444;
 const STAGE_MARGIN = 32;
 function stageScale(): number {
   return Math.min(1, (window.innerWidth - STAGE_MARGIN) / STAGE_WIDTH);
-}
-
-type PostmarkProps = {
-  city: string;
-  awardedAt: string;
-};
-
-function Postmark({ city, awardedAt }: PostmarkProps) {
-  const arc = useId();
-
-  return (
-    <>
-      <g fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
-        <circle cx={70} cy={42} r={33} />
-        <circle cx={70} cy={42} r={24} strokeWidth={1.2} />
-        <path d="M10 30c6-5 12 5 18 0s12-5 18 0" />
-        <path d="M10 42c6-5 12 5 18 0s12-5 18 0" />
-        <path d="M10 54c6-5 12 5 18 0s12-5 18 0" />
-      </g>
-      <defs>
-        <path id={arc} d="M43 42a27 27 0 0 1 54 0" />
-      </defs>
-      <text fontFamily="Roboto Mono, monospace" fontSize={8.5} fontWeight={700} fill="currentColor" letterSpacing={1.2}>
-        <textPath href={`#${arc}`} startOffset="50%" textAnchor="middle">
-          {city.toUpperCase()}
-        </textPath>
-      </text>
-      <text
-        x={70}
-        y={46}
-        fontFamily="Roboto Mono, monospace"
-        fontSize={9}
-        fontWeight={700}
-        fill="currentColor"
-        textAnchor="middle"
-      >
-        {postmarkDay(awardedAt)}
-      </text>
-      <text x={70} y={57} fontFamily="Roboto Mono, monospace" fontSize={7.5} fill="currentColor" textAnchor="middle">
-        {postmarkYear(awardedAt)}
-      </text>
-    </>
-  );
 }
 
 export function EnvelopeCeremony({ postcards, collection, total, origin, landing, close, onPresented }: Props) {
@@ -249,42 +206,10 @@ export function EnvelopeCeremony({ postcards, collection, total, origin, landing
           <div ref={stageRef} className="postcard-ceremony__stage">
             <div ref={backRef} className="postcard-ceremony__back" />
             <div ref={cardRef} className="postcard-ceremony__card">
-              <div className="postcard-ceremony__face flex flex-col px-5 pb-4 pt-5 text-[#3b3226]">
-                <div className="flex justify-between gap-3">
-                  <div className="flex min-w-0 flex-col gap-0.5 pt-1 [overflow-wrap:anywhere]">
-                    <span className="text-xs font-bold uppercase leading-[14px] tracking-[0.12em] text-[#7a6a4f]">
-                      Greetings from
-                    </span>
-                    <span className="text-2xl font-bold leading-8 text-gray-800">{postcard.city.name}</span>
-                    <span className="text-sm leading-[18px] text-[#6b5d45]">{postcard.country.name}</span>
-                  </div>
-                  <div className="postcard-ceremony__stamp">
-                    <img src={art} alt="" />
-                  </div>
-                </div>
-                <svg
-                  ref={postmarkRef}
-                  className="postcard-ceremony__postmark"
-                  width={112}
-                  height={84}
-                  viewBox="0 0 112 84"
-                  aria-hidden={true}
-                >
-                  <Postmark city={postcard.city.name} awardedAt={postcard.awardedAt} />
-                </svg>
-                <p className="mt-[22px] max-w-[160px] text-xs leading-[18px]">
-                  Your first visit to {postcard.city.name}. A new city for your collection.
-                </p>
-                <div className="mt-auto flex flex-col gap-4 border-t border-[#5a4a30]/25 pt-3">
-                  <div className="mt-[18px] h-px bg-[#5a4a30]/20" />
-                  <div className="h-px bg-[#5a4a30]/20" />
-                  <div className="h-px bg-[#5a4a30]/20" />
-                  <span className="font-mono text-xs leading-[14px] text-[#7a6a4f]">
-                    MyPreflight · Postcard {number} of {total}
-                  </span>
-                </div>
+              <div className="postcard-face">
+                <PostcardBack postcard={postcard} number={number} total={total} postmarkRef={postmarkRef} />
               </div>
-              <div className="postcard-ceremony__face postcard-ceremony__face--art">
+              <div className="postcard-face postcard-face--art postcard-face--turned">
                 <img src={art} alt={`Postcard art for ${postcard.city.name}`} />
               </div>
             </div>
