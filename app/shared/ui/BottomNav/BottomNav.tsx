@@ -31,17 +31,23 @@ type Tab = {
 };
 
 function useFlightTab(path: string): Tab {
+  const { user } = useAuth();
   const { currentFlight } = useCurrentFlight();
-  const { nextFlight } = useNextFlight();
+  const { nextFlight, loadingRotation, loadingNextFlight } = useNextFlight();
+  const currentFlightId = currentFlight?.id ?? user?.currentFlightId ?? null;
 
-  if (currentFlight) {
+  if (currentFlightId) {
     return {
       label: "Tracking",
       icon: LuPlane,
-      to: `/track/${currentFlight.id}`,
+      to: `/track/${currentFlightId}`,
       isActive: path.startsWith("/track"),
       raised: "filled",
     };
+  }
+
+  if (loadingRotation || loadingNextFlight) {
+    return { label: "Next flight", icon: LuPlane, to: null, isActive: false };
   }
 
   if (nextFlight) {

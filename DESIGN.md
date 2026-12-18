@@ -572,7 +572,7 @@ that opens sits above the opener's overlay, so it stays its own target.
   airport; the stand control dives to the parked aircraft at its stand (`ParkedAircraftPin`), the globe control returns
   and Replay plays the arrival again. Under 880px of card width the globe stacks above the text. Under 480px, a phone,
   the globe is an orb instead (`heroLayout.ts`): a 167px disc in a 200px box whose top rises 104px above the card and
-  dips into its top-right corner, with the greeting beside it, so the whole card fits the first screen. The local time
+  dips into its top-right corner, with the greeting beside it, so on a 6.1-inch phone or larger the card down to its footer fits the first screen. The local time
   leaves the title row and becomes a fourth figure, "06:33" over "Local time · UTC−5"; the four sit two to a row with
   captions that wrap, and the clock drops its seconds. The orb's credits fold into a © button on its rim that opens
   the credit line, and tapping the orb grows it into the Globe sheet (`GlobeSheet`): the globe at rest and larger, the
@@ -817,7 +817,7 @@ card moves as it is reworked and stays flat until then. Add each card here when 
 - **Bottom navigation:** below 768px. A pilot's middle tab is about flying: a raised Signal Indigo pill, Tracking, for
   the flight they are checked in for; between flights a raised outlined pill, Next flight, for the next ready leg of
   their rotations (Signal Indigo Wash while its page is open); with neither it lies flat and dimmed as No flight and leads
-  nowhere. Operations and Admin have tabs of their own.
+  nowhere. While the rotations load it lies flat as Next flight, never claiming there is none. Operations and Admin have tabs of their own.
 
 ### Signature: The Fuel Build-up
 The fuel build-up (`FuelPlan`, headed "Fuel breakdown") is the system's defining pattern: one vertical ladder of

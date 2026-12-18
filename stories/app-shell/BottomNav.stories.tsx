@@ -17,7 +17,7 @@ import { withApi } from "../support/api";
 const PILOT_ID = "e0370973-b095-4180-8bf0-ab96e224bcd2";
 
 const currentFlight = flightFixture({ status: FlightStatus.CheckedIn });
-const nextFlight = flightFixture({ status: FlightStatus.Ready });
+const nextFlight = flightFixture({ route: "longHaul", status: FlightStatus.Ready });
 
 const legsWithNextFlight: RotationLegResponse[] = shuttleLegs.map((leg, index) =>
   index === 0 ? { ...leg, flight: { id: nextFlight.id, flightNumber: nextFlight.flightNumber, status: "ready" } } : leg,
@@ -104,7 +104,8 @@ const meta = {
 The tab bar a phone shows at the bottom of every page, below 768px. A pilot's middle tab is about flying: the
 raised, filled Tracking opens the flight they are checked in for; between flights, an outlined Next flight opens
 the next ready leg of their rotations; with neither it lies flat as No flight and leads nowhere. Operations and
-Admin have tabs of their own and never ask for rotations. The frame here shows it in place of the fixed bar.
+Admin have tabs of their own and never ask for rotations. Tracking shows as soon as the signed-in pilot names a
+current flight, and while the rotations load the tab lies flat as Next flight. The frame here shows it in place of the fixed bar.
 `,
       },
     },
@@ -118,10 +119,15 @@ type Story = StoryObj<typeof meta>;
 export const Tracking: Story = {
   decorators: [
     signedIn(UserRole.CabinCrew, currentFlight.id),
-    withApi({ flightService: { fetchById: flightById }, rotationService: { fetchMine: async () => [] } }),
+    withApi({ flightService: { fetchById: flightById }, rotationService: { fetchMine } }),
   ],
   parameters: {
-    docs: { description: { story: "The pilot is checked in for a flight: the raised tab opens its Tracking page." } },
+    docs: {
+      description: {
+        story:
+          "The pilot is checked in for a flight, with a ready leg after it: the raised tab opens the flight they are on, not the next one.",
+      },
+    },
   },
   play: async ({ canvasElement }) => {
     const nav = navigation(canvasElement);
@@ -130,7 +136,53 @@ export const Tracking: Story = {
       "href",
       `/track/${currentFlight.id}`,
     );
+    await expect(nav.queryByText("Next flight")).toBeNull();
     await expect(nav.queryByText("No flight")).toBeNull();
+  },
+};
+
+export const TrackingBeforeTheFlightLoads: Story = {
+  decorators: [
+    signedIn(UserRole.CabinCrew, currentFlight.id),
+    withApi({
+      flightService: { fetchById: () => new Promise<Flight>(() => undefined) },
+      rotationService: { fetchMine: () => new Promise(() => undefined) },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story: "The signed-in pilot already names their flight, so Tracking is there before the flight itself loads.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(navigation(canvasElement).getByRole("link", { name: "Tracking" })).toHaveAttribute(
+      "href",
+      `/track/${currentFlight.id}`,
+    );
+  },
+};
+
+export const LoadingTheNextFlight: Story = {
+  decorators: [
+    signedIn(UserRole.CabinCrew, null),
+    withApi({ rotationService: { fetchMine: () => new Promise(() => undefined) } }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Between flights, while the rotations load, the tab lies flat as Next flight rather than claiming there is none.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const nav = navigation(canvasElement);
+
+    await expect(nav.getByText("Next flight").closest("[aria-disabled]")).not.toBeNull();
+    await expect(nav.queryByText("No flight")).toBeNull();
+    await expect(nav.queryByRole("link", { name: "Next flight" })).toBeNull();
   },
 };
 
