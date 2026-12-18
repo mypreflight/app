@@ -348,11 +348,14 @@ the screen on Canvas.
 
 Spacing runs on a 6 / 12 / 16 / 24px rhythm. Cards in a grid sit 12px apart; label-to-value pairs sit 6px apart. The
 cabin crew dashboard opens with the greeting, "Good morning," at 14px over the pilot's first name at 36px, in the page
-rather than the top bar; from 880px of hero width it sits in the room the hero's globe rises into, beside the globe.
+rather than the top bar; from 880px of hero width it sits in the room the hero's globe rises into, beside the globe,
+and under 480px, on a phone, beside the orb the globe becomes there.
 Below it the dashboard runs in three bands, 12px apart: the Current flight hero across the full width while a flight is
 current, or the Current location hero between flights; a grid of cards that steps from one column to two at 768px and to three at 1280px, the first
 column holding Current location and Postcards, the second Recent flights and the third Next scheduled flight and the
-rotation; and Your activity across the full width. Density comes from tight groups inside cards, not from shrinking
+rotation; and Your activity across the full width. In the one column below 768px the cards run in the order a pilot
+needs them between flights: Current location when travelling, Next scheduled flight, the rotation, Postcards, then
+Recent flights. Density comes from tight groups inside cards, not from shrinking
 type.
 
 On coarse pointers every control grows to at least 44px through `pointer-coarse:` variants — buttons to 44px tall, and
@@ -534,8 +537,10 @@ that opens sits above the opener's overlay, so it stays its own target.
   at 72px (48px under 480px of card width), the card's headline; "Boston to Philadelphia" at 24px and the airport names
   below it. Three figures in Data type at 24px over captions: the reference block time (Block-Time
   Rule) with its delay badge, the distance (the great circle until a live position arrives, then flown with the miles to
-  go, and flown once on block) and the block time, with the schedule beside it when they differ. Under 480px the figures
-  go two to a row and the delay badge moves under its caption, so every value keeps one line. Over the cloud rule the
+  go, and flown once on block) and the block time, with the schedule beside it when they differ. Under 480px, a phone,
+  the registration moves beside the flight number, out of the orb's corner, and the figures share one row at 20px with
+  captions that wrap, falling back to two a row under a 350px column; the delay badge moves under its caption, so
+  every value keeps one line. Over the cloud rule the
   phase with the countdown to the next block event, the lifecycle track in its sky tone (indigo-tinted text and segments
   instead of gray, stage names in sentence case from 28rem; below that one line names the current stage and the next
   with its time), then "Next step" and Manage, the card's one action: the card itself does not open the flight. The
@@ -551,7 +556,8 @@ that opens sits above the opener's overlay, so it stays its own target.
   globe (`globeEntry.ts`): the page swaps underneath, the globe moves to the map's centre and grows to the size the map
   opens at, 520ms with no spring, the flight's cards come down over it once the flight has loaded, and from 60% of the
   way the hero's drawing fades into the map's as the map glides on to its usual view, so the globe never stops. Reduced motion, phones and the flat projection open the page
-  with the ordinary page transition.
+  with the ordinary page transition. On a phone the globe is the orb described under the Current location hero; it
+  keeps no view buttons, since the Tracking map it opens covers the flight, and keeps the © credits button.
 - **Current location hero** (`CurrentLocationHero` in `app/features/flight/components/Dashboard/Main/Hero/`): the top
   band between flights. It is a sky band, the modal header's sky for the time of day at the airport (`.sky-band` with
   `data-sky`; in dark mode a quieter version of it, 8% darker and 40% less saturated, so the band never outshines the
@@ -564,7 +570,13 @@ that opens sits above the opener's overlay, so it stays its own target.
   On the right a MapLibre globe (`LocationGlobe`) rises out of the card's top edge by up to 120px, so the card reserves
   that room above it and the globe is never cut. It replays the last arrival along its great circle, then rests on the
   airport; the stand control dives to the parked aircraft at its stand (`ParkedAircraftPin`), the globe control returns
-  and Replay plays the arrival again. Under 880px of card width the globe stacks above the text. With reduced motion
+  and Replay plays the arrival again. Under 880px of card width the globe stacks above the text. Under 480px, a phone,
+  the globe is an orb instead (`heroLayout.ts`): a 167px disc in a 200px box whose top rises 104px above the card and
+  dips into its top-right corner, with the greeting beside it, so on a 6.1-inch phone or larger the card down to its footer fits the first screen. The local time
+  leaves the title row and becomes a fourth figure, "06:33" over "Local time · UTC−5"; the four sit two to a row with
+  captions that wrap, and the clock drops its seconds. The orb's credits fold into a © button on its rim that opens
+  the credit line, and tapping the orb grows it into the Globe sheet (`GlobeSheet`): the globe at rest and larger, the
+  globe, stand and Replay buttons labelled under it, the airport and the arrival, and the credits. With reduced motion
   the globe starts at rest; if the map cannot draw, the card keeps everything but the globe and its controls.
 - **Postcards** (`PostcardsBox` in `app/features/postcard/components/Dashboard/`): the header counts the cities
   collected, waiting ones included as on the collection page ("3 of 13 cities"). A stack of real postcards stands at the left, 132 by 176px each with 4px corners and a
@@ -802,7 +814,10 @@ card moves as it is reworked and stays flat until then. Add each card here when 
   on Signal Indigo Wash when active. In dark mode the active item is Night Band with white text.
 - **Tabs:** the underline variant; the active tab is Signal Indigo text with an indigo underline, and the tab list
   scrolls sideways rather than wrapping.
-- **Bottom navigation:** below 768px, with a raised pill for the current flight.
+- **Bottom navigation:** below 768px. A pilot's middle tab is about flying: a raised Signal Indigo pill, Tracking, for
+  the flight they are checked in for; between flights a raised outlined pill, Next flight, for the next ready leg of
+  their rotations (Signal Indigo Wash while its page is open); with neither it lies flat and dimmed as No flight and leads
+  nowhere. While the rotations load it lies flat as Next flight, never claiming there is none. Operations and Admin have tabs of their own.
 
 ### Signature: The Fuel Build-up
 The fuel build-up (`FuelPlan`, headed "Fuel breakdown") is the system's defining pattern: one vertical ladder of

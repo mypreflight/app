@@ -1,6 +1,6 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 import { FlightServiceType, FlightStatus } from "~/features/flight";
 import { CurrentFlightHero } from "~/features/flight/components/Dashboard/Main/Hero/CurrentFlightHero";
 import { CurrentFlightHeroLoader } from "~/features/flight/components/Dashboard/Main/Hero/CurrentFlightHeroLoader";
@@ -86,8 +86,11 @@ shows the parked aircraft.
   arrival stand after on-block, or the airport when no stand is assigned. In the air it offers only the globe.
 - The sky band follows the time of day at the departure airport before off-block, and at the destination after.
 - The card polls ADS-B every 5 s only while the aircraft is taxiing or airborne.
-- Layout follows the card's width: under 880px the globe stacks above the text; under 480px the codes drop to 48px, the
-  figures go two a row and the delay badge moves under its caption, so the values keep one line.
+- Layout follows the card's width: under 880px the globe stacks above the text. Under 480px, a phone, the globe shrinks
+  to an orb rising out of the card's corner beside the greeting, still opening the tracking map; its view buttons go,
+  since the tracking map covers the flight, and its credits fold into a © button. The codes drop to 48px, the
+  registration moves beside the flight number, and the three figures share one row in a smaller size, falling back to
+  two a row below a 350px column. The delay badge moves under its caption, so the values keep one line.
 - The lifecycle track names every stage from 28rem; below that, one line names the current stage and the next one with
   its time.
 `,
@@ -234,7 +237,7 @@ export const Phone: Story = {
     docs: {
       description: {
         story:
-          "On a phone the globe stacks above the flight, the figures go two to a row with the delay under its caption, and one line under the track names the current and next stage.",
+          "On a phone the globe is an orb rising out of the card's corner, and tapping it still opens the tracking map. The registration sits beside the flight number, the three figures share one row with the delay under its caption, and one line under the track names the current and next stage.",
       },
     },
   },
@@ -243,6 +246,11 @@ export const Phone: Story = {
     await expect(canvas.getByText("+25 min late")).toBeVisible();
     await expect(canvas.getByText("Next: Taxi in")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Manage" })).toBeVisible();
+    await expect(await canvas.findByRole("link", { name: "Open the tracking map for AA4912" })).toBeInTheDocument();
+    await expect(canvas.getByText("AA4912").closest("p")).toHaveTextContent("N724AN");
+    await expect(canvas.getByRole("button", { name: "Map credits" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Show the globe" })).toBeNull();
+    await waitFor(() => expect(canvas.getByText(/^Flown/).closest("dl")).toHaveClass("grid-cols-3"));
   },
 };
 
@@ -253,11 +261,12 @@ export const NarrowPhone: Story = {
     docs: {
       description: {
         story:
-          "On a 320px phone the codes shrink and the next step wraps above Manage. Unloading is the last stage, so the line under the track names it alone.",
+          "On a 320px phone the codes shrink, the figures fall back to two a row and the next step wraps above Manage. Unloading is the last stage, so the line under the track names it alone.",
       },
     },
   },
   play: async ({ canvas }) => {
+    await expect(canvas.getByText(/^Flown/).closest("dl")).toHaveClass("grid-cols-2");
     await expect(canvas.queryByText(/^Next: /)).toBeNull();
     await expect(canvas.getByText("Close flight")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Manage" })).toBeVisible();

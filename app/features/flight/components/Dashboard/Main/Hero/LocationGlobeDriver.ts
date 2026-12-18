@@ -190,8 +190,10 @@ export class LocationGlobeDriver {
   private started = false;
   private lift = 0;
   private requestedView: LocationGlobeView = "globe";
+  private readonly opensWithReplay: boolean;
 
-  constructor(box: HTMLElement, scene: LocationGlobeScene, style: StyleSpecification) {
+  constructor(box: HTMLElement, scene: LocationGlobeScene, style: StyleSpecification, opensWithReplay: boolean) {
+    this.opensWithReplay = opensWithReplay;
     this.parts = {
       box,
       cell: part(box, "cell"),
@@ -325,6 +327,12 @@ export class LocationGlobeDriver {
     if (this.requestedView === "ground") {
       this.motion = { ...this.motion, rise: 1, progress: 1 };
       this.fly("ground");
+      return;
+    }
+
+    if (!this.opensWithReplay) {
+      this.motion = { ...this.motion, rise: 1, progress: 1 };
+      this.frame();
       return;
     }
 

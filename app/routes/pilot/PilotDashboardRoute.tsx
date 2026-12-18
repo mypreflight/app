@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 import { useAuth } from "~/app-state/useAuth";
@@ -21,12 +21,11 @@ import { ImportSimbriefFlightModal } from "~/features/flight/components/Modal/Im
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
 import { useFlightNumber } from "~/features/flight/hooks/useFlightNumber";
 import { useGroundStop } from "~/features/flight/hooks/useGroundStop";
-import { useNextScheduledFlight } from "~/features/flight/hooks/useNextScheduledFlight";
+import { useNextFlight } from "~/features/flight/hooks/useNextFlight";
 import { useRecentFlights } from "~/features/flight/hooks/useRecentFlights";
 import { PostcardsBox } from "~/features/postcard/components/Dashboard/PostcardsBox";
 import { CurrentRotationBox } from "~/features/rotation/components/CurrentRotationBox";
 import { CurrentRotationBoxLoader } from "~/features/rotation/components/CurrentRotationBoxLoader";
-import { useCurrentRotation } from "~/features/rotation/hooks/useCurrentRotation";
 import { RecentActivityBox } from "~/features/stats/components/Dashboard/RecentActivityBox";
 import { CurrentLocationBox } from "~/features/travel/components/CurrentLocationBox";
 import { CurrentLocationBoxLoader } from "~/features/travel/components/CurrentLocationBoxLoader";
@@ -35,11 +34,12 @@ import { ChangeSimbriefIdModal } from "~/features/user/components/ChangeSimbrief
 import { useSimbriefPlanPrefetch } from "~/features/user/hooks/useSimbriefPlanPrefetch";
 import { useUserTravels } from "~/features/user/hooks/useUserTravels";
 import { useAppEnvironment } from "~/shared/hooks/useAppEnvironment";
+import { SHELL_BARS_QUERY, useMediaQuery } from "~/shared/hooks/useMediaQuery";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 
 const DASHBOARD_COLUMN = "flex min-w-0 flex-col gap-3 [&>*:last-child]:flex-1";
 const GREETING_IN_HERO_RISE =
-  "mb-4 @min-[880px]:absolute @min-[880px]:left-0 @min-[880px]:top-0 @min-[880px]:mb-0 @min-[880px]:h-[calc(min(20cqw,120px)+8px)] @min-[880px]:w-[46%] @min-[880px]:justify-end @min-[880px]:pb-6";
+  "mb-4 @max-[480px]:absolute @max-[480px]:left-0 @max-[480px]:top-0 @max-[480px]:mb-0 @max-[480px]:h-[108px] @max-[480px]:w-[calc(100%-188px)] @max-[480px]:justify-end @max-[480px]:pb-3 @min-[880px]:absolute @min-[880px]:left-0 @min-[880px]:top-0 @min-[880px]:mb-0 @min-[880px]:h-[calc(min(20cqw,120px)+8px)] @min-[880px]:w-[46%] @min-[880px]:justify-end @min-[880px]:pb-6";
 
 type SimbriefModal = { kind: "connect" } | { kind: "import"; prefetchedPlan: Promise<SimbriefAccount> | null };
 
@@ -61,16 +61,20 @@ export default function PilotDashboardRoute() {
     failed: failedTravels,
     refresh: refreshTravels,
   } = useUserTravels();
-  const { rotation, active: activeRotations, loading: loadingRotation } = useCurrentRotation();
   const {
+    rotation,
+    loadingRotation,
     nextFlight,
-    loading: loadingNext,
-    failed: failedNext,
-  } = useNextScheduledFlight(activeRotations, loadingRotation, currentFlightId);
+    loadingNextFlight: loadingNext,
+    failedNextFlight: failedNext,
+    refresh: refreshNextFlight,
+  } = useNextFlight();
   const navigate = useNavigate();
+  const columns = useMediaQuery(SHELL_BARS_QUERY);
   const { success } = useToast();
   const [simbriefModal, setSimbriefModal] = useState<SimbriefModal | null>(null);
   usePageTitle("Dashboard");
+  useEffect(refreshNextFlight, [refreshNextFlight]);
 
   const simbriefUserId = user?.simbriefUserId ?? null;
   const simbriefPlan = useSimbriefPlanPrefetch(simbriefUserId);
@@ -123,6 +127,26 @@ export default function PilotDashboardRoute() {
         simbriefImport={simbriefImport}
       />
     );
+  const currentRotationBox = loadingRotation ? (
+    <CurrentRotationBoxLoader />
+  ) : (
+    rotation && <CurrentRotationBox rotation={rotation} />
+  );
+  const currentLocationBox =
+    showLocation &&
+    !groundStop &&
+    !settlingCurrentFlight &&
+    (loadingTravels ? (
+      <CurrentLocationBoxLoader />
+    ) : (
+      <CurrentLocationBox
+        currentLocation={currentLocation}
+        latestTravel={latestTravel}
+        flightNumber={travelFlightNumber}
+        failed={failedTravels}
+        onTravelCreated={refreshTravels}
+      />
+    ));
 
   return (
     <>
@@ -151,30 +175,27 @@ export default function PilotDashboardRoute() {
             <NoCurrentFlightBox />
           )}
         </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          <div className={DASHBOARD_COLUMN}>
-            {showLocation &&
-              !groundStop &&
-              !settlingCurrentFlight &&
-              (loadingTravels ? (
-                <CurrentLocationBoxLoader />
-              ) : (
-                <CurrentLocationBox
-                  currentLocation={currentLocation}
-                  latestTravel={latestTravel}
-                  flightNumber={travelFlightNumber}
-                  failed={failedTravels}
-                  onTravelCreated={refreshTravels}
-                />
-              ))}
-            <PostcardsBox />
+        {columns ? (
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+            <div className={DASHBOARD_COLUMN}>
+              {currentLocationBox}
+              <PostcardsBox />
+            </div>
+            {!nothingFlownYet && <div className={DASHBOARD_COLUMN}>{recentFlightsBox}</div>}
+            <div className={twMerge(DASHBOARD_COLUMN, nothingFlownYet && "xl:col-span-2")}>
+              {nextScheduledFlightBox}
+              {currentRotationBox}
+            </div>
           </div>
-          {!nothingFlownYet && <div className={DASHBOARD_COLUMN}>{recentFlightsBox}</div>}
-          <div className={twMerge(DASHBOARD_COLUMN, nothingFlownYet && "xl:col-span-2")}>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {currentLocationBox}
             {nextScheduledFlightBox}
-            {loadingRotation ? <CurrentRotationBoxLoader /> : rotation && <CurrentRotationBox rotation={rotation} />}
+            {currentRotationBox}
+            <PostcardsBox />
+            {!nothingFlownYet && recentFlightsBox}
           </div>
-        </div>
+        )}
         <RecentActivityBox
           flights={closedFlights}
           currentFlight={currentFlight}

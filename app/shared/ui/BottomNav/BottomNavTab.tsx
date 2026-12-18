@@ -20,7 +20,7 @@ export function BottomNavTab({ label, icon: Icon, to, isActive, badge }: Props) 
 
   if (to === null) {
     return (
-      <span aria-disabled className={`${SLOT} select-none text-gray-300 dark:text-gray-600`}>
+      <span aria-disabled className={`${SLOT} select-none text-gray-400 dark:text-gray-500`}>
         <span className="flex h-6 w-12 items-center justify-center">
           <Icon size={21} strokeWidth={2.25} aria-hidden />
         </span>

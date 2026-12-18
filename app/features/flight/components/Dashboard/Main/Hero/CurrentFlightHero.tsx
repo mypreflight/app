@@ -12,6 +12,12 @@ import {
   GlobeViewControls,
 } from "~/features/flight/components/Dashboard/Main/Hero/GlobeViewControls";
 import { HeroFigure } from "~/features/flight/components/Dashboard/Main/Hero/HeroFigure";
+import {
+  COMPACT_FIGURE_ROW,
+  ORB_GLOBE,
+  ORB_HERO_MAX_WIDTH,
+  PAIRED_FIGURES,
+} from "~/features/flight/components/Dashboard/Main/Hero/heroLayout";
 import type {
   GlobeEndpoint,
   GlobeOrigin,
@@ -55,6 +61,7 @@ import { formatDuration } from "~/shared/lib/time";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { HERO_FIGURE, ON_SKY_MUTED } from "~/shared/ui/Layout/skyBandLayout";
+import { CompactMapAttribution } from "~/shared/ui/Map/CompactMapAttribution";
 import { MapAttribution } from "~/shared/ui/Map/MapAttribution";
 
 const LocationGlobe = React.lazy(() =>
@@ -64,9 +71,9 @@ const LocationGlobe = React.lazy(() =>
 );
 
 const WIDE_HERO_MIN_WIDTH = 880;
-const NARROW_HERO_MAX_WIDTH = 480;
 const ONE_ROW_FIGURES_MIN_COLUMN_WIDTH = 544;
 const ONE_ROW_DELAYED_FIGURES_MIN_COLUMN_WIDTH = 640;
+const COMPACT_ROW_MIN_COLUMN_WIDTH = 350;
 const STAND_ZOOM = 14.6;
 const AIRPORT_ZOOM = 13;
 
@@ -160,6 +167,25 @@ function NextActionCaption({ event }: NextActionCaptionProps) {
   return <span className={twMerge("text-xs", ON_SKY_MUTED)}>{nextActionCaption(event, new Date())}</span>;
 }
 
+type RegistrationLinkProps = {
+  flight: Pick<Flight, "aircraft">;
+  className?: string;
+};
+
+function RegistrationLink({ flight, className }: RegistrationLinkProps) {
+  return (
+    <AircraftRegistrationLink
+      aircraftId={flight.aircraft.id}
+      registration={flight.aircraft.registration}
+      className={twMerge(
+        "relative z-[1] font-mono text-xs underline-offset-2 hover:underline pointer-coarse:-my-3.5 pointer-coarse:py-3.5",
+        ON_SKY_MUTED,
+        className,
+      )}
+    />
+  );
+}
+
 export function CurrentFlightHero({ flight }: Props) {
   return (
     <AdsbProvider>
@@ -180,10 +206,10 @@ function CurrentFlightHeroContent({ flight }: Props) {
   const [globeUnavailable, setGlobeUnavailable] = useState(false);
   const navigate = useNavigate();
   const [trackingProjection] = useMapProjection("map-projection.tracking");
-  const stacked = width > 0 && width < WIDE_HERO_MIN_WIDTH;
+  const orb = width > 0 && width < ORB_HERO_MAX_WIDTH;
+  const stacked = width > 0 && width < WIDE_HERO_MIN_WIDTH && !orb;
   const { ref: columnRef, width: columnWidth } = useElementSize<HTMLDivElement>();
-  const narrow = width > 0 && width < NARROW_HERO_MAX_WIDTH;
-  const flightNumberSize = narrow ? "text-5xl leading-[48px]" : "text-7xl leading-[64px]";
+  const flightNumberSize = orb ? "text-5xl leading-[48px]" : "text-7xl leading-[64px]";
 
   const onGround = phase !== "enroute";
   const groundAirport = phase === "arrived" ? destinationAirport : departureAirport;
@@ -211,7 +237,7 @@ function CurrentFlightHeroContent({ flight }: Props) {
     [standPosition, groundAirport],
   );
 
-  const shownView = onGround ? view : "globe";
+  const shownView = onGround && !orb ? view : "globe";
   const trackingPath = `/track/${flight.id}/tracking`;
   const openTracking = (origin: GlobeOrigin | null) => {
     if (origin !== null && trackingProjection === "globe" && canMorphIntoTracking()) {
@@ -227,6 +253,7 @@ function CurrentFlightHeroContent({ flight }: Props) {
   const oneRowMinWidth =
     (reference.delayMinutes ?? 0) > 0 ? ONE_ROW_DELAYED_FIGURES_MIN_COLUMN_WIDTH : ONE_ROW_FIGURES_MIN_COLUMN_WIDTH;
   const figuresInPairs = columnWidth > 0 && columnWidth < oneRowMinWidth;
+  const compactRow = orb && columnWidth >= COMPACT_ROW_MIN_COLUMN_WIDTH;
   const upcoming = nextAction(blockEvents);
   const nextStep = toHuman.flight.status.next(flight.status, flight.serviceType);
   const steps = lifecycleSteps(flight.status, flight.timesheet, events);
@@ -243,37 +270,31 @@ function CurrentFlightHeroContent({ flight }: Props) {
       ref={heroRef}
       aria-labelledby="current-flight-title"
       data-sky={skyPhaseAt(skyAirport.timezone)}
-      className="sky-band relative isolate mt-[calc(min(20cqw,120px)+8px)] flex flex-wrap rounded-2xl border border-indigo-300/60 dark:border-indigo-300/20"
+      className="sky-band relative isolate mt-[calc(min(20cqw,120px)+8px)] flex flex-wrap rounded-2xl border border-indigo-300/60 @max-[480px]:mt-[108px] dark:border-indigo-300/20"
     >
       <div
         ref={columnRef}
         className={twMerge(
           "relative z-[2] flex min-w-0 grow flex-col px-8 pb-[22px] pt-7 max-sm:px-4 max-sm:pt-5",
-          stacked ? "basis-full" : "basis-0",
+          stacked || orb ? "basis-full" : "basis-0",
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <h2 id="current-flight-title" className={twMerge("text-xs font-bold uppercase tracking-wider", ON_SKY_TEXT)}>
             Current flight
           </h2>
-          <AircraftRegistrationLink
-            aircraftId={flight.aircraft.id}
-            registration={flight.aircraft.registration}
-            className={twMerge(
-              "relative z-[1] font-mono text-xs underline-offset-2 hover:underline pointer-coarse:-my-3.5 pointer-coarse:py-3.5",
-              ON_SKY_MUTED,
-            )}
-          />
+          {!orb && <RegistrationLink flight={flight} />}
         </div>
 
         <div className="mt-4 flex flex-col">
-          <p className={twMerge("flex min-w-0 items-center", narrow ? "gap-3" : "gap-4")}>
-            <span className={twMerge("shrink-0", narrow ? "size-10" : "size-14")}>
+          <p className={twMerge("flex min-w-0 items-center", orb ? "gap-3" : "gap-4")}>
+            <span className={twMerge("shrink-0", orb ? "size-10" : "size-14")}>
               <OperatorFin operator={flight.operator} />
             </span>
             <span className={twMerge(HERO_FIGURE, flightNumberSize, "truncate tracking-tight")}>
               {flight.flightNumber}
             </span>
+            {orb && <RegistrationLink flight={flight} className="ms-auto shrink-0 self-end pb-1.5" />}
           </p>
           <span className="mt-3 text-2xl font-bold leading-8 text-gray-900 dark:text-white">
             {departureAirport.city.name} to {destinationAirport.city.name}
@@ -286,7 +307,7 @@ function CurrentFlightHeroContent({ flight }: Props) {
         <dl
           className={twMerge(
             "mb-14 mt-7 flex flex-wrap gap-y-3.5",
-            figuresInPairs && "grid grid-cols-2 [&>:nth-child(3)]:border-s-0 [&>:nth-child(3)]:ps-0",
+            figuresInPairs && (compactRow ? COMPACT_FIGURE_ROW : PAIRED_FIGURES),
           )}
         >
           <HeroFigure label={<ReferenceLabel event={reference} delayBelow={figuresInPairs} />}>
@@ -328,11 +349,13 @@ function CurrentFlightHeroContent({ flight }: Props) {
         className={twMerge(
           "relative aspect-[3/2] w-[min(600px,52%)] shrink-0 self-stretch",
           stacked && "order-first mx-auto w-full max-w-[600px] basis-full",
+          orb && ORB_GLOBE,
         )}
       >
         {width > 0 && !globeUnavailable && (
           <Suspense fallback={null}>
             <LocationGlobe
+              key={orb ? "orb" : "card"}
               destination={arrival}
               origin={origin}
               flight={globeFlight}
@@ -358,7 +381,9 @@ function CurrentFlightHeroContent({ flight }: Props) {
           </Suspense>
         )}
 
-        {!globeUnavailable && (
+        {orb && !globeUnavailable && <CompactMapAttribution className="bottom-[9px] right-[19px]" />}
+
+        {!orb && !globeUnavailable && (
           <GlobeViewControls
             view={shownView}
             ground={groundControl}
@@ -371,7 +396,7 @@ function CurrentFlightHeroContent({ flight }: Props) {
           />
         )}
 
-        {!globeUnavailable && (
+        {!orb && !globeUnavailable && (
           <MapAttribution className="bottom-2.5 right-3 z-[3] max-w-[calc(100%-10rem)] bg-transparent px-0 text-right text-xs text-indigo-900 dark:bg-transparent dark:text-indigo-200" />
         )}
       </div>
