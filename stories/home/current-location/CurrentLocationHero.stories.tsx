@@ -14,7 +14,7 @@ import {
 } from "../../fixtures/groundStops";
 import { withApi } from "../../support/api";
 import { CARD_WIDTHS, expectPhonePageFits, onPhonePage } from "../../support/frames";
-import { expectParkedLabelOutOfLayout, waitForGlobeToRise } from "../../support/globe";
+import { expectParkedLabelOutOfLayout, expectPhonePageFitsThroughIntro, waitForGlobeToRise } from "../../support/globe";
 
 const meta = {
   title: "Home/Current location/Hero",
@@ -135,7 +135,7 @@ export const Phone: Story = {
     await expect(canvas.queryByRole("button", { name: "Show the globe" })).toBeNull();
     await waitForGlobeToRise(canvasElement);
     await expectParkedLabelOutOfLayout(canvasElement);
-    await expectPhonePageFits(canvasElement);
+    await expectPhonePageFitsThroughIntro(canvasElement);
   },
 };
 

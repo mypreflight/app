@@ -8,7 +8,7 @@ import { type FlightFixtureOptions, flightFixture, recordedTrack, syntheticTrack
 import { frankfurtStand } from "../../fixtures/frankfurt";
 import { withApi } from "../../support/api";
 import { CARD_WIDTHS, expectPhonePageFits, onPhonePage } from "../../support/frames";
-import { expectParkedLabelOutOfLayout, waitForGlobeToRise } from "../../support/globe";
+import { expectParkedLabelOutOfLayout, expectPhonePageFitsThroughIntro, waitForGlobeToRise } from "../../support/globe";
 
 function inContainer(width: number): Decorator {
   return (Story) => (
@@ -254,7 +254,7 @@ export const Phone: Story = {
     await waitFor(() => expect(canvas.getByText(/^Flown/).closest("dl")).toHaveClass("grid-cols-3"));
     await waitForGlobeToRise(canvasElement);
     await expectParkedLabelOutOfLayout(canvasElement);
-    await expectPhonePageFits(canvasElement);
+    await expectPhonePageFitsThroughIntro(canvasElement);
   },
 };
 

@@ -22,7 +22,7 @@ export function onPhonePage(cardWidth: number): Decorator {
   return (Story) => (
     <div
       data-phone-page={true}
-      className="overflow-x-auto"
+      className="relative overflow-x-auto"
       style={{ width: cardWidth + 2 * PHONE_PAGE_PADDING, maxWidth: "100%", padding: PHONE_PAGE_PADDING }}
     >
       <div className="@container">
@@ -32,11 +32,15 @@ export function onPhonePage(cardWidth: number): Decorator {
   );
 }
 
-export async function expectPhonePageFits(canvasElement: HTMLElement) {
+export function phonePageOverflow(canvasElement: HTMLElement): number {
   const page = canvasElement.querySelector<HTMLElement>("[data-phone-page]");
+  if (page === null) throw new Error("The story is not framed on a phone page");
 
-  await expect(page).not.toBeNull();
-  await expect(page?.scrollWidth).toBe(page?.clientWidth);
+  return page.scrollWidth - page.clientWidth;
+}
+
+export async function expectPhonePageFits(canvasElement: HTMLElement) {
+  await expect(phonePageOverflow(canvasElement)).toBe(0);
 }
 
 export const onCard: Decorator = (Story) => (
