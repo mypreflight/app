@@ -24,7 +24,7 @@ import {
 type Props = {
   flights: HistoryFlight[];
   shownFlights: HistoryFlight[];
-  rowsInView: ReadonlySet<string> | null;
+  rowsSeen: ReadonlySet<string>;
   tracks: HistoryTracks;
   hoveredId: string | null;
   selectedId: string | null;
@@ -37,8 +37,6 @@ type Props = {
 };
 
 const OVERVIEW_FLIGHTS = 10;
-// Drawn until the list has measured which of its rows are in view
-const UNMEASURED_ROWS_IN_VIEW = 12;
 
 function flightIdOf(properties: Record<string, unknown> | null): string | null {
   return typeof properties?.id === "string" ? properties.id : null;
@@ -47,7 +45,7 @@ function flightIdOf(properties: Record<string, unknown> | null): string | null {
 export function FlightHistoryGlobe({
   flights,
   shownFlights,
-  rowsInView,
+  rowsSeen,
   tracks,
   hoveredId,
   selectedId,
@@ -61,16 +59,12 @@ export function FlightHistoryGlobe({
   const { computedMode } = useThemeMode();
   const theme = computedMode === "dark" ? "dark" : "light";
   const shownIds = useMemo(() => new Set(shownFlights.map((flight) => flight.id)), [shownFlights]);
-  const inViewIds = useMemo(
-    () => rowsInView ?? new Set(shownFlights.slice(0, UNMEASURED_ROWS_IN_VIEW).map((flight) => flight.id)),
-    [rowsInView, shownFlights],
-  );
-  // Another airline or search fades the routes out and back in; scrolling the list only adds and drops routes, so
-  // the ones that stay never blink
+  // Another airline or search fades the routes out and back in; scrolling the list only adds routes, so the ones
+  // already drawn never blink
   const routes = useRouteFade(shownIds);
   const drawn = useMemo(
-    () => historyDrawnFlights(flights, tracks, routes.ids, inViewIds),
-    [flights, tracks, routes.ids, inViewIds],
+    () => historyDrawnFlights(flights, tracks, routes.ids, rowsSeen),
+    [flights, tracks, routes.ids, rowsSeen],
   );
   const activeId = selectedId ?? (hoveredId !== null && routes.ids.has(hoveredId) ? hoveredId : null);
   const active = flights.find((flight) => flight.id === activeId) ?? null;

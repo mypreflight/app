@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
-import { expect, waitFor } from "storybook/test";
+import { expect, fn, waitFor } from "storybook/test";
 import { CurrentLocationHero } from "~/features/flight/components/Dashboard/Main/Hero/CurrentLocationHero";
 import { CurrentLocationHeroLoader } from "~/features/flight/components/Dashboard/Main/Hero/CurrentLocationHeroLoader";
 import { TravelType } from "~/features/travel/model/travel.model";
@@ -8,13 +8,17 @@ import {
   departureAirportOfArrival,
   groundStopAfterDeadHead,
   groundStopAfterFlight,
+  groundStopAfterTrackedFlight,
   newYorkLayout,
   newYorkLayoutWithoutStand,
+  trackedArrivalTrack,
   travelAfterFlight,
 } from "../../fixtures/groundStops";
 import { withApi } from "../../support/api";
 import { CARD_WIDTHS, expectPhonePageFits, onPhonePage } from "../../support/frames";
 import { expectParkedLabelOutOfLayout, expectPhonePageFitsThroughIntro, waitForGlobeToRise } from "../../support/globe";
+
+const fetchTrackedArrivalPath = fn((_flightId: string) => Promise.resolve(trackedArrivalTrack));
 
 const meta = {
   title: "Home/Current location/Hero",
@@ -51,7 +55,8 @@ const meta = {
       description: {
         component: `
 The top of the dashboard while the pilot is on the ground between flights. A live globe rises out of the card and
-replays the last arrival along its great circle, then rests on the airport; the stand view dives to the aircraft
+replays the last arrival along the path flown, or its great circle when no path was recorded (as on a travel), then
+rests on the airport; the stand view dives to the aircraft
 parked at its stand. Beside it, the airport, the local time, how long the pilot has been on the ground and the flight
 that brought them. The sky band follows the time of day at the airport. On narrow cards the globe stacks above the text.
 On a phone, under 480px, the globe becomes an orb rising out of the card's corner beside the greeting, and the local
@@ -76,6 +81,23 @@ export const AfterAFlight: Story = {
           "The pilot landed at JFK on DLH400 and stands at their stand. The globe replays the flight from Frankfurt.",
       },
     },
+  },
+};
+
+export const AfterATrackedFlight: Story = {
+  args: { groundStop: groundStopAfterTrackedFlight() },
+  decorators: [withApi({ flightService: { fetchFlightPath: fetchTrackedArrivalPath } })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "DLH400 was flown with the Transponder on, across the North Atlantic well north of the great circle. The globe waits for the path flown and replays the arrival along it.",
+      },
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    await waitFor(() => expect(fetchTrackedArrivalPath).toHaveBeenCalledWith(args.groundStop.arrivedOn?.id));
+    await waitForGlobeToRise(canvasElement);
   },
 };
 
