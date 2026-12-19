@@ -6,9 +6,11 @@ import type {
   Continent,
   DataQuality,
 } from "~/features/airport/model/airport.model";
+import { NEAREST_AIRPORTS_LIMIT, type NearestAirport } from "~/features/airport/model/nearestAirport.model";
 import type { CreateAirportRequest, EditAirportRequest, GetAirportResponse } from "~/features/airport/request";
 import type { Notam } from "~/features/notam";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
+import type { Coordinates } from "~/shared/models/coordinates";
 
 type AirportListFilters = {
   continent?: Continent;
@@ -21,6 +23,15 @@ export class AirportService extends AbstractAuthorizedApiService {
       ...filters,
     });
     return this.fetchWithAuth<GetAirportResponse[]>(`/api/v1/airport?${params.toString()}`);
+  }
+
+  async fetchNearest(point: Coordinates, limit: number = NEAREST_AIRPORTS_LIMIT) {
+    const params = new URLSearchParams({
+      latitude: String(point.latitude),
+      longitude: String(point.longitude),
+      limit: String(limit),
+    });
+    return this.fetchWithAuth<NearestAirport[]>(`/api/v1/airport/nearest?${params.toString()}`);
   }
 
   async fetchById(id: string) {
