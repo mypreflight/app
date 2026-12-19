@@ -87,3 +87,8 @@ export function historyMonths(flights: HistoryFlight[]): HistoryMonth[] {
 export function sameFlightIds(one: ReadonlySet<string>, other: ReadonlySet<string>): boolean {
   return one.size === other.size && [...one].every((id) => other.has(id));
 }
+
+// The rows seen so far with those just come into view, the same set when none is new
+export function withRowsSeen(seen: ReadonlySet<string>, flightIds: ReadonlySet<string>): ReadonlySet<string> {
+  return [...flightIds].every((id) => seen.has(id)) ? seen : new Set([...seen, ...flightIds]);
+}

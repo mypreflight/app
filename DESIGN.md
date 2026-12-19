@@ -700,9 +700,9 @@ are not in it.
   New York"); the block time at the right. Under them "Frankfurt to New York" in Muted and the ICAO date in Data type at
   the right. Pointing at or focusing a row tints it Signal Indigo Tint and draws its flight in Signal Indigo on the
   globe.
-- **Globe:** the flights whose rows are in view as grey lines, 1.75px (`gray-500` at 60%, `gray-400` at 50% in dark),
-  with a small dot at each of their airports. Scrolling the list adds and drops routes and leaves the others still. A
-  flight without a recorded path draws nothing. The flight pointed at is 3px Signal Indigo with its two airport codes.
+- **Globe:** the latest 30 flights shown as grey lines, 1.75px (`gray-500` at 60%, `gray-400` at 50% in dark), with a
+  small dot at each of their airports. Scrolling the list adds the routes of the older rows it brings into view and
+  leaves those already drawn still. A flight without a recorded path draws nothing. The flight pointed at is 3px Signal Indigo with its two airport codes.
 - **Filtering:** the rows follow the search as it is typed. Another airline fades the list out over 100ms, swaps its
   rows and scrolls to the top while unseen, and fades them in over 160ms; the globe's routes fade out and back in on the
   same beat. A filter that matches nothing reads "No flights match. Clear the filter".
