@@ -16,6 +16,7 @@ The bundled files:
 | `scripts/start-main-server.sh` | Serves `origin/main` (the "before" version) from a git worktree on port 5174 |
 | `scripts/probe-map-motion.js` | Records the Leaflet map's centre and zoom over seven seconds, to prove or disprove a map "jump" |
 | `assets/slides.html` | The Discord slide template; data comes from a `slides.js` next to it |
+| `assets/worlds.js` | Draws each slide's background from the seeded data behind the update: sky, airport, wind, text, profile, globe |
 | `assets/slides.example.js` | A complete four-slide example (the tracking views update) to copy from |
 
 Paths below are relative to the repo root; `$K` means `.claude/skills/app-screenshots` and `$S` the session scratchpad.
@@ -114,19 +115,49 @@ A set is a Discord post: the slides and the text that goes with them. It lives i
 Sets made before the post moved there live on the Desktop (`mypreflight-briefing-update`, `mypreflight-dashboard-update`, `mypreflight-flight-tracking-update`, `mypreflight-tracking-views-update`); newer ones are in the landing repo's `discord/`. Look at the newest before starting so the new set matches.
 
 1. Capture at `CDP_SCALE=2` and 1440×900, both versions, with the same clock and theme. Alternate themes across slides as earlier sets do, and capture each theme you will use.
-2. Make a work folder with `assets/slides.html`, a `slides.js` (start from `assets/slides.example.js`), `app/assets/logo.svg` copied as `logo.svg`, and the captures in `shots/`.
+2. Make a work folder with `assets/slides.html`, `assets/worlds.js`, a `slides.js` (start from `assets/slides.example.js`), a `data.js` (step 4), `app/assets/logo.svg` copied as `logo.svg`, and the captures in `shots/`.
 3. Write one slide per change. The voice is the product's: terse, exact, plain. A headline of at most about 50 characters with one `<em>` accent; a two- or three-sentence lede; one sentence each for Before and After that a pilot would recognise from using the app. Panels crop the full screenshots in CSS: `crop(file, { x, y, w, h }, width)` in 1440×900 page coordinates (`CONTENT` drops the sidebar, `TOP_OF_PAGE` keeps the header and phase card), and `browser(url, file, region, width)` adds an address bar.
-4. Render each slide at 1920×1080 and scale 1:
+4. Draw each slide's world: the background, drawn from what the update delivered. A slide never stands on the flat page colour. Its `world` returns layers from `worlds.js`, bottom first, and the template lays them under everything:
+
+   | Layer | Draws | Fed by |
+   |---|---|---|
+   | `worlds.sky({ timezone, at })` | The app's sky band over the whole slide, in the phase the app shows at that airport at that time (or `phase`: `dawn`, `day`, `dusk`, `night`) | The airport's `timezone`, the slide's clock |
+   | `worlds.airport({ airport, runways, arrival, departure })` | The airport's outline and every runway, the arrival runways in the accent and the departure runways in ink, labelled, over a grid in degrees and minutes | `GET airport/:id`, `GET airport/:id/runway`, an ATIS report's `arrivalRunways` and `departureRunways` |
+   | `worlds.wind({ metar })` | Streaks running with the wind | A METAR's `content` |
+   | `worlds.text({ text, mark })` | The text a feature reads, as a strip along the top edge, the phrases in `mark` in the accent | An ATIS or NOTAM `content` |
+   | `worlds.profile({ route, value, floor, format, ticks })` | A value along the planned route, across the slide by elapsed time: fuel on board, altitude | `GET flight/:id/route` |
+   | `worlds.globe({ routes, airports, night })` | Routes over the land, the airports at their ends, the night side at the slide's clock | `{ fixes }` from `GET flight/:id/route`, or the flights of `GET user/me/flight-history` (signed in), whose `path` is null below two reports and then draws nothing; the airports |
+
+   Pick what shows the feature working: an airport feature gets its airport with the runways in use, a flight plan its route or its fuel, a place its sky at the hour of the shot. A feature with none of these, such as a settings page, a dialog or the Transponder console, takes the flight or the airport its captures show: that flight's route or profile, or its departure airport. Like the screenshots, a world shows only seeded data: no invented routes, landmarks or figures. The worlds read `window.DATA` from `data.js`, written from the local API, which answers these reads without a sign-in:
+
+   ```bash
+   api() { curl -sf "http://localhost/api/v1/$1"; }
+   airport() { api airport | jq -r --arg icao "$1" '.[] | select(.icaoCode == $icao).id'; }
+   KBOS=$(airport KBOS) KPHL=$(airport KPHL)
+   cat > data.js <<EOF
+   window.DATA = {
+     kbos: $(api airport/$KBOS),
+     kbosRunways: $(api airport/$KBOS/runway),
+     kbosWeather: $(api "airport/$KBOS/weather?source=say_intentions"),
+     kphl: $(api airport/$KPHL),
+     aa4912: $(api flight/2d1c92f6-8ed1-4921-9a70-f71b1ed2e72d/route),
+   };
+   EOF
+   ```
+
+   `GET user/me/flight-history` is the one read that needs a sign-in, as the pilot the shots show: take the `accessToken` from `POST auth/sign-in` and send it as `authorization: Bearer …`. The weather endpoint answers one `source` at a time (`aviation_weather_gov`, `say_intentions`, `faa_datis`, `vatsim`, `atis_guru`) and answers `aviation_weather_gov` without one, which carries no ATIS; take the source the shots show. A layer of class `detail` fades to a quarter under the headline and the copy column, so the words read first; the world shows around the panels. Place its subject where they leave room with `airport`'s `box` and `zoom`, or `globe`'s `center`, `at` and `scale`. `globe` loads d3-geo and the Natural Earth land from jsDelivr, so it needs the network, as the fonts do. The slides post as PNG, so a world is drawn still.
+
+5. Render each slide at 1920×1080 and scale 1. The page sets its title to `ready` once the world is drawn, or to `world failed: …`:
 
    ```bash
    CDP_PORT=9333 CDP_ORIGIN=file:// CDP_SCALE=1 node $K/scripts/cdp.mjs viewport 1920 1080 -- \
-     nav "file://$PWD/slides.html?slide=01-full-page-map" 2500 -- shot render/01-full-page-map.png -- \
-     viewport reset
+     nav "file://$PWD/slides.html?slide=01-full-page-map" 4000 -- eval document.title -- \
+     shot render/01-full-page-map.png -- viewport reset
    ```
 
-5. Look at every render before copying it into the landing folder: no text running into a margin, pills not overlapping their text, crops showing whole controls, the clock reading the flight's day.
-6. Write `post.md` next to the slides. Frontmatter: `changelog` (`app` or `transponder`) and the `version` of the changelog entry it announces. Body, in Discord markdown: a short bold heading saying what pilots get, without the version, such as `**Vertical profile is now live, clickable and zoomable!**`, one or two sentences on the change, then one bullet per slide or part of the feature with its name in bold, written the way the slide lines are. Leave out the closing line; the script appends "Changes were introduced in [v<version>](<changelog link>), see it in action on [MyPreflight](https://app.mypreflight.io)!". Run `npm run discord:check` in the landing repo: it prints the exact message, and fails on more than 2,000 characters, more than ten images, an em dash, or a heading that isn't bold or names a version.
-7. Add the changelog entry. The website's changelog takes the raw captures, not the rendered slides: crop each before and after pair to the same component region, keep both themes, and encode them to AVIF. The slide's headline, lede and Before and After lines become the entry's title, summary and captions, without the `<em>` accent or a final full stop on the title. The `changelog-entry` skill covers the rest, from pinning the version to opening the PR to `mypreflight/landing`.
+6. Look at every render before copying it into the landing folder: no text running into a margin, pills not overlapping their text, crops showing whole controls, the clock reading the flight's day, the world's subject in the open rather than behind a panel, and no world label under the footer or on a panel's edge. Look once more at about 550 px wide, the size Discord shows a slide in the channel.
+7. Write `post.md` next to the slides. Frontmatter: `changelog` (`app` or `transponder`) and the `version` of the changelog entry it announces. Body, in Discord markdown: a short bold heading saying what pilots get, without the version, such as `**Vertical profile is now live, clickable and zoomable!**`, one or two sentences on the change, then one bullet per slide or part of the feature with its name in bold, written the way the slide lines are. Leave out the closing line; the script appends "Changes were introduced in [v<version>](<changelog link>), see it in action on [MyPreflight](https://app.mypreflight.io)!". Run `npm run discord:check` in the landing repo: it prints the exact message, and fails on more than 2,000 characters, more than ten images, an em dash, or a heading that isn't bold or names a version.
+8. Add the changelog entry. The website's changelog takes the raw captures, not the rendered slides: crop each before and after pair to the same component region, keep both themes, and encode them to AVIF. The slide's headline, lede and Before and After lines become the entry's title, summary and captions, without the `<em>` accent or a final full stop on the title. The `changelog-entry` skill covers the rest, from pinning the version to opening the PR to `mypreflight/landing`.
 
 ## 7. Clean up
 

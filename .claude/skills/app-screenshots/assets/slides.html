@@ -22,6 +22,19 @@
     --panel-edge: #1f2937;
     --bar-fill: #111827;
     --bar-text: #9ca3af;
+    --world-land: #111a31;
+    --world-continent: #222c47;
+    --world-edge: #1f2a48;
+    --world-sea: #0a1024;
+    --world-grid: #111a33;
+    --world-label: #4f5b78;
+    --world-strip: #2b3550;
+    --world-line: #a5b4fc;
+    --world-mark: #8da2fb;
+    --world-ink: #e5e7eb;
+    --world-text: #46526e;
+    --world-night: rgb(2 4 12 / 0.55);
+    --world-streak: rgb(255 255 255 / 0.07);
   }
   body.light {
     --page: #f3f4f6;
@@ -38,6 +51,19 @@
     --panel-edge: #e5e7eb;
     --bar-fill: #ffffff;
     --bar-text: #4b5563;
+    --world-land: #e7eaf1;
+    --world-continent: #dde1ea;
+    --world-edge: #d4d9e4;
+    --world-sea: #eceff6;
+    --world-grid: #e2e5ec;
+    --world-label: #9aa2b5;
+    --world-strip: #b6bdcc;
+    --world-line: #5850ec;
+    --world-mark: #5850ec;
+    --world-ink: #1f2937;
+    --world-text: #9aa2b5;
+    --world-night: rgb(30 41 59 / 0.07);
+    --world-streak: rgb(17 24 39 / 0.07);
   }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1920px; height: 1080px; overflow: hidden; }
@@ -99,9 +125,62 @@
     position: absolute; left: 104px; right: 104px; bottom: 64px; display: flex; justify-content: space-between;
     font-size: 22px; color: var(--muted);
   }
+  /* The world (worlds.js): what the update delivered, drawn behind the slide. A "detail" layer
+     fades to a quarter under the headline and the copy column, so the words always read first. */
+  .world { position: absolute; inset: 0; overflow: hidden; }
+  .world > div { position: absolute; inset: 0; }
+  .world svg { position: absolute; inset: 0; overflow: visible; }
+  .world .detail, .world .w-clouds {
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.25) 600px, #000 780px),
+      linear-gradient(180deg, #000 52px, rgb(0 0 0 / 0.25) 76px 260px, #000 340px);
+    mask-composite: intersect;
+  }
+  .world text { font-family: "Roboto Mono", monospace; font-weight: 700; }
+  /* Over a chart, a profile or a globe, a stage caption sits on a plate of the page colour, so no line runs through it. */
+  body:has(.world .detail) .caption {
+    width: fit-content; margin-inline: -10px; padding: 2px 10px; border-radius: 6px; background: var(--page);
+  }
+  .w-land { fill: var(--world-land); stroke: var(--world-edge); stroke-width: 2; stroke-linejoin: round; }
+  .w-sea { fill: var(--world-sea); }
+  .w-grid { fill: none; stroke: var(--world-grid); stroke-width: 1.5; }
+  .w-grid-label { fill: var(--world-label); font-size: 15px; }
+  .w-runway { fill: none; stroke: var(--world-strip); stroke-linecap: butt; }
+  .w-arrival { stroke: var(--world-mark); }
+  .w-departure { stroke: var(--world-ink); }
+  .w-runway-label { fill: var(--world-mark); font-size: 20px; text-anchor: middle; dominant-baseline: middle; }
+  .w-streak { fill: none; stroke: var(--world-streak); stroke-width: 2; stroke-linecap: round; }
+  .w-line { fill: none; stroke: var(--world-line); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+  .w-floor { fill: none; stroke: var(--world-line); stroke-opacity: 0.45; stroke-width: 2; stroke-dasharray: 8 8; }
+  .w-tick { stroke: var(--world-label); stroke-width: 2; }
+  .w-end { fill: var(--mark); stroke: var(--page); stroke-width: 3; }
+  .w-end-label { fill: var(--world-mark); font-size: 20px; }
+  .w-route { fill: none; stroke: var(--world-line); stroke-opacity: 0.4; stroke-width: 2; }
+  .w-globe-land { fill: var(--world-continent); stroke-width: 0.8; }
+  .w-night { fill: var(--world-night); }
+  .w-rim { fill: none; stroke: var(--world-edge); stroke-width: 2; }
+  .w-text { fill: var(--world-text); font-weight: 400; white-space: pre; }
+  .w-text .w-text-mark { font-weight: 700; }
+  .w-text-mark { fill: var(--world-mark); }
+  .w-sky { --sky-a: #302d6e; --sky-b: #293b74; background: linear-gradient(180deg, var(--sky-a), var(--sky-b)); }
+  .w-sky[data-sky="dawn"] { --sky-a: #2c2b66; --sky-b: #583856; }
+  .w-sky[data-sky="dusk"] { --sky-a: #332c6c; --sky-b: #4f2e62; }
+  .w-sky[data-sky="night"] { --sky-a: #1e2352; --sky-b: #252d5a; }
+  body.light .w-sky { --sky-a: #b4c6fc; --sky-b: #c0e3ff; }
+  body.light .w-sky[data-sky="dawn"] { --sky-a: #c4c6f5; --sky-b: #fcd3c1; }
+  body.light .w-sky[data-sky="dusk"] { --sky-a: #b9b8f2; --sky-b: #f1c3d6; }
+  body.light .w-sky[data-sky="night"] { --sky-a: #a8b2e2; --sky-b: #c2c8e8; }
+  .w-cloud-far { fill: #ffffff; fill-opacity: 0.05; }
+  .w-cloud-near { fill: #ffffff; fill-opacity: 0.09; }
+  .w-plane { fill: rgb(255 255 255 / 0.16); }
+  .w-star { fill: #ffffff; fill-opacity: 0.7; }
+  body.light .w-cloud-far { fill-opacity: 0.5; }
+  body.light .w-cloud-near { fill-opacity: 0.85; }
+  body.light .w-plane { fill: #6875f5; }
+  body.light .w-star { fill-opacity: 0.9; }
 </style>
 </head>
 <body>
+<div class="world" id="world" aria-hidden="true"></div>
 <div class="brand"><img src="logo.svg" alt=""><span>my<b>preflight</b></span></div>
 <div class="eyebrow">Flight tracking</div>
 <h1 id="headline"></h1>
@@ -132,6 +211,8 @@
   const TOP_OF_PAGE = { x: 296, y: 0, w: 1144, h: 372 };
 
 </script>
+<script src="worlds.js"></script>
+<script src="data.js"></script>
 <script src="slides.js"></script>
 <script>
   const slide = window.SLIDES[new URLSearchParams(location.search).get("slide")];
@@ -141,6 +222,18 @@
   document.getElementById("before").textContent = slide.before;
   document.getElementById("after").textContent = slide.after;
   document.getElementById("stage").innerHTML = slide.stage();
+  Promise.resolve()
+    .then(() => Promise.all([slide.world?.() ?? []].flat()))
+    .then(
+      (layers) => {
+        document.getElementById("world").innerHTML = layers.join("");
+        document.title = "ready";
+      },
+      (error) => {
+        document.title = `world failed: ${error.message}`;
+        throw error;
+      },
+    );
 </script>
 </body>
 </html>
