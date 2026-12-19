@@ -1,4 +1,7 @@
 const FLIGHT = "app.mypreflight.io/track/2d1c92f6…";
+const CLOCK = "2026-01-01T13:51:00Z";
+const ATIS = () => DATA.kbosWeather.find((report) => report.informationType === "atis");
+const METAR = () => DATA.kbosWeather.find((report) => report.informationType === "metar").content;
 
 window.SLIDES = {
   "01-full-page-map": {
@@ -7,6 +10,15 @@ window.SLIDES = {
     lede: "Tracking now puts the map behind everything. The flight and phase cards stay where they were, and the whole route fits in the space below them.",
     before: "The map sat in a box under the cards, and its bottom edge ran off the screen.",
     after: "Edge to edge, with live figures and share links in a bar along the bottom.",
+    world: () => [
+      worlds.globe({
+        routes: [{ fixes: DATA.aa4912.fixes, highlight: true }],
+        airports: [DATA.kbos, DATA.kphl],
+        scale: 2800,
+        at: [1440, 960],
+        night: CLOCK,
+      }),
+    ],
     stage: () => `
       <div class="columns">
         <div class="column"><span class="pill before">Before</span>${crop("before-monitor-dark.png", CONTENT, 560)}</div>
@@ -19,6 +31,14 @@ window.SLIDES = {
     lede: "The view you are on is now part of the address, so a refresh, a bookmark or a shared link opens exactly where you left off.",
     before: "One address for both views. Reload, and the page picked a view for you.",
     after: "Every briefing tab has a link too. A bare link opens Briefing before off-block and Tracking after it.",
+    world: () => [
+      worlds.profile({
+        route: DATA.aa4912,
+        value: (fix) => fix.altitude,
+        format: (feet) => `FL${Math.round(feet / 100)}`,
+        label: null,
+      }),
+    ],
     stage: () => `
       <div class="rows">
         <div class="row"><span class="pill before">Before</span>
@@ -41,6 +61,17 @@ window.SLIDES = {
     lede: "Going between Briefing and Tracking is one smooth step. The cards hold still, the switch slides across, and the map fades in already in place.",
     before: "The page swapped at once, and the map rebuilt itself every time: a blank frame first, then the tiles.",
     after: "The map stays loaded in the background, so it fades straight back in, already centred.",
+    world: () => [
+      worlds.airport({
+        airport: DATA.kbos,
+        runways: DATA.kbosRunways,
+        arrival: ATIS().arrivalRunways,
+        departure: ATIS().departureRunways,
+        box: { x: 1100, y: 300, w: 900, h: 900 },
+        zoom: 1.1,
+      }),
+      worlds.wind({ metar: METAR() }),
+    ],
     stage: () => `
       <div class="columns">
         <div class="column"><span class="pill before">Before</span>${crop("before-to-monitor-dark-0.png", CONTENT, 560)}<p class="caption">The first frame after pressing Monitor.</p></div>
@@ -53,6 +84,7 @@ window.SLIDES = {
     lede: "Point at a share button on the map and its label appears straight away. Copy the link, and the label confirms it.",
     before: "Two bare icons. The browser's own hint turned up a second later, if at all.",
     after: "Clear labels, a confirmation on copy, and buttons of equal size on phones.",
+    world: () => [worlds.sky({ timezone: DATA.kphl.timezone, at: CLOCK })],
     stage: () => `
       <div class="columns">
         <div class="column"><span class="pill before">Before</span>${crop("before-hover-open-light.png", { x: 930, y: 330, w: 510, h: 130 }, 560)}<p class="caption">Pointing at “open in a new tab”.</p></div>
