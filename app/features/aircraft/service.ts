@@ -1,9 +1,5 @@
-import type {
-  Aircraft,
-  AircraftReposition,
-  FlightHistoryEntry,
-  UserAircraftEntry,
-} from "~/features/aircraft/model/aircraft.model";
+import type { Aircraft, AircraftReposition, FlightHistoryEntry } from "~/features/aircraft/model/aircraft.model";
+import type { ApiAircraftHistoryEntry } from "~/features/aircraft/model/aircraftHistory.model";
 import type { CabinLayoutSuggestionList } from "~/features/cabin-layout/model/cabinLayout.model";
 import type { CreateAircraftRequest, CreateRepositionRequest, EditAircraftRequest } from "~/features/operator/request";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
@@ -21,8 +17,8 @@ export class AircraftService extends AbstractAuthorizedApiService {
     return this.fetchWithAuth<FlightHistoryEntry[]>(`/api/v1/operator/${operatorId}/aircraft/${aircraftId}/flights`);
   }
 
-  async fetchFlownByCurrentUser(): Promise<UserAircraftEntry[]> {
-    return this.fetchWithAuth<UserAircraftEntry[]>("/api/v1/user/me/aircraft");
+  async fetchMyAircraftHistory(): Promise<ApiAircraftHistoryEntry[]> {
+    return this.fetchWithAuth<ApiAircraftHistoryEntry[]>("/api/v1/user/me/aircraft-history");
   }
 
   async fetchRepositionHistory(operatorId: string, aircraftId: string): Promise<AircraftReposition[]> {
