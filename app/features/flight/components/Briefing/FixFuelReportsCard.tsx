@@ -63,7 +63,7 @@ export function FixFuelReportsCard({ title, fixes, takeoffTime, canReport, onRep
         />
       }
     >
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full text-sm text-gray-700 dark:text-gray-300">
           <thead className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
             <tr className="border-b border-gray-200 dark:border-gray-800">

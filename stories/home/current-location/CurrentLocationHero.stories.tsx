@@ -13,7 +13,8 @@ import {
   travelAfterFlight,
 } from "../../fixtures/groundStops";
 import { withApi } from "../../support/api";
-import { CARD_WIDTHS } from "../../support/frames";
+import { CARD_WIDTHS, expectPhonePageFits, onPhonePage } from "../../support/frames";
+import { expectParkedLabelOutOfLayout, expectPhonePageFitsThroughIntro, waitForGlobeToRise } from "../../support/globe";
 
 const meta = {
   title: "Home/Current location/Hero",
@@ -112,18 +113,12 @@ export const Phone: Story = {
     docs: {
       description: {
         story:
-          "On a phone the globe is an orb in the card's corner that opens the globe sheet, and the clock, local time, stand and aircraft sit two to a row.",
+          "On a phone the globe is an orb in the card's corner that opens the globe sheet, and the clock, local time, stand and aircraft sit two to a row. The orb never shows the stand view, so the aircraft's label stays out of the layout and the page can't scroll sideways.",
       },
     },
   },
-  decorators: [
-    (Story) => (
-      <div className="@container" style={{ width: CARD_WIDTHS.phone }}>
-        <Story />
-      </div>
-    ),
-  ],
-  play: async ({ canvas }) => {
+  decorators: [onPhonePage(CARD_WIDTHS.phone)],
+  play: async ({ canvas, canvasElement }) => {
     const figures = canvas.getByText(/^On the ground since/).closest("dl");
 
     await waitFor(() => expect(figures).toHaveClass("grid-cols-2"));
@@ -138,10 +133,29 @@ export const Phone: Story = {
     );
     await expect(canvas.getByRole("button", { name: "Map credits" })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Show the globe" })).toBeNull();
+    await waitForGlobeToRise(canvasElement);
+    await expectParkedLabelOutOfLayout(canvasElement);
+    await expectPhonePageFitsThroughIntro(canvasElement);
   },
 };
 
 export const Loading: Story = {
   parameters: { docs: { description: { story: "While the dashboard works out whether a flight is in progress." } } },
   render: () => <CurrentLocationHeroLoader />,
+};
+
+export const LoadingOnAPhone: Story = {
+  decorators: [onPhonePage(CARD_WIDTHS.phone)],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "While the dashboard works out whether a flight is in progress, on a phone. The figures wrap, so the page doesn't scroll sideways.",
+      },
+    },
+  },
+  render: () => <CurrentLocationHeroLoader />,
+  play: async ({ canvasElement }) => {
+    await expectPhonePageFits(canvasElement);
+  },
 };

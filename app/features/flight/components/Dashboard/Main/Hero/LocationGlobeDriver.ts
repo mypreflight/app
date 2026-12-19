@@ -140,7 +140,7 @@ function edgeFadeMask(from: number): string {
   return `linear-gradient(90deg, ${stops.join(", ")})`;
 }
 
-function labelOffset(at: ScreenPoint, other: ScreenPoint | null, width: number): ScreenPoint {
+function offsetAwayFrom(at: ScreenPoint, other: ScreenPoint | null, width: number): ScreenPoint {
   if (other === null || Math.hypot(at.x - other.x, at.y - other.y) >= LABEL_CLEARANCE) {
     return { x: LABEL_GAP, y: -LABEL_RISE };
   }
@@ -149,6 +149,13 @@ function labelOffset(at: ScreenPoint, other: ScreenPoint | null, width: number):
     x: at.x >= other.x ? LABEL_GAP : -LABEL_GAP - width,
     y: at.y <= other.y ? -LABEL_RISE : LABEL_DROP,
   };
+}
+
+function labelOffset(at: ScreenPoint, other: ScreenPoint | null, width: number, frameWidth: number): ScreenPoint {
+  const offset = offsetAwayFrom(at, other, width);
+  const pastRightEdge = at.x + offset.x + width > frameWidth;
+
+  return pastRightEdge ? { x: -LABEL_GAP - width, y: offset.y } : offset;
 }
 
 function screenHeading(behind: ScreenPoint, ahead: ScreenPoint): number {
@@ -414,9 +421,11 @@ export class LocationGlobeDriver {
 
   private showPin(shown: boolean, instant: boolean) {
     const { pin } = this.parts;
+    if (shown) pin.hidden = false;
 
     if (instant || prefersReducedMotion()) {
       pin.style.opacity = shown ? "1" : "0";
+      pin.hidden = !shown;
       return;
     }
 
@@ -429,6 +438,7 @@ export class LocationGlobeDriver {
     const animation = pin.animate(keyframes, { duration: shown ? PIN_IN_MS : PIN_OUT_MS, easing: PIN_EASING });
     animation.onfinish = () => {
       pin.style.opacity = shown ? "1" : "0";
+      pin.hidden = !shown;
     };
   }
 
@@ -575,7 +585,7 @@ export class LocationGlobeDriver {
       dot.style.opacity = at === null ? "0" : dotAlpha;
       label.style.opacity = at === null ? "0" : textAlpha;
       if (at === null) return;
-      const offset = labelOffset(at, other, this.labelWidth(label));
+      const offset = labelOffset(at, other, this.labelWidth(label), frame.width);
       dot.setAttribute("transform", `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`);
       label.style.transform = `translate(${(at.x + offset.x).toFixed(1)}px, ${(at.y + offset.y).toFixed(1)}px)`;
     };

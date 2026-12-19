@@ -152,6 +152,7 @@ Routes use React Router's compositional config API (`layout()`, `route()`, `inde
 - Managed form blocks in `app/shared/ui/Form/Managed/` (`ManagedInputBlock`, `ManagedSelectBlock`, `ManagedDateTimeInputBlock`, …) wrap Formik fields with consistent styling — use them instead of raw Flowbite inputs
 - Flowbite component overrides belong in `app/styles/theme.ts` (`createTheme`), not per-call `className` or `data-testid` selector hacks
 - Enum-to-label translation goes through `toHuman` (`app/i18n/translate.ts`), backed by each slice's `i18n.ts`
+- **Nothing past the screen's edge.** `<main>` is `overflow-y-auto`, which makes it scroll sideways too, so on a phone anything laid out past its edge, shown or not, lets the whole page pan. Take what isn't shown out of the layout (`hidden`, not `opacity-0`, as the globe does with the parked aircraft until the stand view), keep a label beside a point inside its frame (the globe's airport codes move to the dot's left at the right edge), and give an `overflow-x-auto` wrapper `relative` when it holds an absolute child such as an `sr-only` heading, which otherwise escapes the scroller. Tooltips wrap at the screen's width (`theme.ts`). A phone story framed with `onPhonePage` checks this with `expectPhonePageFits`, or `expectPhonePageFitsThroughIntro` while a hero's globe rises and replays
 
 ### Storybook
 

@@ -17,7 +17,7 @@ export function CurrentFlightHeroLoader() {
         <div className={`mt-4 h-16 w-80 max-w-full ${BLOCK}`} />
         <div className={`mt-3 h-7 w-64 max-w-full ${BLOCK}`} />
         <div className={`mt-1.5 h-4 w-72 max-w-full ${BLOCK}`} />
-        <div className="mb-14 mt-7 flex gap-8">
+        <div className="mb-14 mt-7 flex flex-wrap gap-x-8 gap-y-3.5">
           {["time", "distance", "block"].map((figure) => (
             <div key={figure} className="flex flex-col gap-1.5">
               <div className={`h-7 w-24 ${BLOCK}`} />
