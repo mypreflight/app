@@ -41,6 +41,8 @@ export type GlobeEndpoint = {
 export type LocationGlobeScene = {
   destination: GlobeEndpoint;
   origin: GlobeEndpoint | null;
+  // The path flown from the origin, drawn in place of the great circle; null when none was recorded
+  route: LatLngTuple[] | null;
   ground: LatLngTuple;
   groundZoom: number;
   stacked: boolean;
@@ -247,7 +249,10 @@ export class LocationGlobeDriver {
   }
 
   update(scene: LocationGlobeScene) {
-    const routeChanged = scene.origin !== this.scene.origin || scene.destination !== this.scene.destination;
+    const routeChanged =
+      scene.origin !== this.scene.origin ||
+      scene.destination !== this.scene.destination ||
+      scene.route !== this.scene.route;
     const flightChanged = scene.flight !== this.scene.flight;
     this.scene = scene;
     if (routeChanged) this.labelWidths.clear();
@@ -308,8 +313,8 @@ export class LocationGlobeDriver {
   }
 
   private measureRoute() {
-    const { origin, destination, flight } = this.scene;
-    this.route = flight === null ? routeBetween(origin, destination) : flight.route;
+    const { origin, destination, route, flight } = this.scene;
+    this.route = flight === null ? (route ?? routeBetween(origin, destination)) : flight.route;
     this.line = flight === null ? this.route : flight.flown;
     this.measure = cumulativeAngles(this.line);
   }
@@ -347,7 +352,8 @@ export class LocationGlobeDriver {
   }
 
   private middle(): LatLngTuple {
-    const { origin, destination } = this.scene;
+    const { origin, destination, route, flight } = this.scene;
+    if (flight === null && route !== null) return pointAlongPolyline(this.line, this.measure, 0.5);
 
     return origin === null ? destination.position : pointAlongGreatCircle(origin.position, destination.position, 0.5);
   }

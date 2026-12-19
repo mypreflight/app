@@ -2,7 +2,7 @@ import type { AirportLayout } from "~/features/airport/hooks/useAirportLayout";
 import { AirportOnFlightType, type Flight, FlightStatus } from "~/features/flight";
 import type { GroundStop } from "~/features/flight/hooks/useGroundStop";
 import { TravelStatus, TravelType, UserTravel } from "~/features/travel/model/travel.model";
-import { flightFixture } from "./flights";
+import { flightFixture, flownTrack } from "./flights";
 import newYork from "./new-york-layout.json";
 
 const HOUR = 3_600_000;
@@ -23,6 +23,24 @@ export function groundStopAfterFlight(hoursOnGround = 4.6): GroundStop {
 }
 
 export const departureAirportOfArrival = arrivalFlight.departureAirport;
+
+// DLH400 flown with the Transponder on, across the North Atlantic well north of its great circle
+const trackedArrivalFlight = flightFixture({ route: "longHaul", status: FlightStatus.Closed });
+trackedArrivalFlight.hasFlightPath = true;
+
+export const trackedArrivalTrack = flownTrack(trackedArrivalFlight, [
+  [50.0333, 8.5706],
+  [56, -10],
+  [61, -20],
+  [62, -30],
+  [61, -40],
+  [57, -50],
+  [40.6398, -73.7789],
+]);
+
+export function groundStopAfterTrackedFlight(hoursOnGround = 4.6): GroundStop {
+  return { ...groundStopAfterFlight(hoursOnGround), arrivedOn: trackedArrivalFlight };
+}
 
 export function groundStopAfterDeadHead(hoursOnGround = 1.25): GroundStop {
   return {

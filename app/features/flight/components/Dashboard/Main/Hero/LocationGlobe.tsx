@@ -41,6 +41,8 @@ export type GlobePress = {
 type Props = {
   destination: GlobeEndpoint;
   origin: GlobeEndpoint | null;
+  // The path flown from the origin, drawn in place of the great circle; null when none was recorded
+  route: LatLngTuple[] | null;
   flight: GlobeFlight | null;
   ground: LatLngTuple;
   groundZoom: number;
@@ -118,6 +120,7 @@ function useScrollSink(room: RefObject<HTMLDivElement | null>, driver: RefObject
 export function LocationGlobe({
   destination,
   origin,
+  route,
   flight,
   ground,
   groundZoom,
@@ -139,8 +142,8 @@ export function LocationGlobe({
   );
   const [initialStyle] = useState(style);
   const scene = useMemo(
-    (): LocationGlobeScene => ({ destination, origin, ground, groundZoom, stacked, flight }),
-    [destination, origin, ground, groundZoom, stacked, flight],
+    (): LocationGlobeScene => ({ destination, origin, route, ground, groundZoom, stacked, flight }),
+    [destination, origin, route, ground, groundZoom, stacked, flight],
   );
   const [initialScene] = useState(scene);
   const boxRef = useRef<HTMLDivElement>(null);

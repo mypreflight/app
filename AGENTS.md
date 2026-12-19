@@ -237,7 +237,10 @@ page, the rotation map and the Operations route map, plus the dashboard heroes' 
 Current flight and the Current location hero) and the runway and parking stand pickers (`RunwayPickerMap`,
 `StandPickerMap`), which only use the globe. The heroes' globe is the one map that is not a `GlobeMap`:
 `LocationGlobeDriver` moves its camera frame by frame to replay the arrival or the flight so far and dive to the stand,
-and draws the route, the flown track, endpoints and plane itself.
+and draws the route, the flown track, endpoints and plane itself. The Current location hero replays an arrival flight
+along its recorded path (`useArrivalPath`, `flownRoute`: resampled to 240 points, so a long-haul track of hundreds of
+reports costs a frame no more than a short one) and mounts the globe only once that path has loaded, so the replay
+never swaps its line midway; only a travel or a flight with no path recorded replays along the great circle.
 MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `React.lazy` imports), so it never reaches the entry chunk;
 `app/shared/lib/maplibreSetup.ts` points MapLibre at its worker through a `?url` import.
 

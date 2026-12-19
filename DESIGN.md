@@ -568,8 +568,8 @@ that opens sits above the opener's overlay, so it stays its own target.
   its type. A footer over a rule names how the pilot got there ("Arrived from FRA on DLH400 · 3,349 nm"), with New travel
   and the card's opener, Airport details. Clouds drift along the top of that rule, the same drift as a modal's band.
   On the right a MapLibre globe (`LocationGlobe`) rises out of the card's top edge by up to 120px, so the card reserves
-  that room above it and the globe is never cut. It replays the last arrival along its great circle, then rests on the
-  airport; the stand control dives to the parked aircraft at its stand (`ParkedAircraftPin`), the globe control returns
+  that room above it and the globe is never cut. It replays the last arrival along the path flown, or its great circle when no path was recorded (a
+  travel), then rests on the airport; the stand control dives to the parked aircraft at its stand (`ParkedAircraftPin`), the globe control returns
   and Replay plays the arrival again. Under 880px of card width the globe stacks above the text. Under 480px, a phone,
   the globe is an orb instead (`heroLayout.ts`): a 167px disc in a 200px box whose top rises 104px above the card and
   dips into its top-right corner, with the greeting beside it, so on a 6.1-inch phone or larger the card down to its footer fits the first screen. The local time
