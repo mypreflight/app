@@ -22,6 +22,7 @@ export function FlightHistoryStage({ parked }: Props) {
   const {
     flights,
     shownFlights,
+    rowsInView,
     status,
     tracks,
     hoveredId,
@@ -51,6 +52,7 @@ export function FlightHistoryStage({ parked }: Props) {
           <FlightHistoryGlobe
             flights={flights}
             shownFlights={shownFlights}
+            rowsInView={rowsInView}
             tracks={tracks}
             hoveredId={hoveredId}
             selectedId={selectedId ?? handoff?.flightId ?? null}

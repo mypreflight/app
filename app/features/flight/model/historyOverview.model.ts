@@ -1,9 +1,8 @@
 import type { LatLngTuple } from "leaflet";
 import type { GlobeOverlay } from "~/shared/lib/globeStyle";
 
-export type HistoryTrack = { kind: "flown"; path: LatLngTuple[] } | { kind: "planned"; path: LatLngTuple[] };
-
-export type HistoryTracks = ReadonlyMap<string, HistoryTrack>;
+// The path flown of each flight that recorded one, by flight id. A flight without one is never drawn.
+export type HistoryTracks = ReadonlyMap<string, LatLngTuple[]>;
 
 export type HistoryOverviewTheme = "light" | "dark";
 

@@ -83,3 +83,7 @@ export function historyMonths(flights: HistoryFlight[]): HistoryMonth[] {
 
   return months;
 }
+
+export function sameFlightIds(one: ReadonlySet<string>, other: ReadonlySet<string>): boolean {
+  return one.size === other.size && [...one].every((id) => other.has(id));
+}

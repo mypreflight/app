@@ -690,7 +690,8 @@ are not in it.
 - **Panel:** 24px in from the stage's top, bottom and left, `clamp(20rem, 32%, 25rem)` wide, 16px corners. The header
   holds "Flight history" (bold 20px) with the count at the right in Data type ("12 flights", or "3 of 12 flights" while
   filtered), the search ("Find a flight, airport or city", 40px) and, with more than one airline flown, a chip for each
-  in a row that scrolls sideways: All, then each airline's fin and IATA code in Data type, 30px tall with 8px corners.
+  in a row that scrolls sideways: All, then each airline's fin and IATA code in Data type, or the code alone for an
+  airline without a fin, 30px tall with 8px corners.
   The pressed chip is Signal Indigo Tint with an indigo border.
 - **Months:** a sticky header per month the flights left the stand ("DECEMBER 2026", bold 12px caps at 0.08em) with its
   flights and block time at the right, the figures in Data type ("3 flights · 11h 43m").
@@ -699,9 +700,9 @@ are not in it.
   New York"); the block time at the right. Under them "Frankfurt to New York" in Muted and the ICAO date in Data type at
   the right. Pointing at or focusing a row tints it Signal Indigo Tint and draws its flight in Signal Indigo on the
   globe.
-- **Globe:** every flight shown as a grey line, 1.75px (`gray-500` at 60%, `gray-400` at 50% in dark), the great circle
-  dashed where no path was recorded, with a small dot at each airport. The flight pointed at is 3px Signal Indigo with
-  its two airport codes.
+- **Globe:** the flights whose rows are in view as grey lines, 1.75px (`gray-500` at 60%, `gray-400` at 50% in dark),
+  with a small dot at each of their airports. Scrolling the list adds and drops routes and leaves the others still. A
+  flight without a recorded path draws nothing. The flight pointed at is 3px Signal Indigo with its two airport codes.
 - **Filtering:** the rows follow the search as it is typed. Another airline fades the list out over 100ms, swaps its
   rows and scrolls to the top while unseen, and fades them in over 160ms; the globe's routes fade out and back in on the
   same beat. A filter that matches nothing reads "No flights match. Clear the filter".
