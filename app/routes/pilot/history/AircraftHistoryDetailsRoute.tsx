@@ -63,28 +63,29 @@ export default function AircraftHistoryDetailsRoute() {
         <>
           <AircraftHistoryHero entry={entry} />
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:items-start">
             <AircraftHistoryFlights entry={entry} />
-            <AircraftRoutesGlobe routes={entry.routes} />
+            <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch">
+              <AircraftRoutesGlobe routes={entry.routes} />
+            </div>
+
+            {details.status === "loading" && <div aria-hidden={true} className={CARD_SKELETON} />}
+
+            {details.status === "failed" && (
+              <AircraftHistoryLoadFailed
+                title={`${entry.registration}’s specifications and hold could not be loaded`}
+                onRetry={details.retry}
+              />
+            )}
+
+            {details.aircraft && <AircraftHistorySpecifications aircraft={details.aircraft} />}
           </div>
 
-          {details.status === "loading" && <div aria-hidden={true} className={CARD_SKELETON} />}
-
-          {details.status === "failed" && (
-            <AircraftHistoryLoadFailed
-              title={`${entry.registration}’s specifications and hold could not be loaded`}
-              onRetry={details.retry}
-            />
-          )}
-
           {details.aircraft && (
-            <>
-              <AircraftHistorySpecifications aircraft={details.aircraft} />
-              <AircraftHoldPanel
-                airframeType={details.aircraft.airframe.type}
-                holdVariant={details.aircraft.holdVariant}
-              />
-            </>
+            <AircraftHoldPanel
+              airframeType={details.aircraft.airframe.type}
+              holdVariant={details.aircraft.holdVariant}
+            />
           )}
         </>
       )}

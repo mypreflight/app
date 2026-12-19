@@ -37,13 +37,13 @@ export const HistoryFailed: Story = {
 };
 
 export const DetailsFailed: Story = {
-  args: { title: "N728AN’s base, status and hold could not be loaded" },
+  args: { title: "N728AN’s specifications and hold could not be loaded" },
   parameters: {
     docs: {
-      description: { story: "On an aircraft's page, when its base, status and hold couldn't be loaded." },
+      description: { story: "On an aircraft's page, when its specifications and hold couldn't be loaded." },
     },
   },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("N728AN’s base, status and hold could not be loaded")).toBeVisible();
+    await expect(within(canvasElement).getByText("N728AN’s specifications and hold could not be loaded")).toBeVisible();
   },
 };

@@ -97,7 +97,7 @@ function Routes({ routes }: RoutesProps) {
         </li>
       ))}
       {more > 0 && (
-        <li className="font-sans text-gray-500 dark:text-gray-400">
+        <li className="font-sans text-gray-600 dark:text-gray-400">
           {more === 1 ? "and 1 more route" : `and ${more} more routes`}
         </li>
       )}
@@ -214,7 +214,7 @@ export const AircraftHistoryCard = memo(function AircraftHistoryCard({ entry }: 
           </span>
         )}
       </p>
-      <p className="truncate text-xs text-gray-500 dark:text-gray-400" title={entry.livery}>
+      <p className="truncate text-xs text-gray-600 dark:text-gray-400" title={entry.livery}>
         {entry.livery}
       </p>
 
@@ -230,7 +230,7 @@ export const AircraftHistoryCard = memo(function AircraftHistoryCard({ entry }: 
         <FlownDates first={entry.firstFlown} last={entry.lastFlown} />
       </dl>
 
-      <p className="mt-2.5 flex min-w-0 items-center justify-between gap-3 border-t border-gray-200 pt-2.5 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400">
+      <p className="mt-2.5 flex min-w-0 items-center justify-between gap-3 border-t border-gray-200 pt-2.5 text-xs text-gray-600 dark:border-gray-800 dark:text-gray-400">
         <Whereabouts whereabouts={entry.whereabouts} />
       </p>
     </article>

@@ -741,8 +741,10 @@ and one airframe at `/aircraft-history/:id`.
 - **Below the hero:** tinted cards. "Your flights with N728AN", three fifths wide: each flight's number in bold Data
   type, route, an orange "Diverted from JFK" chip where it landed elsewhere, the cities, block time and ICAO date, or
   Checked in or Flying now. "Routes flown" beside it: the routes as 2px Signal Indigo great circles on the history sky
-  tint, the airports as indigo dots with their codes, a code that would collide left out. Then "Specifications": type
-  code, cruise speed, service ceiling, wake category, SELCAL, ETOPS threshold and base, and the hold diagram.
+  tint, the airports as indigo dots with their codes, a code that would collide left out. "Specifications" sits under
+  the flights, in the same column, so a short history leaves no empty ground beside the globe: type code, cruise speed,
+  service ceiling, wake category, SELCAL, ETOPS threshold and base. The hold diagram runs full width below. On a phone
+  the band's small plane is left out of the hero, where the aircraft art already spans the band.
 - **Loading and failure:** a skeleton band and four skeleton cards pulse; a failed load reads "Your aircraft history
   could not be loaded" with Try again, and an empty history "No aircraft yet". A filter that matches nothing offers Clear
   filter.

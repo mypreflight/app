@@ -117,7 +117,10 @@ export function AircraftHistoryHero({ entry }: Props) {
         </div>
 
         <div className="relative border-t border-indigo-900/15 px-10 pb-5 pt-4 dark:border-indigo-200/20 @max-[760px]/hero:px-6">
-          <div aria-hidden={true} className="sky-band-clouds inset-x-0 bottom-[calc(100%+1px)]" />
+          <div
+            aria-hidden={true}
+            className="sky-band-clouds inset-x-0 bottom-[calc(100%+1px)] @max-[760px]/hero:[--sky-plane:none]"
+          />
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 @max-[760px]/hero:justify-center">
             <dl className="flex flex-wrap gap-y-3 @max-[760px]/hero:justify-center @max-[560px]/hero:grid @max-[560px]/hero:grid-cols-2 @max-[560px]/hero:gap-x-8">
               <Figure label={flights === 1 ? "Flight" : "Flights"} value={flights.toLocaleString("en-US")} />

@@ -31,7 +31,7 @@ export function AircraftHistorySpecifications({ aircraft }: Props) {
 
   return (
     <TintedCard title="Specifications">
-      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4 xl:grid-cols-7">
+      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
         <Fact label="Type code">
           <span className={TINTED_FIGURE}>{airframe.type}</span>
         </Fact>

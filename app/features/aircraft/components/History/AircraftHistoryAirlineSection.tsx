@@ -22,7 +22,7 @@ export function AircraftHistoryAirlineSection({ airline }: Props) {
         <h2 id={titleId} className="truncate text-base font-semibold text-gray-900 dark:text-white">
           {airline.operator.shortName}
         </h2>
-        <p className="ms-auto font-mono text-sm tabular-nums text-gray-500 dark:text-gray-400">
+        <p className="ms-auto font-mono text-sm tabular-nums text-gray-600 dark:text-gray-400">
           {airlineSummary(airline)}
         </p>
       </header>

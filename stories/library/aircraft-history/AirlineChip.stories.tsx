@@ -18,7 +18,7 @@ const meta = {
       description: {
         component: `
 A chip that filters a list to one airline, with its fin and IATA code, or to every airline. Aircraft history and
-Flight history both use it. An airline the app has no fin or logo for shows its code alone.
+Flight history both use it. An airline the app has no fin for shows its code alone, even with a logo.
 `,
       },
     },
@@ -59,9 +59,11 @@ export const EveryAirline: Story = {
 export const WithoutAFin: Story = {
   args: {
     title: "Cargolux",
-    operator: { icaoCode: "CLX", iataCode: "CV", shortName: "Cargolux", logoUrl: null },
+    operator: { icaoCode: "CLX", iataCode: "CV", shortName: "Cargolux", logoUrl: "https://example.com/cargolux.png" },
   },
-  parameters: { docs: { description: { story: "An airline the app has no fin or logo for." } } },
+  parameters: {
+    docs: { description: { story: "An airline the app has no fin for: its code alone, even when it has a logo." } },
+  },
   play: async ({ canvasElement }) => {
     const chip = within(canvasElement).getByRole("button", { name: "CV" });
     await expect(chip.querySelector("img")).toBeNull();

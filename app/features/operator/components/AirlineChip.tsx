@@ -1,6 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { hasOperatorFin, OperatorFin } from "~/features/operator/components/OperatorFin";
+import { OperatorFin, operatorFinUrl } from "~/features/operator/components/OperatorFin";
 import type { OperatorFinIdentity } from "~/features/operator/model/operator.model";
 
 type Props = {
@@ -24,7 +24,7 @@ export function AirlineChip({ pressed, title, operator, onClick }: Props) {
           : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-600",
       )}
     >
-      {operator !== null && hasOperatorFin(operator) && (
+      {operator !== null && operatorFinUrl(operator.icaoCode) !== undefined && (
         <span aria-hidden={true} className="flex h-3.5 w-4 items-center justify-center">
           <OperatorFin operator={operator} />
         </span>

@@ -35,6 +35,7 @@ export function AircraftRoutesGlobe({ routes }: Props) {
   return (
     <TintedCard
       title="Routes flown"
+      className="h-full"
       aside={
         <span className="font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">
           {routes.length === 1 ? "1 route" : `${routes.length.toLocaleString("en-US")} routes`}
@@ -44,7 +45,7 @@ export function AircraftRoutesGlobe({ routes }: Props) {
       <div
         role="img"
         aria-label={`Globe showing ${routes.map((route) => `${route.from.iataCode} to ${route.to.iataCode}`).join(", ")}`}
-        className="history-sky relative -mx-1 h-64 overflow-hidden rounded-xl"
+        className="history-sky relative -mx-1 h-64 overflow-hidden rounded-xl lg:h-auto lg:min-h-64 lg:flex-1"
       >
         <LazyGlobeMap
           overlay={overlay}
