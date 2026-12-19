@@ -10,3 +10,11 @@ export type HistoryOverviewTheme = "light" | "dark";
 export const HISTORY_HIT_LAYER = "history-hit";
 
 export type HistoryOverviewSources = GlobeOverlay["sources"];
+
+// "out" fades the routes away, "swapped" changes them while unseen, "in" fades them back, "shown" is at rest
+export type RouteFadePhase = "shown" | "out" | "swapped" | "in";
+
+export type RouteFade = {
+  ids: ReadonlySet<string>;
+  phase: RouteFadePhase;
+};

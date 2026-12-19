@@ -5,7 +5,7 @@ import type { Flight } from "~/features/flight/model/flight.model";
 import type { FlightMapPositions } from "~/features/flight/model/flightMapBounds.model";
 import { greatCirclePath } from "~/shared/lib/greatCircle";
 
-export function airportRoute(start: Airport, end: Airport): LatLngTuple[] {
+export function airportRoute(start: Pick<Airport, "location">, end: Pick<Airport, "location">): LatLngTuple[] {
   return greatCirclePath([
     [start.location.latitude, start.location.longitude],
     [end.location.latitude, end.location.longitude],

@@ -11,7 +11,7 @@ const FlightHistoryGlobe = React.lazy(() =>
   })),
 );
 
-const PLACEHOLDER = "h-full w-full bg-gray-100 dark:bg-gray-950";
+const PLACEHOLDER = "h-full w-full";
 const ESTIMATED_FLIGHT_INSETS: GlobeInsets = { top: 290, bottom: 190 };
 
 type Props = {
@@ -21,6 +21,7 @@ type Props = {
 export function FlightHistoryStage({ parked }: Props) {
   const {
     flights,
+    shownFlights,
     status,
     tracks,
     hoveredId,
@@ -41,7 +42,7 @@ export function FlightHistoryStage({ parked }: Props) {
       aria-hidden={parked || undefined}
       data-full-bleed={parked ? undefined : true}
       className={twMerge(
-        "relative isolate h-72 overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 md:absolute md:inset-0 md:h-auto md:rounded-none md:border-0",
+        "history-sky relative isolate h-72 overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800 md:absolute md:inset-0 md:h-auto md:rounded-none md:border-0",
         parked && "invisible absolute inset-x-0 top-0",
       )}
     >
@@ -49,6 +50,7 @@ export function FlightHistoryStage({ parked }: Props) {
         <Suspense fallback={<div className={PLACEHOLDER} />}>
           <FlightHistoryGlobe
             flights={flights}
+            shownFlights={shownFlights}
             tracks={tracks}
             hoveredId={hoveredId}
             selectedId={selectedId ?? handoff?.flightId ?? null}
@@ -56,10 +58,7 @@ export function FlightHistoryStage({ parked }: Props) {
             flightInsets={flightInsets ?? ESTIMATED_FLIGHT_INSETS}
             entryCamera={returnCamera}
             onHover={setHoveredId}
-            onOpen={(flightId) => {
-              const flight = flights.find((candidate) => candidate.id === flightId);
-              if (flight !== undefined) open(flight);
-            }}
+            onOpen={open}
             onCameraChange={rememberStageCamera}
           />
         </Suspense>

@@ -18,6 +18,7 @@ import {
   type Schedule,
   type Tracking,
 } from "~/features/flight/model/flight.model";
+import type { ApiHistoryFlight } from "~/features/flight/model/flightHistory.model";
 import type { FlightPlanRevisions } from "~/features/flight/model/flightPlanRevision.model";
 import { parseFlightCancellation } from "~/features/flight/model/mapper/cancellation.mapper";
 import { parseFlightPlanRevisions } from "~/features/flight/model/mapper/flightPlanRevision.mapper";
@@ -69,6 +70,11 @@ export class FlightService extends AbstractAuthorizedApiService {
       flights: data.map((flight) => new Flight(flight)),
       totalCount,
     };
+  }
+
+  // Every closed flight the signed-in pilot captained, latest off-block first, with its path outlined
+  async fetchMyHistory(): Promise<ApiHistoryFlight[]> {
+    return this.fetchWithAuth<ApiHistoryFlight[]>("/api/v1/user/me/flight-history");
   }
 
   async fetchById(id: string) {

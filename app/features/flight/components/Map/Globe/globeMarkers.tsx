@@ -38,7 +38,10 @@ function AircraftGlyph() {
   );
 }
 
-export function airportGlobeMarkers(airport: Airport, variant: "primary" | "diversion" = "primary"): GlobeMarker[] {
+export function airportGlobeMarkers(
+  airport: Pick<Airport, "id" | "iataCode" | "name" | "location">,
+  variant: "primary" | "diversion" = "primary",
+): GlobeMarker[] {
   const position: LatLngTuple = [airport.location.latitude, airport.location.longitude];
   const structure = globeZoom(AIRPORT_STRUCTURE_ZOOM_THRESHOLD);
   const runways = globeZoom(RUNWAY_ZOOM_THRESHOLD);

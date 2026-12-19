@@ -1,14 +1,17 @@
 import { useThemeMode } from "flowbite-react";
 import { useMemo, useState } from "react";
 import { airportGlobeMarkers } from "~/features/flight/components/Map/Globe/globeMarkers";
+import { useRouteFade } from "~/features/flight/hooks/useRouteFade";
 import {
   historyActiveSources,
+  historyAirportIds,
+  historyAirports,
   historyFlightPoints,
   historyOverviewPoints,
   historyOverviewSources,
 } from "~/features/flight/model/calculation/historyOverview.calculation";
-import type { Flight } from "~/features/flight/model/flight.model";
-import { HISTORY_HIT_LAYER, type HistoryTrack } from "~/features/flight/model/historyOverview.model";
+import type { HistoryFlight } from "~/features/flight/model/flightHistory.model";
+import { HISTORY_HIT_LAYER, type HistoryTracks } from "~/features/flight/model/historyOverview.model";
 import { historyOverviewOverlay } from "~/features/flight/model/mapper/historyOverview.mapper";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import {
@@ -20,8 +23,9 @@ import {
 } from "~/shared/ui/Globe/GlobeMap";
 
 type Props = {
-  flights: Flight[];
-  tracks: ReadonlyMap<string, HistoryTrack>;
+  flights: HistoryFlight[];
+  shownFlights: HistoryFlight[];
+  tracks: HistoryTracks;
   hoveredId: string | null;
   selectedId: string | null;
   overviewInsets: GlobeInsets;
@@ -40,6 +44,7 @@ function flightIdOf(properties: Record<string, unknown> | null): string | null {
 
 export function FlightHistoryGlobe({
   flights,
+  shownFlights,
   tracks,
   hoveredId,
   selectedId,
@@ -52,16 +57,25 @@ export function FlightHistoryGlobe({
 }: Props) {
   const { computedMode } = useThemeMode();
   const theme = computedMode === "dark" ? "dark" : "light";
-  const activeId = selectedId ?? hoveredId;
+  const shownIds = useMemo(() => new Set(shownFlights.map((flight) => flight.id)), [shownFlights]);
+  const airports = useMemo(() => historyAirports(flights), [flights]);
+  const routes = useRouteFade(shownIds);
+  const drawnAirportIds = useMemo(
+    () => historyAirportIds(flights.filter((flight) => routes.ids.has(flight.id))),
+    [flights, routes.ids],
+  );
+  const activeId = selectedId ?? (hoveredId !== null && routes.ids.has(hoveredId) ? hoveredId : null);
   const active = flights.find((flight) => flight.id === activeId) ?? null;
-
-  const sources = useMemo(() => historyOverviewSources(flights, tracks), [flights, tracks]);
+  const sources = useMemo(
+    () => historyOverviewSources(tracks, airports, routes.ids, drawnAirportIds),
+    [tracks, airports, routes.ids, drawnAirportIds],
+  );
   const activeTrack = activeId === null ? undefined : tracks.get(activeId);
   const activeSources = useMemo(() => historyActiveSources(activeTrack), [activeTrack]);
   const receded = selectedId !== null;
   const overlay = useMemo(
-    () => historyOverviewOverlay({ sources, activeSources, receded, theme }),
-    [sources, activeSources, receded, theme],
+    () => historyOverviewOverlay({ sources, activeSources, receded, theme, fadePhase: routes.phase }),
+    [sources, activeSources, receded, theme, routes.phase],
   );
 
   const [overview] = useState(
@@ -103,6 +117,7 @@ export function FlightHistoryGlobe({
       }}
       entryCamera={entryCamera}
       onCameraChange={onCameraChange}
+      className="bg-transparent dark:bg-transparent"
     />
   );
 }

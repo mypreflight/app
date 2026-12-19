@@ -145,14 +145,14 @@ export function HistoryMapBox({ ref, className, topInset }: Props) {
         <div
           ref={strip.coverRef}
           className={twMerge(
-            "relative h-[clamp(24rem,62dvh,40rem)] overflow-hidden rounded-2xl border border-gray-200 transition-opacity duration-200 motion-reduce:transition-none md:h-full md:rounded-none md:border-0 dark:border-gray-800",
+            "history-sky relative h-[clamp(24rem,62dvh,40rem)] overflow-hidden rounded-2xl border border-gray-200 transition-opacity duration-200 motion-reduce:transition-none md:h-full md:rounded-none md:border-0 dark:border-gray-800",
             !isRevealed && "opacity-0",
           )}
         >
           {isGlobe ? (
             !isGlobeDeferred && (
-              <Suspense fallback={<div className="h-full w-full animate-pulse bg-gray-100 dark:bg-gray-900" />}>
-                <FlightRouteGlobeMap {...globeProps} />
+              <Suspense fallback={<div className="h-full w-full" />}>
+                <FlightRouteGlobeMap {...globeProps} className="bg-transparent dark:bg-transparent" />
               </Suspense>
             )
           ) : (
