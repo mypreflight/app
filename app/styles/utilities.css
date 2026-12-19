@@ -745,6 +745,14 @@ html[data-tracking-globe-entry] [data-tracking-overlay] {
   --sky-a: #1d213c;
   --sky-b: #242943;
 }
+/* Flight history's stage: the day sky band at 40% over the page grey (gray-100, gray-950 in dark mode), quiet enough
+   for the routes to lead */
+.history-sky {
+  background: linear-gradient(90deg, #d8e0f8 0%, #dde9f8 100%);
+}
+.dark .history-sky {
+  background: linear-gradient(90deg, #13162b 0%, #131a2e 100%);
+}
 .modal-header::before {
   content: "";
   position: absolute;

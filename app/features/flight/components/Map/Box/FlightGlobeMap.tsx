@@ -78,6 +78,8 @@ type Props = {
   entryCamera?: GlobeEntryCamera | null;
   onCameraChange?: (camera: GlobeCameraState) => void;
   onReady?: () => void;
+  // Classes for the globe's container, for a page that lays its own background behind it
+  className?: string;
 };
 const NO_OVERLAY: GlobeOverlay = { sources: {}, layers: [] };
 
@@ -157,6 +159,7 @@ export function FlightGlobeMap({
   entryCamera = null,
   onCameraChange,
   onReady,
+  className,
 }: Props) {
   const { computedMode } = useThemeMode();
   const { mapSettings, updateMapSettings, intent } = useMapSettings();
@@ -332,6 +335,7 @@ export function FlightGlobeMap({
       entryCamera={entryCamera}
       onCameraChange={onCameraChange}
       onReady={onReady}
+      className={className}
     />
   );
 }

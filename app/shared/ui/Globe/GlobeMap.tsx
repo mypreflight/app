@@ -3,6 +3,7 @@ import { useThemeMode } from "flowbite-react";
 import type { LatLngTuple } from "leaflet";
 import { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { use, useEffect, useMemo, useRef, useState } from "react";
+import { twMerge } from "tailwind-merge";
 import { type GlobeInsets, globeCamera, minimumGlobeZoom } from "~/shared/lib/globeCamera";
 import { type ScreenShape, separatePolarShapes } from "~/shared/lib/globePolar";
 import { composeGlobeStyle, type GlobeOverlay } from "~/shared/lib/globeStyle";
@@ -64,6 +65,8 @@ type Props = {
   onCameraChange?: (camera: GlobeCameraState) => void;
   onReady?: () => void;
   maxZoom?: number;
+  // Classes for the map's container, for a page that sets its own background behind the transparent globe
+  className?: string;
 };
 
 type PlacedMarker = {
@@ -339,6 +342,7 @@ export function GlobeMap({
   onCameraChange,
   onReady,
   maxZoom = MAX_ZOOM,
+  className,
 }: Props) {
   const { computedMode } = useThemeMode();
   const basemaps = use(loadBasemapStyles()) ?? OFFLINE_BASEMAP_STYLES;
@@ -719,5 +723,5 @@ export function GlobeMap({
     drawScreenShapes(map, elements, screenShapes);
   }, [map, screenShapes, clickableLayer]);
 
-  return <div ref={containerRef} className="z-0 h-full w-full bg-gray-100 dark:bg-gray-950" />;
+  return <div ref={containerRef} className={twMerge("z-0 h-full w-full bg-gray-100 dark:bg-gray-950", className)} />;
 }

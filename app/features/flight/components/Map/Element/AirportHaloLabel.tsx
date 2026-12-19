@@ -1,7 +1,7 @@
 import type { Airport } from "~/features/airport";
 
 type Props = {
-  airport: Airport;
+  airport: Pick<Airport, "iataCode" | "name">;
   variant?: "primary" | "diversion";
   expanded?: boolean;
 };

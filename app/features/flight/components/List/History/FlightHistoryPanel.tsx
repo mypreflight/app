@@ -1,20 +1,34 @@
 import { Button } from "flowbite-react";
-import React, { useEffect, useLayoutEffect, useRef } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { LuTriangleAlert } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
+import { FlightHistoryFilters } from "~/features/flight/components/List/History/FlightHistoryFilters";
 import { FlightHistoryPanelRow } from "~/features/flight/components/List/History/FlightHistoryPanelRow";
 import { useFlightHistoryStage } from "~/features/flight/hooks/useFlightHistoryStage";
+import {
+  filterHistory,
+  historyMonths,
+  historyOperators,
+  isHistoryFiltered,
+} from "~/features/flight/model/calculation/flightHistory.calculation";
+import {
+  HISTORY_LIST_FADE_OUT_MS,
+  type HistoryFilter,
+  NO_HISTORY_FILTER,
+} from "~/features/flight/model/flightHistory.model";
+import { formatDuration } from "~/shared/lib/time";
 
 const SKELETON_KEYS = ["first", "second", "third", "fourth", "fifth", "sixth"];
-const PREFETCH_MARGIN = "0px 0px 240px 0px";
+// If the list's fade-out never reports its end, swap the rows anyway
+const SWAP_FALLBACK_MS = HISTORY_LIST_FADE_OUT_MS + 80;
 
 function SkeletonRow() {
   return (
     <li aria-hidden={true} className="flex items-center gap-3 px-4 py-3">
       <span className="size-8 shrink-0 animate-pulse rounded-lg bg-gray-100 dark:bg-gray-800" />
       <span className="flex flex-1 flex-col gap-1.5">
-        <span className="h-3.5 w-16 animate-pulse rounded bg-gray-100 dark:bg-gray-800" />
-        <span className="h-3 w-24 animate-pulse rounded bg-gray-100 dark:bg-gray-800" />
+        <span className="h-3.5 w-24 animate-pulse rounded bg-gray-100 dark:bg-gray-800" />
+        <span className="h-3 w-36 animate-pulse rounded bg-gray-100 dark:bg-gray-800" />
       </span>
     </li>
   );
@@ -37,6 +51,10 @@ function FailedNotice({ title, onRetry }: FailedNoticeProps) {
   );
 }
 
+function flightCount(count: number): string {
+  return `${count} ${count === 1 ? "flight" : "flights"}`;
+}
+
 type Props = {
   leaving: boolean;
   parked: boolean;
@@ -45,13 +63,11 @@ type Props = {
 export function FlightHistoryPanel({ leaving, parked }: Props) {
   const {
     flights,
-    totalCount,
     status,
-    hasMore,
-    isLoadingMore,
-    moreFailed,
-    loadMore,
     retry,
+    filter,
+    setFilter,
+    shownFlights,
     hoveredId,
     setHoveredId,
     selectedId,
@@ -62,8 +78,14 @@ export function FlightHistoryPanel({ leaving, parked }: Props) {
   } = useFlightHistoryStage();
   const panelRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const canLoadMore = hasMore && !isLoadingMore && !moreFailed;
+  const latestFilter = useRef(filter);
+  const [listedFilter, setListedFilter] = useState<HistoryFilter>(filter);
+  const [isFading, setIsFading] = useState(false);
+  const operators = useMemo(() => historyOperators(flights), [flights]);
+  const listed = useMemo(() => filterHistory(flights, listedFilter), [flights, listedFilter]);
+  const months = useMemo(() => historyMonths(listed), [listed]);
+  const highlightedId = selectedId ?? hoveredId;
+  const hasFlights = status === "ready" && flights.length > 0;
 
   useLayoutEffect(() => {
     const panel = panelRef.current;
@@ -96,22 +118,32 @@ export function FlightHistoryPanel({ leaving, parked }: Props) {
     return () => scroller.removeEventListener("scroll", remember);
   }, [parked, readListScroll, rememberListScroll]);
 
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
+  const swapRows = useCallback(() => {
     const list = listRef.current;
-    if (parked || !canLoadMore || sentinel === null || list === null) return;
+    if (list !== null && window.getComputedStyle(list).overflowY === "auto") list.scrollTop = 0;
+    setListedFilter(latestFilter.current);
+    setIsFading(false);
+  }, []);
 
-    const scrolls = window.getComputedStyle(list).overflowY === "auto";
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) loadMore();
-      },
-      { root: scrolls ? list : null, rootMargin: PREFETCH_MARGIN },
-    );
-    observer.observe(sentinel);
+  // The rows follow the search as it is typed. Another airline, or rows coming back after nothing matched, fades
+  // the list out, swaps the rows while they can't be seen and fades it back in, so the list never jumps.
+  useEffect(() => {
+    latestFilter.current = filter;
+    if (filter === listedFilter) return;
 
-    return () => observer.disconnect();
-  }, [parked, canLoadMore, loadMore]);
+    if (filter.operatorId !== listedFilter.operatorId || (listed.length === 0 && shownFlights.length > 0)) {
+      setIsFading(true);
+    } else if (!isFading) {
+      setListedFilter(filter);
+    }
+  }, [filter, listedFilter, listed.length, shownFlights.length, isFading]);
+
+  useEffect(() => {
+    if (!isFading) return;
+
+    const timer = window.setTimeout(swapRows, SWAP_FALLBACK_MS);
+    return () => window.clearTimeout(timer);
+  }, [isFading, swapRows]);
 
   return (
     <section
@@ -120,21 +152,26 @@ export function FlightHistoryPanel({ leaving, parked }: Props) {
       aria-labelledby="flight-history-title"
       inert={leaving || undefined}
       className={twMerge(
-        "relative z-10 mt-3 flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-[opacity,translate] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:absolute md:inset-y-6 md:left-6 md:mt-0 md:w-[clamp(17rem,22%,22rem)] dark:border-gray-800 dark:bg-gray-900",
+        "relative z-10 mt-3 flex flex-col overflow-clip rounded-2xl border border-gray-200 bg-white transition-[opacity,translate] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none md:absolute md:inset-y-6 md:left-6 md:mt-0 md:w-[clamp(20rem,32%,25rem)] dark:border-gray-800 dark:bg-gray-900",
         leaving &&
           "invisible -translate-x-6 opacity-0 transition-[opacity,translate,visibility] duration-[240ms] ease-[cubic-bezier(0.4,0,1,1)]",
         parked && "max-md:hidden",
       )}
     >
-      <header className="flex items-baseline justify-between gap-3 border-b border-gray-200 px-4 py-3.5 dark:border-gray-800">
-        <h1 id="flight-history-title" className="text-xl font-bold text-gray-900 dark:text-white">
-          Flight history
-        </h1>
-        {status === "ready" && totalCount > 0 && (
-          <span className="font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">
-            {totalCount} {totalCount === 1 ? "flight" : "flights"}
-          </span>
-        )}
+      <header className="flex flex-col gap-3 border-b border-gray-200 px-4 pt-4 pb-3.5 dark:border-gray-800">
+        <div className="flex items-baseline justify-between gap-3">
+          <h1 id="flight-history-title" className="text-xl font-bold text-gray-900 dark:text-white">
+            Flight history
+          </h1>
+          {hasFlights && (
+            <span className="font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">
+              {isHistoryFiltered(filter)
+                ? `${shownFlights.length} of ${flightCount(flights.length)}`
+                : flightCount(flights.length)}
+            </span>
+          )}
+        </div>
+        {hasFlights && <FlightHistoryFilters operators={operators} filter={filter} onChange={setFilter} />}
       </header>
 
       {status === "failed" && <FailedNotice title="Your flight history could not be loaded." onRetry={retry} />}
@@ -145,22 +182,70 @@ export function FlightHistoryPanel({ leaving, parked }: Props) {
         </p>
       )}
 
-      <div ref={listRef} className="min-h-0 flex-1 md:overflow-y-auto md:overscroll-contain">
-        <ol aria-busy={status === "loading" || isLoadingMore} className="divide-y divide-gray-100 dark:divide-gray-800">
-          {status === "loading" && SKELETON_KEYS.map((key) => <SkeletonRow key={key} />)}
-          {flights.map((flight) => (
-            <FlightHistoryPanelRow
-              key={flight.id}
-              flight={flight}
-              highlighted={flight.id === (selectedId ?? hoveredId)}
-              onHover={setHoveredId}
-              onOpen={open}
-            />
-          ))}
-          {isLoadingMore && <SkeletonRow />}
-        </ol>
-        {moreFailed && <FailedNotice title="More flights could not be loaded." onRetry={retry} />}
-        <div ref={sentinelRef} aria-hidden={true} className="h-px" />
+      <div
+        ref={listRef}
+        data-fading={isFading || undefined}
+        onTransitionEnd={(event) => {
+          if (isFading && event.target === event.currentTarget && event.propertyName === "opacity") swapRows();
+        }}
+        className="min-h-0 flex-1 transition-opacity duration-[160ms] ease-out data-fading:opacity-0 data-fading:duration-100 data-fading:ease-in md:overflow-y-auto md:overscroll-contain"
+      >
+        {status === "loading" && (
+          <ol aria-busy={true}>
+            {SKELETON_KEYS.map((key) => (
+              <SkeletonRow key={key} />
+            ))}
+          </ol>
+        )}
+
+        {hasFlights && listed.length === 0 && (
+          <p className="px-6 py-10 text-center text-sm text-gray-500 dark:text-gray-400">
+            No flights match.{" "}
+            <button
+              type="button"
+              onClick={() => setFilter(NO_HISTORY_FILTER)}
+              className="font-semibold text-indigo-600 hover:underline focus-visible:underline focus-visible:outline-none dark:text-indigo-400"
+            >
+              Clear the filter
+            </button>
+          </p>
+        )}
+
+        {months.map((month) => (
+          <section key={month.key} aria-labelledby={`flight-history-month-${month.key}`}>
+            <h2
+              id={`flight-history-month-${month.key}`}
+              className="sticky top-0 z-10 flex items-baseline justify-between gap-3 border-b border-gray-200 bg-gray-50 px-4 pt-[7px] pb-1.5 dark:border-gray-800 dark:bg-gray-800"
+            >
+              <span className="text-xs font-bold tracking-[0.08em] text-gray-500 uppercase dark:text-gray-400">
+                {month.label}
+              </span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">
+                <span className="font-mono text-gray-700 dark:text-gray-200">{month.flights.length}</span>{" "}
+                {month.flights.length === 1 ? "flight" : "flights"}
+                {month.blockMinutes > 0 && (
+                  <>
+                    {" · "}
+                    <span className="font-mono text-gray-700 dark:text-gray-200">
+                      {formatDuration(month.blockMinutes)}
+                    </span>
+                  </>
+                )}
+              </span>
+            </h2>
+            <ol className="divide-y divide-gray-100 dark:divide-gray-800">
+              {month.flights.map((flight) => (
+                <FlightHistoryPanelRow
+                  key={flight.id}
+                  flight={flight}
+                  highlighted={flight.id === highlightedId}
+                  onHover={setHoveredId}
+                  onOpen={open}
+                />
+              ))}
+            </ol>
+          </section>
+        ))}
       </div>
     </section>
   );
