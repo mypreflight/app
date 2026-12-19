@@ -1,5 +1,6 @@
 import type { Decorator } from "@storybook/react-vite";
 import React from "react";
+import { expect } from "storybook/test";
 
 export const CARD_WIDTHS = {
   phone: 366,
@@ -13,6 +14,33 @@ export function atWidth(width: number): Decorator {
       <Story />
     </div>
   );
+}
+
+const PHONE_PAGE_PADDING = 12;
+
+export function onPhonePage(cardWidth: number): Decorator {
+  return (Story) => (
+    <div
+      data-phone-page={true}
+      className="relative overflow-x-auto"
+      style={{ width: cardWidth + 2 * PHONE_PAGE_PADDING, maxWidth: "100%", padding: PHONE_PAGE_PADDING }}
+    >
+      <div className="@container">
+        <Story />
+      </div>
+    </div>
+  );
+}
+
+export function phonePageOverflow(canvasElement: HTMLElement): number {
+  const page = canvasElement.querySelector<HTMLElement>("[data-phone-page]");
+  if (page === null) throw new Error("The story is not framed on a phone page");
+
+  return page.scrollWidth - page.clientWidth;
+}
+
+export async function expectPhonePageFits(canvasElement: HTMLElement) {
+  await expect(phonePageOverflow(canvasElement)).toBe(0);
 }
 
 export const onCard: Decorator = (Story) => (

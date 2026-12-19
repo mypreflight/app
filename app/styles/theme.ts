@@ -104,7 +104,7 @@ export default function theme(): DeepPartial<FlowbiteTheme> {
       },
     },
     tooltip: {
-      base: "z-100 whitespace-nowrap",
+      base: "z-100 w-max max-w-[calc(100vw-1rem)]",
     },
     toast: {
       root: {
