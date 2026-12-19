@@ -3,6 +3,7 @@ import { expect, fn, within } from "storybook/test";
 import { FixFuelReportsCard } from "~/features/flight/components/Briefing/FixFuelReportsCard";
 import { oceanicFixes } from "~/features/flight/model/calculation/briefingPhase.calculation";
 import { natBriefing, natBriefingWithReports } from "../../../fixtures/briefing";
+import { CARD_WIDTHS, expectPhonePageFits, onPhonePage } from "../../../support/frames";
 
 const TAKEOFF = new Date("2026-01-06T09:20:00.000Z");
 const MALOT = natBriefing.route.fixes.find((fix) => fix.ident === "MALOT");
@@ -61,4 +62,22 @@ export const BelowMinimum: Story = {
 
 export const BeforeDeparture: Story = {
   args: { takeoffTime: null, canReport: false },
+};
+
+export const OnAPhone: Story = {
+  args: { fixes: reported(3) },
+  decorators: [onPhonePage(CARD_WIDTHS.phone)],
+  parameters: {
+    docs: {
+      description: {
+        story: "On a phone the table scrolls sideways inside the card, and the page around it stays put.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const scroller = within(canvasElement).getByRole("table").parentElement;
+
+    await expect(scroller?.scrollWidth).toBeGreaterThan(scroller?.clientWidth ?? 0);
+    await expectPhonePageFits(canvasElement);
+  },
 };
