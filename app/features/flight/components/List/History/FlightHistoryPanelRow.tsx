@@ -41,7 +41,7 @@ export const FlightHistoryPanelRow = memo(function FlightHistoryPanelRow({
     .join(", ");
 
   return (
-    <li>
+    <li data-history-row={flight.id}>
       <Link
         to={historyFlightPath(flight.id)}
         prefetch="intent"

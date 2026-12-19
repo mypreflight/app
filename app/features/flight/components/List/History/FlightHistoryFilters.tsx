@@ -2,7 +2,7 @@ import React from "react";
 import { HiSearch } from "react-icons/hi";
 import { twMerge } from "tailwind-merge";
 import type { HistoryFilter, HistoryOperator } from "~/features/flight/model/flightHistory.model";
-import { OperatorFin } from "~/features/operator/components/OperatorFin";
+import { OperatorFin, operatorFinUrl } from "~/features/operator/components/OperatorFin";
 
 type ChipProps = {
   pressed: boolean;
@@ -25,7 +25,7 @@ function AirlineChip({ pressed, title, operator, onClick }: ChipProps) {
           : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-600",
       )}
     >
-      {operator !== null && (
+      {operator !== null && operatorFinUrl(operator.icaoCode) !== undefined && (
         <span aria-hidden={true} className="flex h-3.5 w-4 items-center justify-center">
           <OperatorFin operator={operator} />
         </span>

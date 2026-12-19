@@ -4,8 +4,7 @@ import { airportGlobeMarkers } from "~/features/flight/components/Map/Globe/glob
 import { useRouteFade } from "~/features/flight/hooks/useRouteFade";
 import {
   historyActiveSources,
-  historyAirportIds,
-  historyAirports,
+  historyDrawnFlights,
   historyFlightPoints,
   historyOverviewPoints,
   historyOverviewSources,
@@ -25,6 +24,7 @@ import {
 type Props = {
   flights: HistoryFlight[];
   shownFlights: HistoryFlight[];
+  rowsInView: ReadonlySet<string> | null;
   tracks: HistoryTracks;
   hoveredId: string | null;
   selectedId: string | null;
@@ -37,6 +37,8 @@ type Props = {
 };
 
 const OVERVIEW_FLIGHTS = 10;
+// Drawn until the list has measured which of its rows are in view
+const UNMEASURED_ROWS_IN_VIEW = 12;
 
 function flightIdOf(properties: Record<string, unknown> | null): string | null {
   return typeof properties?.id === "string" ? properties.id : null;
@@ -45,6 +47,7 @@ function flightIdOf(properties: Record<string, unknown> | null): string | null {
 export function FlightHistoryGlobe({
   flights,
   shownFlights,
+  rowsInView,
   tracks,
   hoveredId,
   selectedId,
@@ -58,18 +61,20 @@ export function FlightHistoryGlobe({
   const { computedMode } = useThemeMode();
   const theme = computedMode === "dark" ? "dark" : "light";
   const shownIds = useMemo(() => new Set(shownFlights.map((flight) => flight.id)), [shownFlights]);
-  const airports = useMemo(() => historyAirports(flights), [flights]);
+  const inViewIds = useMemo(
+    () => rowsInView ?? new Set(shownFlights.slice(0, UNMEASURED_ROWS_IN_VIEW).map((flight) => flight.id)),
+    [rowsInView, shownFlights],
+  );
+  // Another airline or search fades the routes out and back in; scrolling the list only adds and drops routes, so
+  // the ones that stay never blink
   const routes = useRouteFade(shownIds);
-  const drawnAirportIds = useMemo(
-    () => historyAirportIds(flights.filter((flight) => routes.ids.has(flight.id))),
-    [flights, routes.ids],
+  const drawn = useMemo(
+    () => historyDrawnFlights(flights, tracks, routes.ids, inViewIds),
+    [flights, tracks, routes.ids, inViewIds],
   );
   const activeId = selectedId ?? (hoveredId !== null && routes.ids.has(hoveredId) ? hoveredId : null);
   const active = flights.find((flight) => flight.id === activeId) ?? null;
-  const sources = useMemo(
-    () => historyOverviewSources(tracks, airports, routes.ids, drawnAirportIds),
-    [tracks, airports, routes.ids, drawnAirportIds],
-  );
+  const sources = useMemo(() => historyOverviewSources(drawn, tracks), [drawn, tracks]);
   const activeTrack = activeId === null ? undefined : tracks.get(activeId);
   const activeSources = useMemo(() => historyActiveSources(activeTrack), [activeTrack]);
   const receded = selectedId !== null;
