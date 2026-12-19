@@ -1,37 +1,69 @@
 import type { Route } from ".react-router/types/app/routes/pilot/airports/+types/AirportLibraryRoute";
-import React from "react";
+import React, { useState } from "react";
 import { useLoaderData } from "react-router";
-import { AirportSearchBox } from "~/features/airport/components/Library/AirportSearchBox";
-import { CurrentFlightAirportTiles } from "~/features/airport/components/Library/CurrentFlightAirportTiles";
-import { PinnedAirportTiles } from "~/features/airport/components/Library/PinnedAirportTiles";
+import { AdsbProvider } from "~/features/adsb/hooks/useAdsbData";
+import { AirportLibrary } from "~/features/airport/components/Library/AirportLibrary";
+import { useBetweenFlightsPlace, useCurrentFlightPlace } from "~/features/airport/hooks/useLibraryPlace";
+import type { Airport } from "~/features/airport/model/airport.model";
+import { LibraryFlightRole, type LibraryPlace } from "~/features/airport/model/airportLibrary.model";
 import { AirportService } from "~/features/airport/service";
+import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
+import type { Flight } from "~/features/flight/model/flight.model";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
+import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 
 export async function clientLoader(_: Route.ClientLoaderArgs) {
   const airports = await new AirportService().fetchAll();
   return { airports };
 }
 
+const SETTLING: LibraryPlace = {
+  anchor: null,
+  locating: true,
+  flight: null,
+  flightRole: LibraryFlightRole.Current,
+  loadingFlight: true,
+  groundSince: null,
+  skyTimezone: null,
+};
+
+type LibraryProps = {
+  airports: Airport[];
+  query: string;
+  onQueryChange: (query: string) => void;
+};
+
+type CurrentFlightLibraryProps = LibraryProps & {
+  flight: Flight;
+};
+
+function CurrentFlightLibrary({ flight, ...library }: CurrentFlightLibraryProps) {
+  return <AirportLibrary {...library} place={useCurrentFlightPlace(flight)} />;
+}
+
+function BetweenFlightsLibrary(library: LibraryProps) {
+  return <AirportLibrary {...library} place={useBetweenFlightsPlace()} />;
+}
+
 export default function AirportLibraryRoute() {
   const { airports } = useLoaderData<typeof clientLoader>();
+  const { currentFlight, loading } = useCurrentFlight();
+  const [query, setQuery] = useState("");
+  const library = { airports, query, onQueryChange: setQuery };
   usePageTitle("Airports library");
 
   return (
-    <div className="flex w-full flex-col gap-10 pt-6 sm:pt-12">
-      <div className="mx-auto w-full max-w-2xl text-center">
-        <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Airports library</h1>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Search any airport by name, IATA or ICAO code.</p>
-        <div className="mt-5 text-left">
-          <AirportSearchBox airports={airports} />
-        </div>
-      </div>
-
-      <CurrentFlightAirportTiles />
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Custom pins</h2>
-        <PinnedAirportTiles />
-      </section>
-    </div>
+    <>
+      <PageHeader title="Airports library" />
+      {loading ? (
+        <AirportLibrary {...library} place={SETTLING} />
+      ) : currentFlight ? (
+        <AdsbProvider>
+          <CurrentFlightLibrary {...library} flight={currentFlight} />
+        </AdsbProvider>
+      ) : (
+        <BetweenFlightsLibrary {...library} />
+      )}
+    </>
   );
 }

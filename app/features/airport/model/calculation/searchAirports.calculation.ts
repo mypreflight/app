@@ -1,4 +1,5 @@
 import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportSearchResult } from "~/features/airport/model/airportLibrary.model";
 import { keywordRank, matchesKeywords } from "~/shared/lib/keywordSearch";
 
 function keywordsOf(airport: Airport): string[] {
@@ -14,4 +15,10 @@ export function searchAirports(airports: Airport[], query: string, limit = 8): A
     .filter((airport) => matchesKeywords(keywordsOf(airport), normalized))
     .sort((a, b) => keywordRank(keywordsOf(a), normalized) - keywordRank(keywordsOf(b), normalized))
     .slice(0, limit);
+}
+
+export function matchAirports(airports: Airport[], query: string, limit: number): AirportSearchResult {
+  const matches = searchAirports(airports, query, airports.length);
+
+  return { airports: matches.slice(0, limit), total: matches.length };
 }

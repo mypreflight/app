@@ -2046,3 +2046,51 @@ button:not(:disabled),
 .week-track[data-pending] [data-at] {
   opacity: 0;
 }
+
+.airport-diagram {
+  --diagram-plate: #f5f7fb;
+  --diagram-field: #dfe7f5;
+  --diagram-asphalt: #2f4370;
+  --diagram-concrete: #5b6f99;
+  --diagram-paint: #ffffff;
+  background-color: var(--diagram-plate);
+}
+.dark .airport-diagram {
+  --diagram-plate: #0b1220;
+  --diagram-field: #15223b;
+  --diagram-asphalt: #4a6296;
+  --diagram-concrete: #7186b3;
+  --diagram-paint: #eef3ff;
+}
+.airport-diagram[data-empty] {
+  background-color: transparent;
+  border-style: dashed;
+}
+.airport-diagram-field {
+  fill: var(--diagram-field);
+}
+.airport-diagram-asphalt {
+  fill: var(--diagram-asphalt);
+}
+.airport-diagram-concrete {
+  fill: var(--diagram-concrete);
+}
+.airport-diagram-unpaved {
+  fill: none;
+  stroke: var(--diagram-asphalt);
+  stroke-width: 0.6;
+}
+.airport-diagram-paint {
+  fill: var(--diagram-paint);
+}
+.airport-diagram-chevrons {
+  fill: none;
+  stroke: var(--diagram-paint);
+  stroke-width: 0.6;
+}
+.airport-diagram-centrelines {
+  fill: none;
+  stroke: var(--diagram-paint);
+  stroke-width: 0.5;
+  stroke-dasharray: 2.4 1.8;
+}
