@@ -1,7 +1,11 @@
 import React, { memo, type ReactNode } from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { Link } from "react-router";
-import { AircraftImage, hasAircraftImage } from "~/features/aircraft/components/Aircraft/AircraftImage";
+import {
+  AircraftImage,
+  aircraftArtBelowWheels,
+  hasAircraftImage,
+} from "~/features/aircraft/components/Aircraft/AircraftImage";
 import {
   type AircraftHistoryEntry,
   type AircraftHistoryRoute,
@@ -9,6 +13,7 @@ import {
   AircraftWhereaboutsKind,
   CARD_ROUTES_SHOWN,
 } from "~/features/aircraft/model/aircraftHistory.model";
+import { flownOnOneDay } from "~/features/aircraft/model/calculation/aircraftHistory.calculation";
 import {
   aircraftHistoryPath,
   whereaboutsSummary,
@@ -45,6 +50,31 @@ function Figure({ label, value, missing }: FigureProps) {
   );
 }
 
+type FlownDatesProps = {
+  first: Date | null;
+  last: Date | null;
+};
+
+function FlownDates({ first, last }: FlownDatesProps) {
+  if (first === null || last === null) {
+    return (
+      <div className="col-span-2 flex min-w-0 flex-col">
+        <dt className="order-last text-xs text-gray-500 dark:text-gray-400">First flown</dt>
+        <dd className="text-sm leading-7 text-gray-700 dark:text-gray-300">Not yet off block</dd>
+      </div>
+    );
+  }
+  if (flownOnOneDay(first, last)) {
+    return <Figure label="Flown" value={dateToIcaoDate(first)} />;
+  }
+  return (
+    <>
+      <Figure label="First flown" value={dateToIcaoDate(first)} />
+      <Figure label="Last flown" value={dateToIcaoDate(last)} />
+    </>
+  );
+}
+
 type RoutesProps = {
   routes: AircraftHistoryRoute[];
 };
@@ -56,7 +86,7 @@ function Routes({ routes }: RoutesProps) {
   return (
     <ul
       aria-label="Routes flown"
-      className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-gray-700 dark:text-gray-300"
+      className="mt-2 mb-3 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs text-gray-700 dark:text-gray-300"
     >
       {shown.map((route) => (
         <li key={route.key} className="flex shrink-0 items-center gap-1">
@@ -145,15 +175,18 @@ export const AircraftHistoryCard = memo(function AircraftHistoryCard({ entry }: 
   const hasArt = hasAircraftImage(airframe.type);
 
   return (
-    <article className="group relative flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-linear-180 from-white to-indigo-50/60 px-4 pb-3 transition-colors hover:border-gray-300 has-[a:focus-visible]:border-indigo-400 motion-reduce:transition-none dark:border-gray-800 dark:from-gray-900 dark:to-indigo-950/40 dark:hover:border-gray-700">
+    <article className="group relative flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-linear-180 from-white to-indigo-50/60 px-4 pb-3 transition-colors hover:border-gray-300 has-[a:focus-visible]:border-indigo-400 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-indigo-500 motion-reduce:transition-none dark:has-[a:focus-visible]:ring-indigo-400 dark:border-gray-800 dark:from-gray-900 dark:to-indigo-950/40 dark:hover:border-gray-700">
       <div aria-hidden={true} className="relative -mx-1 h-[91px]">
         <div className="absolute inset-x-0 bottom-0 top-[46px] rounded-xl bg-indigo-100 dark:bg-indigo-500/15" />
         {hasArt ? (
-          <div className="absolute bottom-2 left-1/2 w-[min(100%-1.5rem,14rem)] -translate-x-1/2 overflow-hidden transition-transform duration-300 ease-out group-hover:-translate-y-[3px] group-has-[a:focus-visible]:-translate-y-[3px] motion-reduce:transition-none">
+          <div
+            style={aircraftArtBelowWheels(airframe.type)}
+            className="absolute bottom-2 left-1/2 w-[min(100%-1.5rem,14rem)] -translate-x-1/2 overflow-hidden transition-transform duration-300 ease-out group-hover:-translate-y-[3px] group-has-[a:focus-visible]:-translate-y-[3px] motion-reduce:transition-none"
+          >
             <AircraftImage
               type={airframe.type}
               name={airframe.name}
-              className="-mt-[8.44%] -mb-[12.94%] dark:brightness-90"
+              className="-mt-[8.44%] -mb-(--art-below-wheels) dark:brightness-90"
             />
           </div>
         ) : (
@@ -187,23 +220,14 @@ export const AircraftHistoryCard = memo(function AircraftHistoryCard({ entry }: 
 
       <Routes routes={entry.routes} />
 
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-gray-200 pt-2.5 dark:border-gray-800">
+      <dl className="mt-auto grid grid-cols-2 gap-x-4 gap-y-2 border-t border-gray-200 pt-2.5 dark:border-gray-800">
         <Figure label={flights === 1 ? "Flight" : "Flights"} value={flights.toLocaleString("en-US")} />
         <Figure
           label="Block time"
           value={entry.blockMinutes === 0 ? null : formatDuration(entry.blockMinutes)}
           missing="not recorded yet"
         />
-        <Figure
-          label="First flown"
-          value={entry.firstFlown === null ? null : dateToIcaoDate(entry.firstFlown)}
-          missing="not yet off block"
-        />
-        <Figure
-          label="Last flown"
-          value={entry.lastFlown === null ? null : dateToIcaoDate(entry.lastFlown)}
-          missing="not yet off block"
-        />
+        <FlownDates first={entry.firstFlown} last={entry.lastFlown} />
       </dl>
 
       <p className="mt-2.5 flex min-w-0 items-center justify-between gap-3 border-t border-gray-200 pt-2.5 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400">

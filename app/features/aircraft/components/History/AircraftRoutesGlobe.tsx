@@ -1,11 +1,10 @@
+import { useThemeMode } from "flowbite-react";
 import React, { useMemo } from "react";
 import type { AircraftHistoryRoute } from "~/features/aircraft/model/aircraftHistory.model";
-import { routeAirports } from "~/features/aircraft/model/calculation/aircraftHistory.calculation";
 import {
   aircraftRoutesOverlay,
   aircraftRoutesPoints,
 } from "~/features/aircraft/model/mapper/aircraftRoutesGlobe.mapper";
-import { airportGlobeMarkers } from "~/features/flight/components/Map/Globe/globeMarkers";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import type { GlobeCameraTarget, GlobeMarker } from "~/shared/ui/Globe/GlobeMap";
 import { LazyGlobeMap } from "~/shared/ui/Globe/LazyGlobeMap";
@@ -17,13 +16,12 @@ type Props = {
 
 const NO_INSETS: GlobeInsets = { top: 0, bottom: 0 };
 const MAX_FIT_ZOOM = 6;
+const NO_MARKERS: GlobeMarker[] = [];
 
 export function AircraftRoutesGlobe({ routes }: Props) {
-  const overlay = useMemo(() => aircraftRoutesOverlay(routes), [routes]);
-  const markers = useMemo(
-    () => routeAirports(routes).flatMap((airport) => airportGlobeMarkers(airport)) satisfies GlobeMarker[],
-    [routes],
-  );
+  const { computedMode } = useThemeMode();
+  const theme = computedMode === "dark" ? "dark" : "light";
+  const overlay = useMemo(() => aircraftRoutesOverlay(routes, theme), [routes, theme]);
   const target = useMemo(
     (): GlobeCameraTarget => ({
       key: "aircraft-routes",
@@ -42,7 +40,6 @@ export function AircraftRoutesGlobe({ routes }: Props) {
           {routes.length === 1 ? "1 route" : `${routes.length.toLocaleString("en-US")} routes`}
         </span>
       }
-      className="h-full"
     >
       <div
         role="img"
@@ -53,7 +50,7 @@ export function AircraftRoutesGlobe({ routes }: Props) {
           overlay={overlay}
           target={target}
           insets={NO_INSETS}
-          markers={markers}
+          markers={NO_MARKERS}
           className="absolute inset-0 bg-transparent dark:bg-transparent"
         />
       </div>

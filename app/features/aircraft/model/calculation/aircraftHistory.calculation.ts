@@ -29,6 +29,10 @@ export function lastFlown(flights: AircraftHistoryFlight[]): Date | null {
   return times.length === 0 ? null : new Date(Math.max(...times));
 }
 
+export function flownOnOneDay(first: Date | null, last: Date | null): boolean {
+  return first !== null && last !== null && first.toISOString().slice(0, 10) === last.toISOString().slice(0, 10);
+}
+
 export function arrivalOf(flight: AircraftHistoryFlight): HistoryAirport {
   return flight.landingAirport ?? flight.destinationAirport;
 }

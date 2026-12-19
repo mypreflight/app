@@ -142,6 +142,7 @@ const config: StorybookConfig = {
             "Aircraft hero loading",
             "Your flights",
             "Routes flown",
+            "Specifications",
           ],
         ],
         "History",

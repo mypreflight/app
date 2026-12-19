@@ -42,7 +42,10 @@ type Story = StoryObj<typeof meta>;
 export const MovedSinceYouLeftIt: Story = {
   parameters: {
     docs: {
-      description: { story: "Another crew or a ferry has moved the aircraft since the pilot's last flight on it." },
+      description: {
+        story:
+          "Another crew or a ferry has moved the aircraft since the pilot's last flight on it. Flown once, it shows the one day it flew.",
+      },
     },
   },
   play: async ({ canvasElement }) => {
@@ -52,7 +55,8 @@ export const MovedSinceYouLeftIt: Story = {
     await expect(canvas.getByText("Stand Up To Cancer (2023)")).toBeVisible();
     await expect(canvas.getByRole("list", { name: "Routes flown" })).toHaveTextContent("BOStoPHL");
     await expect(canvas.getByText("1h 31m")).toBeVisible();
-    await expect(canvas.getAllByText(dateToIcaoDate(daysAgo(6)))).toHaveLength(2);
+    await expect(canvas.getByText("Flown").nextElementSibling).toHaveTextContent(dateToIcaoDate(daysAgo(6)));
+    await expect(canvas.queryByText("First flown")).toBeNull();
     await expect(canvas.getByText("JFK")).toBeVisible();
     await expect(canvas.getByText(/Left at/)).toHaveTextContent(`Left at PHL ${dateToIcaoDate(daysAgo(6))}`);
   },
@@ -101,7 +105,7 @@ export const CheckedInUnconfirmed: Story = {
     docs: {
       description: {
         story:
-          "Checked in on an aircraft Operations haven't confirmed yet, before off-block: nothing has been flown, so the dates read as not yet off block.",
+          "Checked in on an aircraft Operations haven't confirmed yet, before off-block: nothing has been flown, so one line says it is not yet off block.",
       },
     },
   },
@@ -109,7 +113,8 @@ export const CheckedInUnconfirmed: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Unconfirmed")).toBeVisible();
     await expect(canvas.getByText("Checked in")).toBeVisible();
-    await expect(canvas.getAllByText("not yet off block")).toHaveLength(2);
+    await expect(canvas.getByText("First flown").nextElementSibling).toHaveTextContent("Not yet off block");
+    await expect(canvas.queryByText("Last flown")).toBeNull();
   },
 };
 

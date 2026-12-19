@@ -2,8 +2,13 @@ import React, { useId } from "react";
 import { LuChevronRight } from "react-icons/lu";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
-import { AircraftImage, hasAircraftImage } from "~/features/aircraft/components/Aircraft/AircraftImage";
+import {
+  AircraftImage,
+  aircraftArtBelowWheels,
+  hasAircraftImage,
+} from "~/features/aircraft/components/Aircraft/AircraftImage";
 import { type AircraftHistoryEntry, AircraftWhereaboutsKind } from "~/features/aircraft/model/aircraftHistory.model";
+import { flownOnOneDay } from "~/features/aircraft/model/calculation/aircraftHistory.calculation";
 import { whereaboutsSummary } from "~/features/aircraft/model/mapper/aircraftHistory.mapper";
 import { hasOperatorFin, OperatorFin } from "~/features/operator/components/OperatorFin";
 import { skyPhaseAt } from "~/shared/lib/skyPhase";
@@ -29,6 +34,26 @@ function Figure({ label, value }: FigureProps) {
   );
 }
 
+type FlownDatesProps = {
+  first: Date | null;
+  last: Date | null;
+};
+
+function FlownDates({ first, last }: FlownDatesProps) {
+  if (first === null || last === null) {
+    return null;
+  }
+  if (flownOnOneDay(first, last)) {
+    return <Figure label="Flown" value={dateToIcaoDate(first)} />;
+  }
+  return (
+    <>
+      <Figure label="First flown" value={dateToIcaoDate(first)} />
+      <Figure label="Last flown" value={dateToIcaoDate(last)} />
+    </>
+  );
+}
+
 function localTimezone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
@@ -49,13 +74,14 @@ export function AircraftHistoryHero({ entry }: Props) {
           {hasAircraftImage(airframe.type) && (
             <div
               aria-hidden={true}
+              style={aircraftArtBelowWheels(airframe.type)}
               className="pointer-events-none absolute bottom-0 end-8 w-[min(52%,600px)] select-none overflow-hidden @max-[760px]/hero:relative @max-[760px]/hero:end-auto @max-[760px]/hero:order-last @max-[760px]/hero:mt-4 @max-[760px]/hero:w-[min(100%,440px)]"
             >
               <AircraftImage
                 type={airframe.type}
                 name={airframe.name}
                 size="hero"
-                className="-mt-[8.44%] -mb-[12.94%] dark:brightness-90"
+                className="-mt-[8.44%] -mb-(--art-below-wheels) dark:brightness-90"
               />
             </div>
           )}
@@ -96,8 +122,7 @@ export function AircraftHistoryHero({ entry }: Props) {
             <dl className="flex flex-wrap gap-y-3 @max-[760px]/hero:justify-center @max-[560px]/hero:grid @max-[560px]/hero:grid-cols-2 @max-[560px]/hero:gap-x-8">
               <Figure label={flights === 1 ? "Flight" : "Flights"} value={flights.toLocaleString("en-US")} />
               <Figure label="Block time" value={entry.blockMinutes === 0 ? null : formatDuration(entry.blockMinutes)} />
-              <Figure label="First flown" value={entry.firstFlown === null ? null : dateToIcaoDate(entry.firstFlown)} />
-              <Figure label="Last flown" value={entry.lastFlown === null ? null : dateToIcaoDate(entry.lastFlown)} />
+              <FlownDates first={entry.firstFlown} last={entry.lastFlown} />
             </dl>
             <div className="flex flex-col items-end gap-1 text-end @max-[760px]/hero:items-center @max-[760px]/hero:text-center">
               <p className="max-w-sm text-sm text-gray-900 text-balance dark:text-white">

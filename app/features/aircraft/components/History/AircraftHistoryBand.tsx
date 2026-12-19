@@ -24,7 +24,7 @@ function Total({ label, value }: TotalProps) {
   return (
     <div className="flex flex-col border-s border-indigo-900/15 px-5 first:border-s-0 first:ps-0 dark:border-indigo-200/20 max-sm:border-s-0 max-sm:px-0">
       <dt className={twMerge("order-last text-xs", ON_SKY_MUTED)}>{label}</dt>
-      <dd className={twMerge(HERO_FIGURE, "text-2xl")}>{value}</dd>
+      <dd className={twMerge(HERO_FIGURE, "text-2xl max-sm:text-lg")}>{value}</dd>
     </div>
   );
 }
@@ -47,21 +47,24 @@ export function AircraftHistoryBand({ totals, operators, filter, onFilterChange 
     <section
       aria-labelledby={titleId}
       data-sky={skyPhaseAt(localTimezone())}
-      className="sky-band @container/band relative isolate overflow-hidden rounded-2xl border border-indigo-300/60 px-8 pb-6 pt-6 max-sm:px-5 dark:border-indigo-300/20"
+      className="sky-band @container/band relative isolate overflow-hidden rounded-2xl border border-indigo-300/60 px-8 pb-6 pt-6 max-sm:px-5 max-sm:pb-5 max-sm:pt-5 dark:border-indigo-300/20"
     >
       <div
         aria-hidden={true}
         className="sky-band-clouds start-[27rem]! end-[22rem]! bottom-1 @max-[60rem]/band:hidden"
       />
-      <div className="flex flex-col gap-6 @min-[60rem]/band:flex-row @min-[60rem]/band:items-start @min-[60rem]/band:justify-between">
+      <div className="flex flex-col gap-6 max-sm:gap-4 @min-[60rem]/band:flex-row @min-[60rem]/band:items-start @min-[60rem]/band:justify-between">
         <div className="flex min-w-0 flex-col">
-          <h2 id={titleId} className="text-3xl font-bold tracking-tight text-balance text-gray-900 dark:text-white">
+          <h2
+            id={titleId}
+            className="text-3xl font-bold tracking-tight text-balance text-gray-900 max-sm:sr-only dark:text-white"
+          >
             The aircraft you’ve flown
           </h2>
-          <p className={twMerge("mt-1 text-sm", ON_SKY_MUTED)}>
+          <p className={twMerge("mt-1 text-sm max-sm:hidden", ON_SKY_MUTED)}>
             Each airframe once, by airline, with where it stands now.
           </p>
-          <dl className="mt-5 flex flex-wrap gap-y-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-6">
+          <dl className="mt-5 flex flex-wrap gap-y-3 max-sm:mt-0 max-sm:flex-nowrap max-sm:justify-between max-sm:gap-x-3">
             <Total label={totals.airframes === 1 ? "Airframe" : "Airframes"} value={String(totals.airframes)} />
             <Total label={totals.types === 1 ? "Type" : "Types"} value={String(totals.types)} />
             <Total label={totals.airlines === 1 ? "Airline" : "Airlines"} value={String(totals.airlines)} />

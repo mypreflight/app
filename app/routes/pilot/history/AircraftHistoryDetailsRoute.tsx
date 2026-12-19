@@ -1,24 +1,20 @@
 import React from "react";
 import { LuPlane } from "react-icons/lu";
 import { Link, useParams } from "react-router";
-import { AircraftBaseAirportSummaryCard } from "~/features/aircraft/components/AircraftDetails/AircraftBaseAirportSummaryCard";
-import { AircraftSpecStrip } from "~/features/aircraft/components/AircraftDetails/AircraftSpecStrip";
-import { AircraftStatusSummaryCard } from "~/features/aircraft/components/AircraftDetails/AircraftStatusSummaryCard";
-import { AircraftTechnicalStatusCard } from "~/features/aircraft/components/AircraftDetails/AircraftTechnicalStatusCard";
 import { AircraftHistoryFlights } from "~/features/aircraft/components/History/AircraftHistoryFlights";
 import { AircraftHistoryHero } from "~/features/aircraft/components/History/AircraftHistoryHero";
 import { AircraftHistoryHeroLoader } from "~/features/aircraft/components/History/AircraftHistoryHeroLoader";
 import { AircraftHistoryLoadFailed } from "~/features/aircraft/components/History/AircraftHistoryLoadFailed";
+import { AircraftHistorySpecifications } from "~/features/aircraft/components/History/AircraftHistorySpecifications";
 import { AircraftRoutesGlobe } from "~/features/aircraft/components/History/AircraftRoutesGlobe";
 import { useAircraftHistory } from "~/features/aircraft/hooks/useAircraftHistory";
 import { useFlownAircraftDetails } from "~/features/aircraft/hooks/useFlownAircraftDetails";
 import { AircraftHoldPanel } from "~/features/cargo-hold/components/HoldDiagram/AircraftHoldPanel";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
-import { Container } from "~/shared/ui/Layout/Container";
 import { EmptyState } from "~/shared/ui/Layout/EmptyState";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 
-const CARD_SKELETON = "h-40 animate-pulse rounded-2xl bg-gray-200 motion-reduce:animate-none dark:bg-gray-800";
+const CARD_SKELETON = "h-32 animate-pulse rounded-2xl bg-gray-200 motion-reduce:animate-none dark:bg-gray-800";
 
 export default function AircraftHistoryDetailsRoute() {
   const { id = null } = useParams();
@@ -67,39 +63,23 @@ export default function AircraftHistoryDetailsRoute() {
         <>
           <AircraftHistoryHero entry={entry} />
 
-          {details.aircraft && (
-            <Container padding="spacious">
-              <AircraftSpecStrip aircraft={details.aircraft} />
-            </Container>
-          )}
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
             <AircraftHistoryFlights entry={entry} />
             <AircraftRoutesGlobe routes={entry.routes} />
           </div>
 
-          {details.status === "loading" && (
-            <div aria-hidden={true} className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-              <div className={CARD_SKELETON} />
-              <div className={CARD_SKELETON} />
-              <div className={CARD_SKELETON} />
-            </div>
-          )}
+          {details.status === "loading" && <div aria-hidden={true} className={CARD_SKELETON} />}
 
           {details.status === "failed" && (
             <AircraftHistoryLoadFailed
-              title={`${entry.registration}’s base, status and hold could not be loaded`}
+              title={`${entry.registration}’s specifications and hold could not be loaded`}
               onRetry={details.retry}
             />
           )}
 
           {details.aircraft && (
             <>
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-                <AircraftBaseAirportSummaryCard airport={details.baseAirport} />
-                <AircraftStatusSummaryCard aircraft={details.aircraft} lastAirport={details.lastAirport} />
-                <AircraftTechnicalStatusCard etopsThresholdMinutes={details.aircraft.etopsThresholdMinutes} />
-              </div>
+              <AircraftHistorySpecifications aircraft={details.aircraft} />
               <AircraftHoldPanel
                 airframeType={details.aircraft.airframe.type}
                 holdVariant={details.aircraft.holdVariant}

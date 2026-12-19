@@ -81,7 +81,6 @@ export function AircraftHistoryFlights({ entry }: Props) {
           {flights === 1 ? "1 flight" : `${flights.toLocaleString("en-US")} flights`}
         </span>
       }
-      className="h-full"
     >
       <ul className="-mx-2 flex flex-col divide-y divide-gray-200/80 dark:divide-gray-800">
         {entry.flights.map((flight) => (
