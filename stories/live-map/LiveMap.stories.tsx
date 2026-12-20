@@ -2,34 +2,59 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { MapSettingsProvider } from "~/app-state/useMapSettings";
+import type { Airport } from "~/features/airport";
 import { LiveMapStage } from "~/features/live-map/components/LiveMapStage";
 import {
+  type AirportLayout,
+  AirportLayoutState,
   type AirportMarker,
   LiveFeedState,
   type LiveFlight,
   type LiveFlightDetail,
+  type RecentFlight,
 } from "~/features/live-map/model/liveMap.model";
 import {
   busyLiveFlights,
+  EMPTY_AIRPORT_LAYOUT,
+  FRANKFURT_OUTLINE,
+  frankfurtLayout,
   LIVE_AIRPORTS,
   LIVE_FLIGHTS,
   LOADING_LIVE_FLIGHT_DETAIL,
   loadedLiveFlightDetail,
+  RECENT_FLIGHTS,
 } from "../fixtures/liveMap";
 
 const RECEIVED_AT = Date.now() - 4_000;
 
 const AA4912_ID = "2d1c92f6-8ed1-4921-9a70-f71b1ed2e72d";
 
+const OUTLINES: ReadonlyMap<string, Airport> = new Map([[FRANKFURT_OUTLINE.id, FRANKFURT_OUTLINE]]);
+
+function layoutOf(airportId: string): AirportLayout {
+  return airportId === FRANKFURT_OUTLINE.id ? frankfurtLayout() : EMPTY_AIRPORT_LAYOUT;
+}
+
 type Props = {
   flights: LiveFlight[] | null;
   state: LiveFeedState;
   airports: AirportMarker[];
   details: Record<string, LiveFlightDetail>;
+  recentFlights: RecentFlight[];
 };
 
-function LiveMap({ flights, state, airports, details }: Props) {
+function LiveMap({ flights, state, airports, details, recentFlights }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [layouts, setLayouts] = useState<ReadonlyMap<string, AirportLayout>>(new Map());
+  const showLayout = (airportId: string) =>
+    setLayouts((current) => new Map(current).set(airportId, layoutOf(airportId)));
+  const hideLayout = (airportId: string) =>
+    setLayouts((current) => {
+      const known = current.get(airportId);
+      return known === undefined
+        ? current
+        : new Map(current).set(airportId, { ...known, state: AirportLayoutState.Hidden });
+    });
   const feed = flights === null ? null : { flights, receivedAt: RECEIVED_AT };
   const detail = selectedId === null ? null : (details[selectedId] ?? LOADING_LIVE_FLIGHT_DETAIL);
 
@@ -41,7 +66,13 @@ function LiveMap({ flights, state, airports, details }: Props) {
           state={state}
           airports={airports}
           detail={detail}
+          recentFlights={recentFlights}
+          airportOutlines={OUTLINES}
+          airportLayouts={layouts}
           onSelectedFlightChange={setSelectedId}
+          onOutlinesWanted={() => {}}
+          onShowAirportLayout={showLayout}
+          onHideAirportLayout={hideLayout}
         />
       </div>
     </MapSettingsProvider>
@@ -56,9 +87,11 @@ const meta = {
     state: LiveFeedState.Ready,
     airports: LIVE_AIRPORTS,
     details: { [AA4912_ID]: loadedLiveFlightDetail() },
+    recentFlights: RECENT_FLIGHTS,
   },
   argTypes: {
     flights: { control: false },
+    recentFlights: { control: false },
     airports: { control: false },
     details: { control: false },
     state: { control: "inline-radio", options: Object.values(LiveFeedState) },
@@ -79,9 +112,13 @@ const meta = {
   stays pinned while the list or summary changes under it. The map pans to it only when it is off-screen. The feed
   carries only what a row draws, so picking a flight loads its aircraft and airline from the flight, and draws the
   track it has flown so far, read again every 10 seconds while it stays live.
-- **Airports.** A click shows the airport above its point: local time, how many live flights leave or come in, those
-  flights when there are four or fewer, and otherwise a link that lists them in the panel.
+- **Airports.** Zoomed in, each airport in view shows its outline. A click shows the airport above its point: local
+  time, how many live flights leave or come in, those flights when there are four or fewer, and otherwise a link that
+  lists them in the panel. Its runways, terminals, gates and stands load onto the map on request, and the map frames
+  the airport under the card.
 - **Search.** Flight number, airline, registration or airport; a flight ID opens a flight shared by link.
+- **Nobody in the air.** The panel lists the latest arrivals, the 8 public flights that came on block last, each
+  opening the flight's page.
 
 When the positions stop coming, the panel keeps the last ones and says when they stopped.`,
       },
@@ -163,6 +200,30 @@ export const AirportFromSearch: Story = {
   },
 };
 
+export const AirportLayoutOnTheMap: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Showing an airport's runways, terminals, gates and stands draws them on the map and frames the airport under its card; they stay drawn when the card closes, until hidden.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvas.getByRole("heading", { name: /In the air/ })).toBeVisible(), { timeout: 15000 });
+    await userEvent.type(canvas.getByLabelText("Search live flights and airports"), "FRA");
+    await userEvent.click(await canvas.findByRole("button", { name: /EDDF/ }));
+    const card = await canvas.findByRole("region", { name: /Frankfurt.* airport/ });
+    await userEvent.click(within(card).getByRole("button", { name: "Show runways, gates and stands" }));
+    await expect(await within(card).findByRole("status")).toHaveTextContent(
+      "4 runways · 2 terminals · 3 gates · 4 stands",
+    );
+    await userEvent.click(within(card).getByRole("button", { name: "Hide" }));
+    await expect(within(card).getByRole("button", { name: "Show runways, gates and stands" })).toBeVisible();
+  },
+};
+
 export const PositionsStopped: Story = {
   args: { state: LiveFeedState.Unavailable },
   parameters: {
@@ -201,6 +262,39 @@ export const Unavailable: Story = {
 
 export const NoFlights: Story = {
   args: { flights: [] },
+  parameters: {
+    docs: {
+      description: {
+        story: "Nobody is on a public flight: the panel says so and lists the flights that came on block last.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText(/Nobody is on a public flight right now/)).toBeVisible();
+    const list = canvas.getByRole("region", { name: "Latest arrivals" });
+    await expect(within(list).getAllByRole("link")).toHaveLength(8);
+    await expect(within(list).getByRole("link", { name: /AA4914/ })).toHaveAttribute(
+      "href",
+      "/map/17d2f703-957d-4ad1-a620-3c187a70c26a",
+    );
+  },
+};
+
+export const NoFlightsNoArrivals: Story = {
+  args: { flights: [], recentFlights: [] },
+  parameters: {
+    docs: {
+      description: {
+        story: "With no arrival to list, or while they can't be read, the panel shows its message alone.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText(/Nobody is on a public flight right now/)).toBeVisible();
+    await expect(canvas.queryByRole("region", { name: "Latest arrivals" })).toBeNull();
+  },
 };
 
 export const SearchByFlightId: Story = {
