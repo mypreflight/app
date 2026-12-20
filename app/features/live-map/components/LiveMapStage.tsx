@@ -219,9 +219,12 @@ export function LiveMapStage({
     [flightsById, focusOn, onSelectedFlightChange],
   );
 
+  // On a phone the airport's card is the answer, so the flight list folds away under it; picking a flight does the
+  // opposite, because its card is pinned in the list.
   const selectAirport = useCallback(
     (icaoCode: string) => {
       setAirportIcao(icaoCode);
+      setExpanded(false);
       const airport = airportsByIcao.get(icaoCode);
       if (airport !== undefined) focusOn(airport.location.latitude, airport.location.longitude);
     },

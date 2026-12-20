@@ -59,13 +59,11 @@ function counted(count: number, one: string, many: string): string | null {
   return `${count.toLocaleString("en-GB")} ${count === 1 ? one : many}`;
 }
 
-export function layoutSummary(layout: AirportLayout): string | null {
-  const parts = [
+export function layoutSummary(layout: AirportLayout): string[] {
+  return [
     counted(groupRunwaysByPair(layout.runways).length, "runway", "runways"),
     counted(layout.terminals.length, "terminal", "terminals"),
     counted(layout.gates.length, "gate", "gates"),
     counted(layout.parkingPositions.length, "stand", "stands"),
   ].filter((part) => part !== null);
-
-  return parts.length === 0 ? null : parts.join(" · ");
 }

@@ -145,6 +145,11 @@ function themeOf(mode: string): BasemapTheme {
   return mode === "dark" ? "dark" : "light";
 }
 
+type AimedFocus = {
+  key: number;
+  until: number;
+};
+
 function freeArea(map: MapLibreMap, insets: LiveMapInsets): Area {
   const container = map.getContainer();
   const width = container.clientWidth;
@@ -275,6 +280,7 @@ export function LiveMapCanvas(props: Props) {
 
   const layoutLabels = useRef(() => {});
   const positionCard = useRef(() => {});
+  const aimedFocus = useRef<AimedFocus | null>(null);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -409,7 +415,12 @@ export function LiveMapCanvas(props: Props) {
       }
 
       const area = freeArea(instance, free);
-      const { latitude, longitude } = airportAnchor ?? chosenAirport.location;
+      // Above the airport's northern edge while its layout is drawn, so the card leaves the airfield clear; zoomed in
+      // past that edge, back to the airport's point, so the card stays while the airport is in view.
+      const { latitude, longitude } =
+        airportAnchor !== null && isShown(instance, area, airportAnchor.latitude, airportAnchor.longitude)
+          ? airportAnchor
+          : chosenAirport.location;
 
       if (!isShown(instance, area, latitude, longitude)) {
         card.style.opacity = "0";
@@ -670,16 +681,22 @@ export function LiveMapCanvas(props: Props) {
     layoutLabels.current();
   }, [map, labelled, selected]);
 
+  // A pick can fold the panel away (an airport on a phone), and the new padding stops the map's ease to it part-way
+  // (setPadding is a jump): within the ease's time it is aimed again, and never after.
   useEffect(() => {
     if (map === null || focus === null) return;
 
-    const free = freeArea(map, latest.current.insets);
+    const again = aimedFocus.current?.key === focus.key;
+    if (again && performance.now() > (aimedFocus.current?.until ?? 0)) return;
+    aimedFocus.current = { key: focus.key, until: performance.now() + PAN_MS };
+
+    const free = freeArea(map, insets);
     const top = window.matchMedia(SHELL_BARS_QUERY).matches ? 0 : cardBottom(cardRef.current, map.getContainer());
     const area = { ...free, top, height: Math.max(free.bottom - top, 0) };
-    if (isShown(map, area, focus.latitude, focus.longitude)) return;
+    if (!again && isShown(map, area, focus.latitude, focus.longitude)) return;
 
     map.easeTo({ center: [focus.longitude, focus.latitude], offset: [0, top / 2], duration: PAN_MS });
-  }, [map, focus]);
+  }, [map, focus, insets]);
 
   const labelTargets =
     selected === null || labelled.some((flight) => flight.id === selected.id) ? labelled : [selected, ...labelled];

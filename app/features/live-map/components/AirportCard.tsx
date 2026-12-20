@@ -72,7 +72,14 @@ function LayoutControl({ layout, onShow, onHide }: LayoutControlProps) {
     return (
       <div className="flex items-center gap-2">
         <p role="status" className="min-w-0 flex-1 text-xs text-gray-600 dark:text-gray-300">
-          {summary ?? "We hold no runways, gates or stands here yet."}
+          {summary.length === 0
+            ? "We hold no runways, gates or stands here yet."
+            : summary.map((part, index) => (
+                <span key={part} className="whitespace-nowrap">
+                  {index > 0 && " · "}
+                  {part}
+                </span>
+              ))}
         </p>
         <Button color="alternative" size="xs" onClick={onHide}>
           Hide
@@ -127,20 +134,22 @@ export function AirportCard({
             {airport.icaoCode} · {airport.iataCode}
           </span>
           <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{airport.name}</h2>
-          <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-gray-600 dark:text-gray-300">
-            <CountryFlag code={airport.country.code} name={airport.country.name} />
-            <span>
-              {airport.city.name}, {airport.country.name}
-            </span>
-            <span aria-hidden>·</span>
+          <p className="text-xs text-gray-600 dark:text-gray-300">
+            <CountryFlag
+              code={airport.country.code}
+              name={airport.country.name}
+              className="mr-1.5 inline-block align-[-0.2em]"
+            />
+            {airport.city.name}, {airport.country.name}{" "}
             <span className="whitespace-nowrap">
+              <span aria-hidden>· </span>
               <span className="sr-only">Local time </span>
               <span className="font-mono tabular-nums text-gray-900 dark:text-white">
                 {dateToTimezoneTime(now, airport.timezone)}
               </span>{" "}
               {zoneAbbreviation(now, airport.timezone)}
             </span>
-          </span>
+          </p>
         </div>
         <button
           type="button"
@@ -167,7 +176,7 @@ export function AirportCard({
           </p>
         )}
         {total > 0 && total <= AIRPORT_CARD_LISTS_AT_MOST && (
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-1 text-xs">
             {lines.map(({ flight, direction }) => (
               <li key={flight.id}>
                 <button
