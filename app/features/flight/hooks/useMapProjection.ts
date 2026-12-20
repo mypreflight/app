@@ -7,6 +7,7 @@ export type MapProjectionKey =
   | "map-projection.tracking"
   | "map-projection.history"
   | "map-projection.public-flight"
+  | "map-projection.live-map"
   | "map-projection.rotation"
   | "map-projection.operations-route";
 

@@ -1,0 +1,331 @@
+import { FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
+import type { AirportMarker, LiveFlight, LiveFlightOperator } from "~/features/live-map/model/liveMap.model";
+
+export const LIVE_AIRPORTS: AirportMarker[] = [
+  {
+    id: "523b2d2f-9b60-405a-bd5a-90eed1b58e9a",
+    icaoCode: "BIKF",
+    iataCode: "KEF",
+    name: "Reykjavik Keflavik",
+    city: { id: "bb33c063-d0c3-4468-98ce-a048a78f409a", name: "Reykjavik" },
+    country: { code: "IS", name: "Iceland" },
+    timezone: "Atlantic/Reykjavik",
+    location: { latitude: 63.985, longitude: -22.6056 },
+  },
+  {
+    id: "8b47e2d1-3f96-4c58-b0a7-6d2e9f1c4a83",
+    icaoCode: "CYQX",
+    iataCode: "YQX",
+    name: "Gander Intl",
+    city: { id: "7d1b4f96-2a58-4c67-b3e9-8f5c1a7d2e64", name: "Gander" },
+    country: { code: "CA", name: "Canada" },
+    timezone: "America/St_Johns",
+    location: { latitude: 48.936901, longitude: -54.5681 },
+  },
+  {
+    id: "fa8ee2e9-fb94-4416-9ed0-4811efd488ae",
+    icaoCode: "CYYR",
+    iataCode: "YYR",
+    name: "Goose Bay Intl",
+    city: { id: "4670768b-9029-4de4-a078-19284031b8c5", name: "Goose Bay" },
+    country: { code: "CA", name: "Canada" },
+    timezone: "America/Goose_Bay",
+    location: { latitude: 53.319168, longitude: -60.409444 },
+  },
+  {
+    id: "6cf1fcd8-d072-46b5-8132-bd885b43dd97",
+    icaoCode: "CYYT",
+    iataCode: "YYT",
+    name: "St. Johns Intl",
+    city: { id: "e5c4da3c-30af-4a50-be48-832cdb854cd7", name: "St. Johns" },
+    country: { code: "CA", name: "Canada" },
+    timezone: "America/St_Johns",
+    location: { latitude: 47.61861, longitude: -52.751945 },
+  },
+  {
+    id: "f35c094a-bec5-4803-be32-bd80a14b441a",
+    icaoCode: "EDDF",
+    iataCode: "FRA",
+    name: "Frankfurt Rhein/Main",
+    city: { id: "e8e8d77d-4b22-42cb-b163-13d54eec3597", name: "Frankfurt" },
+    country: { code: "DE", name: "Germany" },
+    timezone: "Europe/Berlin",
+    location: { latitude: 50.04693, longitude: 8.57397 },
+  },
+  {
+    id: "5c88ea21-f482-47ff-8b1f-3d0c9bbd6caf",
+    icaoCode: "EDDW",
+    iataCode: "BRE",
+    name: "Bremen",
+    city: { id: "11fe7e0d-ef97-4a1d-9a87-8ad9da64fd91", name: "Bremen" },
+    country: { code: "DE", name: "Germany" },
+    timezone: "Europe/Berlin",
+    location: { latitude: 53.0475, longitude: 8.786667 },
+  },
+  {
+    id: "c39d6f52-84a1-4b73-9e6c-1f8a3d7b5e29",
+    icaoCode: "EIKN",
+    iataCode: "NOC",
+    name: "Ireland West Knock",
+    city: { id: "b6e3a827-4d19-4f52-9c7a-3e8b5d1f6a94", name: "Knock" },
+    country: { code: "IE", name: "Ireland" },
+    timezone: "Europe/Dublin",
+    location: { latitude: 53.910278, longitude: -8.818611 },
+  },
+  {
+    id: "2f1c5a84-6d3b-4e77-9a12-8c5b3e9d4f60",
+    icaoCode: "EINN",
+    iataCode: "SNN",
+    name: "Shannon Intl",
+    city: { id: "5a2e8c17-9b64-4d3f-8e71-2c6a9f4b1d83", name: "Shannon" },
+    country: { code: "IE", name: "Ireland" },
+    timezone: "Europe/Dublin",
+    location: { latitude: 52.701978, longitude: -8.924817 },
+  },
+  {
+    id: "616cbdd7-ccfc-4687-8cf6-1e7236435046",
+    icaoCode: "EPWA",
+    iataCode: "WAW",
+    name: "Warsaw Chopin",
+    city: { id: "ec2d2121-804b-4f8f-a9d7-991ebd8465e8", name: "Warsaw" },
+    country: { code: "PL", name: "Poland" },
+    timezone: "Europe/Warsaw",
+    location: { latitude: 52.16575, longitude: 20.967123 },
+  },
+  {
+    id: "c03a79fb-c5ae-46c3-95fe-f3b5dc7b85f3",
+    icaoCode: "KBOS",
+    iataCode: "BOS",
+    name: "Boston Logan Intl",
+    city: { id: "19364a7d-3982-43e5-9630-9ce7c3a44e98", name: "Boston" },
+    country: { code: "US", name: "United States of America" },
+    timezone: "America/New_York",
+    location: { latitude: 42.36454, longitude: -71.01663 },
+  },
+  {
+    id: "3c721cc6-c653-4fad-be43-dc9d6a149383",
+    icaoCode: "KJFK",
+    iataCode: "JFK",
+    name: "New York JFK",
+    city: { id: "6ef8953e-7c45-417a-b850-7e3c53de54cd", name: "New York" },
+    country: { code: "US", name: "United States of America" },
+    timezone: "America/New_York",
+    location: { latitude: 40.6413, longitude: -73.7781 },
+  },
+  {
+    id: "e764251b-bb25-4e8b-8cc7-11b0397b4554",
+    icaoCode: "KPHL",
+    iataCode: "PHL",
+    name: "Philadelphia Intl",
+    city: { id: "e30d5e72-29ca-4f01-8e75-fdc55e3b296a", name: "Philadelphia" },
+    country: { code: "US", name: "United States of America" },
+    timezone: "America/New_York",
+    location: { latitude: 39.87113, longitude: -75.24349 },
+  },
+  {
+    id: "79b8f884-f67d-4585-b540-36b0be7f551e",
+    icaoCode: "LFPG",
+    iataCode: "CDG",
+    name: "Paris Charles de Gaulle",
+    city: { id: "17c8f21f-b5a3-41f5-a1e3-16f4100c2342", name: "Paris" },
+    country: { code: "FR", name: "France" },
+    timezone: "Europe/Paris",
+    location: { latitude: 49.00896, longitude: 2.55412 },
+  },
+  {
+    id: "93a9db1c-5047-489c-a018-178c3abd8a02",
+    icaoCode: "LFPO",
+    iataCode: "ORY",
+    name: "Paris Orly",
+    city: { id: "17c8f21f-b5a3-41f5-a1e3-16f4100c2342", name: "Paris" },
+    country: { code: "FR", name: "France" },
+    timezone: "Europe/Paris",
+    location: { latitude: 48.7233, longitude: 2.35944 },
+  },
+];
+
+export const LIVE_FLIGHTS: LiveFlight[] = [
+  {
+    id: "b3899775-278e-4496-add1-21385a13d93e",
+    flightNumber: "AA4908",
+    callsign: "AAL4908",
+    status: FlightStatus.CheckedIn,
+    serviceType: FlightServiceType.Passenger,
+    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines", logoUrl: null },
+    aircraft: { type: "B77W", registration: "N720AN" },
+    departure: { icaoCode: "KBOS", iataCode: "BOS" },
+    destination: { icaoCode: "KPHL", iataCode: "PHL" },
+    position: {
+      ageSeconds: 12,
+      latitude: 42.36454,
+      longitude: -71.01663,
+      altitude: 0,
+      groundSpeed: 0,
+      track: 0,
+      isOnGround: true,
+    },
+  },
+  {
+    id: "05986dd3-ff01-4112-ad35-ecd85db05c77",
+    flightNumber: "AA4909",
+    callsign: "AAL4909",
+    status: FlightStatus.BoardingStarted,
+    serviceType: FlightServiceType.Passenger,
+    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines", logoUrl: null },
+    aircraft: { type: "B77W", registration: "N721AN" },
+    departure: { icaoCode: "KBOS", iataCode: "BOS" },
+    destination: { icaoCode: "KPHL", iataCode: "PHL" },
+    position: {
+      ageSeconds: 12,
+      latitude: 42.36454,
+      longitude: -71.01663,
+      altitude: 0,
+      groundSpeed: 0,
+      track: 0,
+      isOnGround: true,
+    },
+  },
+  {
+    id: "2d1c92f6-8ed1-4921-9a70-f71b1ed2e72d",
+    flightNumber: "AA4912",
+    callsign: "AAL4912",
+    status: FlightStatus.InCruise,
+    serviceType: FlightServiceType.Passenger,
+    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines", logoUrl: null },
+    aircraft: { type: "B77W", registration: "N724AN" },
+    departure: { icaoCode: "KBOS", iataCode: "BOS" },
+    destination: { icaoCode: "KPHL", iataCode: "PHL" },
+    position: {
+      ageSeconds: 12,
+      latitude: 41.42673,
+      longitude: -73.14063,
+      altitude: 33000,
+      groundSpeed: 347,
+      track: 244,
+      isOnGround: false,
+    },
+  },
+  {
+    id: "04be266c-df78-4bec-9f50-281cc02ce7f2",
+    flightNumber: "AA4913",
+    callsign: "AAL4913",
+    status: FlightStatus.TaxiingIn,
+    serviceType: FlightServiceType.Passenger,
+    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines", logoUrl: null },
+    aircraft: { type: "B77W", registration: "N78881" },
+    departure: { icaoCode: "KBOS", iataCode: "BOS" },
+    destination: { icaoCode: "KPHL", iataCode: "PHL" },
+    position: {
+      ageSeconds: 12,
+      latitude: 39.8719,
+      longitude: -75.2411,
+      altitude: 0,
+      groundSpeed: 14,
+      track: 0,
+      isOnGround: true,
+    },
+  },
+  {
+    id: "b88f1c0d-3a55-4ce0-9f7b-1c2d3e4f5a6b",
+    flightNumber: "LH880",
+    callsign: "DLH880",
+    status: FlightStatus.InCruise,
+    serviceType: FlightServiceType.Passenger,
+    operator: { icaoCode: "DLH", iataCode: "LH", shortName: "Lufthansa", logoUrl: null },
+    aircraft: { type: "A339", registration: "D-AIML" },
+    departure: { icaoCode: "EDDF", iataCode: "FRA" },
+    destination: { icaoCode: "LFPG", iataCode: "CDG" },
+    position: {
+      ageSeconds: 12,
+      latitude: 49.64616,
+      longitude: 5.96088,
+      altitude: 26000,
+      groundSpeed: 456,
+      track: 255,
+      isOnGround: false,
+    },
+  },
+];
+
+const BUSY_OPERATORS: LiveFlightOperator[] = [
+  { icaoCode: "DLH", iataCode: "LH", shortName: "Lufthansa", logoUrl: null },
+  { icaoCode: "UAL", iataCode: "UA", shortName: "United", logoUrl: null },
+  { icaoCode: "DAL", iataCode: "DL", shortName: "Delta", logoUrl: null },
+  { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines", logoUrl: null },
+  { icaoCode: "BAW", iataCode: "BA", shortName: "British Airways", logoUrl: null },
+  { icaoCode: "AFR", iataCode: "AF", shortName: "Air France", logoUrl: null },
+  { icaoCode: "KLM", iataCode: "KL", shortName: "KLM", logoUrl: null },
+  { icaoCode: "LOT", iataCode: "LO", shortName: "LOT", logoUrl: null },
+  { icaoCode: "ICE", iataCode: "FI", shortName: "Icelandair", logoUrl: null },
+  { icaoCode: "XMP", iataCode: "XP", shortName: "Example Air", logoUrl: null },
+];
+
+const BUSY_TYPES = ["A20N", "B738", "A333", "B77W", "B789", "A359", "E190"];
+
+const BUSY_STATUSES = [
+  FlightStatus.InCruise,
+  FlightStatus.InCruise,
+  FlightStatus.InCruise,
+  FlightStatus.InCruise,
+  FlightStatus.InCruise,
+  FlightStatus.CheckedIn,
+  FlightStatus.BoardingStarted,
+  FlightStatus.BoardingFinished,
+  FlightStatus.TaxiingOut,
+  FlightStatus.TaxiingIn,
+];
+
+function wave(seed: number): number {
+  const value = Math.sin(seed * 12.9898) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function busyFlight(index: number): LiveFlight {
+  const operator = BUSY_OPERATORS[index % BUSY_OPERATORS.length];
+  const departure = LIVE_AIRPORTS[index % LIVE_AIRPORTS.length];
+  const destination = LIVE_AIRPORTS[(index * 7 + 3) % LIVE_AIRPORTS.length];
+  const status = BUSY_STATUSES[index % BUSY_STATUSES.length];
+  const onGround = status !== FlightStatus.InCruise;
+  const progress = wave(index + 1);
+  const at = onGround ? (status === FlightStatus.TaxiingIn ? destination : departure) : null;
+  const latitude =
+    at?.location.latitude ??
+    departure.location.latitude +
+      (destination.location.latitude - departure.location.latitude) * progress +
+      (wave(index + 7) - 0.5) * 4;
+  const longitude =
+    at?.location.longitude ??
+    departure.location.longitude +
+      (destination.location.longitude - departure.location.longitude) * progress +
+      (wave(index + 11) - 0.5) * 8;
+  const number = 100 + ((index * 37) % 8900);
+
+  return {
+    id: `busy-${index}`,
+    flightNumber: `${operator.iataCode}${number}`,
+    callsign: `${operator.icaoCode}${number}`,
+    status,
+    serviceType: FlightServiceType.Passenger,
+    operator,
+    aircraft: { type: BUSY_TYPES[index % BUSY_TYPES.length], registration: `D-B${String(index).padStart(3, "0")}` },
+    departure: { icaoCode: departure.icaoCode, iataCode: departure.iataCode },
+    destination: { icaoCode: destination.icaoCode, iataCode: destination.iataCode },
+    position: {
+      ageSeconds: 4 + (index % 20),
+      latitude: at === null ? latitude : latitude + (wave(index + 3) - 0.5) * 0.01,
+      longitude: at === null ? longitude : longitude + (wave(index + 5) - 0.5) * 0.01,
+      altitude: onGround ? 0 : 28000 + Math.round(wave(index + 13) * 12) * 1000,
+      groundSpeed: onGround
+        ? status === FlightStatus.TaxiingOut || status === FlightStatus.TaxiingIn
+          ? 14
+          : 0
+        : 420 + Math.round(wave(index + 17) * 80),
+      track: Math.round(wave(index + 19) * 359),
+      isOnGround: onGround,
+    },
+  };
+}
+
+export function busyLiveFlights(count: number): LiveFlight[] {
+  return Array.from({ length: count }, (_, index) => busyFlight(index));
+}

@@ -54,6 +54,10 @@ const sources = {
   },
 };
 
+export function hasAircraftImage(type: string): boolean {
+  return sources.hero.png[type.toLowerCase()] !== undefined;
+}
+
 type Props = {
   type: string;
   name?: string;

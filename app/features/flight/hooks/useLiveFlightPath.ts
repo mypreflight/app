@@ -7,13 +7,13 @@ const POLL_INTERVAL_MS = 5000;
 const NO_PATH: FlightPathElement[] = [];
 
 export function useLiveFlightPath(flight: Flight): FlightPathElement[] {
-  const { setCallsign, loadFlightPath, flightPath } = useAdsbData();
+  const { setFlightId, loadFlightPath, flightPath } = useAdsbData();
   const inFlight = isInFlightStatus(flight.status);
 
   const fetchPath = useCallback(async () => {
-    setCallsign(flight.callsign);
+    setFlightId(flight.id);
     await loadFlightPath();
-  }, [flight.callsign, setCallsign, loadFlightPath]);
+  }, [flight.id, setFlightId, loadFlightPath]);
 
   useEffect(() => {
     if (!inFlight) return;
