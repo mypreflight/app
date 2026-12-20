@@ -10,7 +10,7 @@ export function isFiltering(filters: AirportFilters): boolean {
   return isSearching(filters) || filters.qualities.length > 0 || filters.continent !== "" || filters.country !== "";
 }
 
-export function filterAirports(airports: Airport[], filters: AirportFilters): Airport[] {
+export function filterAirports<T extends Airport>(airports: T[], filters: AirportFilters): T[] {
   const searching = isSearching(filters);
   const matched = searching ? searchAirports(airports, filters.search, airports.length) : airports;
 
@@ -22,7 +22,7 @@ export function filterAirports(airports: Airport[], filters: AirportFilters): Ai
   );
 }
 
-export function sortAirports(airports: Airport[]): Airport[] {
+export function sortAirports<T extends Airport>(airports: T[]): T[] {
   return [...airports].sort(
     (left, right) => left.country.name.localeCompare(right.country.name) || left.iataCode.localeCompare(right.iataCode),
   );

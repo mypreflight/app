@@ -8,6 +8,7 @@ import { type Flight, FlightStatus } from "~/features/flight";
 import { TrackedFlightContext } from "~/features/flight/hooks/useTrackedFlight";
 import { formatDate } from "~/shared/lib/time";
 import { allAirports, newark, newYork, philadelphia, wholeMinutesFromNow } from "../../fixtures/abnormal";
+import { settledAirport } from "../../fixtures/airports";
 import { flightFixture, recordedTrack, trackedFlight } from "../../fixtures/flights";
 import { withApi } from "../../support/api";
 import { openedDialog } from "../../support/modal";
@@ -18,11 +19,11 @@ type ReportArgs = {
   close: () => void;
 };
 
-const airportsServed = fn(async () => allAirports);
-const airportsForTheSearch = fn(async () => allAirports);
-const airportsForValidation = fn(async () => allAirports);
-const airportsForTheRefusal = fn(async () => allAirports);
-const airportsWhileCancelling = fn(async () => allAirports);
+const airportsServed = fn(async () => allAirports.map(settledAirport));
+const airportsForTheSearch = fn(async () => allAirports.map(settledAirport));
+const airportsForValidation = fn(async () => allAirports.map(settledAirport));
+const airportsForTheRefusal = fn(async () => allAirports.map(settledAirport));
+const airportsWhileCancelling = fn(async () => allAirports.map(settledAirport));
 
 const lastPosition = recordedTrack[recordedTrack.length - 1];
 

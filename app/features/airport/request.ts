@@ -1,4 +1,4 @@
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { Airport, ManagedAirport } from "~/features/airport/model/airport.model";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 export type CreateAirportRequest = Omit<Airport, "id" | "shape" | "city" | "country"> & {
@@ -7,4 +7,5 @@ export type CreateAirportRequest = Omit<Airport, "id" | "shape" | "city" | "coun
   shape?: Coordinates[] | null;
 };
 export type EditAirportRequest = CreateAirportRequest;
-export type GetAirportResponse = Airport;
+export type GetAirportResponse = ManagedAirport;
+export type ImportAirportRequest = Pick<Airport, "iataCode">;

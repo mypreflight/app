@@ -2,13 +2,14 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { InitiateTravelModal } from "~/features/travel/components/InitiateTravelModal";
 import { UserRole } from "~/features/user/model/user.model";
+import { settledAirport } from "../../fixtures/airports";
 import { boston, fleetAirports, newYork, philadelphia } from "../../fixtures/fleet";
 import { rickDoe } from "../../fixtures/pilot";
 import { withApi } from "../../support/api";
 import { signedInAs } from "../../support/auth";
 import { openedDialog } from "../../support/modal";
 
-const airportsLoaded = fn(async () => fleetAirports);
+const airportsLoaded = fn(async () => fleetAirports.map(settledAirport));
 const travelled = fn(async () => []);
 
 function refusal(statusCode: number, error: string, message: string, violations?: Record<string, string[]>) {

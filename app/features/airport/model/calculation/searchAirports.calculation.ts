@@ -6,7 +6,7 @@ function keywordsOf(airport: Airport): string[] {
   return [airport.iataCode, airport.icaoCode, airport.name, airport.city.name];
 }
 
-export function searchAirports(airports: Airport[], query: string, limit = 8): Airport[] {
+export function searchAirports<T extends Airport>(airports: T[], query: string, limit = 8): T[] {
   const normalized = query.trim().toLowerCase();
   if (normalized === "") {
     return [];

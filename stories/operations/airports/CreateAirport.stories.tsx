@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { CreateAirportModal } from "~/features/airport/components/Forms/CreateAirportModal";
-import { type Airport, Continent, DataQuality } from "~/features/airport/model/airport.model";
+import { Continent, DataQuality, type ManagedAirport } from "~/features/airport/model/airport.model";
 import type { Country } from "~/features/country/model/country.model";
 import type { SkyLinkAirportResponse } from "~/features/skylink/request";
 import { withApi } from "../../support/api";
@@ -28,7 +28,7 @@ const warsawFromSkyLink: SkyLinkAirportResponse = {
   timezone: "Europe/Warsaw",
 };
 
-const warsaw: Airport = {
+const warsaw: ManagedAirport = {
   id: "6b2f0c4e-8d1a-4f37-a9e5-0c3b7d2e6f18",
   icaoCode: "EPWA",
   iataCode: "WAW",
@@ -40,6 +40,8 @@ const warsaw: Airport = {
   dataQuality: DataQuality.Low,
   location: { latitude: 52.1657, longitude: 20.9671 },
   shape: null,
+  awaitsOsmUpdate: false,
+  osmUpdateFailure: null,
 };
 
 const loadedCountries = async () => countries;
@@ -94,7 +96,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Opens from Create new on the Airports page, for Operations. Fill from SkyLink looks an airport up by its IATA code and fills in its codes, name, city, country, timezone and position, which Operations then check: the continent always comes back as Europe and the grade as Low. Everything can also be typed by hand, and a boundary drawn on the map. Once the API answers, the list reloads and the dialog closes.",
+          "Opens from Enter the details by hand in Import airport, for Operations, when SkyLink doesn't know the airport or its record needs correcting before it is created. Fill from SkyLink looks an airport up by its IATA code and fills in its codes, name, city, country, timezone and position, which Operations then check: the continent always comes back as Europe and the grade as Low. Everything can also be typed by hand, and a boundary drawn on the map. Once the API answers, the list reloads and the dialog closes.",
       },
     },
   },

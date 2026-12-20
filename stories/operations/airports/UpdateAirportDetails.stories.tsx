@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { UpdateAirportModal } from "~/features/airport/components/Forms/UpdateAirportModal";
 import { Continent, DataQuality } from "~/features/airport/model/airport.model";
 import type { Country } from "~/features/country/model/country.model";
+import { settledAirport } from "../../fixtures/airports";
 import { frankfurt } from "../../fixtures/frankfurt";
 import { withApi } from "../../support/api";
 import { openedDialog } from "../../support/modal";
@@ -16,7 +17,7 @@ const countries: Country[] = [
 ];
 
 const loadedCountries = async () => countries;
-const saved = fn(async () => frankfurt);
+const saved = fn(async () => settledAirport(frankfurt));
 const refused = fn(async () => {
   throw {
     statusCode: 400,

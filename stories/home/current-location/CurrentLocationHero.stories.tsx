@@ -4,6 +4,7 @@ import { expect, fn, waitFor } from "storybook/test";
 import { CurrentLocationHero } from "~/features/flight/components/Dashboard/Main/Hero/CurrentLocationHero";
 import { CurrentLocationHeroLoader } from "~/features/flight/components/Dashboard/Main/Hero/CurrentLocationHeroLoader";
 import { TravelType } from "~/features/travel/model/travel.model";
+import { settledAirport } from "../../fixtures/airports";
 import {
   departureAirportOfArrival,
   groundStopAfterDeadHead,
@@ -108,7 +109,9 @@ export const AfterADeadHead: Story = {
     latestTravel: travelAfterFlight(TravelType.DeadHeadManual),
     travelFlightNumber: undefined,
   },
-  decorators: [withApi({ airportService: { fetchById: () => Promise.resolve(departureAirportOfArrival) } })],
+  decorators: [
+    withApi({ airportService: { fetchById: () => Promise.resolve(settledAirport(departureAirportOfArrival)) } }),
+  ],
   parameters: {
     docs: {
       description: {
