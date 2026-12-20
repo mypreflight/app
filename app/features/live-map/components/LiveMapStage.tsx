@@ -149,22 +149,24 @@ export function LiveMapStage({
     [airportOutlines, airportLayouts, selectedAirport],
   );
   const selectedLayout = selectedAirport === null ? null : (airportLayouts.get(selectedAirport.id) ?? null);
-  const airportAnchor = useMemo(
+  const selectedBounds = useMemo(
     () =>
       selectedAirport === null || selectedLayout?.state !== AirportLayoutState.Shown
         ? null
-        : northAnchor(layoutBounds(selectedLayout, selectedAirport)),
+        : layoutBounds(selectedLayout, selectedAirport),
     [selectedAirport, selectedLayout],
   );
+  const airportAnchor = useMemo(() => (selectedBounds === null ? null : northAnchor(selectedBounds)), [selectedBounds]);
 
+  // The map frames an airport once its layout has loaded, and only while it is still the one open: a visitor who has
+  // closed its card or moved to another airport meanwhile is left where they are.
   if (framing !== null) {
     const layout = airportLayouts.get(framing);
-    const marker = airports.find((airport) => airport.id === framing);
-    if (layout?.state === AirportLayoutState.Shown && marker !== undefined) {
+    if (framing !== selectedAirport?.id || layout?.state === AirportLayoutState.Failed) {
       setFraming(null);
-      setFrame((current) => ({ key: (current?.key ?? 0) + 1, bounds: layoutBounds(layout, marker) }));
-    } else if (layout?.state === AirportLayoutState.Failed) {
+    } else if (layout?.state === AirportLayoutState.Shown) {
       setFraming(null);
+      if (selectedBounds !== null) setFrame((current) => ({ key: (current?.key ?? 0) + 1, bounds: selectedBounds }));
     }
   }
 

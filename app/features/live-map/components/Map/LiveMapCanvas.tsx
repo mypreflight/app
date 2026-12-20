@@ -681,8 +681,8 @@ export function LiveMapCanvas(props: Props) {
     layoutLabels.current();
   }, [map, labelled, selected]);
 
-  // A pick can fold the panel away (an airport on a phone), and the new padding stops the map's ease to it part-way
-  // (setPadding is a jump): within the ease's time it is aimed again, and never after.
+  // A pick can fold the panel away or open it (on a phone), and the new padding stops the map's ease part-way
+  // (setPadding is a jump): within the ease's time the pick is aimed again if it is out of view, and never after.
   useEffect(() => {
     if (map === null || focus === null) return;
 
@@ -693,7 +693,7 @@ export function LiveMapCanvas(props: Props) {
     const free = freeArea(map, insets);
     const top = window.matchMedia(SHELL_BARS_QUERY).matches ? 0 : cardBottom(cardRef.current, map.getContainer());
     const area = { ...free, top, height: Math.max(free.bottom - top, 0) };
-    if (!again && isShown(map, area, focus.latitude, focus.longitude)) return;
+    if (isShown(map, area, focus.latitude, focus.longitude)) return;
 
     map.easeTo({ center: [focus.longitude, focus.latitude], offset: [0, top / 2], duration: PAN_MS });
   }, [map, focus, insets]);

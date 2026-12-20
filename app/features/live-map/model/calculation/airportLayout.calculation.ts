@@ -24,8 +24,9 @@ function boundsOf(points: Coordinates[]): LiveMapBounds | null {
   };
 }
 
-// The airport's outline when we hold one, else everything its layout places, else its point.
-export function layoutBounds(layout: AirportLayout, marker: AirportMarker): LiveMapBounds {
+// The airport's outline when we hold one, else everything its layout places, with a margin when that is a single
+// place; nothing when the layout draws nothing, so the map is left where the visitor has it.
+export function layoutBounds(layout: AirportLayout, marker: AirportMarker): LiveMapBounds | null {
   const outline = layout.airport?.shape ?? [];
   const placed = [
     ...layout.runways.map((runway) => runway.coordinates),
@@ -34,9 +35,8 @@ export function layoutBounds(layout: AirportLayout, marker: AirportMarker): Live
   ];
   const bounds = boundsOf(outline.length >= 3 ? outline : placed);
 
-  if (bounds !== null && bounds.north > bounds.south && bounds.east > bounds.west) {
-    return bounds;
-  }
+  if (bounds === null) return null;
+  if (bounds.north > bounds.south && bounds.east > bounds.west) return bounds;
 
   const { latitude, longitude } = marker.location;
 
