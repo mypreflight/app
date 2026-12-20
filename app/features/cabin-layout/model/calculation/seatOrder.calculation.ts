@@ -1,5 +1,6 @@
 import type { CabinSeat, CabinSeatMapDeck } from "~/features/cabin-layout/model/cabinLayout.model";
 import { cabinFrame } from "~/features/cabin-layout/model/calculation/cabinFrame.calculation";
+import { isPositionedDeck } from "~/features/cabin-layout/model/calculation/seatPosition.calculation";
 import { parseDesignator } from "~/features/cabin-layout/model/mapper/designator.mapper";
 
 function compareInCabin(left: CabinSeat, right: CabinSeat): number {
@@ -16,7 +17,7 @@ function compareInCabin(left: CabinSeat, right: CabinSeat): number {
 }
 
 function buildOrder(deck: CabinSeatMapDeck): CabinSeat[] {
-  const frame = cabinFrame(deck);
+  const frame = isPositionedDeck(deck) ? cabinFrame(deck) : null;
   if (frame === null) {
     return [...deck.seats].sort(compareInCabin);
   }

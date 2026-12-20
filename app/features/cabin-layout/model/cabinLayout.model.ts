@@ -86,15 +86,15 @@ export type SeatComment = {
 
 export type CabinSeat = {
   designator: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  rotation: number;
-  reversed: boolean;
+  x: number | null;
+  y: number | null;
+  width: number | null;
+  height: number | null;
+  rotation: number | null;
+  reversed: boolean | null;
   cabin: CabinClass;
   rating: SeatRating | null;
-  color: string;
+  color: string | null;
   bookable: boolean;
   blocked: boolean;
   crewRest: boolean;
@@ -102,6 +102,17 @@ export type CabinSeat = {
   seatProduct: string | null;
   comments: SeatComment[];
 };
+
+export type SeatPosition = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  reversed: boolean;
+};
+
+export type PositionedSeat = CabinSeat & SeatPosition;
 
 export type CabinDefinition = {
   code: string;
@@ -125,9 +136,13 @@ export type CabinSeatMapDeck = {
   canvas: CabinSeatMapCanvas;
   seatCount: number;
   lastUpdated: string;
-  assets: Record<string, string>;
+  assets: Record<string, string | null>;
   cabins: CabinDefinition[];
   seats: CabinSeat[];
+};
+
+export type PositionedDeck = Omit<CabinSeatMapDeck, "seats"> & {
+  seats: PositionedSeat[];
 };
 
 export type CabinSeatCounts = Partial<Record<CabinClass, number>> & { total: number };

@@ -30,6 +30,24 @@ import { etopsAirport, routeBriefingState } from "./routes";
 export const natBriefing = briefing as unknown as EtopsBriefing;
 export const natManifest = manifest as unknown as ManifestPassenger[];
 export const natSeatMap = seatMap as unknown as CabinSeatMap;
+
+export const natSeatMapWithoutPositions: CabinSeatMap = {
+  ...natSeatMap,
+  decks: natSeatMap.decks.map((deck) => ({
+    ...deck,
+    assets: { ...deck.assets, svg: null, seatRects: null },
+    seats: deck.seats.map((seat) => ({
+      ...seat,
+      x: null,
+      y: null,
+      width: null,
+      height: null,
+      rotation: null,
+      reversed: null,
+      color: null,
+    })),
+  })),
+};
 export const frankfurtWeather = weather as unknown as AirportWeatherReport[];
 export const frankfurtRunways = runways as unknown as Runway[];
 export const natLoadsheets = latestLoadsheets(
