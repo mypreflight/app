@@ -3,12 +3,12 @@ import { useSidebar } from "~/app-state/useSidebar";
 
 const MAXIMIZED_CLASS =
   "fixed inset-0 z-50 h-auto w-auto overflow-hidden bg-gray-100 dark:bg-gray-900 md:top-2 md:right-2 md:bottom-[max(0.5rem,env(safe-area-inset-bottom))] md:rounded-2xl md:border md:border-gray-200 md:dark:border-gray-800";
-const EXPANDED_SIDEBAR_OFFSET = "md:left-60 xl:left-72";
-const COLLAPSED_SIDEBAR_OFFSET = "md:left-2";
+const BESIDE_PANEL = "md:left-66";
+const BESIDE_RAIL = "md:left-18";
 
 export function useMapMaximize() {
   const [isMaximized, setIsMaximized] = useState(false);
-  const { isCollapsed } = useSidebar();
+  const { isPanelShown } = useSidebar();
   const containerRef = useRef<HTMLDivElement>(null);
   const hasMounted = useRef(false);
 
@@ -38,8 +38,6 @@ export function useMapMaximize() {
     isMaximized,
     toggle,
     containerRef,
-    containerClassName: isMaximized
-      ? `${MAXIMIZED_CLASS} ${isCollapsed ? COLLAPSED_SIDEBAR_OFFSET : EXPANDED_SIDEBAR_OFFSET}`
-      : "",
+    containerClassName: isMaximized ? `${MAXIMIZED_CLASS} ${isPanelShown ? BESIDE_PANEL : BESIDE_RAIL}` : "",
   };
 }

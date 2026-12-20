@@ -1,9 +1,7 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
 import { AircraftRegistrationLink } from "~/features/aircraft/components/Aircraft/AircraftRegistrationLink";
-import { TrackingViewSwitch } from "~/features/flight/components/Dashboard/Tracking/Header/TrackingViewSwitch";
 import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracking/TimeCertaintyMark";
-import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
 import { blockTimeSummary } from "~/features/flight/model/calculation/blockEvents.calculation";
 import type { Flight } from "~/features/flight/model/flight.model";
 import { OperatorFin } from "~/features/operator/components/OperatorFin";
@@ -19,7 +17,6 @@ type IdentityProps = {
 type Props = {
   flight: Flight;
   diverted: boolean;
-  trackingView: TrackingViewState;
 };
 
 const STRUCK = "text-gray-500 line-through decoration-2 dark:text-gray-400";
@@ -79,13 +76,10 @@ export function FlightTopBarIdentity({ flight, diverted, showsBlockTime = true, 
   );
 }
 
-export function FlightTopBar({ flight, diverted, trackingView }: Props) {
+export function FlightTopBar({ flight, diverted }: Props) {
   return (
-    <>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3.5 gap-y-1">
-        <FlightTopBarIdentity flight={flight} diverted={diverted} />
-      </div>
-      <TrackingViewSwitch trackingView={trackingView} size="sm" className="shrink-0" />
-    </>
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3.5 gap-y-1">
+      <FlightTopBarIdentity flight={flight} diverted={diverted} />
+    </div>
   );
 }

@@ -3,14 +3,24 @@ import { useLocation, useNavigate } from "react-router";
 import type { BriefingDocumentEntry } from "~/features/flight/components/Briefing/BriefingDocumentLink";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument, NO_PASSENGERS, SIMBRIEF_ONLY } from "~/features/flight/model/briefingPhase.model";
 import { findSpecialServiceRequest } from "~/features/flight/model/calculation/passengerInformation.calculation";
-import type { SpecialServiceRequest } from "~/features/flight/model/flight.model";
+import { FlightServiceType, FlightSource, type SpecialServiceRequest } from "~/features/flight/model/flight.model";
+import { occupantsLabel } from "~/features/flight/model/mapper/occupants.mapper";
 import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
 
 const REQUEST_PARAM = "request";
 
+export type FlightDocumentGroups = {
+  plan: BriefingDocumentEntry[];
+  onBoard: BriefingDocumentEntry[];
+  records: BriefingDocumentEntry[];
+};
+
+const NO_GROUPS: FlightDocumentGroups = { plan: [], onBoard: [], records: [] };
+
 export type FlightDocuments = {
+  groups: FlightDocumentGroups;
   documentHref: (document: BriefingDocument, request?: SpecialServiceRequest | null) => string;
   entry: (document: BriefingDocument, label: string, unavailableReason?: string) => BriefingDocumentEntry;
   closeDocument: () => void;
@@ -19,7 +29,7 @@ export type FlightDocuments = {
 };
 
 export function useFlightDocuments({ view, phase }: TrackingViewState): FlightDocuments {
-  const { flight } = useTrackedFlight();
+  const { flight, emergencies, diversion } = useTrackedFlight();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -60,7 +70,35 @@ export function useFlightDocuments({ view, phase }: TrackingViewState): FlightDo
     [navigate, documentHref, location.state],
   );
 
+  const simbrief = flight?.source === FlightSource.SimBrief;
+  const passengers = flight?.serviceType === FlightServiceType.Passenger;
+  const hasAbnormalRecord = emergencies.length > 0 || diversion !== null;
+  const groups: FlightDocumentGroups =
+    flight === null
+      ? NO_GROUPS
+      : {
+          plan: [
+            entry(BriefingDocument.Ofp, "OFP", simbrief ? undefined : SIMBRIEF_ONLY),
+            entry(BriefingDocument.NavLog, "Nav log", simbrief ? undefined : SIMBRIEF_ONLY),
+            entry(BriefingDocument.RunwayAnalysis, "Runway analysis", simbrief ? undefined : SIMBRIEF_ONLY),
+            entry(BriefingDocument.Notoc, "NOTOC"),
+          ],
+          onBoard: [
+            entry(BriefingDocument.Crew, "Crew"),
+            entry(BriefingDocument.Pil, occupantsLabel(flight.serviceType), passengers ? undefined : NO_PASSENGERS),
+            entry(BriefingDocument.Cargo, "Cargo"),
+            entry(BriefingDocument.Fuel, "Fuel"),
+          ],
+          records: [
+            entry(BriefingDocument.Timesheet, "Timesheet"),
+            entry(BriefingDocument.Activity, "Activity log"),
+            entry(BriefingDocument.Delay, "Delay report"),
+            ...(hasAbnormalRecord ? [entry(BriefingDocument.Emergencies, "Emergencies and diversions")] : []),
+          ],
+        };
+
   return {
+    groups,
     documentHref,
     entry,
     closeDocument,

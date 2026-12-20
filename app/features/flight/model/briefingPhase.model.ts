@@ -31,3 +31,5 @@ export type PhaseState = "done" | "now" | "next";
 export const DOCUMENT_PARAM = "document";
 
 export const NO_PASSENGERS = "Cargo flights have no passenger list.";
+
+export const SIMBRIEF_ONLY = "Available for flights planned with SimBrief.";

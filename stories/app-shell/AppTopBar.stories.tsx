@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
+import { expect, within } from "storybook/test";
 import { FlightTopBar } from "~/features/flight/components/Dashboard/Tracking/Header/FlightTopBar";
 import { AppTopBar } from "~/shared/ui/Shell/AppTopBar";
-import { briefingView, natFlight } from "../fixtures/briefing";
+import { natFlight } from "../fixtures/briefing";
 
 const ACCOUNT = { name: "Rick Doe", email: "cabin-crew@example.com" };
 
@@ -12,6 +13,7 @@ const meta = {
   args: {
     account: ACCOUNT,
     discordInviteUrl: "https://discord.gg/example",
+    version: "2.173.0",
   },
   parameters: {
     docs: {
@@ -28,15 +30,22 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const OnAFlightPage: Story = {
-  render: (args) => {
-    const flight = natFlight();
-
-    return (
-      <AppTopBar {...args}>
-        <FlightTopBar flight={flight} diverted={false} trackingView={briefingView(flight)} />
-      </AppTopBar>
-    );
+  render: (args) => (
+    <AppTopBar {...args}>
+      <FlightTopBar flight={natFlight()} diverted={false} />
+    </AppTopBar>
+  ),
+  parameters: { docs: { description: { story: "The flight page puts the flight's identity on the left." } } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "LH82" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Account menu, Rick Doe" })).toBeVisible();
   },
 };
 
-export const WithoutPageContent: Story = {};
+export const WithoutPageContent: Story = {
+  parameters: { docs: { description: { story: "A page that adds nothing leaves the account menu alone." } } },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("button", { name: "Account menu, Rick Doe" })).toBeVisible();
+  },
+};

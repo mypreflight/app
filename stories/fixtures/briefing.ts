@@ -8,6 +8,7 @@ import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView"
 import type { BriefingDocument, BriefingPhase } from "~/features/flight/model/briefingPhase.model";
 import { oceanicFixes } from "~/features/flight/model/calculation/briefingPhase.calculation";
 import { latestLoadsheets } from "~/features/flight/model/calculation/loadsheets.calculation";
+import type { Pilot } from "~/features/flight/model/flight.model";
 import { parseFlightLoadsheet } from "~/features/flight/model/mapper/loadsheets.mapper";
 import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
 import { TrackingView } from "~/features/flight/model/trackingView.model";
@@ -89,6 +90,13 @@ export const natAirports = new Map(
   ].map((airport) => [airport.id, airport]),
 );
 const MINUTE = 60_000;
+
+export const natCaptain: Pilot = {
+  id: "e0370973-b095-4180-8bf0-ab96e224bcd2",
+  name: "Rick Doe",
+  pilotLicenseId: "ATPL-DE-0482",
+  totalFlightTime: 6120,
+};
 
 export function natFlight(status = FlightStatus.InCruise): Flight {
   return flightFixture({ route: "nat", status });

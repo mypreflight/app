@@ -9,7 +9,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Light, Dark and Auto in the account menu. The pressed one is the current mode; Auto follows the system. Storybook's own theme switch overrides it here.",
+          "Light, Dark and Auto, in the account menu from `md` up and on the Profile page on a phone. The pressed one is the current mode; Auto follows the system. Storybook's own theme switch overrides it here.",
       },
     },
   },

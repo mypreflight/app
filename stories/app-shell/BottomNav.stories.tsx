@@ -1,18 +1,18 @@
-import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import React, { type ReactNode, useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import React from "react";
 import { expect, fn, within } from "storybook/test";
-import { type AuthContextType, UseAuth } from "~/app-state/useAuth";
 import { CurrentFlightProvider } from "~/features/flight/hooks/useCurrentFlight";
 import { NextFlightProvider } from "~/features/flight/hooks/useNextFlight";
 import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
 import { RotationStatus } from "~/features/rotation/model/rotation.model";
 import type { RotationLegResponse } from "~/features/rotation/request";
-import { type User, UserRole } from "~/features/user/model/user.model";
+import { UserRole } from "~/features/user/model/user.model";
 import { BottomNav } from "~/shared/ui/BottomNav/BottomNav";
 import { rotationFixture, shuttleLegs } from "../fixtures/fleet";
 import { flightFixture } from "../fixtures/flights";
 import { withApi } from "../support/api";
+import { signedInAs } from "../support/auth";
+import { onPage } from "../support/navigation";
 
 const PILOT_ID = "e0370973-b095-4180-8bf0-ab96e224bcd2";
 
@@ -23,55 +23,11 @@ const legsWithNextFlight: RotationLegResponse[] = shuttleLegs.map((leg, index) =
   index === 0 ? { ...leg, flight: { id: nextFlight.id, flightNumber: nextFlight.flightNumber, status: "ready" } } : leg,
 );
 
-function signedIn(role: UserRole, currentFlightId: string | null): Decorator {
-  const value = {
-    user: { id: PILOT_ID, role, name: "Rick Doe", email: "cabin-crew@example.com", currentFlightId } as User,
-    isLoading: false,
-  } as AuthContextType;
-
-  return (Story) => (
-    <UseAuth.Provider value={value}>
-      <Story />
-    </UseAuth.Provider>
-  );
-}
-
 function flightById(id: string): Promise<Flight> {
   if (id === currentFlight.id) return Promise.resolve(currentFlight);
   if (id === nextFlight.id) return Promise.resolve(nextFlight);
 
   return Promise.reject(new Error(`No flight ${id} in this story.`));
-}
-
-type OnPageProps = {
-  path: string;
-  children: ReactNode;
-};
-
-function OnPage({ path, children }: OnPageProps) {
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const [arrived, setArrived] = useState(false);
-
-  if (!arrived && pathname === path) {
-    setArrived(true);
-  }
-
-  useEffect(() => {
-    if (!arrived) {
-      navigate(path, { replace: true });
-    }
-  }, [arrived, navigate, path]);
-
-  return arrived || pathname === path ? children : null;
-}
-
-function onPage(path: string): Decorator {
-  return (Story) => (
-    <OnPage path={path}>
-      <Story />
-    </OnPage>
-  );
 }
 
 function navigation(canvasElement: HTMLElement) {
@@ -105,7 +61,9 @@ The tab bar a phone shows at the bottom of every page, below 768px. A pilot's mi
 raised, filled Tracking opens the flight they are checked in for; between flights, an outlined Next flight opens
 the next ready leg of their rotations; with neither it lies flat as No flight and leads nowhere. Operations and
 Admin have tabs of their own and never ask for rotations. Tracking shows as soon as the signed-in pilot names a
-current flight, and while the rotations load the tab lies flat as Next flight. The frame here shows it in place of the fixed bar.
+current flight, and while the rotations load the tab lies flat as Next flight. The current tab sits on a light pill,
+and the bar fades into the page above it. The tabs lead to the same places as the side menu's rail from \`md\` up,
+and the Profile tab to the same pages as its panels. The frame here shows it in place of the fixed bar.
 `,
       },
     },
@@ -118,7 +76,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Tracking: Story = {
   decorators: [
-    signedIn(UserRole.CabinCrew, currentFlight.id),
+    signedInAs(UserRole.CabinCrew, PILOT_ID, currentFlight.id),
     withApi({ flightService: { fetchById: flightById }, rotationService: { fetchMine } }),
   ],
   parameters: {
@@ -143,7 +101,7 @@ export const Tracking: Story = {
 
 export const TrackingBeforeTheFlightLoads: Story = {
   decorators: [
-    signedIn(UserRole.CabinCrew, currentFlight.id),
+    signedInAs(UserRole.CabinCrew, PILOT_ID, currentFlight.id),
     withApi({
       flightService: { fetchById: () => new Promise<Flight>(() => undefined) },
       rotationService: { fetchMine: () => new Promise(() => undefined) },
@@ -166,7 +124,7 @@ export const TrackingBeforeTheFlightLoads: Story = {
 
 export const LoadingTheNextFlight: Story = {
   decorators: [
-    signedIn(UserRole.CabinCrew, null),
+    signedInAs(UserRole.CabinCrew, PILOT_ID, null),
     withApi({ rotationService: { fetchMine: () => new Promise(() => undefined) } }),
   ],
   parameters: {
@@ -188,7 +146,7 @@ export const LoadingTheNextFlight: Story = {
 
 export const NextFlight: Story = {
   decorators: [
-    signedIn(UserRole.CabinCrew, null),
+    signedInAs(UserRole.CabinCrew, PILOT_ID, null),
     withApi({ flightService: { fetchById: flightById }, rotationService: { fetchMine } }),
   ],
   parameters: {
@@ -211,7 +169,7 @@ export const NextFlight: Story = {
 export const OnTheNextFlight: Story = {
   decorators: [
     onPage(`/track/${nextFlight.id}`),
-    signedIn(UserRole.CabinCrew, null),
+    signedInAs(UserRole.CabinCrew, PILOT_ID, null),
     withApi({ flightService: { fetchById: flightById }, rotationService: { fetchMine } }),
   ],
   parameters: {
@@ -228,7 +186,7 @@ export const OnTheNextFlight: Story = {
 
 export const NoFlight: Story = {
   decorators: [
-    signedIn(UserRole.CabinCrew, null),
+    signedInAs(UserRole.CabinCrew, PILOT_ID, null),
     withApi({ flightService: { fetchById: flightById }, rotationService: { fetchMine: async () => [] } }),
   ],
   parameters: {
@@ -250,7 +208,10 @@ export const NoFlight: Story = {
 const operationsFetchMine = fn(async () => []);
 
 export const Operations: Story = {
-  decorators: [signedIn(UserRole.Operations, null), withApi({ rotationService: { fetchMine: operationsFetchMine } })],
+  decorators: [
+    signedInAs(UserRole.Operations, PILOT_ID, null),
+    withApi({ rotationService: { fetchMine: operationsFetchMine } }),
+  ],
   parameters: {
     docs: { description: { story: "Operations get their own tabs, and their bar never looks for rotations." } },
   },

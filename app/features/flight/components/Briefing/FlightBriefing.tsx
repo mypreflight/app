@@ -15,6 +15,7 @@ import {
   BriefingDocument,
   BriefingPhase,
   NO_PASSENGERS,
+  SIMBRIEF_ONLY,
 } from "~/features/flight/model/briefingPhase.model";
 import {
   briefingPhaseState,
@@ -36,8 +37,6 @@ import { dateToIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 type Props = {
   trackingView: TrackingViewState;
 };
-
-const SIMBRIEF_ONLY = "Available for flights planned with SimBrief.";
 
 const REVIEWABLE = new Set<FlightStatus>(FLIGHT_PLAN_REVIEWABLE_STATUSES);
 

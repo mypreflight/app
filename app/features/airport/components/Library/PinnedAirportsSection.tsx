@@ -89,7 +89,7 @@ export function PinnedAirportsSection({ airports }: Props) {
       {pinned.length === 0 ? (
         <p className="flex min-h-16 items-center justify-center gap-3 rounded-xl border border-dashed border-gray-300 bg-gray-50 px-5 py-3.5 text-center text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-400">
           <LuPin aria-hidden={true} className="size-4.5 shrink-0" />
-          Pin an airport from the list below. It stays here and in the sidebar, in this browser.
+          Pin an airport from the list below. It stays here and in the side menu, in this browser.
         </p>
       ) : (
         <ul className="grid grid-cols-2 gap-3 @3xl/pinned:grid-cols-3 @5xl/pinned:grid-cols-4 sm:gap-4">

@@ -17,6 +17,7 @@ const SLOT = "flex flex-1 flex-col items-center justify-center gap-1.5 pt-2 [-we
 export function BottomNavTab({ label, icon: Icon, to, isActive, badge }: Props) {
   const showBadge = typeof badge === "number" && badge > 0;
   const tone = isActive ? "text-indigo-600 dark:text-indigo-300" : "text-gray-500 dark:text-gray-400";
+  const pill = isActive ? "bg-indigo-100 dark:bg-gray-800" : "";
 
   if (to === null) {
     return (
@@ -37,7 +38,9 @@ export function BottomNavTab({ label, icon: Icon, to, isActive, badge }: Props) 
       aria-current={isActive ? "page" : undefined}
       className={`${SLOT} outline-none focus-visible:rounded-xl focus-visible:ring-2 focus-visible:ring-indigo-500`}
     >
-      <span className={`relative flex h-6 w-12 items-center justify-center transition-colors duration-200 ${tone}`}>
+      <span
+        className={`relative -my-0.5 flex h-7 w-14 items-center justify-center rounded-full transition-colors duration-200 ${tone} ${pill}`}
+      >
         <Icon size={21} strokeWidth={2.25} aria-hidden />
         {showBadge && <CountBadge count={badge} size="sm" className="absolute -right-1 -top-1" />}
       </span>
