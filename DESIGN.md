@@ -749,6 +749,50 @@ and one airframe at `/aircraft-history/:id`.
   could not be loaded" with Try again, and an empty history "No aircraft yet". A filter that matches nothing offers Clear
   filter.
 
+### Rotations Page
+The pilot's rotations at `/rotations` and `/rotations/:id` (`PilotRotationsOverview` and `PilotRotationDetails` in
+`app/features/rotation/components/`), read as time: each leg a block bar on a UTC axis, the schedule as an outline with
+what was flown laid over it, the ground time at each station between. Operations' rotation pages keep their own table
+and editor.
+- **Duty timeline** (`RotationTimelineChart`): sized to the rotation, padded by 2.5% (at least 20 minutes) each side. A
+  flown leg is a solid Signal Indigo bar; a leg in the air is solid up to now and dashed Indigo 400 beyond; a planned
+  leg is dashed Indigo 400 on Signal Indigo Tint; a cancelled one is dashed grey. Ground time is a 10px `gray-200` pill
+  with its length below. Station codes stand above in bold Data type (24px in the large size, 18px in a row), at each
+  departure and arrival, and give way left to right when they would collide, the last always kept. The large size adds
+  the scheduled outline behind each flown leg (Indigo 300 hairline on Signal Indigo Tint, 48px tall around a 32px bar),
+  dashed day lines that start below the station codes with the ICAO date above, UTC hours below in steps of 1, 2, 3, 6,
+  12 or 24 to fit about one per 56px, and a 2px Ink Strong now line labelled "Now 20:30z" on a Paper backing. The now
+  line shows only while a leg is still to fly, and the axis reaches up to 12 hours to take it in. The first time the
+  large timeline is seen, its bars grow from the left in order over about 1.4 seconds while the codes and pills fade in
+  beside them; reduced motion shows it finished.
+- **Active rotation:** a tinted card per rotation under way, ahead of everything else: the fin, the name in bold Data
+  type with its status, the airline, legs and dates, Open and the next flight number as the primary button, the large
+  timeline, and four figures (legs flown, block time flown, first off-block to last on-block, and the next block event
+  with its route and a countdown). Figures carry the Block-Time Rule's certainty: Est. or Sched. wherever an end is not
+  actual. The footer holds the next leg's flight plan state when it isn't the current flight, and Rotation details.
+- **Completed:** a tinted card (`TintedCard`, no band) titled "Completed", with the count and total block time at the
+  right, and a row per finished or cancelled rotation in a Tile on tint, latest first: fin, name in Data type with the
+  dates and legs, the row timeline (bars without text, no outline), and the block time at the right. The row opens the
+  rotation.
+- **Rotation page:** a tinted header with the fin, the name at 30px in Data type, the status, the airline and the
+  journey in cities ("Round trip from Frankfurt via New York"), four figures and the large timeline at full width.
+  Below, the Legs card (34rem on wide screens, stretched to the Route card's height) beside the Route card, both tinted
+  cards with the title in their header row and no band, like the dashboard's. The legs sit in a Tile on tint. A leg row
+  gives the flight number (to its history once flown, its tracking page before), route and date, the airport names, then
+  off-block, on-block and block time each labelled actual, Est. or Sched., with the schedule under any time that moved
+  and "+1" on a next-day on-block. A flown leg's badge says how early or late it came on block ("+9 min late" warning,
+  "3 min early" or "On time" success); a leg to fly shows its flight plan state, and every leg of a cancelled rotation
+  not yet flown reads Cancelled. Ground time sits between legs on Paper Band. Block event labels keep their hyphen whole
+  ("off‑block"), so a narrow column breaks after "Sched.", never inside the word. A cancelled rotation adds a
+  Cancellation card under the legs: the reason, then "Cancelled by Alice Doe · 24NOV 08:15z" in Muted.
+- **Route:** the legend (Flown, Great circle) at the right of the header row, and the globe in a tile with 12px corners
+  and a Hairline edge, on the flight history's sky tint: each leg's recorded path solid and the great circle dashed
+  where nothing was recorded, Signal Indigo while no leg is lit. Pointing at or focusing a leg in the timeline, the legs
+  or the globe lights it in all three: a ring on its bar, Signal Indigo Tint on its row, and its line at 3.5px Signal
+  Indigo while the others turn grey.
+- **Loading:** the active card and three rows in a tile pulse. With the flight history unavailable, every time falls
+  back to the schedule and says so.
+
 ### Faces
 People are drawn as their initials, never as photos or generic person icons.
 - **Avatar** (`CrewAvatar`): a round tile with the first and last initials in bold, at 28px (`sm`, 12px text), 40px
@@ -877,8 +921,9 @@ documents, such as the nav log.
 Moved to tinted cards: the Crew card, on the Preflight briefing, the Operations loadsheet and flight history; the
 Passengers card, on the Preflight briefing; the Fuel card, on the Preflight briefing, the Operations loadsheet and
 flight history, where the fuel plan moved from the card into its side panel; the Airport card, Departure on the
-Preflight briefing and Arrival on the Arrival briefing. Every other
-card moves as it is reworked and stays flat until then. Add each card here when it moves.
+Preflight briefing and Arrival on the Arrival briefing; the active rotation card, the rotation page's header, Legs,
+Route and Cancellation cards, and the Completed card, on Rotations. Every other card moves as it is reworked and stays
+flat until then. Add each card here when it moves.
 
 ### Inputs / Fields
 - **Style:** Flowbite floating-label inputs on a Paper Band fill with a `gray-300` stroke, 8px corners, 16px text on
