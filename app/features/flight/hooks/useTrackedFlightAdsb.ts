@@ -8,15 +8,15 @@ const POLL_INTERVAL_MS = 5000;
 
 export function useTrackedFlightAdsb(): void {
   const { flight, events } = useTrackedFlight();
-  const { setCallsign, loadFlightPath } = useAdsbData();
+  const { setFlightId, loadFlightPath } = useAdsbData();
   const hasLivePositionReceived = hasLivePosition(events);
 
   const fetchFlight = useCallback(async () => {
     if (!flight) return;
 
-    setCallsign(flight.callsign);
+    setFlightId(flight.id);
     await loadFlightPath();
-  }, [flight, setCallsign, loadFlightPath]);
+  }, [flight, setFlightId, loadFlightPath]);
 
   useEffect(() => {
     if (!flight) return;

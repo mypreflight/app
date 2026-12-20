@@ -58,6 +58,7 @@ import {
   translateTurnaroundService,
   translateTurnaroundServiceChange,
 } from "~/features/flight/i18n";
+import { translateLivePhase } from "~/features/live-map/i18n";
 import {
   translateHandlingRemark,
   translateHoldCondition,
@@ -96,6 +97,9 @@ export const toHuman = {
       short: translateShortStatus,
       standard: translateStatus,
     },
+  },
+  liveMap: {
+    phase: translateLivePhase,
   },
   rotation: {
     status: translateRotationStatus,

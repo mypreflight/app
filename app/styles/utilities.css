@@ -202,6 +202,17 @@ input:-webkit-autofill:focus {
   white-space: nowrap;
   transform: translate(28px, -50%);
 }
+.map-aircraft-label--live {
+  @apply flex h-[34px] cursor-pointer items-center gap-2 rounded-md border border-gray-200 bg-white px-2 py-1 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-gray-700 dark:bg-gray-900;
+  width: max-content;
+  white-space: nowrap;
+}
+.map-aircraft-label--live[aria-pressed="true"] {
+  @apply border-indigo-300 dark:border-indigo-500;
+}
+.map-aircraft-label--live[aria-pressed="true"] .map-aircraft-label__flight {
+  @apply text-indigo-700 dark:text-indigo-300;
+}
 .map-aircraft-label__fin {
   @apply h-6 w-auto shrink-0 object-contain;
 }

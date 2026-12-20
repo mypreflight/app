@@ -22,10 +22,10 @@ type Props = {
 
 async function fetchCurrentPosition(
   adsbService: ReturnType<typeof usePublicApi>["adsbService"],
-  callsign: string,
+  flightId: string,
 ): Promise<ApiCoordinates | null> {
   try {
-    const path = await adsbService.getRecordsByCallsign(callsign);
+    const path = await adsbService.getLiveTrack(flightId);
     if (path.length === 0) return null;
     const last = path[path.length - 1];
     return { latitude: last.latitude, longitude: last.longitude };
@@ -45,7 +45,7 @@ export function ReportDiversionModal({ close }: Props) {
   ) => {
     if (!flight) return;
     try {
-      const position = (await fetchCurrentPosition(adsbService, flight.callsign)) ?? {
+      const position = (await fetchCurrentPosition(adsbService, flight.id)) ?? {
         latitude: flight.destinationAirport.location.latitude,
         longitude: flight.destinationAirport.location.longitude,
       };

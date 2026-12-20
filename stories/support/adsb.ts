@@ -1,6 +1,6 @@
 import type { FlightPathElement } from "~/features/flight";
 
-const POSITION_ENDPOINT = "/api/v1/position/";
+const LIVE_PATH_ENDPOINT = /\/api\/v1\/flight\/[^/]+\/live-path$/;
 
 function requestUrl(input: RequestInfo | URL): string {
   if (typeof input === "string") {
@@ -14,7 +14,7 @@ export function serveAdsbTrack(track: FlightPathElement[]): () => void {
   const realFetch = window.fetch;
 
   window.fetch = async (input, init) => {
-    if (requestUrl(input).includes(POSITION_ENDPOINT)) {
+    if (LIVE_PATH_ENDPOINT.test(requestUrl(input))) {
       return new Response(JSON.stringify(track), { headers: { "Content-Type": "application/json" } });
     }
 

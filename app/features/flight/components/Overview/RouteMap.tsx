@@ -48,7 +48,7 @@ export function RouteMap({ flight }: Props) {
 }
 
 function RouteMapContent({ flight }: Props) {
-  const { setCallsign, loadFlightPath, flightPath } = useAdsbData();
+  const { setFlightId, loadFlightPath, flightPath } = useAdsbData();
   const { isMaximized, toggle, containerRef, containerClassName } = useMapMaximize();
   const { runwayService, terminalService, parkingPositionService, gateService } = useApi();
   const [projection, setProjection] = useMapProjection("map-projection.operations-route");
@@ -63,9 +63,9 @@ function RouteMapContent({ flight }: Props) {
   );
 
   const fetchPath = useCallback(async () => {
-    setCallsign(flight.callsign);
+    setFlightId(flight.id);
     await loadFlightPath();
-  }, [flight.callsign, setCallsign, loadFlightPath]);
+  }, [flight.id, setFlightId, loadFlightPath]);
 
   useEffect(() => {
     if (!isInFlightStatus(flight.status)) return;

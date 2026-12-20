@@ -10,15 +10,16 @@ type Props = {
   value: MapProjection;
   onChange: (value: MapProjection) => void;
   stretch?: boolean;
+  globeFirst?: boolean;
 };
 
-export function MapProjectionSwitch({ value, onChange, stretch = false }: Props) {
+export function MapProjectionSwitch({ value, onChange, stretch = false, globeFirst = false }: Props) {
   return (
     <SegmentedControl
       ariaLabel="Map projection"
       value={value}
       onChange={onChange}
-      options={PROJECTION_OPTIONS}
+      options={globeFirst ? PROJECTION_OPTIONS.toReversed() : PROJECTION_OPTIONS}
       stretch={stretch}
     />
   );

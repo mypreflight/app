@@ -48,7 +48,7 @@ There are no unit tests; Storybook stories run as tests (see "Storybook"), so ev
 
 ### Feature Slices (`app/features/<domain>/`)
 
-Code is sliced by domain, not by technical layer. There are ~19 slices (`flight`, `airport`, `aircraft`, `operator`, `rotation`, `delay`, `emergency`, `diversion`, `notam`, `runway`, `terminal`, `gate`, `parking-position`, `travel`, `user`, `auth`, `adsb`, `airframe`, `skylink`). A slice uses as many of these as it needs:
+Code is sliced by domain, not by technical layer. There are ~20 slices (`flight`, `airport`, `aircraft`, `operator`, `rotation`, `delay`, `emergency`, `diversion`, `notam`, `runway`, `terminal`, `gate`, `parking-position`, `travel`, `user`, `auth`, `adsb`, `airframe`, `skylink`, `live-map`). A slice uses as many of these as it needs:
 
 ```
 components/            feature-owned React components
@@ -91,7 +91,7 @@ Auth handling in the authorized base class:
 Each domain implements its own service in `app/features/<domain>/service.ts` (every slice except `notam`, whose NOTAMs are fetched through `AirportService.fetchNotams`). There are two entry points:
 
 - **`useApi()`** (`app/shared/api/useApi.tsx`) — 17 authorized services, instantiated once in `ApiProvider` and mounted in `root.tsx`
-- **`usePublicApi()`** (`app/shared/api/usePublicApi.tsx`) — the unauthenticated set used by the public map: `PublicFlightService`, `PublicRunwayService`, `PublicTerminalService`, `PublicParkingPositionService`, `PublicGateService` and `AdsbService`. Plain module-level singletons, no provider.
+- **`usePublicApi()`** (`app/shared/api/usePublicApi.tsx`) — the unauthenticated set used by the public map: `PublicFlightService`, `PublicRunwayService`, `PublicTerminalService`, `PublicParkingPositionService`, `PublicGateService`, `PublicLiveMapService` and `AdsbService`. Plain module-level singletons, no provider.
 
 ```typescript
 const { flightService } = useApi();
@@ -129,7 +129,7 @@ Airports library: `routes/pilot/airports/AirportLibraryRoute.tsx` owns the searc
 
 Routes use React Router's compositional config API (`layout()`, `route()`, `index()`). Key layouts:
 - `AuthLayout` — sign-in/out, email confirmation, Discord OAuth callback, and `/activate`, where a signed-in user approves a Transponder sign-in. The Transponder opens `/activate?code=BCDF-GHJK`, so the path and the `code` parameter must not change. `/confirm-email?token=…` is the link the API mails for an email change, so its path and `token` parameter must not change either; it needs no session, because it's often opened in another browser. `ConfirmEmailRoute` submits once (`hasSubmittedRef`: the dev double mount would spend the single-use token twice and report the success as an invalid link), then calls `clearSession()`, not `signOut()`: confirming revokes this session too, and signing out with the revoked token would refresh, fail and reload to `/sign-in` over the confirmation
-- `MapLayout` — public flight map (`/map`, `/map/:id`), no auth
+- `MapLayout` — the live map of every public flight (`/map`) and one flight's public page (`/map/:id`), no auth
 - `AppLayout` — authenticated wrapper (sidebar, bottom nav, toasts), wraps `AuthGuard`. Its index `/` is the dashboard: the pilot dashboard for Cabin crew, a redirect to `/flights` for Operations and to `/data-changes` for Admin. Signed-out visitors land on `/sign-in`. The old `/dashboard` address redirects to `/`, because iOS home-screen installs keep the start URL they were installed with
 - Return after sign-in: `AuthGuard`, and a failed token refresh, send the visitor to `/sign-in?returnTo=<path>`, and password, Google and Discord sign-in all land back on that path (Discord carries it through the OAuth round trip in its stored flow state). `app/shared/lib/signInReturn.ts` accepts only same-origin paths outside `/`, the sign-in and sign-out routes, `/confirm-email` and `/auth/*`; anything else falls back to the role's landing page
 - Flight briefing — `/track/:id/briefing/:phase?` shows one of three phases (`preflight`, `en-route`, `arrival`; the middle one reads "Oceanic" when the plan flies a track), and without a phase the one the flight is in (`app/features/flight/model/calculation/briefingPhase.calculation.ts`: before takeoff, in cruise until the planned top of descent, then arrival). Documents open in a side panel addressed by `?document=<slug>`, and the PIL's filter by `&request=<SSR code>`; the Tracking view takes `?document=` too, so the bottom bar's documents open over the map (`useFlightDocuments` builds the addresses for the view the pilot is on). The retired tab slugs (`ofp`, `passengers`, `delays`, …) redirect to the phase or document that holds them now
@@ -163,8 +163,9 @@ Storybook 11 (`@storybook/react-vite`) documents components in isolation. Config
 
 - **Sidebar:** it follows the app, not `app/`. Each component sits where a pilot meets it on screen: `Home` (the
   dashboard), `Current flight` (the flight page: top bar, Tracking, Briefing with its Preflight, En route and Arrival
-  pages, Records, Documents), `Collection` (Postcards), `Library` (the Airports library), `History` (Flight history), `Account`, `Change requests` (the
-  review queue Operations works through), `Operations` (the pages only Operations reach: a flight's Operations pages,
+  pages, Records, Documents), `Collection` (Postcards), `Library` (the Airports library), `History` (Flight history),
+  `Live map` (the public map at `/map`), `Account`, `Change requests` (the review queue Operations works through),
+  `Operations` (the pages only Operations reach: a flight's Operations pages,
   airports with their terminals, stands, gates and runways, operators with their aircraft and rotations, postcards),
   `Sign-in`, `App shell` (the bars, the navigation sidebar and its foot, the update notice) and `Shared`. A component
   that appears in several places sits in the first one a pilot reaches. Folders mirror the title in kebab case
@@ -191,9 +192,9 @@ Storybook 11 (`@storybook/react-vite`) documents components in isolation. Config
   postcards around two pieces of real art (Cape Town and Copenhagen, in `stories/fixtures/postcards/`), so the
   Postcards card and the envelope ceremony show art as a pilot sees it. `albumPostcards()` adds eight more cities as
   flat generated posters (an SVG data URL each), so the Postcards page has a wall; they are placeholders, not art.
-- **No live ADS-B:** a global `beforeEach` answers every `/api/v1/position/` request from the story's `adsbTrack`
-  parameter, or with an empty track. `.env` points ADS-B at production, so never remove this guard. Other API calls are
-  not stubbed: a story that makes one serves it with `withApi`.
+- **No live ADS-B:** a global `beforeEach` answers every `GET /api/v1/flight/:id/live-path` request from the story's
+  `adsbTrack` parameter, or with an empty track. `.env` points the API at production, so never remove this guard. Other
+  API calls are not stubbed: a story that makes one serves it with `withApi`.
 - **Tests:** `@storybook/addon-vitest` turns every story into a Vitest test in headless Chromium. A story passes when
   it renders without throwing and its `play` function, if any, passes. `waitFor` and `findBy…` wait up to 3 s
   (`asyncUtilTimeout` in `preview.tsx`), not Testing Library's 1 s: the suite runs in parallel, and under that load a
@@ -274,11 +275,39 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   inner wrapper, so the measured insets stay put and the map does not reframe. The top cards rise by the measured
   covered height plus 8 px (`idleLift`, `--idle-lift`), because the phase card can sit below the banner and the delay
   notice, where its own height would not clear the map.
-- **Projection:** a Mercator / Globe switch, in Map options where a map has them and in the map top bar otherwise, stored
-  per map under `map-projection.<map>` by `useMapProjection`; the globe is the default. Switching keeps the view: both
-  renderers report a `MapCameraView` (the centre of the area below the floating cards, in Leaflet's zoom scale) and the
-  other one opens there. MapLibre's zoom is Leaflet's minus one (512-pixel tiles), see `toMapLibreZoom` and `globeZoom`;
-  the switchable Leaflet maps use `zoomSnap={0}` so the zoom carries over exactly.
+- **Live map:** `/map` (`app/features/live-map/`) is its own MapLibre map, `LiveMapCanvas`, in either projection, not a
+  `GlobeMap`: it draws thousands of aircraft as one SDF symbol layer (`liveMapLayers.mapper.ts`), turned to their
+  track, with the airports clustered under them (`GET airport/marker`, every airport's point, loaded once) and the
+  selected aircraft in a one-feature layer on top. `useLiveFeed` reads `GET live-flight` every 10 seconds while the tab
+  is visible and keeps the last answer when a read fails; nothing on the page treats a failed read as an empty sky.
+  The feed is slim, about 380 bytes a flight, because thousands arrive every 10 seconds: a flight carries only what a
+  row and a label draw, with its airports as ICAO codes. `toLiveFeed` (`liveFlight.mapper.ts`) takes their IATA codes
+  from the airport markers, so the page shows nothing until both have answered, and a code the markers lack shows as
+  its ICAO code. The aircraft type, the airline's logo and the track load only for the picked flight
+  (`useLiveFlightDetail`): `GET flight/:id` when it is picked and again when it leaves the feed, and every 10 seconds
+  while that read fails and the flight is live, and `GET flight/:id/live-path` every 10 seconds while the flight stays in the feed, both
+  keyed on its id, so a refresh of the feed never reads them again. A `404` means its pilot hid it: the card says it
+  is no longer shared and drops Track flight and the track. A link-only flight still answers, so it only leaves the
+  map. The track is drawn under the aircraft (`liveTrackLine`), cut at the last report at the feed's position or else
+  ending at it, so the line always meets the glyph. Report times are the sim PC's clock, so they are never compared
+  with the browser's. Don't add a field to the feed for something only the picked flight shows; load it here.
+  Which flights are in view is worked out from the data, not the rendered features: each position is projected,
+  tested against the globe's horizon (`facesCamera`) and kept only outside the panel's inset, so aircraft hidden below
+  zoom 11 (those on the ground) still count. The panel lists them by phase at 60 or fewer and sums them up above 80,
+  keeping what it showed in between (`livePanelMode.calculation.ts`); a refresh may only switch it to the summary, so
+  the list never jumps under the pointer. In the list, each flight in view gets a label on the map, placed greedily
+  around its aircraft away from the controls (`labelPlacement.calculation.ts`); in the summary only the selected one
+  does. Labels are DOM markers rendered through portals, because the basemap's glyphs can't draw the fins. A theme
+  change replaces the whole style (`setStyle(…, { diff: false })`), so the sources, layers and the aircraft image are
+  installed again on every `style.load`, and `styleimagemissing` adds the image back. The page is `LiveMapStage`,
+  which takes the feed, the airports and the picked flight's detail as props, and reports the pick up, so Storybook
+  drives it; `LiveMap` wires it to the API.
+- **Projection:** a Mercator / Globe switch, in Map options where a map has them and in the map top bar otherwise,
+  stored per map under `map-projection.<map>` by `useMapProjection`; the globe is the default. The live map names it
+  Globe | Mercator, globe first (`globeFirst`). Switching keeps the view: both renderers report a `MapCameraView` (the
+  centre of the area below the floating cards, in Leaflet's zoom scale) and the other one opens there. MapLibre's zoom
+  is Leaflet's minus one (512-pixel tiles), see `toMapLibreZoom` and `globeZoom`; the switchable Leaflet maps use
+  `zoomSnap={0}` so the zoom carries over exactly.
 - **Wheel zoom:** the switchable Leaflet maps never use Leaflet's scroll-wheel handler. With `zoomSnap={0}` it zoomed a
   fraction of a level per scroll (on macOS Leaflet divides wheel deltas by three times the pixel ratio, which the
   default whole-level snap used to hide), and it dropped every step that arrived during its 250 ms zoom animation.
@@ -563,13 +592,12 @@ The `.env` file has production defaults. Create `.env.local` for local dev:
 ```env
 VITE_NODE_ENV=development
 VITE_FLIGHT_TRACKER_API_HOST=http://localhost
-VITE_ADSB_API_HOST=http://localhost:1080
 VITE_DISCORD_INVITATION_HASH=your-hash
 VITE_DISCORD_CLIENT_ID=your-discord-client-id
 VITE_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
 ```
 
-`VITE_FLIGHT_TRACKER_API_HOST` and `VITE_ADSB_API_HOST` are read through `app/shared/lib/getMyPreflightApiHost.ts`, which throws when either is missing. `VITE_NODE_ENV` drives `isProduction` / `isDebug` in `useAppEnvironment()`. Note that `.env` itself does not list `VITE_DISCORD_CLIENT_ID`, so a plain `cp .env .env.local` will not give you Discord sign-in.
+`VITE_FLIGHT_TRACKER_API_HOST` is read through `app/shared/lib/getMyPreflightApiHost.ts`, which throws when it is missing. The app never calls the ADS-B receiver: every live track comes through the API (`GET flight/:id/live-path`), which hides a hidden flight's track from visitors. `VITE_NODE_ENV` drives `isProduction` / `isDebug` in `useAppEnvironment()`. Note that `.env` itself does not list `VITE_DISCORD_CLIENT_ID`, so a plain `cp .env .env.local` will not give you Discord sign-in.
 
 `import.meta.env.PACKAGE_VERSION` is injected by Vite config from `package.json`.
 

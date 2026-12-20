@@ -71,7 +71,6 @@ stream.
    ```shell
    VITE_NODE_ENV=development
    VITE_FLIGHT_TRACKER_API_HOST=http://localhost
-   VITE_ADSB_API_HOST=http://localhost:1080
    ```
 
 3. Set up the API. Packages, database schema and seed data are configured automatically.
@@ -113,7 +112,6 @@ you have to be registered already to sign in.
 |--------------------------------|----------|----------------------------------------------------------------------------------|
 | `VITE_NODE_ENV`                | yes      | `development` turns on debug surfaces, `production` marks the build as released.  |
 | `VITE_FLIGHT_TRACKER_API_HOST` | yes      | Base URL of the API. The app throws on start without it.                         |
-| `VITE_ADSB_API_HOST`           | yes      | Base URL of the ADS-B receiver serving live positions.                            |
 | `VITE_DISCORD_INVITATION_HASH` | yes      | Invite hash behind the "join the community" links.                               |
 | `VITE_GOOGLE_CLIENT_ID`        | no       | Enables Google sign-in and account linking.                                      |
 | `VITE_DISCORD_CLIENT_ID`       | no       | Enables Discord sign-in and account linking.                                     |

@@ -12,7 +12,7 @@ import type { Route } from "../../../.react-router/types/app/routes/public/+type
 
 export default function MapRoute({ params }: Route.ClientLoaderArgs) {
   const { publicFlightService } = usePublicApi();
-  const { setCallsign, flightPath, loadFlightPath } = useAdsbData();
+  const { setFlightId, flightPath, loadFlightPath } = useAdsbData();
 
   const [flight, setFlight] = useState<Flight | null>(null);
   const [notFound, setNotFound] = useState<boolean>(false);
@@ -26,7 +26,7 @@ export default function MapRoute({ params }: Route.ClientLoaderArgs) {
       hasLoadedFlight.current = true;
       setFlight(flightData);
       if (flightData && isInFlightStatus(flightData.status)) {
-        setCallsign(flightData.callsign);
+        setFlightId(flightData.id);
         await loadFlightPath();
       }
     } catch (error) {
@@ -35,7 +35,7 @@ export default function MapRoute({ params }: Route.ClientLoaderArgs) {
         setNotFound(true);
       }
     }
-  }, [params.id, publicFlightService, setCallsign, loadFlightPath]);
+  }, [params.id, publicFlightService, setFlightId, loadFlightPath]);
 
   useEffect(() => {
     fetchFlight().then();

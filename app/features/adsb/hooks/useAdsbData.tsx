@@ -4,30 +4,30 @@ import type { FlightPathElement } from "~/features/flight";
 import { usePublicApi } from "~/shared/api/usePublicApi";
 
 type State = {
-  callsign: string | null;
+  flightId: string | null;
   flightPath: FlightPathElement[];
   lastRequestedAt: Date | null;
   loading: boolean;
 };
 
 const initialState: State = {
-  callsign: null,
+  flightId: null,
   flightPath: [],
   lastRequestedAt: null,
   loading: false,
 };
 
 type Action =
-  | { type: "SET_PATH_ELEMENTS"; payload: { callsign: string; flightPath: FlightPathElement[] } }
+  | { type: "SET_PATH_ELEMENTS"; payload: { flightId: string; flightPath: FlightPathElement[] } }
   | { type: "SET_LOADING"; payload: boolean }
-  | { type: "SET_CALLSIGN"; payload: string | null };
+  | { type: "SET_FLIGHT"; payload: string | null };
 
 const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case "SET_LOADING":
       return { ...state, loading: action.payload };
     case "SET_PATH_ELEMENTS":
-      if (action.payload.callsign !== state.callsign) {
+      if (action.payload.flightId !== state.flightId) {
         return state;
       }
 
@@ -36,27 +36,27 @@ const reducer = (state: State, action: Action): State => {
         flightPath: mergeTrack(state.flightPath, action.payload.flightPath),
         lastRequestedAt: new Date(),
       };
-    case "SET_CALLSIGN":
-      if (action.payload === state.callsign) {
+    case "SET_FLIGHT":
+      if (action.payload === state.flightId) {
         return state;
       }
 
-      return { ...state, callsign: action.payload, flightPath: [] };
+      return { ...state, flightId: action.payload, flightPath: [] };
     default:
       return state;
   }
 };
 
 type AdsbContextType = State & {
-  setCallsign(callsign: string): void;
+  setFlightId(flightId: string): void;
   loadFlightPath: () => Promise<void>;
 };
 
 const UseAdsbData = createContext<AdsbContextType>({
-  callsign: null,
+  flightId: null,
   flightPath: [],
   lastRequestedAt: null,
-  setCallsign: () => {},
+  setFlightId: () => {},
   loadFlightPath: async () => {},
   loading: false,
 });
@@ -69,33 +69,33 @@ export const AdsbProvider = ({ children }: AdsbProviderProps) => {
   const [state, dispatch] = useReducer(reducer, initialState);
   const { adsbService } = usePublicApi();
 
-  const setCallsign = useCallback((callsign: string) => {
-    dispatch({ type: "SET_CALLSIGN", payload: callsign });
+  const setFlightId = useCallback((flightId: string) => {
+    dispatch({ type: "SET_FLIGHT", payload: flightId });
   }, []);
 
   const loadFlightPath = useCallback(async () => {
-    const callsign = state.callsign;
-    if (!callsign) return;
+    const flightId = state.flightId;
+    if (!flightId) return;
     dispatch({ type: "SET_LOADING", payload: true });
-    const flightPath = await adsbService.getRecordsByCallsign(callsign);
-    dispatch({ type: "SET_PATH_ELEMENTS", payload: { callsign, flightPath } });
+    const flightPath = await adsbService.getLiveTrack(flightId);
+    dispatch({ type: "SET_PATH_ELEMENTS", payload: { flightId, flightPath } });
     dispatch({ type: "SET_LOADING", payload: false });
-  }, [adsbService, state.callsign]);
+  }, [adsbService, state.flightId]);
 
   useEffect(() => {
-    if (state.callsign) {
+    if (state.flightId) {
       loadFlightPath();
     }
-  }, [loadFlightPath, state.callsign]);
+  }, [loadFlightPath, state.flightId]);
 
   return (
     <UseAdsbData.Provider
       value={{
-        callsign: state.callsign,
+        flightId: state.flightId,
         flightPath: state.flightPath,
         lastRequestedAt: state.lastRequestedAt,
         loading: state.loading,
-        setCallsign,
+        setFlightId,
         loadFlightPath,
       }}
     >

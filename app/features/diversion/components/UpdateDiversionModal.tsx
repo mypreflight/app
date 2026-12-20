@@ -28,7 +28,7 @@ export function UpdateDiversionModal({ diversion, close }: Props) {
   ) => {
     if (!flight) return;
     try {
-      const path = await adsbService.getRecordsByCallsign(flight.callsign).catch(() => []);
+      const path = await adsbService.getLiveTrack(flight.id).catch(() => []);
       const last = path[path.length - 1];
       const position = last ? { latitude: last.latitude, longitude: last.longitude } : diversion.position;
       await updateDiversion(reportFormDataToRequest(values, position));
