@@ -13,6 +13,7 @@ import { LiveMapPanel } from "~/features/live-map/components/Panel/LiveMapPanel"
 import { LiveSearchResults } from "~/features/live-map/components/Panel/LiveSearchResults";
 import { LiveSummary } from "~/features/live-map/components/Panel/LiveSummary";
 import { PinnedFlightCard } from "~/features/live-map/components/Panel/PinnedFlightCard";
+import { RecentFlightList } from "~/features/live-map/components/Panel/RecentFlightList";
 import {
   initialPanelMode,
   panelModeAfterMove,
@@ -43,6 +44,7 @@ import {
   type LiveView,
   LiveViewCause,
   type LiveViewChange,
+  type RecentFlight,
 } from "~/features/live-map/model/liveMap.model";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 import { SHELL_BARS_QUERY, useMediaQuery } from "~/shared/hooks/useMediaQuery";
@@ -65,10 +67,11 @@ type Props = {
   state: LiveFeedState;
   airports: AirportMarker[];
   detail: LiveFlightDetail | null;
+  recentFlights: RecentFlight[];
   onSelectedFlightChange: (flightId: string | null) => void;
 };
 
-export function LiveMapStage({ feed, state, airports, detail, onSelectedFlightChange }: Props) {
+export function LiveMapStage({ feed, state, airports, detail, recentFlights, onSelectedFlightChange }: Props) {
   const [projection, setProjection] = useMapProjection("map-projection.live-map");
   const desktop = useMediaQuery(SHELL_BARS_QUERY);
   const { ref: panelRef, height: panelHeight } = useElementSize<HTMLElement>();
@@ -292,7 +295,12 @@ export function LiveMapStage({ feed, state, airports, detail, onSelectedFlightCh
     }
 
     if (flights.length === 0) {
-      return <p className={MESSAGE}>Nobody is on a public flight right now. Airports stay on the map.</p>;
+      return (
+        <>
+          <p className={MESSAGE}>Nobody is on a public flight right now. Airports stay on the map.</p>
+          <RecentFlightList flights={recentFlights} />
+        </>
+      );
     }
 
     if (mode === LivePanelMode.Summary) {

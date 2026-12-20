@@ -3,10 +3,12 @@ import { LiveMapStage } from "~/features/live-map/components/LiveMapStage";
 import { useAirportMarkers } from "~/features/live-map/hooks/useAirportMarkers";
 import { useLiveFeed } from "~/features/live-map/hooks/useLiveFeed";
 import { useLiveFlightDetail } from "~/features/live-map/hooks/useLiveFlightDetail";
-import { type AirportMarker, LiveFeedState } from "~/features/live-map/model/liveMap.model";
-import { toLiveFeed } from "~/features/live-map/model/mapper/liveFlight.mapper";
+import { useRecentFlights } from "~/features/live-map/hooks/useRecentFlights";
+import { type AirportMarker, LiveFeedState, type RecentFlight } from "~/features/live-map/model/liveMap.model";
+import { toLiveFeed, toRecentFlights } from "~/features/live-map/model/mapper/liveFlight.mapper";
 
 const NO_AIRPORTS: AirportMarker[] = [];
+const NO_RECENT_FLIGHTS: RecentFlight[] = [];
 
 export function LiveMap() {
   const { feed: answer, state } = useLiveFeed();
@@ -15,6 +17,11 @@ export function LiveMap() {
   const feed = useMemo(
     () => (answer === null || airports === null ? null : toLiveFeed(answer, airports)),
     [answer, airports],
+  );
+  const recentAnswer = useRecentFlights(answer !== null && answer.flights.length === 0);
+  const recentFlights = useMemo(
+    () => (recentAnswer === null || airports === null ? NO_RECENT_FLIGHTS : toRecentFlights(recentAnswer, airports)),
+    [recentAnswer, airports],
   );
   const isLive = selectedId !== null && (answer?.flights.some((flight) => flight.id === selectedId) ?? false);
   const detail = useLiveFlightDetail(selectedId, isLive);
@@ -27,6 +34,7 @@ export function LiveMap() {
         state={shownState}
         airports={airports ?? NO_AIRPORTS}
         detail={detail}
+        recentFlights={recentFlights}
         onSelectedFlightChange={setSelectedId}
       />
     </div>

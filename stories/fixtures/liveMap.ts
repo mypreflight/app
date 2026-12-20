@@ -5,6 +5,7 @@ import {
   type LiveFlightDetail,
   LiveFlightDetailState,
   type LiveFlightOperator,
+  type RecentFlight,
 } from "~/features/live-map/model/liveMap.model";
 import { flightFixture, recordedTrack } from "./flights";
 
@@ -355,3 +356,101 @@ export const GONE_LIVE_FLIGHT_DETAIL: LiveFlightDetail = {
   flight: null,
   path: [],
 };
+
+const MINUTE_MS = 60_000;
+const START_OF_TODAY = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
+const AMERICAN: LiveFlightOperator = { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines" };
+const LUFTHANSA: LiveFlightOperator = { icaoCode: "DLH", iataCode: "LH", shortName: "Lufthansa" };
+const EXAMPLE_AIR: LiveFlightOperator = { icaoCode: "XMP", iataCode: "XP", shortName: "Example Air" };
+const BOS = { icaoCode: "KBOS", iataCode: "BOS" };
+const PHL = { icaoCode: "KPHL", iataCode: "PHL" };
+const FRA = { icaoCode: "EDDF", iataCode: "FRA" };
+const JFK = { icaoCode: "KJFK", iataCode: "JFK" };
+const SNN = { icaoCode: "EINN", iataCode: "SNN" };
+const WAW = { icaoCode: "EPWA", iataCode: "WAW" };
+const CDG = { icaoCode: "LFPG", iataCode: "CDG" };
+
+function today(minutesAgo: number): Date {
+  return new Date(Math.max(START_OF_TODAY, Date.now() - minutesAgo * MINUTE_MS));
+}
+
+function yesterdayAt(hours: number, minutes: number): Date {
+  return new Date(START_OF_TODAY - 24 * 60 * MINUTE_MS + (hours * 60 + minutes) * MINUTE_MS);
+}
+
+// The flights that came on block last, latest first: two today, three yesterday (one diverted) and three on a
+// fixed earlier date, so "Today", "Yesterday" and a date with its year all show whenever the stories run.
+export const RECENT_FLIGHTS: RecentFlight[] = [
+  {
+    id: "17d2f703-957d-4ad1-a620-3c187a70c26a",
+    flightNumber: "AA4914",
+    operator: AMERICAN,
+    departure: BOS,
+    destination: PHL,
+    diversion: null,
+    onBlockTime: today(35),
+  },
+  {
+    id: "8e3b1f0a-2c4d-4e5f-9a6b-7c8d9e0f1a2b",
+    flightNumber: "LH400",
+    operator: LUFTHANSA,
+    departure: FRA,
+    destination: JFK,
+    diversion: null,
+    onBlockTime: today(130),
+  },
+  {
+    id: "d085c107-308d-48e6-9c93-beca6552a8a3",
+    flightNumber: "AA4917",
+    operator: AMERICAN,
+    departure: BOS,
+    destination: PHL,
+    diversion: null,
+    onBlockTime: yesterdayAt(14, 41),
+  },
+  {
+    id: "4a5b6c7d-8e9f-4a0b-8c1d-2e3f4a5b6c7d",
+    flightNumber: "XP212",
+    operator: EXAMPLE_AIR,
+    departure: WAW,
+    destination: CDG,
+    diversion: null,
+    onBlockTime: yesterdayAt(11, 5),
+  },
+  {
+    id: "9f8e7d6c-5b4a-4c3d-9e2f-1a0b9c8d7e6f",
+    flightNumber: "LH401",
+    operator: LUFTHANSA,
+    departure: JFK,
+    destination: FRA,
+    diversion: SNN,
+    onBlockTime: yesterdayAt(6, 40),
+  },
+  {
+    id: "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+    flightNumber: "LH1351",
+    operator: LUFTHANSA,
+    departure: WAW,
+    destination: FRA,
+    diversion: null,
+    onBlockTime: new Date("2025-11-30T18:05:00Z"),
+  },
+  {
+    id: "6c7d8e9f-0a1b-4c2d-8e3f-4a5b6c7d8e9f",
+    flightNumber: "LH1033",
+    operator: LUFTHANSA,
+    departure: CDG,
+    destination: FRA,
+    diversion: null,
+    onBlockTime: new Date("2025-11-30T09:20:00Z"),
+  },
+  {
+    id: "23da8bc9-a21b-4678-b2e9-1151d3bd15ab",
+    flightNumber: "AA4905",
+    operator: AMERICAN,
+    departure: BOS,
+    destination: PHL,
+    diversion: null,
+    onBlockTime: new Date("2025-11-29T14:31:00Z"),
+  },
+];

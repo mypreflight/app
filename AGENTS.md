@@ -291,6 +291,11 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   map. The track is drawn under the aircraft (`liveTrackLine`), cut at the last report at the feed's position or else
   ending at it, so the line always meets the glyph. Report times are the sim PC's clock, so they are never compared
   with the browser's. Don't add a field to the feed for something only the picked flight shows; load it here.
+  While nobody is on a public flight, the panel lists the latest arrivals under its message (`RecentFlightList`): the
+  8 public flights that came on block last, from `GET live-flight/recent` (`useRecentFlights`, read when the feed
+  turns empty and every minute while it stays so, so a hidden flight leaves), with their IATA codes from the markers.
+  Each row opens the flight's page; a diverted flight shows where it came on block. The seeded stack always has live
+  flights, so the list shows only in the stories or with the feed faked empty.
   Which flights are in view is worked out from the data, not the rendered features: each position is projected,
   tested against the globe's horizon (`facesCamera`) and kept only outside the panel's inset, so aircraft hidden below
   zoom 11 (those on the ground) still count. The panel lists them by phase at 60 or fewer and sums them up above 80,

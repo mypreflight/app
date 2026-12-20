@@ -1,11 +1,20 @@
 import { FlightStatus } from "~/features/flight/model/flight.model";
 import { livePhaseOf } from "~/features/live-map/model/calculation/livePhase.calculation";
-import { type LiveFlight, LivePhase } from "~/features/live-map/model/liveMap.model";
+import { type LiveFlight, LivePhase, type RecentFlight } from "~/features/live-map/model/liveMap.model";
 import { toHuman } from "~/i18n/translate";
 import { altitudeParts, altitudeText } from "~/shared/lib/altitude";
 import { padZero } from "~/shared/lib/time";
 
 const ABSENT = "—";
+const DAY_MS = 86_400_000;
+const UTC_CLOCK = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+const UTC_DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const UTC_DAY_AND_YEAR = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 const SECONDS_PER_MINUTE = 60;
 
 export function formatLiveAltitude(feet: number | null): string {
@@ -59,4 +68,27 @@ export function positionAgeLabel(seconds: number): string {
 
 export function routeCodes(flight: LiveFlight): string {
   return `${flight.departure.iataCode} → ${flight.destination.iataCode}`;
+}
+
+export function arrivedRoute(flight: RecentFlight): string {
+  return `${flight.departure.iataCode} → ${(flight.diversion ?? flight.destination).iataCode}`;
+}
+
+export function arrivalClock(onBlockTime: Date): string {
+  return `${UTC_CLOCK.format(onBlockTime)} UTC`;
+}
+
+export function arrivalDay(onBlockTime: Date, now: Date): string {
+  const days = Math.round((startOfUtcDay(now) - startOfUtcDay(onBlockTime)) / DAY_MS);
+
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+
+  return onBlockTime.getUTCFullYear() === now.getUTCFullYear()
+    ? UTC_DAY.format(onBlockTime)
+    : UTC_DAY_AND_YEAR.format(onBlockTime);
+}
+
+function startOfUtcDay(date: Date): number {
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 }

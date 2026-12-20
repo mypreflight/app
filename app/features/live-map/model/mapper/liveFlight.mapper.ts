@@ -2,9 +2,11 @@ import type {
   AirportMarker,
   ApiLiveFeed,
   ApiLiveFlight,
+  ApiRecentFlight,
   LiveFeed,
   LiveFlight,
   LiveFlightAirport,
+  RecentFlight,
 } from "~/features/live-map/model/liveMap.model";
 
 function airportCodes(icaoCode: string, iataByIcao: ReadonlyMap<string, string>): LiveFlightAirport {
@@ -13,8 +15,12 @@ function airportCodes(icaoCode: string, iataByIcao: ReadonlyMap<string, string>)
   return { icaoCode, iataCode: iataCode === undefined || iataCode === "" ? icaoCode : iataCode };
 }
 
+function iataCodesOf(airports: AirportMarker[]): ReadonlyMap<string, string> {
+  return new Map(airports.map((airport) => [airport.icaoCode, airport.iataCode]));
+}
+
 export function toLiveFlights(flights: ApiLiveFlight[], airports: AirportMarker[]): LiveFlight[] {
-  const iataByIcao = new Map(airports.map((airport) => [airport.icaoCode, airport.iataCode]));
+  const iataByIcao = iataCodesOf(airports);
 
   return flights.map((flight) => ({
     ...flight,
@@ -25,4 +31,16 @@ export function toLiveFlights(flights: ApiLiveFlight[], airports: AirportMarker[
 
 export function toLiveFeed(feed: ApiLiveFeed, airports: AirportMarker[]): LiveFeed {
   return { flights: toLiveFlights(feed.flights, airports), receivedAt: feed.receivedAt };
+}
+
+export function toRecentFlights(flights: ApiRecentFlight[], airports: AirportMarker[]): RecentFlight[] {
+  const iataByIcao = iataCodesOf(airports);
+
+  return flights.map((flight) => ({
+    ...flight,
+    departure: airportCodes(flight.departure, iataByIcao),
+    destination: airportCodes(flight.destination, iataByIcao),
+    diversion: flight.diversion === null ? null : airportCodes(flight.diversion, iataByIcao),
+    onBlockTime: new Date(flight.onBlockTime),
+  }));
 }

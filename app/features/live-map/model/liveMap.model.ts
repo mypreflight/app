@@ -108,6 +108,28 @@ export type ApiLiveFeed = {
   receivedAt: number;
 };
 
+export type ApiRecentFlight = {
+  id: string;
+  flightNumber: string;
+  operator: LiveFlightOperator;
+  departure: string;
+  destination: string;
+  diversion: string | null;
+  onBlockTime: string;
+};
+
+export type RecentFlight = {
+  id: string;
+  flightNumber: string;
+  operator: LiveFlightOperator;
+  departure: LiveFlightAirport;
+  destination: LiveFlightAirport;
+  diversion: LiveFlightAirport | null;
+  onBlockTime: Date;
+};
+
+export const RECENT_POLL_MS = 60_000;
+
 export enum LiveFeedState {
   Loading = "loading",
   Ready = "ready",
