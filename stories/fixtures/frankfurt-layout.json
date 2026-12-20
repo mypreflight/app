@@ -1,0 +1,577 @@
+{
+  "outline": [
+    {
+      "latitude": 50.038132,
+      "longitude": 8.491611
+    },
+    {
+      "latitude": 50.04831,
+      "longitude": 8.534114
+    },
+    {
+      "latitude": 50.04733,
+      "longitude": 8.539593
+    },
+    {
+      "latitude": 50.048183,
+      "longitude": 8.54332
+    },
+    {
+      "latitude": 50.047159,
+      "longitude": 8.539691
+    },
+    {
+      "latitude": 50.046017,
+      "longitude": 8.540343
+    },
+    {
+      "latitude": 50.044417,
+      "longitude": 8.537351
+    },
+    {
+      "latitude": 50.044578,
+      "longitude": 8.546591
+    },
+    {
+      "latitude": 50.045762,
+      "longitude": 8.547218
+    },
+    {
+      "latitude": 50.048517,
+      "longitude": 8.562818
+    },
+    {
+      "latitude": 50.050325,
+      "longitude": 8.563962
+    },
+    {
+      "latitude": 50.048959,
+      "longitude": 8.566717
+    },
+    {
+      "latitude": 50.05218,
+      "longitude": 8.577707
+    },
+    {
+      "latitude": 50.051296,
+      "longitude": 8.58051
+    },
+    {
+      "latitude": 50.05307,
+      "longitude": 8.579353
+    },
+    {
+      "latitude": 50.052487,
+      "longitude": 8.598009
+    },
+    {
+      "latitude": 50.05064,
+      "longitude": 8.601717
+    },
+    {
+      "latitude": 50.039588,
+      "longitude": 8.596568
+    },
+    {
+      "latitude": 50.032743,
+      "longitude": 8.589462
+    },
+    {
+      "latitude": 50.029909,
+      "longitude": 8.590723
+    },
+    {
+      "latitude": 50.027237,
+      "longitude": 8.588956
+    },
+    {
+      "latitude": 50.026376,
+      "longitude": 8.591377
+    },
+    {
+      "latitude": 50.024589,
+      "longitude": 8.591231
+    },
+    {
+      "latitude": 50.021096,
+      "longitude": 8.587327
+    },
+    {
+      "latitude": 50.024017,
+      "longitude": 8.581136
+    },
+    {
+      "latitude": 50.021956,
+      "longitude": 8.572691
+    },
+    {
+      "latitude": 50.023967,
+      "longitude": 8.570945
+    },
+    {
+      "latitude": 50.021807,
+      "longitude": 8.561621
+    },
+    {
+      "latitude": 50.023288,
+      "longitude": 8.555451
+    },
+    {
+      "latitude": 50.023839,
+      "longitude": 8.534601
+    },
+    {
+      "latitude": 50.022759,
+      "longitude": 8.529343
+    },
+    {
+      "latitude": 50.022946,
+      "longitude": 8.536272
+    },
+    {
+      "latitude": 50.021275,
+      "longitude": 8.530026
+    },
+    {
+      "latitude": 49.996982,
+      "longitude": 8.530259
+    },
+    {
+      "latitude": 49.995756,
+      "longitude": 8.528425
+    },
+    {
+      "latitude": 49.995727,
+      "longitude": 8.524226
+    },
+    {
+      "latitude": 49.997232,
+      "longitude": 8.522289
+    },
+    {
+      "latitude": 50.020939,
+      "longitude": 8.521963
+    },
+    {
+      "latitude": 50.02188,
+      "longitude": 8.523237
+    },
+    {
+      "latitude": 50.023515,
+      "longitude": 8.519269
+    },
+    {
+      "latitude": 50.034998,
+      "longitude": 8.520545
+    },
+    {
+      "latitude": 50.034603,
+      "longitude": 8.517113
+    },
+    {
+      "latitude": 50.037131,
+      "longitude": 8.508975
+    },
+    {
+      "latitude": 50.033832,
+      "longitude": 8.495055
+    },
+    {
+      "latitude": 50.035549,
+      "longitude": 8.491209
+    },
+    {
+      "latitude": 50.034754,
+      "longitude": 8.487907
+    },
+    {
+      "latitude": 50.03571,
+      "longitude": 8.491117
+    }
+  ],
+  "runways": [
+    {
+      "id": "32121288-2550-4b81-a558-9a7193ef6c97",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "designator": "07C",
+      "length": 4000,
+      "width": 60,
+      "displace": null,
+      "trueHeading": 70,
+      "magneticHeading": 72,
+      "elevation": 111,
+      "surfaceType": "asphalt",
+      "lightingType": "HIRL",
+      "coordinates": {
+        "latitude": 50.0326,
+        "longitude": 8.53463
+      }
+    },
+    {
+      "id": "5ae7e0f1-392a-4140-bb2a-4efee09fe9f1",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "designator": "07L",
+      "length": 2800,
+      "width": 45,
+      "displace": null,
+      "trueHeading": 70,
+      "magneticHeading": 72,
+      "elevation": 111,
+      "surfaceType": "asphalt",
+      "lightingType": "HIRL",
+      "coordinates": {
+        "latitude": 50.0371,
+        "longitude": 8.49708
+      }
+    },
+    {
+      "id": "e20b5116-0da1-4dd6-b283-96493b19962f",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "designator": "07R",
+      "length": 4000,
+      "width": 45,
+      "displace": null,
+      "trueHeading": 70,
+      "magneticHeading": 72,
+      "elevation": 111,
+      "surfaceType": "asphalt",
+      "lightingType": "HIRL",
+      "coordinates": {
+        "latitude": 50.0275,
+        "longitude": 8.53417
+      }
+    },
+    {
+      "id": "2fea3a8b-3fa8-41d4-ac9b-97004ebf2509",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "designator": "18",
+      "length": 4000,
+      "width": 45,
+      "displace": null,
+      "trueHeading": 180,
+      "magneticHeading": 183,
+      "elevation": 111,
+      "surfaceType": "asphalt",
+      "lightingType": "HIRL",
+      "coordinates": {
+        "latitude": 50.03415,
+        "longitude": 8.52594
+      }
+    },
+    {
+      "id": "290a31a8-ba88-436c-b9ab-d8a5c57ea81f",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "designator": "25C",
+      "length": 4000,
+      "width": 60,
+      "displace": 306,
+      "trueHeading": 250,
+      "magneticHeading": 252,
+      "elevation": 111,
+      "surfaceType": "asphalt",
+      "lightingType": "HIRL",
+      "coordinates": {
+        "latitude": 50.0451,
+        "longitude": 8.58698
+      }
+    },
+    {
+      "id": "01847392-32d8-4b6b-98e7-ee7b700677c5",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "designator": "25L",
+      "length": 4000,
+      "width": 45,
+      "displace": null,
+      "trueHeading": 250,
+      "magneticHeading": 252,
+      "elevation": 111,
+      "surfaceType": "asphalt",
+      "lightingType": "HIRL",
+      "coordinates": {
+        "latitude": 50.0401,
+        "longitude": 8.58653
+      }
+    },
+    {
+      "id": "b0fb79c5-840a-4005-a4f5-b5b8131ca1c9",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "designator": "25R",
+      "length": 2800,
+      "width": 45,
+      "displace": null,
+      "trueHeading": 250,
+      "magneticHeading": 252,
+      "elevation": 111,
+      "surfaceType": "asphalt",
+      "lightingType": "HIRL",
+      "coordinates": {
+        "latitude": 50.0458,
+        "longitude": 8.53372
+      }
+    }
+  ],
+  "terminals": [
+    {
+      "id": "d7fd7a84-1589-4a4f-9072-a9773f66e2b5",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "shortName": "T1",
+      "fullName": "Terminal 1",
+      "averageTaxiTime": 12,
+      "operatorCodes": ["DLH", "LOT"],
+      "text": null,
+      "shape": [
+        {
+          "latitude": 50.04477,
+          "longitude": 8.565911
+        },
+        {
+          "latitude": 50.043536,
+          "longitude": 8.561593
+        },
+        {
+          "latitude": 50.044824,
+          "longitude": 8.566853
+        },
+        {
+          "latitude": 50.045513,
+          "longitude": 8.566807
+        },
+        {
+          "latitude": 50.048651,
+          "longitude": 8.569087
+        },
+        {
+          "latitude": 50.049571,
+          "longitude": 8.571217
+        },
+        {
+          "latitude": 50.050032,
+          "longitude": 8.570511
+        },
+        {
+          "latitude": 50.05024,
+          "longitude": 8.57116
+        },
+        {
+          "latitude": 50.050594,
+          "longitude": 8.570196
+        },
+        {
+          "latitude": 50.049865,
+          "longitude": 8.567269
+        },
+        {
+          "latitude": 50.049183,
+          "longitude": 8.567642
+        },
+        {
+          "latitude": 50.049014,
+          "longitude": 8.567118
+        },
+        {
+          "latitude": 50.049274,
+          "longitude": 8.568408
+        },
+        {
+          "latitude": 50.048859,
+          "longitude": 8.568883
+        }
+      ]
+    },
+    {
+      "id": "26106c8a-aaee-4b84-bb6c-b5af3389e22f",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "shortName": "T2",
+      "fullName": "Terminal 2",
+      "averageTaxiTime": 14,
+      "operatorCodes": ["BAW", "AFR"],
+      "text": null,
+      "shape": [
+        {
+          "latitude": 50.051548,
+          "longitude": 8.584653
+        },
+        {
+          "latitude": 50.05067,
+          "longitude": 8.585164
+        },
+        {
+          "latitude": 50.050541,
+          "longitude": 8.585736
+        },
+        {
+          "latitude": 50.051337,
+          "longitude": 8.589068
+        },
+        {
+          "latitude": 50.051416,
+          "longitude": 8.589282
+        },
+        {
+          "latitude": 50.051756,
+          "longitude": 8.589721
+        },
+        {
+          "latitude": 50.052342,
+          "longitude": 8.589382
+        },
+        {
+          "latitude": 50.052621,
+          "longitude": 8.58913
+        },
+        {
+          "latitude": 50.052563,
+          "longitude": 8.587294
+        },
+        {
+          "latitude": 50.052301,
+          "longitude": 8.586179
+        }
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "id": "4c2d3df4-3b5a-4f3c-9a21-7f1e9cbd2101",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "terminalId": "d7fd7a84-1589-4a4f-9072-a9773f66e2b5",
+      "name": "A10",
+      "category": "schengen",
+      "parkingPositionId": "ad5a6ebd-dad8-4400-8bb4-b7cee3b00fa9",
+      "coordinates": {
+        "latitude": 50.047131,
+        "longitude": 8.574266
+      }
+    },
+    {
+      "id": "4c2d3df4-3b5a-4f3c-9a21-7f1e9cbd2102",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "terminalId": "d7fd7a84-1589-4a4f-9072-a9773f66e2b5",
+      "name": "A11",
+      "category": "schengen",
+      "parkingPositionId": "ae098e8f-b088-41a6-a566-880c7dd5e931",
+      "coordinates": {
+        "latitude": 50.048797,
+        "longitude": 8.569462
+      }
+    },
+    {
+      "id": "4c2d3df4-3b5a-4f3c-9a21-7f1e9cbd2201",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "terminalId": "26106c8a-aaee-4b84-bb6c-b5af3389e22f",
+      "name": "B5",
+      "category": "non-schengen",
+      "parkingPositionId": "df5a931d-3b2e-4767-bdd4-1c14689e0e13",
+      "coordinates": {
+        "latitude": 50.046416,
+        "longitude": 8.574424
+      }
+    }
+  ],
+  "parkingPositions": [
+    {
+      "id": "77646d11-415c-4090-bc2b-e85cd1814b64",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "terminalId": "d7fd7a84-1589-4a4f-9072-a9773f66e2b5",
+      "name": "445",
+      "bridge": "no",
+      "stairs": "with-bus-transport",
+      "deicing": "no",
+      "deicingDescription": null,
+      "gpu": "standalone",
+      "pca": "no",
+      "type": "angled",
+      "spotType": "passenger",
+      "assistance": "marshaller",
+      "location": "remote",
+      "noiseSensitivity": "no",
+      "noiseSensitivityText": null,
+      "noiseSensitivityStartTime": null,
+      "noiseSensitivityEndTime": null,
+      "fuelingOptions": "truck",
+      "maxWingspan": null,
+      "coordinates": {
+        "latitude": 50.047,
+        "longitude": 8.5735
+      }
+    },
+    {
+      "id": "ae098e8f-b088-41a6-a566-880c7dd5e931",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "terminalId": "d7fd7a84-1589-4a4f-9072-a9773f66e2b5",
+      "name": "A11",
+      "bridge": "no",
+      "stairs": "with-bus-transport",
+      "deicing": "no",
+      "deicingDescription": null,
+      "gpu": "standalone",
+      "pca": "no",
+      "type": "angled",
+      "spotType": "passenger",
+      "assistance": "marshaller",
+      "location": "remote",
+      "noiseSensitivity": "yes",
+      "noiseSensitivityText": "Night curfew: no engine runs or pushbacks permitted.",
+      "noiseSensitivityStartTime": "21:00",
+      "noiseSensitivityEndTime": "05:00",
+      "fuelingOptions": "truck",
+      "maxWingspan": null,
+      "coordinates": {
+        "latitude": 50.048877,
+        "longitude": 8.570204
+      }
+    },
+    {
+      "id": "ad5a6ebd-dad8-4400-8bb4-b7cee3b00fa9",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "terminalId": "d7fd7a84-1589-4a4f-9072-a9773f66e2b5",
+      "name": "B 42",
+      "bridge": "yes",
+      "stairs": "no",
+      "deicing": "possible",
+      "deicingDescription": null,
+      "gpu": "bridge",
+      "pca": "bridge",
+      "type": "straight-in",
+      "spotType": "passenger",
+      "assistance": "vdgs",
+      "location": "gate",
+      "noiseSensitivity": "no",
+      "noiseSensitivityText": null,
+      "noiseSensitivityStartTime": null,
+      "noiseSensitivityEndTime": null,
+      "fuelingOptions": "hydrant",
+      "maxWingspan": null,
+      "coordinates": {
+        "latitude": 50.047131,
+        "longitude": 8.574266
+      }
+    },
+    {
+      "id": "df5a931d-3b2e-4767-bdd4-1c14689e0e13",
+      "airportId": "f35c094a-bec5-4803-be32-bd80a14b441a",
+      "terminalId": "26106c8a-aaee-4b84-bb6c-b5af3389e22f",
+      "name": "N4",
+      "bridge": "yes",
+      "stairs": "no",
+      "deicing": "mandatory",
+      "deicingDescription": "Deicing pad shared with stand B6. Coordinate with ground ops.",
+      "gpu": "both",
+      "pca": "both",
+      "type": "straight-in-taxi-through",
+      "spotType": "passenger",
+      "assistance": "vdgs-or-marshaller",
+      "location": "gate",
+      "noiseSensitivity": "no",
+      "noiseSensitivityText": null,
+      "noiseSensitivityStartTime": null,
+      "noiseSensitivityEndTime": null,
+      "fuelingOptions": "hydrant",
+      "maxWingspan": null,
+      "coordinates": {
+        "latitude": 50.046416,
+        "longitude": 8.574424
+      }
+    }
+  ]
+}

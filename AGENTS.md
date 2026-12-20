@@ -293,6 +293,22 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   map. The track is drawn under the aircraft (`liveTrackLine`), cut at the last report at the feed's position or else
   ending at it, so the line always meets the glyph. Report times are the sim PC's clock, so they are never compared
   with the browser's. Don't add a field to the feed for something only the picked flight shows; load it here.
+  Zoomed in to 8 or more, the stage asks for the outline of each airport in view (at most 24, `useAirportOutlines`,
+  `GET airport/:id`, read once per visit) and the map draws it, grey, or indigo for the selected airport. The airport
+  card's "Show runways, gates and stands" reads the airport and its four lists (`useAirportLayouts`, the public
+  runway, terminal, gate and parking-position services) and draws them with the flight globe's runway and terminal
+  geometry (`liveAirportLayers.mapper.ts`); stands, gates and runway designators are symbol layers, not DOM markers,
+  because a large airport holds hundreds. A shown layout stays drawn after the card closes (an empty click closes it,
+  and the airfield is what the visitor clicks next) until hidden from the card; the map then frames the airport under
+  the card, which is anchored above the airport's northern edge instead of its point while that edge is on screen,
+  and at its point once zoomed in past it. The map zooms to 17 for this. On a phone, picking an airport folds the
+  flight list away so the card has room; the new map padding stops the ease to the airport part-way (MapLibre's
+  `setPadding` is a jump), so `LiveMapCanvas` aims it again if the padding changes within the ease's time.
+  While nobody is on a public flight, the panel lists the latest arrivals under its message (`RecentFlightList`): the
+  8 public flights that came on block last, from `GET live-flight/recent` (`useRecentFlights`, read when the feed
+  turns empty and every minute while it stays so, so a hidden flight leaves), with their IATA codes from the markers.
+  Each row opens the flight's page; a diverted flight shows where it came on block. The seeded stack always has live
+  flights, so the list shows only in the stories or with the feed faked empty.
   Which flights are in view is worked out from the data, not the rendered features: each position is projected,
   tested against the globe's horizon (`facesCamera`) and kept only outside the panel's inset, so aircraft hidden below
   zoom 11 (those on the ground) still count. The panel lists them by phase at 60 or fewer and sums them up above 80,
