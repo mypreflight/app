@@ -4,10 +4,11 @@ import { Seat } from "~/features/cabin-layout/components/SeatMap/Seat";
 import { SeatFacts } from "~/features/cabin-layout/components/SeatMap/SeatFacts";
 import { SeatTooltip } from "~/features/cabin-layout/components/SeatMap/SeatTooltip";
 import type { CabinFrame, CabinOrientation, CabinSection } from "~/features/cabin-layout/model/cabinFrame.model";
-import type { CabinClass, CabinSeat, CabinSeatMapDeck } from "~/features/cabin-layout/model/cabinLayout.model";
+import type { CabinClass, CabinSeat, PositionedDeck } from "~/features/cabin-layout/model/cabinLayout.model";
 import { cabinFrame, fuselagePath } from "~/features/cabin-layout/model/calculation/cabinFrame.calculation";
 import { seatCondition } from "~/features/cabin-layout/model/calculation/seatAppearance.calculation";
 import { orderedSeats } from "~/features/cabin-layout/model/calculation/seatOrder.calculation";
+import { isPositioned } from "~/features/cabin-layout/model/calculation/seatPosition.calculation";
 import {
   CABIN_SHORT_LABELS,
   CONDITION_LABELS,
@@ -17,7 +18,7 @@ import {
 import { toHuman } from "~/i18n/translate";
 
 type Props = {
-  deck: CabinSeatMapDeck;
+  deck: PositionedDeck;
   basis: number;
   minScale: number;
   mode: SeatMode;
@@ -107,41 +108,43 @@ export function CabinDiagram({
     const along = (value: number) => (value / frame.length) * 100;
     const across = (value: number) => ((frame.acrossOrigin + frame.width - value) / frame.width) * 100;
 
-    return orderedSeats(deck).flatMap((seat) => {
-      const section = sections.get(seat.designator);
-      if (section === undefined) {
-        return [];
-      }
+    return orderedSeats(deck)
+      .filter(isPositioned)
+      .flatMap((seat) => {
+        const section = sections.get(seat.designator);
+        if (section === undefined) {
+          return [];
+        }
 
-      const appearance = mode.resolve(seat, deck.deck);
-      const alongStart = section.contentStart + (seat.y - section.sourceStart);
-      const rotate = seat.rotation === 0 ? undefined : `${seat.rotation}deg`;
+        const appearance = mode.resolve(seat, deck.deck);
+        const alongStart = section.contentStart + (seat.y - section.sourceStart);
+        const rotate = seat.rotation === 0 ? undefined : `${seat.rotation}deg`;
 
-      return [
-        {
-          seat,
-          appearance,
-          condition: seatCondition(seat),
-          description: seatDescription(seat, appearance),
-          style:
-            orientation === "vertical"
-              ? {
-                  left: `${((seat.x - frame.acrossOrigin) / frame.width) * 100}%`,
-                  top: `${along(alongStart)}%`,
-                  width: `${(seat.width / frame.width) * 100}%`,
-                  height: `${along(seat.height)}%`,
-                  rotate,
-                }
-              : {
-                  left: `${along(alongStart)}%`,
-                  top: `${across(seat.x + seat.width)}%`,
-                  width: `${along(seat.height)}%`,
-                  height: `${(seat.width / frame.width) * 100}%`,
-                  rotate,
-                },
-        },
-      ];
-    });
+        return [
+          {
+            seat,
+            appearance,
+            condition: seatCondition(seat),
+            description: seatDescription(seat, appearance),
+            style:
+              orientation === "vertical"
+                ? {
+                    left: `${((seat.x - frame.acrossOrigin) / frame.width) * 100}%`,
+                    top: `${along(alongStart)}%`,
+                    width: `${(seat.width / frame.width) * 100}%`,
+                    height: `${along(seat.height)}%`,
+                    rotate,
+                  }
+                : {
+                    left: `${along(alongStart)}%`,
+                    top: `${across(seat.x + seat.width)}%`,
+                    width: `${along(seat.height)}%`,
+                    height: `${(seat.width / frame.width) * 100}%`,
+                    rotate,
+                  },
+          },
+        ];
+      });
   }, [deck, frame, mode, orientation]);
 
   useEffect(() => {

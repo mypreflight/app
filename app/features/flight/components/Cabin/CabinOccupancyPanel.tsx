@@ -3,6 +3,7 @@ import { FaChair, FaTriangleExclamation } from "react-icons/fa6";
 import { SeatMap } from "~/features/cabin-layout/components/SeatMap/SeatMap";
 import type { CabinOrientation } from "~/features/cabin-layout/model/cabinFrame.model";
 import type { CabinSeatMap } from "~/features/cabin-layout/model/cabinLayout.model";
+import { isDrawable } from "~/features/cabin-layout/model/calculation/seatPosition.calculation";
 import type { SeatAddress } from "~/features/cabin-layout/model/seatIndex.model";
 import { occupancyMode } from "~/features/flight/components/Cabin/occupancyMode";
 import { NoticePanel } from "~/features/flight/components/Dashboard/Tracking/Progress/NoticePanel";
@@ -37,7 +38,8 @@ export function CabinOccupancyPanel({
   onSeatHover,
 }: Props) {
   const mode = useMemo(() => occupancyMode(manifest.passengers, request), [manifest.passengers, request]);
-  const offDrawing = seatMap === null ? 0 : passengersOffDrawing(manifest.passengers, seatMap);
+  const drawing = seatMap !== null && isDrawable(seatMap) ? seatMap : null;
+  const offDrawing = drawing === null ? 0 : passengersOffDrawing(manifest.passengers, drawing);
 
   return (
     <div className="flex flex-col gap-3">
@@ -81,10 +83,17 @@ export function CabinOccupancyPanel({
         </p>
       )}
 
-      {seatMap !== null && (
+      {redrawnRevision === null && seatMap !== null && drawing === null && (
+        <p className="rounded-lg bg-gray-50 px-4 py-6 text-center text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+          The cabin of <span className="font-mono">{manifest.cabinLayout}</span> can't be drawn, because where its seats
+          are isn't published. Every passenger is still on the list.
+        </p>
+      )}
+
+      {drawing !== null && (
         <>
           <SeatMap
-            seatMap={seatMap}
+            seatMap={drawing}
             mode={mode}
             diagramOnly
             orientation={orientation}
