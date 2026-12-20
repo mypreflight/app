@@ -568,8 +568,8 @@ that opens sits above the opener's overlay, so it stays its own target.
   its type. A footer over a rule names how the pilot got there ("Arrived from FRA on DLH400 · 3,349 nm"), with New travel
   and the card's opener, Airport details. Clouds drift along the top of that rule, the same drift as a modal's band.
   On the right a MapLibre globe (`LocationGlobe`) rises out of the card's top edge by up to 120px, so the card reserves
-  that room above it and the globe is never cut. It replays the last arrival along its great circle, then rests on the
-  airport; the stand control dives to the parked aircraft at its stand (`ParkedAircraftPin`), the globe control returns
+  that room above it and the globe is never cut. It replays the last arrival along the path flown, or its great circle when no path was recorded (a
+  travel), then rests on the airport; the stand control dives to the parked aircraft at its stand (`ParkedAircraftPin`), the globe control returns
   and Replay plays the arrival again. Under 880px of card width the globe stacks above the text. Under 480px, a phone,
   the globe is an orb instead (`heroLayout.ts`): a 167px disc in a 200px box whose top rises 104px above the card and
   dips into its top-right corner, with the greeting beside it, so on a 6.1-inch phone or larger the card down to its footer fits the first screen. The local time
@@ -700,13 +700,54 @@ are not in it.
   New York"); the block time at the right. Under them "Frankfurt to New York" in Muted and the ICAO date in Data type at
   the right. Pointing at or focusing a row tints it Signal Indigo Tint and draws its flight in Signal Indigo on the
   globe.
-- **Globe:** the flights whose rows are in view as grey lines, 1.75px (`gray-500` at 60%, `gray-400` at 50% in dark),
-  with a small dot at each of their airports. Scrolling the list adds and drops routes and leaves the others still. A
-  flight without a recorded path draws nothing. The flight pointed at is 3px Signal Indigo with its two airport codes.
+- **Globe:** the latest 30 flights shown as grey lines, 1.75px (`gray-500` at 60%, `gray-400` at 50% in dark), with a
+  small dot at each of their airports. Scrolling the list adds the routes of the older rows it brings into view and
+  leaves those already drawn still. A flight without a recorded path draws nothing. The flight pointed at is 3px Signal Indigo with its two airport codes.
 - **Filtering:** the rows follow the search as it is typed. Another airline fades the list out over 100ms, swaps its
   rows and scrolls to the top while unseen, and fades them in over 160ms; the globe's routes fade out and back in on the
   same beat. A filter that matches nothing reads "No flights match. Clear the filter".
 - **Loading:** six skeleton rows pulse; a failed load reads "Your flight history could not be loaded." with Try again.
+
+### Aircraft History Page
+Every airframe the pilot has checked in on, once each, at `/aircraft-history` (`app/features/aircraft/components/History/`),
+and one airframe at `/aircraft-history/:id`.
+- **Band:** the day sky band (`.sky-band`, 16px corners) with "The aircraft you’ve flown" (bold 30px), one line of copy and
+  four figures in Data type at 24px with sentence-case labels under them: airframes, types, airlines and block time,
+  split by hairlines. At its right, from 60rem of band width, a 384px column holds the search ("Registration, type,
+  airline or airport", 40px, Escape clears it) and, with more than one airline flown, the airline chips Flight history
+  uses (All, then fin and IATA code, or the code alone). Its clouds and plane sit between the two columns and are left
+  out below 60rem. On a phone the heading and copy are hidden (the heading stays for screen readers), the figures sit in
+  one row at 18px and the chips scroll sideways.
+- **Airlines:** a section per airline, the airline of the latest check-in first: its fin, its name (semibold 16px) and at the
+  right its airframes, flights and block time in Data type ("4 airframes · 10 flights · 12h 50m"). Under it, cards in a
+  grid filling 15rem columns, 16px apart.
+- **Card:** 16px corners, a Hairline edge, white falling to Indigo 50 at 60%, no shadow. The art stands in an Indigo 100
+  plate (12px corners) that starts 46px down a 91px stage, 8px above the plate's foot and at most 224px wide, every type's
+  wheels on that one line: each art image is cropped by how much of it lies below the wheels
+  (`AIRCRAFT_ART_BELOW_WHEELS_PERCENT`). A type without art shows its code in the plate. Then the registration (bold 24px
+  Data type), the type with an Unconfirmed chip when Operations haven't confirmed it, the livery in Muted, and up to two
+  routes in Data type ("BOS → PHL") with "and 2 more routes". At the card's foot, over a hairline, the figures two by
+  two: flights and block time, then first and last flown as ICAO dates, one "Flown" day when every flight left the stand
+  the same day, or "Not yet off block" before the first did; a missing value is a grey en dash. Over a second hairline,
+  where it is now: "With you on AA4918" and an indigo dot with Checked in or Flying now, "Now at JFK" and "Where you left
+  it" or "Left at PHL 01JAN", or "Location not recorded". The whole card opens the airframe; pointing at it lifts the art
+  3px over 300ms (off with reduced motion) and focus rings it in Signal Indigo.
+- **Hero:** the sky band with the registration (bold 60px Data type, 48px below 560px), the type (18px), the fin, airline
+  and livery in Muted. The aircraft stands on the band's cloud rule at the right, up to 600px wide, its wheels on the
+  rule; it never rises out of the band's top edge, which a long, low type couldn't do at a readable size. Below the rule
+  the same figures as the card at 24px and, at the right, where it is now as a sentence ("Now at New York JFK. You left
+  it at Philadelphia Intl on 01JAN."), with "Open AA4918" while the pilot is flying it. Below 760px the text centres and
+  the aircraft stands under it on the rule.
+- **Below the hero:** tinted cards. "Your flights with N728AN", three fifths wide: each flight's number in bold Data
+  type, route, an orange "Diverted from JFK" chip where it landed elsewhere, the cities, block time and ICAO date, or
+  Checked in or Flying now. "Routes flown" beside it: the routes as 2px Signal Indigo great circles on the history sky
+  tint, the airports as indigo dots with their codes, a code that would collide left out. "Specifications" sits under
+  the flights, in the same column, so a short history leaves no empty ground beside the globe: type code, cruise speed,
+  service ceiling, wake category, SELCAL, ETOPS threshold and base. The hold diagram runs full width below. On a phone
+  the band's small plane is left out of the hero, where the aircraft art already spans the band.
+- **Loading and failure:** a skeleton band and four skeleton cards pulse; a failed load reads "Your aircraft history
+  could not be loaded" with Try again, and an empty history "No aircraft yet". A filter that matches nothing offers Clear
+  filter.
 
 ### Faces
 People are drawn as their initials, never as photos or generic person icons.

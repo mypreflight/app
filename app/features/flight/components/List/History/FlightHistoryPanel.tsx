@@ -88,7 +88,7 @@ export function FlightHistoryPanel({ leaving, parked }: Props) {
   const months = useMemo(() => historyMonths(listed), [listed]);
   const highlightedId = selectedId ?? hoveredId;
   const hasFlights = status === "ready" && flights.length > 0;
-  useRowsInView(listRef, listed, parked, reportRowsInView);
+  useRowsInView(listRef, listed, reportRowsInView);
 
   useLayoutEffect(() => {
     const panel = panelRef.current;

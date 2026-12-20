@@ -1,97 +1,92 @@
-import { Spinner } from "flowbite-react";
-import React, { useEffect, useState } from "react";
-import { useParams } from "react-router";
-import type { Aircraft } from "~/features/aircraft";
-import { AircraftBaseAirportSummaryCard } from "~/features/aircraft/components/AircraftDetails/AircraftBaseAirportSummaryCard";
-import { AircraftDetailsHeader } from "~/features/aircraft/components/AircraftDetails/AircraftDetailsHeader";
-import { AircraftStatusSummaryCard } from "~/features/aircraft/components/AircraftDetails/AircraftStatusSummaryCard";
-import { AircraftTechnicalStatusCard } from "~/features/aircraft/components/AircraftDetails/AircraftTechnicalStatusCard";
-import type { Airport } from "~/features/airport";
+import React from "react";
+import { LuPlane } from "react-icons/lu";
+import { Link, useParams } from "react-router";
+import { AircraftHistoryFlights } from "~/features/aircraft/components/History/AircraftHistoryFlights";
+import { AircraftHistoryHero } from "~/features/aircraft/components/History/AircraftHistoryHero";
+import { AircraftHistoryHeroLoader } from "~/features/aircraft/components/History/AircraftHistoryHeroLoader";
+import { AircraftHistoryLoadFailed } from "~/features/aircraft/components/History/AircraftHistoryLoadFailed";
+import { AircraftHistorySpecifications } from "~/features/aircraft/components/History/AircraftHistorySpecifications";
+import { AircraftRoutesGlobe } from "~/features/aircraft/components/History/AircraftRoutesGlobe";
+import { useAircraftHistory } from "~/features/aircraft/hooks/useAircraftHistory";
+import { useFlownAircraftDetails } from "~/features/aircraft/hooks/useFlownAircraftDetails";
 import { AircraftHoldPanel } from "~/features/cargo-hold/components/HoldDiagram/AircraftHoldPanel";
-import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
+import { EmptyState } from "~/shared/ui/Layout/EmptyState";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 
+const CARD_SKELETON = "h-32 animate-pulse rounded-2xl bg-gray-200 motion-reduce:animate-none dark:bg-gray-800";
+
 export default function AircraftHistoryDetailsRoute() {
-  const { id } = useParams();
-  const { aircraftService, airportService } = useApi();
-  const [aircraft, setAircraft] = useState<Aircraft | null>(null);
-  const [baseAirport, setBaseAirport] = useState<Airport | null>(null);
-  const [lastAirport, setLastAirport] = useState<Airport | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const { id = null } = useParams();
+  const history = useAircraftHistory();
+  const entry = history.entries.find((candidate) => candidate.id === id) ?? null;
+  const details = useFlownAircraftDetails(entry?.operator.id ?? null, entry?.id ?? null);
+  const missing = history.status === "ready" && entry === null;
 
-  usePageTitle(aircraft ? `Aircraft ${aircraft.registration}` : "Aircraft");
-
-  useEffect(() => {
-    if (!id) return;
-    let cancelled = false;
-    setLoading(true);
-    setNotFound(false);
-    aircraftService
-      .fetchFlownByCurrentUser()
-      .then((entries) => {
-        const entry = entries.find((candidate) => candidate.id === id);
-        if (!entry) {
-          if (!cancelled) setNotFound(true);
-          return null;
-        }
-        return aircraftService.fetchById(entry.operator.id, id);
-      })
-      .then(async (result) => {
-        if (!result) return;
-        const [base, last] = await Promise.all([
-          result.baseAirport ? airportService.fetchById(result.baseAirport.id) : Promise.resolve(null),
-          result.lastAirport ? airportService.fetchById(result.lastAirport.id) : Promise.resolve(null),
-        ]);
-        if (cancelled) return;
-        setAircraft(result);
-        setBaseAirport(base);
-        setLastAirport(last);
-      })
-      .catch(() => {
-        if (!cancelled) setNotFound(true);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [aircraftService, airportService, id]);
+  usePageTitle(entry ? `Aircraft ${entry.registration}` : "Aircraft");
 
   return (
-    <div className="pb-8">
+    <div className="flex flex-col gap-4 pb-8">
       <PageHeader
         crumbs={[
           { label: "Aircraft history", to: "/aircraft-history" },
-          aircraft ? { label: aircraft.registration, mono: true } : { label: "Aircraft" },
+          entry ? { label: entry.registration, mono: true } : { label: "Aircraft" },
         ]}
       />
 
-      {loading && (
-        <div className="flex justify-center py-16">
-          <Spinner color="indigo" size="xl" />
+      {history.status === "loading" && <AircraftHistoryHeroLoader />}
+
+      {history.status === "failed" && (
+        <AircraftHistoryLoadFailed title="This aircraft could not be loaded" onRetry={history.retry} />
+      )}
+
+      {missing && (
+        <div className="rounded-2xl border border-gray-200 bg-white py-7 dark:border-gray-800 dark:bg-gray-900">
+          <EmptyState
+            icon={LuPlane}
+            title="This aircraft isn’t in your history"
+            description="Only the aircraft you’ve checked in on have a page here."
+            action={
+              <Link
+                to="/aircraft-history"
+                viewTransition
+                className="text-sm font-medium text-indigo-700 hover:underline dark:text-indigo-300"
+              >
+                See your aircraft history
+              </Link>
+            }
+          />
         </div>
       )}
 
-      {!loading && notFound && (
-        <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-400">
-          This aircraft is not in your history.
-        </div>
-      )}
-
-      {!loading && aircraft && (
+      {entry && (
         <>
-          <AircraftDetailsHeader aircraft={aircraft} />
-          <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3">
-            <AircraftBaseAirportSummaryCard airport={baseAirport} />
-            <AircraftStatusSummaryCard aircraft={aircraft} lastAirport={lastAirport} />
-            <AircraftTechnicalStatusCard etopsThresholdMinutes={aircraft.etopsThresholdMinutes} />
+          <AircraftHistoryHero entry={entry} />
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:items-start">
+            <AircraftHistoryFlights entry={entry} />
+            <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch">
+              <AircraftRoutesGlobe routes={entry.routes} />
+            </div>
+
+            {details.status === "loading" && <div aria-hidden={true} className={CARD_SKELETON} />}
+
+            {details.status === "failed" && (
+              <AircraftHistoryLoadFailed
+                title={`${entry.registration}’s specifications and hold could not be loaded`}
+                onRetry={details.retry}
+              />
+            )}
+
+            {details.aircraft && <AircraftHistorySpecifications aircraft={details.aircraft} />}
           </div>
-          <div className="mt-3">
-            <AircraftHoldPanel airframeType={aircraft.airframe.type} holdVariant={aircraft.holdVariant} />
-          </div>
+
+          {details.aircraft && (
+            <AircraftHoldPanel
+              airframeType={details.aircraft.airframe.type}
+              holdVariant={details.aircraft.holdVariant}
+            />
+          )}
         </>
       )}
     </div>
