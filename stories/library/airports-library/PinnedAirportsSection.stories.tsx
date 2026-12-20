@@ -29,7 +29,8 @@ const meta = {
       description: {
         component: `
 The airports the pilot pinned, each a tile with its drawing, codes, local time, name and place, in the order they
-were pinned. Pins are kept in this browser and also listed in the sidebar. The wall is four tiles wide on a wide
+were pinned. Pins are kept in this browser, listed in the side menu's Airports panel and shown on the flight page's
+bottom bar. The wall is four tiles wide on a wide
 page, three on a laptop and two on a phone. With nothing pinned it says how to pin one.
 `,
       },
@@ -84,7 +85,7 @@ export const NothingPinned: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("0")).toBeVisible();
     await expect(
-      canvas.getByText("Pin an airport from the list below. It stays here and in the sidebar, in this browser."),
+      canvas.getByText("Pin an airport from the list below. It stays here and in the side menu, in this browser."),
     ).toBeVisible();
   },
 };

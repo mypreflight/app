@@ -19,7 +19,7 @@ const meta = {
     docs: {
       description: {
         component: `
-Pins an airport to the library and the sidebar, or unpins it. On a row or tile it shows while the pointer is over it
+Pins an airport to the library, the side menu and the flight page's bottom bar, or unpins it. On a row or tile it shows while the pointer is over it
 or it has focus, and always once pinned; on a touch screen it always shows and grows to 44 px.
 `,
       },

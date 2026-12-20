@@ -9,51 +9,15 @@ import {
   SimulatorConnection,
   type TransponderStatus,
 } from "~/features/flight/model/transponderStatus.model";
-import { SidebarStatus } from "~/shared/ui/Sidebar/Elements/SidebarStatus";
 import { natFlight, natTrackedFlight } from "../fixtures/briefing";
-
-const meta = {
-  title: "App shell/Sidebar status",
-  component: SidebarStatus,
-  args: {
-    version: "2.130.0",
-  },
-  decorators: [
-    (Story) => (
-      <div className="w-60 px-4">
-        <Story />
-      </div>
-    ),
-  ],
-  parameters: {
-    docs: {
-      description: {
-        component:
-          "The foot of the sidebar, from `md` up: whatever readings the page adds through `ShellSlotPortal` with `ShellSlot.SidebarStatus`, then the app version and the changelog. The flight page adds its AOC and ADS-B readings, and for a pilot with the GSX integration on a second line with their XPNDR, SIM and GSX. Each reading is its name in the colour of its state, green when it's fine; hovering it names the state.",
-      },
-    },
-  },
-} satisfies Meta<typeof SidebarStatus>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
 
 const GSX_ON = { integrationEnabled: true, autoBoardingEnabled: true, autoDeboardingEnabled: true };
 
-function onFlightPage(context: () => TrackedFlightContextType): Story["render"] {
-  return (args) => (
-    <TrackedFlightContext.Provider value={context()}>
-      <AdsbProvider>
-        <SidebarStatus {...args}>
-          <FlightQuickStatus />
-        </SidebarStatus>
-      </AdsbProvider>
-    </TrackedFlightContext.Provider>
-  );
-}
-
 type Heard = Omit<TransponderStatus, "flightId" | "seenAt" | "localFeedPort"> & { secondsAgo: number };
+
+type ReadingsArgs = {
+  context: () => TrackedFlightContextType;
+};
 
 function withTransponder(heard: Heard | null): () => TrackedFlightContextType {
   return () => {
@@ -76,8 +40,43 @@ function withTransponder(heard: Heard | null): () => TrackedFlightContextType {
   };
 }
 
+function Readings({ context }: ReadingsArgs) {
+  return (
+    <TrackedFlightContext.Provider value={context()}>
+      <AdsbProvider>
+        <div className="w-48 border-t border-gray-200 px-3 py-2.5 dark:border-gray-800">
+          <FlightQuickStatus />
+        </div>
+      </AdsbProvider>
+    </TrackedFlightContext.Provider>
+  );
+}
+
+const meta = {
+  title: "Current flight/Readings",
+  component: Readings,
+  args: {
+    context: () => natTrackedFlight(natFlight()),
+  },
+  argTypes: {
+    context: { control: false },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "The flight page's live links, which it puts at the foot of the side menu's flight panel from `md` up through `ShellSlotPortal` with `ShellSlot.MenuReadings`, and in its own header on a phone: the AOC and ADS-B readings, and for a pilot with the GSX integration on a second line their XPNDR, SIM and GSX. Each reading is its name in the colour of its state, green when it's fine; hovering it names the state.",
+      },
+    },
+  },
+} satisfies Meta<typeof Readings>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
 export const OnAFlightPage: Story = {
-  render: onFlightPage(() => natTrackedFlight(natFlight())),
+  parameters: { docs: { description: { story: "A pilot without the GSX integration: AOC and ADS-B only." } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTitle("Live link to airline operations: Connected")).toHaveTextContent("AOC");
@@ -87,13 +86,10 @@ export const OnAFlightPage: Story = {
 };
 
 export const WithTheGsxIntegration: Story = {
-  render: onFlightPage(
-    withTransponder({
-      simulator: SimulatorConnection.Connected,
-      gsx: GsxConnection.Connected,
-      secondsAgo: 0,
-    }),
-  ),
+  args: {
+    context: withTransponder({ simulator: SimulatorConnection.Connected, gsx: GsxConnection.Connected, secondsAgo: 0 }),
+  },
+  parameters: { docs: { description: { story: "The Transponder reports in, connected to the simulator and GSX." } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTitle("Live link to airline operations: Connected")).toBeVisible();
@@ -104,13 +100,14 @@ export const WithTheGsxIntegration: Story = {
 };
 
 export const GsxNotFound: Story = {
-  render: onFlightPage(
-    withTransponder({
+  args: {
+    context: withTransponder({
       simulator: SimulatorConnection.Disconnected,
       gsx: GsxConnection.Searching,
       secondsAgo: 0,
     }),
-  ),
+  },
+  parameters: { docs: { description: { story: "The Transponder runs, but the simulator is closed." } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTitle("Transponder’s link to your flight simulator: Disconnected")).toBeVisible();
@@ -119,13 +116,16 @@ export const GsxNotFound: Story = {
 };
 
 export const TransponderGoneQuiet: Story = {
-  render: onFlightPage(
-    withTransponder({
+  args: {
+    context: withTransponder({
       simulator: SimulatorConnection.Connected,
       gsx: GsxConnection.Connected,
       secondsAgo: 120,
     }),
-  ),
+  },
+  parameters: {
+    docs: { description: { story: "The last report is two minutes old, so what it said about the links is unknown." } },
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByTitle("Transponder on your PC: Offline")).toBeVisible();
@@ -135,14 +135,9 @@ export const TransponderGoneQuiet: Story = {
 };
 
 export const TransponderNeverHeardFrom: Story = {
-  render: onFlightPage(withTransponder(null)),
+  args: { context: withTransponder(null) },
+  parameters: { docs: { description: { story: "No Transponder has reported for this flight." } } },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByTitle("Transponder on your PC: No signal")).toBeVisible();
-  },
-};
-
-export const VersionOnly: Story = {
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("link", { name: "What’s new" })).toHaveAttribute("target", "_blank");
   },
 };

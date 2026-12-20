@@ -1,44 +1,25 @@
 import React from "react";
-import type { IconType } from "react-icons";
-import { LuChevronRight, LuLogOut, LuMoon, LuSun, LuSunMoon } from "react-icons/lu";
+import { LuChevronRight, LuLogOut } from "react-icons/lu";
 import { Link } from "react-router";
 import { useAuth } from "~/app-state/useAuth";
 import { roleToLabel } from "~/features/user/model/mapper/role.mapper";
 import type { User } from "~/features/user/model/user.model";
-import { useThemeSwitch } from "~/shared/hooks/useThemeSwitch";
 import { getInitials } from "~/shared/lib/getInitials";
 import { CountBadge } from "~/shared/ui/Display/CountBadge";
-
-export type MorePageItem = {
-  label: string;
-  href: string;
-  icon: IconType;
-  badge?: number;
-};
-
-export type MorePageSection = {
-  label: string;
-  items: MorePageItem[];
-};
+import { ThemeModeSwitch } from "~/shared/ui/Shell/ThemeModeSwitch";
+import type { MenuGroup } from "~/shared/ui/SideMenu/menuLinks";
 
 type Props = {
-  sections: MorePageSection[];
+  groups: MenuGroup[];
 };
 
-const themeModes = [
-  { value: "light", label: "Light", icon: LuSun },
-  { value: "dark", label: "Dark", icon: LuMoon },
-  { value: "auto", label: "Auto", icon: LuSunMoon },
-] as const;
-
-export function MorePage({ sections }: Props) {
+export function MorePage({ groups }: Props) {
   const { user } = useAuth() as { user: User };
-  const { mode, setMode } = useThemeSwitch();
 
   return (
     <div className="mx-auto w-full max-w-md space-y-6">
       <div className="flex items-center gap-4 px-1 py-1">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-base font-bold text-white">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-indigo-500 to-indigo-700 text-base font-bold text-white">
           {getInitials(user.name)}
         </span>
         <span className="min-w-0">
@@ -49,15 +30,15 @@ export function MorePage({ sections }: Props) {
         </span>
       </div>
 
-      {sections
-        .filter(({ items }) => items.length > 0)
-        .map(({ label: sectionLabel, items }) => (
-          <section key={sectionLabel} className="space-y-2">
+      {groups
+        .filter(({ links }) => links.length > 0)
+        .map(({ label: groupLabel, links }) => (
+          <section key={groupLabel} className="space-y-2">
             <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">
-              {sectionLabel}
+              {groupLabel}
             </h2>
             <div className="divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
-              {items.map(({ label, href, icon: Icon, badge }) => (
+              {links.map(({ label, href, icon: Icon, badge }) => (
                 <Link
                   key={href}
                   to={href}
@@ -75,30 +56,8 @@ export function MorePage({ sections }: Props) {
         ))}
 
       <section className="space-y-2">
-        <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">
-          Appearance
-        </h2>
-        <div className="grid grid-cols-3 gap-1 rounded-2xl border border-gray-200 bg-white p-1 dark:border-gray-800 dark:bg-gray-900">
-          {themeModes.map(({ value, label, icon: Icon }) => {
-            const isActive = mode === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setMode(value)}
-                aria-pressed={isActive}
-                className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-indigo-100 text-indigo-600 dark:bg-gray-800 dark:text-white"
-                    : "text-gray-500 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800/60"
-                }`}
-              >
-                <Icon size={16} aria-hidden />
-                {label}
-              </button>
-            );
-          })}
-        </div>
+        <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">Theme</h2>
+        <ThemeModeSwitch />
       </section>
 
       <Link

@@ -11,7 +11,7 @@ type Props = {
 
 export function AppShellBars({ children }: Props) {
   const { user } = useAuth();
-  const { discordInvitationHash } = useAppEnvironment();
+  const { discordInvitationHash, appVersion } = useAppEnvironment();
   const topBarRef = useShellSlotTarget(ShellSlot.TopBar);
   const bottomBarRef = useShellSlotTarget(ShellSlot.BottomBar);
 
@@ -21,6 +21,7 @@ export function AppShellBars({ children }: Props) {
         <AppTopBar
           account={{ name: user.name, email: user.email }}
           discordInviteUrl={discordInvitationHash ? `https://discord.gg/${discordInvitationHash}` : null}
+          version={appVersion}
           contentRef={topBarRef}
         />
       )}

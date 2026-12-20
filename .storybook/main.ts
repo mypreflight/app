@@ -42,6 +42,7 @@ const config: StorybookConfig = {
         "Current flight",
         [
           "Top bar",
+          "Readings",
           "Tracking",
           [
             "Flight phase card",
@@ -88,6 +89,10 @@ const config: StorybookConfig = {
           "Records",
           [
             "Flight records",
+            "Flight menu",
+            "Bottom bar",
+            "Pinned airport card",
+            "Abnormal actions",
             "Records strip",
             "Document link",
             "Declare emergency",
@@ -255,12 +260,13 @@ const config: StorybookConfig = {
         [
           "Shell bars",
           "Top bar",
+          "Side menu",
+          ["Menu", "Rail item", "Rail clock", "Group", "Row", "Links"],
           "Account menu",
           "Theme mode switch",
-          "Sidebar",
-          "Sidebar status",
           "Bottom bar",
           "Bottom navigation",
+          "Profile page",
           "Update notice",
         ],
         "Shared",

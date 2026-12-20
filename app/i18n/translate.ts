@@ -45,6 +45,7 @@ import {
 import { translateChangeRequestResource, translateChangeRequestStatus } from "~/features/change-request/i18n";
 import {
   translateAirportOnFlightType,
+  translateAirportOnFlightTypeShort,
   translateCancellationReason,
   translateCanceller,
   translateEventType,
@@ -114,6 +115,7 @@ export const toHuman = {
     continent: translateContinent,
     dataQuality: translateDataQuality,
     onFlightType: translateAirportOnFlightType,
+    onFlightTypeShort: translateAirportOnFlightTypeShort,
     osm: {
       changeIntent: translateOsmChangeIntent,
       changeStatus: translateOsmChangeStatus,

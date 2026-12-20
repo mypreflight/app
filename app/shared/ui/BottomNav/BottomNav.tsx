@@ -1,4 +1,4 @@
-import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
+import type React from "react";
 import {
   LuChartColumn,
   LuClock,
@@ -14,8 +14,7 @@ import { useLocation } from "react-router";
 import { useAuth } from "~/app-state/useAuth";
 import { usePendingChangeRequestCount } from "~/features/change-request/hooks/usePendingChangeRequests";
 import { usePendingDelayCount } from "~/features/delay/hooks/usePendingDelays";
-import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
-import { useNextFlight } from "~/features/flight/hooks/useNextFlight";
+import { FlightTabKind, useFlightTab } from "~/features/flight/hooks/useFlightTab";
 import { UserRole } from "~/features/user";
 import { useInstalledApp } from "~/shared/hooks/useInstalledApp";
 import { BottomNavRaisedTab, type RaisedTabTone } from "~/shared/ui/BottomNav/BottomNavRaisedTab";
@@ -30,41 +29,39 @@ type Tab = {
   raised?: RaisedTabTone;
 };
 
-function useFlightTab(path: string): Tab {
-  const { user } = useAuth();
-  const { currentFlight } = useCurrentFlight();
-  const { nextFlight, loadingRotation, loadingNextFlight } = useNextFlight();
-  const currentFlightId = currentFlight?.id ?? user?.currentFlightId ?? null;
+function usePilotFlightTab(path: string): Tab {
+  const { kind, flightId } = useFlightTab();
 
-  if (currentFlightId) {
+  if (kind === FlightTabKind.Current) {
     return {
       label: "Tracking",
       icon: LuPlane,
-      to: `/track/${currentFlightId}`,
+      to: `/track/${flightId}`,
       isActive: path.startsWith("/track"),
       raised: "filled",
     };
   }
 
-  if (loadingRotation || loadingNextFlight) {
-    return { label: "Next flight", icon: LuPlane, to: null, isActive: false };
-  }
-
-  if (nextFlight) {
+  if (kind === FlightTabKind.Next) {
     return {
       label: "Next flight",
       icon: LuPlane,
-      to: `/track/${nextFlight.id}`,
-      isActive: path.startsWith(`/track/${nextFlight.id}`),
+      to: `/track/${flightId}`,
+      isActive: path.startsWith(`/track/${flightId}`),
       raised: "outline",
     };
   }
 
-  return { label: "No flight", icon: LuPlane, to: null, isActive: false };
+  return {
+    label: kind === FlightTabKind.Loading ? "Next flight" : "No flight",
+    icon: LuPlane,
+    to: null,
+    isActive: false,
+  };
 }
 
 function usePilotTabs(path: string): Tab[] {
-  const flightTab = useFlightTab(path);
+  const flightTab = usePilotFlightTab(path);
 
   return [
     {
@@ -177,46 +174,6 @@ function tabsForRole(role: UserRole, { operationsTabs, pilotTabs, adminTabs }: R
   }
 }
 
-const RAIL_WIDTH = 32;
-
-type ActiveRail = {
-  listRef: React.RefObject<HTMLUListElement | null>;
-  offset: number | null;
-};
-
-function useActiveRail(activeIndex: number): ActiveRail {
-  const listRef = useRef<HTMLUListElement>(null);
-  const [offset, setOffset] = useState<number | null>(null);
-
-  const measure = useCallback(() => {
-    const list = listRef.current;
-    const item = list?.children[activeIndex];
-
-    if (!(item instanceof HTMLElement)) {
-      setOffset(null);
-      return;
-    }
-
-    setOffset(item.offsetLeft + (item.offsetWidth - RAIL_WIDTH) / 2);
-  }, [activeIndex]);
-
-  useLayoutEffect(() => {
-    measure();
-
-    const list = listRef.current;
-    if (list === null) {
-      return;
-    }
-
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-
-    return () => observer.disconnect();
-  }, [measure]);
-
-  return { listRef, offset };
-}
-
 export function BottomNav() {
   const { user } = useAuth();
   const path = useLocation().pathname;
@@ -225,7 +182,6 @@ export function BottomNav() {
   const adminTabs = useAdminTabs(path);
   const role = user?.role ?? null;
   const tabs = role === null ? [] : tabsForRole(role, { operationsTabs, pilotTabs, adminTabs });
-  const { listRef, offset } = useActiveRail(tabs.findIndex((tab) => tab.isActive));
   const isInstalledApp = useInstalledApp();
 
   if (user === null) {
@@ -235,16 +191,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Primary"
-      className={`bottom-nav ${isInstalledApp ? "bottom-nav-installed" : ""} fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[var(--bottom-nav-safe-bottom)] md:hidden dark:border-gray-800 dark:bg-gray-900`}
+      className={`bottom-nav ${isInstalledApp ? "bottom-nav-installed" : ""} fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white pb-[var(--bottom-nav-safe-bottom)] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-7 before:bg-linear-to-t before:from-gray-100/90 before:to-transparent md:hidden dark:border-gray-800 dark:bg-gray-900 dark:before:from-gray-950/90`}
     >
-      {offset !== null && (
-        <span
-          aria-hidden
-          className="bottom-nav-rail absolute -top-px left-0 h-[3px] rounded-b-full bg-indigo-500"
-          style={{ width: `${RAIL_WIDTH}px`, transform: `translateX(${offset}px)` }}
-        />
-      )}
-      <ul ref={listRef} className="flex items-stretch">
+      <ul className="flex items-stretch">
         {tabs.map((tab) => (
           <li key={tab.label} className="bottom-nav-slot flex flex-1">
             {tab.raised !== undefined && tab.to !== null ? (

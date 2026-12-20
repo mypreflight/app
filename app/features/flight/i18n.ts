@@ -50,6 +50,19 @@ export function translateAirportOnFlightType(type: AirportOnFlightType): string 
   return labels[type];
 }
 
+export function translateAirportOnFlightTypeShort(type: AirportOnFlightType): string {
+  const labels: Record<AirportOnFlightType, string> = {
+    [AirportOnFlightType.Departure]: "DEP",
+    [AirportOnFlightType.Destination]: "ARR",
+    [AirportOnFlightType.DestinationAlternate]: "ALTN",
+    [AirportOnFlightType.EnrouteAlternate]: "ALTN",
+    [AirportOnFlightType.EtopsEntry]: "ETOPS",
+    [AirportOnFlightType.EtopsExit]: "ETOPS",
+  };
+
+  return labels[type];
+}
+
 export function translateGroundServiceSource(source: GroundServiceSource, eventType: FlightEventType): string {
   if (
     eventType === FlightEventType.DepartureParkingPositionWasChanged ||

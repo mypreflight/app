@@ -27,6 +27,22 @@ export default function theme(): DeepPartial<FlowbiteTheme> {
         },
       },
     },
+    dropdown: {
+      content: "py-0 focus:outline-none",
+      floating: {
+        base: "z-30 w-64 divide-y-0 rounded-2xl p-2 shadow-lg focus:outline-none",
+        content: "py-0 text-sm text-gray-700 dark:text-gray-200",
+        divider: "-mx-2 my-1.5 h-px bg-gray-200 dark:bg-gray-800",
+        header: "flex items-center gap-3 px-2 py-2",
+        item: {
+          base: "flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-gray-500 transition-colors duration-150 hover:bg-indigo-50 hover:text-indigo-600 focus:bg-indigo-50 focus:text-indigo-600 focus:outline-none dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white dark:focus:bg-gray-800 dark:focus:text-white",
+          icon: "mr-0 size-4.5 shrink-0",
+        },
+        style: {
+          auto: "border border-gray-200 bg-white text-gray-900 dark:border-solid dark:border-gray-800 dark:bg-gray-900 dark:text-white",
+        },
+      },
+    },
     alert: {
       wrapper: "flex items-center w-full [&>div]:flex-1",
     },

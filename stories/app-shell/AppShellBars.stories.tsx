@@ -1,11 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
+import { expect, within } from "storybook/test";
 import { type AuthContextType, UseAuth } from "~/app-state/useAuth";
 import { ShellSlot, ShellSlotPortal, ShellSlotsProvider } from "~/app-state/useShellSlots";
-import { BriefingRecordsStrip } from "~/features/flight/components/Briefing/BriefingRecordsStrip";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { FlightBottomBar } from "~/features/flight/components/Briefing/FlightBottomBar";
 import type { User } from "~/features/user/model/user.model";
 import { AppShellBars } from "~/shared/ui/Shell/AppShellBars";
+import { pinnedSnapshot } from "../fixtures/airportsLibrary";
+import { flightFixture } from "../fixtures/flights";
+import { pinning, withPinnedAirports } from "../support/pins";
+
+const flight = flightFixture();
 
 const OUTLET = (
   <main className="flex flex-1 items-center justify-center rounded-2xl border border-gray-200 bg-gray-100 text-sm text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-400">
@@ -39,7 +44,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Wraps the outlet in `AppLayout`: the top bar with the signed-in user's account menu above it, and the bottom bar below it once a page fills it. Both bars show from `md` up.",
+          "Wraps the outlet in `AppLayout`, beside the side menu: the top bar with the signed-in user's account menu above it, and the bottom bar below it once a page fills it. Both bars show from `md` up.",
       },
     },
   },
@@ -49,24 +54,37 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  parameters: {
+    docs: { description: { story: "A page that fills neither bar: the top bar holds only the account menu." } },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Account menu, Rick Doe" })).toBeVisible();
+    await expect(canvas.queryByRole("region", { name: "Pinned airports and abnormal situations" })).toBeNull();
+  },
+};
 
 export const WithABottomBar: Story = {
+  decorators: [withPinnedAirports],
+  beforeEach: pinning(flight.airports.map(pinnedSnapshot)),
+  parameters: { docs: { description: { story: "The flight page fills the bottom bar." } } },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByRole("region", { name: "Pinned airports and abnormal situations" }),
+    ).toBeVisible();
+  },
   args: {
     children: (
       <>
         {OUTLET}
         <ShellSlotPortal slot={ShellSlot.BottomBar}>
-          <BriefingRecordsStrip
-            onBoard={[{ document: BriefingDocument.Cargo, label: "Cargo", href: "#cargo" }]}
-            records={[{ document: BriefingDocument.Timesheet, label: "Timesheet", href: "#timesheet" }]}
+          <FlightBottomBar
+            flight={flight}
             canDeclareEmergency={false}
             canReportDiversion={false}
-            mayCancelFlight={true}
-            canCancelFlight={true}
             onDeclareEmergency={() => {}}
             onReportDiversion={() => {}}
-            onCancelFlight={() => {}}
           />
         </ShellSlotPortal>
       </>

@@ -1,0 +1,228 @@
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
+import React from "react";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { FlightMenu } from "~/features/flight/components/Briefing/FlightMenu";
+import { CurrentFlightProvider } from "~/features/flight/hooks/useCurrentFlight";
+import { useFlightDocuments } from "~/features/flight/hooks/useFlightDocuments";
+import { NextFlightProvider } from "~/features/flight/hooks/useNextFlight";
+import { TrackedFlightContext } from "~/features/flight/hooks/useTrackedFlight";
+import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { FlightServiceType, FlightSource, FlightStatus } from "~/features/flight/model/flight.model";
+import { TrackingView } from "~/features/flight/model/trackingView.model";
+import { RotationStatus } from "~/features/rotation/model/rotation.model";
+import { UserRole } from "~/features/user/model/user.model";
+import { engineShutdown } from "../../fixtures/abnormal";
+import { briefingView, natFlight, natTrackedFlight, trackingMapView } from "../../fixtures/briefing";
+import { rotationFixture, shuttleLegs } from "../../fixtures/fleet";
+import { withApi } from "../../support/api";
+import { signedInAs } from "../../support/auth";
+
+type MenuArgs = {
+  view: TrackingView;
+  document: BriefingDocument | null;
+  source: FlightSource;
+  serviceType: FlightServiceType;
+  withEmergency: boolean;
+  cancel: "none" | "open" | "closed";
+};
+
+const onCancel = fn();
+
+function Menu({ view, document, cancel }: MenuArgs) {
+  const flight = natFlight();
+  const trackingView = view === TrackingView.Tracking ? trackingMapView(flight, document) : briefingView(flight);
+  const { groups } = useFlightDocuments({ ...trackingView, document });
+
+  return (
+    <div className="flex w-48 flex-col gap-4">
+      <FlightMenu
+        trackingView={{ ...trackingView, document }}
+        groups={groups}
+        cancel={cancel === "none" ? null : { isPossible: cancel === "open", onCancel }}
+      />
+    </div>
+  );
+}
+
+const onFlight: Decorator = (Story, { args }) => {
+  const { source, serviceType, withEmergency } = args as MenuArgs;
+  const flight = natFlight(FlightStatus.InCruise);
+  flight.source = source;
+  flight.serviceType = serviceType;
+  const tracked = { ...natTrackedFlight(flight), emergencies: withEmergency ? [engineShutdown] : [] };
+
+  return (
+    <TrackedFlightContext.Provider value={tracked}>
+      <Story />
+    </TrackedFlightContext.Provider>
+  );
+};
+
+function menu(canvasElement: HTMLElement) {
+  return within(canvasElement);
+}
+
+function labels(canvasElement: HTMLElement, group: string): string[] {
+  const rows = menu(canvasElement).getByRole("list", { name: group }).querySelectorAll("a, [aria-disabled]");
+
+  return Array.from(rows, (row) => row.querySelector("span:not(.sr-only)")?.textContent ?? "");
+}
+
+const meta = {
+  title: "Current flight/Records/Flight menu",
+  component: Menu,
+  decorators: [onFlight],
+  args: {
+    view: TrackingView.Tracking,
+    document: null,
+    source: FlightSource.SimBrief,
+    serviceType: FlightServiceType.Passenger,
+    withEmergency: false,
+    cancel: "open",
+  },
+  argTypes: {
+    view: { control: "inline-radio", options: Object.values(TrackingView) },
+    document: { control: "select", options: [null, ...Object.values(BriefingDocument)] },
+    source: { control: "inline-radio", options: Object.values(FlightSource) },
+    serviceType: { control: "inline-radio", options: Object.values(FlightServiceType) },
+    cancel: { control: "inline-radio", options: ["none", "open", "closed"] },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "What the flight page puts in the side menu's flight panel from `md` up, the one place a pilot finds the flight's documents there: the Briefing and Tracking views, the rotation the flight belongs to, the plan (OFP, Nav log, Runway analysis, NOTOC), who and what is on board, the records, and Cancel flight for the captain and Operations. A document opens in the side panel over the view, and its row becomes the current one; closing it returns to the view. A document the flight can't have stays listed, dimmed, and says why.",
+      },
+    },
+  },
+} satisfies Meta<typeof Menu>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const OnTheTrackingView: Story = {
+  parameters: { docs: { description: { story: "A SimBrief passenger flight in cruise, on the Tracking view." } } },
+  play: async ({ canvasElement }) => {
+    const canvas = menu(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Tracking" })).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByRole("link", { name: "Briefing" })).not.toHaveAttribute("aria-current");
+    await expect(labels(canvasElement, "Plan")).toEqual(["OFP", "Nav log", "Runway analysis", "NOTOC"]);
+    await expect(labels(canvasElement, "On board")).toEqual(["Crew", "Passengers", "Cargo", "Fuel"]);
+    await expect(labels(canvasElement, "Records")).toEqual(["Timesheet", "Activity log", "Delay report"]);
+    await expect(canvas.getByRole("link", { name: "OFP" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/\/tracking\?document=ofp$/),
+    );
+  },
+};
+
+export const ADocumentOpen: Story = {
+  args: { document: BriefingDocument.Fuel },
+  parameters: {
+    docs: { description: { story: "The fuel plan is open over the map, so Fuel is the current row, not Tracking." } },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = menu(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Fuel" })).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByRole("link", { name: "Tracking" })).not.toHaveAttribute("aria-current");
+  },
+};
+
+export const PlannedByHand: Story = {
+  args: { source: FlightSource.Manual, view: TrackingView.Briefing },
+  parameters: {
+    docs: {
+      description: {
+        story: "A flight Operations planned without SimBrief, on the Briefing view: the SimBrief documents are dimmed.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = menu(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Briefing" })).toHaveAttribute("aria-current", "page");
+    await expect(canvas.queryByRole("link", { name: "OFP" })).toBeNull();
+    await expect(canvas.getByText("OFP").closest("[aria-disabled]")).not.toBeNull();
+    await expect(canvas.getAllByText(", Available for flights planned with SimBrief.")).toHaveLength(3);
+    await expect(canvas.getByRole("link", { name: "NOTOC" })).toBeVisible();
+  },
+};
+
+export const ACargoFlight: Story = {
+  args: { serviceType: FlightServiceType.Cargo },
+  parameters: { docs: { description: { story: "A freighter carries no passengers, so that document is dimmed." } } },
+  play: async ({ canvasElement }) => {
+    await expect(menu(canvasElement).getByText(", Cargo flights have no passenger list.")).toBeInTheDocument();
+  },
+};
+
+export const WithAnEmergencyOnRecord: Story = {
+  args: { withEmergency: true },
+  parameters: {
+    docs: { description: { story: "An emergency is on record, so the records gain Emergencies and diversions." } },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(labels(canvasElement, "Records")).toContain("Emergencies and diversions");
+  },
+};
+
+export const InARotation: Story = {
+  decorators: [
+    (Story) => (
+      <CurrentFlightProvider>
+        <NextFlightProvider>
+          <Story />
+        </NextFlightProvider>
+      </CurrentFlightProvider>
+    ),
+    signedInAs(UserRole.CabinCrew),
+    withApi({
+      rotationService: {
+        fetchMine: async () => [
+          rotationFixture({
+            status: RotationStatus.InProgress,
+            legs: shuttleLegs.map((leg, index) =>
+              index === 0 ? { ...leg, flight: { id: natFlight().id, flightNumber: "LH82", status: "in_cruise" } } : leg,
+            ),
+          }),
+        ],
+      },
+    }),
+  ],
+  parameters: {
+    docs: { description: { story: "The flight is a leg of the pilot's rotation in progress, which the panel links." } },
+  },
+  play: async ({ canvasElement }) => {
+    const rotation = within(await menu(canvasElement).findByRole("list", { name: "Rotation" }));
+    await expect(rotation.getByRole("link", { name: "BOS-PHL-JFK-BOS 2026-12-16" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/rotations\//),
+    );
+  },
+};
+
+export const CancellingBeforeLanding: Story = {
+  parameters: { docs: { description: { story: "The captain or Operations, from check-in until landing." } } },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(menu(canvasElement).getByRole("button", { name: "Cancel flight" }));
+    await expect(onCancel).toHaveBeenCalled();
+  },
+};
+
+export const AfterLanding: Story = {
+  args: { cancel: "closed" },
+  parameters: { docs: { description: { story: "After landing the flight can no longer be cancelled." } } },
+  play: async ({ canvasElement }) => {
+    const canvas = menu(canvasElement);
+    await expect(canvas.queryByRole("button", { name: "Cancel flight" })).toBeNull();
+    await expect(canvas.getByText(", Available only from check-in until landing.")).toBeInTheDocument();
+  },
+};
+
+export const ForAnotherPilot: Story = {
+  args: { cancel: "none" },
+  parameters: { docs: { description: { story: "A pilot who isn't the captain gets no Cancel flight row." } } },
+  play: async ({ canvasElement }) => {
+    await expect(menu(canvasElement).queryByText("Cancel flight")).toBeNull();
+  },
+};

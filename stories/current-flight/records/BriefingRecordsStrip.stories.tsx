@@ -1,37 +1,38 @@
-import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import React from "react";
+import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { BriefingRecordsStrip } from "~/features/flight/components/Briefing/BriefingRecordsStrip";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
 
+const ON_BRIEFING = "/track/0f8a2c4e-5b1d-4e7a-9c3f-6d2b8e1a4c70/briefing?document=";
+const onCancel = fn();
+
 const meta = {
   title: "Current flight/Records/Records strip",
   component: BriefingRecordsStrip,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
   args: {
     onBoard: [
-      { document: BriefingDocument.Crew, label: "Crew", href: "#crew" },
-      { document: BriefingDocument.Pil, label: "Passengers", href: "#pil" },
-      { document: BriefingDocument.Cargo, label: "Cargo", href: "#cargo" },
-      { document: BriefingDocument.Fuel, label: "Fuel", href: "#fuel" },
+      { document: BriefingDocument.Crew, label: "Crew", href: `${ON_BRIEFING}crew` },
+      { document: BriefingDocument.Pil, label: "Passengers", href: `${ON_BRIEFING}pil` },
+      { document: BriefingDocument.Cargo, label: "Cargo", href: `${ON_BRIEFING}cargo` },
+      { document: BriefingDocument.Fuel, label: "Fuel", href: `${ON_BRIEFING}fuel` },
     ],
     records: [
-      { document: BriefingDocument.Timesheet, label: "Timesheet", href: "#timesheet" },
-      { document: BriefingDocument.Activity, label: "Activity log", href: "#activity" },
-      { document: BriefingDocument.Delay, label: "Delay report", href: "#delay" },
+      { document: BriefingDocument.Timesheet, label: "Timesheet", href: `${ON_BRIEFING}timesheet` },
+      { document: BriefingDocument.Activity, label: "Activity log", href: `${ON_BRIEFING}activity` },
+      { document: BriefingDocument.Delay, label: "Delay report", href: `${ON_BRIEFING}delay` },
     ],
     canDeclareEmergency: true,
     canReportDiversion: true,
-    mayCancelFlight: true,
-    canCancelFlight: true,
     onDeclareEmergency: fn(),
     onReportDiversion: fn(),
-    onCancelFlight: fn(),
+    cancel: { isPossible: true, onCancel },
   },
   parameters: {
     docs: {
       description: {
         component:
-          "The flight page's bottom bar on both views from `md` up, and the end of the page below it: the panels for who and what is on board and the fuel plan, the flight's records, and the actions for when a flight doesn't go to plan. Declare emergency and Report diversion open today's forms, and only between off-block and on-block. Cancel flight shows only to the captain and Operations, and opens from check-in until landing.",
+          "The end of the flight page on a phone, below `md`, where there is no side menu or bottom bar: the documents for who and what is on board and the fuel plan, the flight's records, and the actions for when a flight doesn't go to plan (`AbnormalActions`). From `md` up the documents live in the side menu's flight panel and the actions in the bottom bar beside the pinned airports. Cancel flight shows only to the captain and Operations.",
       },
     },
   },
@@ -41,38 +42,43 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-const atLaptopBarWidth: Decorator = (Story) => (
-  <div style={{ width: 1144 }}>
-    <Story />
-  </div>
-);
-
 export const InFlight: Story = {
+  parameters: { docs: { description: { story: "Between off-block and on-block every action is open." } } },
   play: async ({ canvasElement, args }) => {
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "Declare emergency" }));
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Timesheet" })).toHaveAttribute("href", `${ON_BRIEFING}timesheet`);
+    await expect(canvas.getByText("On board")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Declare emergency" }));
     await expect(args.onDeclareEmergency).toHaveBeenCalled();
   },
 };
 
 export const BeforeOffBlock: Story = {
   args: { canDeclareEmergency: false, canReportDiversion: false },
-  play: async ({ canvasElement, args }) => {
+  parameters: {
+    docs: { description: { story: "Checked in, not yet off-block: only Cancel flight is open." } },
+  },
+  play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", { name: "Report diversion" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Cancel flight" }));
-    await expect(args.onCancelFlight).toHaveBeenCalled();
+    await expect(onCancel).toHaveBeenCalled();
   },
 };
 
 export const AfterLanding: Story = {
-  args: { canDeclareEmergency: false, canReportDiversion: false, canCancelFlight: false },
+  args: { canDeclareEmergency: false, canReportDiversion: false, cancel: { isPossible: false, onCancel } },
+  parameters: { docs: { description: { story: "After landing nothing can be declared, reported or cancelled." } } },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("button", { name: "Cancel flight" })).toBeDisabled();
   },
 };
 
 export const ForAnotherPilot: Story = {
-  args: { mayCancelFlight: false },
+  args: { cancel: null },
+  parameters: {
+    docs: { description: { story: "A pilot who isn't the captain gets no Cancel flight at all." } },
+  },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole("button", { name: "Cancel flight" })).toBeNull();
   },
@@ -81,31 +87,23 @@ export const ForAnotherPilot: Story = {
 export const WithAnEmergencyOnRecord: Story = {
   args: {
     records: [
-      { document: BriefingDocument.Timesheet, label: "Timesheet", href: "#timesheet" },
-      { document: BriefingDocument.Activity, label: "Activity log", href: "#activity" },
-      { document: BriefingDocument.Delay, label: "Delay report", href: "#delay" },
-      { document: BriefingDocument.Emergencies, label: "Emergencies and diversions", href: "#emergencies" },
+      { document: BriefingDocument.Timesheet, label: "Timesheet", href: `${ON_BRIEFING}timesheet` },
+      { document: BriefingDocument.Activity, label: "Activity log", href: `${ON_BRIEFING}activity` },
+      { document: BriefingDocument.Delay, label: "Delay report", href: `${ON_BRIEFING}delay` },
+      {
+        document: BriefingDocument.Emergencies,
+        label: "Emergencies and diversions",
+        href: `${ON_BRIEFING}emergencies`,
+      },
     ],
     canDeclareEmergency: false,
   },
-};
-
-export const OnALaptop: Story = {
-  decorators: [atLaptopBarWidth],
   parameters: {
     docs: {
-      description: {
-        story:
-          "The bar at 1,440 px with the sidebar open, 1,144 px wide. While the bar is 65rem to 74rem wide, the On board and Records labels are read out but not shown, so the documents and all three actions keep to one row. Narrower, the bar wraps with its labels; wider, it has room for them.",
-      },
+      description: { story: "Once an emergency or a diversion is on record, the records gain their document." },
     },
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const controls = [...canvas.getAllByRole("link"), ...canvas.getAllByRole("button")];
-    const rows = new Set(controls.map((control) => Math.round(control.getBoundingClientRect().top)));
-    await expect(rows.size).toBe(1);
-    await expect(canvas.getByText("On board")).toBeInTheDocument();
-    await expect(canvas.getByText("Records")).toBeInTheDocument();
+    await expect(within(canvasElement).getByRole("link", { name: "Emergencies and diversions" })).toBeVisible();
   },
 };

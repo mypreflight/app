@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 
 export enum ShellSlot {
   TopBar = "topBar",
-  SidebarStatus = "sidebarStatus",
+  MenuPanel = "menuPanel",
+  MenuReadings = "menuReadings",
   BottomBar = "bottomBar",
 }
 
@@ -16,7 +17,8 @@ type ShellSlots = {
 
 const NO_TARGETS: Targets = {
   [ShellSlot.TopBar]: null,
-  [ShellSlot.SidebarStatus]: null,
+  [ShellSlot.MenuPanel]: null,
+  [ShellSlot.MenuReadings]: null,
   [ShellSlot.BottomBar]: null,
 };
 
