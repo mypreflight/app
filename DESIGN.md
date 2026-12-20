@@ -754,8 +754,8 @@ The pilot's rotations at `/rotations` and `/rotations/:id` (`PilotRotationsOverv
 `app/features/rotation/components/`), read as time: each leg a block bar on a UTC axis, the schedule as an outline with
 what was flown laid over it, the ground time at each station between. Operations' rotation pages keep their own table
 and editor.
-- **Duty timeline** (`RotationTimelineChart`): sized to the rotation, padded by 2.5% (at least 20 minutes) each side.
-  A flown leg is a solid Signal Indigo bar; a leg in the air is solid up to now and dashed Indigo 400 beyond; a planned
+- **Duty timeline** (`RotationTimelineChart`): sized to the rotation, padded by 2.5% (at least 20 minutes) each side. A
+  flown leg is a solid Signal Indigo bar; a leg in the air is solid up to now and dashed Indigo 400 beyond; a planned
   leg is dashed Indigo 400 on Signal Indigo Tint; a cancelled one is dashed grey. Ground time is a 10px `gray-200` pill
   with its length below. Station codes stand above in bold Data type (24px in the large size, 18px in a row), at each
   departure and arrival, and give way left to right when they would collide, the last always kept. The large size adds
@@ -774,17 +774,17 @@ and editor.
   right, and a row per finished or cancelled rotation in a Tile on tint, latest first: fin, name in Data type with the
   dates and legs, the row timeline (bars without text, no outline), and the block time at the right. The row opens the
   rotation.
-- **Rotation page:** a tinted header with the fin, the name at 30px in Data type, the status, the airline and the journey
-  in cities ("Round trip from Frankfurt via New York"), four figures and the large timeline at full width. Below, the
-  Legs card (34rem on wide screens, stretched to the Route card's height) beside the Route card, both tinted cards with
-  the title in their header row and no band, like the dashboard's. The legs sit in a Tile on tint. A leg row gives the
-  flight number (to its history once flown, its tracking page before), route and date, the airport names, then
+- **Rotation page:** a tinted header with the fin, the name at 30px in Data type, the status, the airline and the
+  journey in cities ("Round trip from Frankfurt via New York"), four figures and the large timeline at full width.
+  Below, the Legs card (34rem on wide screens, stretched to the Route card's height) beside the Route card, both tinted
+  cards with the title in their header row and no band, like the dashboard's. The legs sit in a Tile on tint. A leg row
+  gives the flight number (to its history once flown, its tracking page before), route and date, the airport names, then
   off-block, on-block and block time each labelled actual, Est. or Sched., with the schedule under any time that moved
   and "+1" on a next-day on-block. A flown leg's badge says how early or late it came on block ("+9 min late" warning,
   "3 min early" or "On time" success); a leg to fly shows its flight plan state, and every leg of a cancelled rotation
-  not yet flown reads Cancelled. Ground time sits between legs on Paper Band. Block event labels keep their hyphen whole ("off‑block"), so a narrow column
-  breaks after "Sched.", never inside the word. A cancelled rotation adds a Cancellation card under the legs: the
-  reason, then "Cancelled by Alice Doe · 24NOV 08:15z" in Muted.
+  not yet flown reads Cancelled. Ground time sits between legs on Paper Band. Block event labels keep their hyphen whole
+  ("off‑block"), so a narrow column breaks after "Sched.", never inside the word. A cancelled rotation adds a
+  Cancellation card under the legs: the reason, then "Cancelled by Alice Doe · 24NOV 08:15z" in Muted.
 - **Route:** the legend (Flown, Great circle) at the right of the header row, and the globe in a tile with 12px corners
   and a Hairline edge, on the flight history's sky tint: each leg's recorded path solid and the great circle dashed
   where nothing was recorded, Signal Indigo while no leg is lit. Pointing at or focusing a leg in the timeline, the legs
