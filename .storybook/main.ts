@@ -132,6 +132,8 @@ const config: StorybookConfig = {
         ],
         "History",
         ["Flight history", ["List", "Top bar", "Flight view", "Vertical profile", "Route chart"]],
+        "Rotations",
+        ["Page", "Rotation", "Timeline"],
         "Account",
         [
           "Change email",
