@@ -3,13 +3,13 @@ import { airportListLayout } from "~/features/airport/components/List/airportLis
 import { AirportEnrichmentCell } from "~/features/airport/components/List/Cell/AirportEnrichmentCell";
 import { AirportIdentityCell } from "~/features/airport/components/List/Cell/AirportIdentityCell";
 import { AirportLocationCell } from "~/features/airport/components/List/Cell/AirportLocationCell";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { ManagedAirport } from "~/features/airport/model/airport.model";
 import { toHuman } from "~/i18n/translate";
 import { RecordListRow } from "~/shared/ui/List/RecordListRow";
 
 type Props = {
-  airport: Airport;
-  onEnrich: (airport: Airport) => void;
+  airport: ManagedAirport;
+  onEnrich: (airport: ManagedAirport) => void;
 };
 
 export function AirportListRow({ airport, onEnrich }: Props) {

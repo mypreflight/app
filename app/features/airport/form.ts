@@ -31,6 +31,14 @@ export function initCreateAirportData(): CreateAirportFormData {
   };
 }
 
+export type ImportAirportFormData = {
+  iataCode: string;
+};
+
+export function initImportAirportData(): ImportAirportFormData {
+  return { iataCode: "" };
+}
+
 export const dataQualityOptions = [
   { label: "Low", value: DataQuality.Low },
   { label: "High", value: DataQuality.High },

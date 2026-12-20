@@ -144,6 +144,16 @@ export type AirportOsmPullFailure = {
   message: string;
 };
 
+export type AirportOsmUpdateFailure = {
+  reason: OsmPullFailureReason;
+  failedAt: string;
+};
+
+export type ManagedAirport = Airport & {
+  awaitsOsmUpdate: boolean;
+  osmUpdateFailure: AirportOsmUpdateFailure | null;
+};
+
 export type AirportOsmPullState = {
   airportId: string;
   status: OsmPullStatus;

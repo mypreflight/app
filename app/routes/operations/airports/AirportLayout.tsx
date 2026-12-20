@@ -4,6 +4,7 @@ import { Outlet, useLoaderData, useLocation, useNavigate, useSearchParams } from
 import { EnrichAirportDataModal } from "~/features/airport/components/Enrichment/EnrichAirportDataModal";
 import { UpdateAirportModal } from "~/features/airport/components/Forms/UpdateAirportModal";
 import { AirportHeadline } from "~/features/airport/components/Header/AirportHeadline";
+import { AirportOsmImportNotice } from "~/features/airport/components/Import/AirportOsmImportNotice";
 import { AirportSectionTabs } from "~/features/airport/components/Management/AirportSectionTabs";
 import { AirportSectionToolbar } from "~/features/airport/components/Management/AirportSectionToolbar";
 import {
@@ -14,12 +15,14 @@ import { filterAirportSection } from "~/features/airport/components/Management/a
 import {
   AIRPORT_MANAGEMENT_BASE,
   airportCrumbs,
+  airportEnrichPath,
   isAirportEditRequested,
   isAirportEnrichRequested,
   resolveActiveSection,
   sectionMapTitle,
 } from "~/features/airport/components/Management/airportSections";
 import { AirportLocationMap } from "~/features/airport/components/Overview/AirportLocationMap";
+import { useOsmImportWatch } from "~/features/airport/hooks/useOsmImportWatch";
 import { AirportService } from "~/features/airport/service";
 import { GateService } from "~/features/gate/service";
 import type { Notam } from "~/features/notam";
@@ -48,6 +51,7 @@ export default function AirportLayout() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   usePageTitle(`${data.airport.iataCode} | Airport`);
+  useOsmImportWatch(data.airport);
 
   const section = resolveActiveSection(pathname);
   const [draft, setDraft] = useState({ section: section.key, filter: "" });
@@ -68,6 +72,9 @@ export default function AirportLayout() {
           crumbs={airportCrumbs({ path: AIRPORT_MANAGEMENT_BASE, label: "Airports" }, data.airport, section)}
         />
         <AirportHeadline airport={data.airport} />
+        <div className="mt-4 empty:hidden">
+          <AirportOsmImportNotice airport={data.airport} enrichPath={airportEnrichPath(pathname)} />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

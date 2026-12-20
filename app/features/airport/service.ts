@@ -7,7 +7,12 @@ import type {
   DataQuality,
 } from "~/features/airport/model/airport.model";
 import { NEAREST_AIRPORTS_LIMIT, type NearestAirport } from "~/features/airport/model/nearestAirport.model";
-import type { CreateAirportRequest, EditAirportRequest, GetAirportResponse } from "~/features/airport/request";
+import type {
+  CreateAirportRequest,
+  EditAirportRequest,
+  GetAirportResponse,
+  ImportAirportRequest,
+} from "~/features/airport/request";
 import type { Notam } from "~/features/notam";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
 import type { Coordinates } from "~/shared/models/coordinates";
@@ -49,6 +54,13 @@ export class AirportService extends AbstractAuthorizedApiService {
   async createNew(airport: CreateAirportRequest) {
     return this.fetchWithAuth<GetAirportResponse>("/api/v1/airport", {
       body: JSON.stringify(airport),
+      method: "POST",
+    });
+  }
+
+  async importByIataCode(request: ImportAirportRequest) {
+    return this.fetchWithAuth<GetAirportResponse>("/api/v1/airport/import", {
+      body: JSON.stringify(request),
       method: "POST",
     });
   }

@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { UpdateAirframeDataModal } from "~/features/aircraft/components/AircraftDetails/UpdateAirframeDataModal";
+import { settledAirport } from "../../../fixtures/airports";
 import { fleetAirframes, fleetAirports, n117nn, n724an, newYork } from "../../../fixtures/fleet";
 import { withApi } from "../../../support/api";
 import { openedDialog } from "../../../support/modal";
 
 const airframesLoaded = fn(async () => fleetAirframes);
-const airportsLoaded = fn(async () => fleetAirports);
+const airportsLoaded = fn(async () => fleetAirports.map(settledAirport));
 
 const n724anValues = {
   type: "B77W",

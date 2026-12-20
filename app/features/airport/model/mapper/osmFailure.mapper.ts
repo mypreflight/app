@@ -1,4 +1,8 @@
-import { type AirportOsmPullState, OsmPullFailureReason } from "~/features/airport/model/airport.model";
+import {
+  type AirportOsmPullState,
+  type AirportOsmUpdateFailure,
+  OsmPullFailureReason,
+} from "~/features/airport/model/airport.model";
 import type { ErrorResponse } from "~/shared/api/api.service";
 
 function asResponse(error: unknown): ErrorResponse<unknown> | undefined {
@@ -21,6 +25,17 @@ export function describeOsmPullFailure(state: AirportOsmPullState, icaoCode: str
         : "OpenStreetMap could not be reached. Try again in a few minutes.";
     default:
       return "The read stopped before OpenStreetMap answered. Pull the data again.";
+  }
+}
+
+export function describeOsmUpdateFailure(failure: AirportOsmUpdateFailure, icaoCode: string): string {
+  switch (failure.reason) {
+    case OsmPullFailureReason.AerodromeNotFound:
+      return `OpenStreetMap holds no aerodrome under ${icaoCode}, so the import stopped.`;
+    case OsmPullFailureReason.TooLarge:
+      return `OpenStreetMap holds more for ${icaoCode} than one read can return, so the import stopped.`;
+    case OsmPullFailureReason.Unavailable:
+      return "OpenStreetMap could not be reached on any try, so the import stopped.";
   }
 }
 

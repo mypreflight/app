@@ -1,15 +1,17 @@
 import React from "react";
 import { HiCloudDownload } from "react-icons/hi";
-import type { Airport } from "~/features/airport/model/airport.model";
+import { AirportOsmImportBadge } from "~/features/airport/components/Import/AirportOsmImportBadge";
+import type { ManagedAirport } from "~/features/airport/model/airport.model";
 
 type Props = {
-  airport: Airport;
-  onEnrich: (airport: Airport) => void;
+  airport: ManagedAirport;
+  onEnrich: (airport: ManagedAirport) => void;
 };
 
 export function AirportEnrichmentCell({ airport, onEnrich }: Props) {
   return (
-    <span className="flex min-w-0 items-center px-1 pt-0 pb-2.5 @xl:px-3 @xl:pt-2.5">
+    <span className="flex min-w-0 items-center gap-3 px-1 pt-0 pb-2.5 @xl:px-3 @xl:pt-2.5">
+      <AirportOsmImportBadge airport={airport} />
       <button
         type="button"
         onClick={() => onEnrich(airport)}

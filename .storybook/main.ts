@@ -206,7 +206,10 @@ const config: StorybookConfig = {
           ],
           "Airports",
           [
+            "Import status badge",
+            "Import airport",
             "Create airport",
+            "OpenStreetMap import",
             "Update airport details",
             "Enrich from OpenStreetMap",
             "Terminals",

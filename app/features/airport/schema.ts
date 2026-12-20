@@ -1,5 +1,5 @@
 import { number, type ObjectSchema, object, string } from "yup";
-import type { CreateAirportFormData } from "~/features/airport/form";
+import type { CreateAirportFormData, ImportAirportFormData } from "~/features/airport/form";
 import { Continent, DataQuality } from "~/features/airport/model/airport.model";
 import { polygonSchema } from "~/shared/validator/coordinates.schema";
 
@@ -36,4 +36,11 @@ export const createAirportSchema: ObjectSchema<CreateAirportFormData> = object()
   dataQuality: string().required("Data quality is required").oneOf(Object.values(DataQuality)),
   timezone: timezoneSchema.required(),
   shape: polygonSchema,
+});
+
+export const importAirportSchema: ObjectSchema<ImportAirportFormData> = object().shape({
+  iataCode: string()
+    .trim()
+    .required("IATA code is required")
+    .matches(/^[A-Za-z]{3}$/, "IATA code must be three letters"),
 });

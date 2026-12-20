@@ -1,5 +1,6 @@
 import type { CreateAirportFormData } from "~/features/airport/form";
-import type { CreateAirportRequest, GetAirportResponse } from "~/features/airport/request";
+import type { Airport } from "~/features/airport/model/airport.model";
+import type { CreateAirportRequest } from "~/features/airport/request";
 
 export function formDataToApiFormat(input: CreateAirportFormData): CreateAirportRequest {
   return {
@@ -19,7 +20,7 @@ export function formDataToApiFormat(input: CreateAirportFormData): CreateAirport
   };
 }
 
-export function airportToFormData(input: GetAirportResponse): CreateAirportFormData {
+export function airportToFormData(input: Airport): CreateAirportFormData {
   return {
     icaoCode: input.icaoCode,
     iataCode: input.iataCode,
