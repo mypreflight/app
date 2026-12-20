@@ -1,6 +1,7 @@
 import { Button } from "flowbite-react";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import type { Airport } from "~/features/airport/model/airport.model";
 import { DiscordButton } from "~/features/flight/components/Map/FullScreen/Element/DiscordButton";
 import { GitHubButton } from "~/features/flight/components/Map/FullScreen/Element/GitHubButton";
 import { ThemeSwitchButton } from "~/features/flight/components/Map/FullScreen/Element/ThemeSwitchButton";
@@ -14,6 +15,7 @@ import { LiveSearchResults } from "~/features/live-map/components/Panel/LiveSear
 import { LiveSummary } from "~/features/live-map/components/Panel/LiveSummary";
 import { PinnedFlightCard } from "~/features/live-map/components/Panel/PinnedFlightCard";
 import { RecentFlightList } from "~/features/live-map/components/Panel/RecentFlightList";
+import { layoutBounds, northAnchor } from "~/features/live-map/model/calculation/airportLayout.calculation";
 import {
   initialPanelMode,
   panelModeAfterMove,
@@ -30,6 +32,10 @@ import {
 } from "~/features/live-map/model/calculation/liveTraffic.calculation";
 import {
   AIRLINES_SHOWN,
+  AIRPORT_OUTLINE_MIN_ZOOM,
+  AIRPORT_OUTLINES_READ_AT_MOST,
+  type AirportLayout,
+  AirportLayoutState,
   type AirportMarker,
   BUSIEST_AIRPORTS_SHOWN,
   EMPTY_LIVE_VIEW,
@@ -38,6 +44,7 @@ import {
   type LiveFlight,
   type LiveFlightDetail,
   type LiveMapFocus,
+  type LiveMapFrame,
   type LiveMapInsets,
   LivePanelMode,
   type LivePhase,
@@ -46,10 +53,12 @@ import {
   type LiveViewChange,
   type RecentFlight,
 } from "~/features/live-map/model/liveMap.model";
+import { liveAirportOverlay, liveAirportScenes } from "~/features/live-map/model/mapper/liveAirportLayers.mapper";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 import { SHELL_BARS_QUERY, useMediaQuery } from "~/shared/hooks/useMediaQuery";
 
 const NO_FLIGHTS: LiveFlight[] = [];
+const NO_AIRPORT_IDS: string[] = [];
 const PANEL_LEFT_INSET = 376;
 const SHEET_GAP = 8;
 const MESSAGE = "px-2 pt-4 text-sm text-gray-600 dark:text-gray-300";
@@ -68,10 +77,27 @@ type Props = {
   airports: AirportMarker[];
   detail: LiveFlightDetail | null;
   recentFlights: RecentFlight[];
+  airportOutlines: ReadonlyMap<string, Airport>;
+  airportLayouts: ReadonlyMap<string, AirportLayout>;
   onSelectedFlightChange: (flightId: string | null) => void;
+  onOutlinesWanted: (airportIds: string[]) => void;
+  onShowAirportLayout: (airportId: string) => void;
+  onHideAirportLayout: (airportId: string) => void;
 };
 
-export function LiveMapStage({ feed, state, airports, detail, recentFlights, onSelectedFlightChange }: Props) {
+export function LiveMapStage({
+  feed,
+  state,
+  airports,
+  detail,
+  recentFlights,
+  airportOutlines,
+  airportLayouts,
+  onSelectedFlightChange,
+  onOutlinesWanted,
+  onShowAirportLayout,
+  onHideAirportLayout,
+}: Props) {
   const [projection, setProjection] = useMapProjection("map-projection.live-map");
   const desktop = useMediaQuery(SHELL_BARS_QUERY);
   const { ref: panelRef, height: panelHeight } = useElementSize<HTMLElement>();
@@ -85,6 +111,9 @@ export function LiveMapStage({ feed, state, airports, detail, recentFlights, onS
   const [mode, setMode] = useState<LivePanelMode | null>(null);
   const [view, setView] = useState<LiveView>(EMPTY_LIVE_VIEW);
   const [focus, setFocus] = useState<LiveMapFocus | null>(null);
+  const [zoom, setZoom] = useState(0);
+  const [frame, setFrame] = useState<LiveMapFrame | null>(null);
+  const [framing, setFraming] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [airportFocused, setAirportFocused] = useState(false);
   const airportOpener = useRef<HTMLElement | null>(null);
@@ -107,6 +136,50 @@ export function LiveMapStage({ feed, state, airports, detail, recentFlights, onS
     () => airports.filter((airport) => view.airportIcaoCodes.has(airport.icaoCode)),
     [airports, view],
   );
+  const outlineKey =
+    zoom < AIRPORT_OUTLINE_MIN_ZOOM
+      ? ""
+      : inViewAirports
+          .slice(0, AIRPORT_OUTLINES_READ_AT_MOST)
+          .map((airport) => airport.id)
+          .join(",");
+  const outlineIds = useMemo(() => (outlineKey === "" ? NO_AIRPORT_IDS : outlineKey.split(",")), [outlineKey]);
+  const airportOverlay = useMemo(
+    () => liveAirportOverlay(liveAirportScenes(airportOutlines, airportLayouts), selectedAirport?.id ?? null),
+    [airportOutlines, airportLayouts, selectedAirport],
+  );
+  const selectedLayout = selectedAirport === null ? null : (airportLayouts.get(selectedAirport.id) ?? null);
+  const airportAnchor = useMemo(
+    () =>
+      selectedAirport === null || selectedLayout?.state !== AirportLayoutState.Shown
+        ? null
+        : northAnchor(layoutBounds(selectedLayout, selectedAirport)),
+    [selectedAirport, selectedLayout],
+  );
+
+  if (framing !== null) {
+    const layout = airportLayouts.get(framing);
+    const marker = airports.find((airport) => airport.id === framing);
+    if (layout?.state === AirportLayoutState.Shown && marker !== undefined) {
+      setFraming(null);
+      setFrame((current) => ({ key: (current?.key ?? 0) + 1, bounds: layoutBounds(layout, marker) }));
+    } else if (layout?.state === AirportLayoutState.Failed) {
+      setFraming(null);
+    }
+  }
+
+  useEffect(() => {
+    onOutlinesWanted(outlineIds);
+  }, [outlineIds, onOutlinesWanted]);
+
+  const showLayout = useCallback(
+    (airportId: string) => {
+      setFraming(airportId);
+      onShowAirportLayout(airportId);
+    },
+    [onShowAirportLayout],
+  );
+
   const searching = query.trim().length > 0;
   const filtering = filterIcao !== null;
   const listing = !searching && !filtering && mode === LivePanelMode.List;
@@ -118,9 +191,10 @@ export function LiveMapStage({ feed, state, airports, detail, recentFlights, onS
 
   const loaded = feed !== null;
   const handleViewChange = useCallback(
-    ({ view: next, cause }: LiveViewChange) => {
+    ({ view: next, zoom: nextZoom, cause }: LiveViewChange) => {
       const inView = next.flightIds.size;
       setView(next);
+      setZoom(nextZoom);
       if (!loaded) return;
       setMode((current) => {
         if (current === null) return initialPanelMode(inView);
@@ -340,9 +414,12 @@ export function LiveMapStage({ feed, state, airports, detail, recentFlights, onS
         key={selectedAirport.icaoCode}
         traffic={airportTraffic(selectedAirport, flights)}
         focusOnOpen={airportFocused}
+        layout={selectedLayout}
         onClose={closeAirport}
         onSelectFlight={selectFlight}
         onListFlights={listAirportFlights}
+        onShowLayout={() => showLayout(selectedAirport.id)}
+        onHideLayout={() => onHideAirportLayout(selectedAirport.id)}
       />
     );
 
@@ -360,6 +437,9 @@ export function LiveMapStage({ feed, state, airports, detail, recentFlights, onS
           insets={insets}
           focus={focus}
           airportCard={airportCard}
+          airportOverlay={airportOverlay}
+          airportAnchor={airportAnchor}
+          airportFrame={frame}
           onProjectionChange={setProjection}
           onSelectFlight={selectFlight}
           onSelectAirport={selectAirportOnMap}

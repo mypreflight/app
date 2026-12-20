@@ -291,6 +291,14 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   map. The track is drawn under the aircraft (`liveTrackLine`), cut at the last report at the feed's position or else
   ending at it, so the line always meets the glyph. Report times are the sim PC's clock, so they are never compared
   with the browser's. Don't add a field to the feed for something only the picked flight shows; load it here.
+  Zoomed in to 8 or more, the stage asks for the outline of each airport in view (at most 24, `useAirportOutlines`,
+  `GET airport/:id`, read once per visit) and the map draws it, grey, or indigo for the selected airport. The airport
+  card's "Show runways, gates and stands" reads the airport and its four lists (`useAirportLayouts`, the public
+  runway, terminal, gate and parking-position services) and draws them with the flight globe's runway and terminal
+  geometry (`liveAirportLayers.mapper.ts`); stands, gates and runway designators are symbol layers, not DOM markers,
+  because a large airport holds hundreds. A shown layout stays drawn after the card closes (an empty click closes it,
+  and the airfield is what the visitor clicks next) until hidden from the card; the map then frames the airport under
+  the card, which is anchored above the airport's northern edge instead of its point. The map zooms to 17 for this.
   While nobody is on a public flight, the panel lists the latest arrivals under its message (`RecentFlightList`): the
   8 public flights that came on block last, from `GET live-flight/recent` (`useRecentFlights`, read when the feed
   turns empty and every minute while it stays so, so a hidden flight leaves), with their IATA codes from the markers.

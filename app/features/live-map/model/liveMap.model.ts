@@ -1,6 +1,11 @@
 import type { Airport } from "~/features/airport/model/airport.model";
 import type { Flight, FlightPathElement, FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
+import type { Gate } from "~/features/gate";
 import type { Operator } from "~/features/operator/model/operator.model";
+import type { ParkingPosition } from "~/features/parking-position";
+import type { Runway } from "~/features/runway";
+import type { Terminal } from "~/features/terminal";
+import type { Coordinates } from "~/shared/models/coordinates";
 
 export type LiveFlightOperator = Pick<Operator, "icaoCode" | "iataCode" | "shortName">;
 
@@ -129,6 +134,40 @@ export type RecentFlight = {
 };
 
 export const RECENT_POLL_MS = 60_000;
+
+// Zoomed in this far, few airports are in view, so each one's outline is read and drawn.
+export const AIRPORT_OUTLINE_MIN_ZOOM = 8;
+export const AIRPORT_OUTLINES_READ_AT_MOST = 24;
+
+export enum AirportLayoutState {
+  Loading = "loading",
+  Shown = "shown",
+  Hidden = "hidden",
+  Failed = "failed",
+}
+
+export type AirportLayout = {
+  state: AirportLayoutState;
+  airport: Airport | null;
+  runways: Runway[];
+  terminals: Terminal[];
+  gates: Gate[];
+  parkingPositions: ParkingPosition[];
+};
+
+export type LiveMapBounds = {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+};
+
+export type LiveMapFrame = {
+  key: number;
+  bounds: LiveMapBounds;
+};
+
+export type LiveAirportAnchor = Coordinates;
 
 export enum LiveFeedState {
   Loading = "loading",

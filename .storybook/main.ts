@@ -169,6 +169,7 @@ const config: StorybookConfig = {
           "Flight list",
           "Phase heading",
           "Flight row",
+          "Latest arrivals",
           "Operator mark",
           "Summary",
           "Search results",

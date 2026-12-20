@@ -1,5 +1,9 @@
+import type { Airport } from "~/features/airport";
 import { FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
+import type { Gate } from "~/features/gate";
 import {
+  type AirportLayout,
+  AirportLayoutState,
   type AirportMarker,
   type LiveFlight,
   type LiveFlightDetail,
@@ -7,7 +11,12 @@ import {
   type LiveFlightOperator,
   type RecentFlight,
 } from "~/features/live-map/model/liveMap.model";
+import type { ParkingPosition } from "~/features/parking-position";
+import type { Runway } from "~/features/runway";
+import type { Terminal } from "~/features/terminal";
 import { flightFixture, recordedTrack } from "./flights";
+import { frankfurt } from "./frankfurt";
+import frankfurtLayoutData from "./frankfurt-layout.json";
 
 export const LIVE_AIRPORTS: AirportMarker[] = [
   {
@@ -454,3 +463,30 @@ export const RECENT_FLIGHTS: RecentFlight[] = [
     onBlockTime: new Date("2025-11-29T14:31:00Z"),
   },
 ];
+
+// Frankfurt as the seeded stack holds it: its outline, runways, terminals, gates and stands.
+export const FRANKFURT_OUTLINE: Airport = { ...frankfurt, shape: frankfurtLayoutData.outline };
+
+export function frankfurtLayout(state: AirportLayoutState = AirportLayoutState.Shown): AirportLayout {
+  if (state === AirportLayoutState.Loading || state === AirportLayoutState.Failed) {
+    return { state, airport: null, runways: [], terminals: [], gates: [], parkingPositions: [] };
+  }
+
+  return {
+    state,
+    airport: FRANKFURT_OUTLINE,
+    runways: frankfurtLayoutData.runways as unknown as Runway[],
+    terminals: frankfurtLayoutData.terminals as unknown as Terminal[],
+    gates: frankfurtLayoutData.gates as unknown as Gate[],
+    parkingPositions: frankfurtLayoutData.parkingPositions as unknown as ParkingPosition[],
+  };
+}
+
+export const EMPTY_AIRPORT_LAYOUT: AirportLayout = {
+  state: AirportLayoutState.Shown,
+  airport: null,
+  runways: [],
+  terminals: [],
+  gates: [],
+  parkingPositions: [],
+};

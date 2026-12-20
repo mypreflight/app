@@ -15,14 +15,17 @@ import {
   type AirportMarker,
   GROUND_AIRCRAFT_MIN_ZOOM,
   type LabelCandidate,
+  type LiveAirportAnchor,
   type LiveFlight,
   type LiveMapFocus,
+  type LiveMapFrame,
   type LiveMapInsets,
   type LiveView,
   LiveViewCause,
   type LiveViewChange,
   type ScreenBox,
 } from "~/features/live-map/model/liveMap.model";
+import { type LiveAirportOverlay, liveAirportLayers } from "~/features/live-map/model/mapper/liveAirportLayers.mapper";
 import {
   AIRCRAFT_IMAGE,
   AIRCRAFT_SOURCE,
@@ -57,7 +60,10 @@ import { MapAttribution } from "~/shared/ui/Map/MapAttribution";
 const AIRCRAFT_PATH =
   "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z";
 const AIRCRAFT_IMAGE_SIZE = 64;
-const MAX_ZOOM = 14.5;
+const MAX_ZOOM = 17;
+const FRAME_MOST_ZOOM = 16;
+const FRAME_MARGIN = 32;
+const CONTROLS_WIDTH = 64;
 const OPENING_CENTER: [number, number] = [-30, 45];
 const OPENING_ZOOM = 2.4;
 const FIT_MARGIN = 48;
@@ -93,6 +99,9 @@ type Props = {
   insets: LiveMapInsets;
   focus: LiveMapFocus | null;
   airportCard: ReactNode;
+  airportOverlay: LiveAirportOverlay;
+  airportAnchor: LiveAirportAnchor | null;
+  airportFrame: LiveMapFrame | null;
   onProjectionChange: (projection: MapProjection) => void;
   onSelectFlight: (flightId: string) => void;
   onSelectAirport: (icaoCode: string) => void;
@@ -243,6 +252,8 @@ export function LiveMapCanvas(props: Props) {
     insets,
     focus,
     airportCard,
+    airportOverlay,
+    airportFrame,
     onProjectionChange,
   } = props;
   const basemaps = use(loadBasemapStyles()) ?? OFFLINE_BASEMAP_STYLES;
@@ -294,8 +305,10 @@ export function LiveMapCanvas(props: Props) {
         selected: chosen,
         selectedTrack: chosenTrack,
         selectedAirport: chosenAirport,
+        airportOverlay: overlay,
       } = latest.current;
       const style = styled.current;
+      const withText = hasTextGlyphs(style.basemap as GlobeStyle);
 
       instance.setMinZoom(minimumGlobeZoom(container.clientHeight));
       addAircraftImage(instance);
@@ -315,9 +328,12 @@ export function LiveMapCanvas(props: Props) {
           data: selectedAirportCollection(chosenAirport),
         });
         instance.addSource(SELECTED_TRACK_SOURCE, { type: "geojson", data: selectedTrackCollection(chosenTrack) });
+        for (const [id, source] of Object.entries(overlay)) {
+          instance.addSource(id, source);
+        }
       }
 
-      for (const layer of liveMapLayers(style.theme, hasTextGlyphs(style.basemap as GlobeStyle))) {
+      for (const layer of [...liveAirportLayers(style.theme, withText), ...liveMapLayers(style.theme, withText)]) {
         if (instance.getLayer(layer.id) === undefined) {
           instance.addLayer(layer);
         }
@@ -381,7 +397,7 @@ export function LiveMapCanvas(props: Props) {
 
     positionCard.current = () => {
       const card = cardRef.current;
-      const { selectedAirport: chosenAirport, insets: free } = latest.current;
+      const { selectedAirport: chosenAirport, airportAnchor, insets: free } = latest.current;
       if (card === null || chosenAirport === null) return;
 
       if (!window.matchMedia(SHELL_BARS_QUERY).matches) {
@@ -393,7 +409,7 @@ export function LiveMapCanvas(props: Props) {
       }
 
       const area = freeArea(instance, free);
-      const { latitude, longitude } = chosenAirport.location;
+      const { latitude, longitude } = airportAnchor ?? chosenAirport.location;
 
       if (!isShown(instance, area, latitude, longitude)) {
         card.style.opacity = "0";
@@ -586,6 +602,39 @@ export function LiveMapCanvas(props: Props) {
 
     geoJsonSource(map, SELECTED_TRACK_SOURCE)?.setData(selectedTrackCollection(selectedTrack));
   }, [map, selectedTrack]);
+
+  useEffect(() => {
+    if (map === null) return;
+
+    for (const [id, source] of Object.entries(airportOverlay)) {
+      if (typeof source.data !== "string") geoJsonSource(map, id)?.setData(source.data);
+    }
+  }, [map, airportOverlay]);
+
+  useEffect(() => {
+    if (map === null || airportFrame === null) return;
+
+    const { south, west, north, east } = airportFrame.bounds;
+    const desktop = window.matchMedia(SHELL_BARS_QUERY).matches;
+    const card = cardRef.current?.offsetHeight ?? 0;
+    const top = desktop ? CARD_TOP + card + CARD_GAP : cardBottom(cardRef.current, map.getContainer());
+    map.fitBounds(
+      [
+        [west, south],
+        [east, north],
+      ],
+      {
+        padding: {
+          top: top + FRAME_MARGIN,
+          bottom: FRAME_MARGIN,
+          left: FRAME_MARGIN,
+          right: CONTROLS_WIDTH + FRAME_MARGIN,
+        },
+        maxZoom: FRAME_MOST_ZOOM,
+        duration: PAN_MS * 2,
+      },
+    );
+  }, [map, airportFrame]);
 
   useLayoutEffect(() => {
     positionCard.current();
