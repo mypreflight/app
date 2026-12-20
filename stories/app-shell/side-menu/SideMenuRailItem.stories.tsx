@@ -79,11 +79,17 @@ export const WithWaitingWork: Story = {
   },
 };
 
-export const AFlightNumber: Story = {
-  args: { label: "LH82", icon: LuNavigation, to: "/track/flight", mono: true, isOpen: true },
-  parameters: { docs: { description: { story: "The flight place, named by its flight number." } } },
+export const TheCurrentFlight: Story = {
+  args: { label: "Flight", icon: LuNavigation, to: "/track/flight", isOpen: true },
+  parameters: {
+    docs: {
+      description: {
+        story: "The Flight place while the pilot is checked in, open on the flight page. The top bar names the flight.",
+      },
+    },
+  },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("LH82")).toHaveClass("font-mono");
+    await expect(within(canvasElement).getByRole("link", { name: "Flight" })).toHaveAttribute("aria-current", "page");
   },
 };
 

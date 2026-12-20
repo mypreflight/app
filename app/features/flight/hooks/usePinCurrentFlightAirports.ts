@@ -1,36 +1,43 @@
 import { useEffect } from "react";
 import { usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
-import { airportsInRoleOrder } from "~/features/flight/model/calculation/pinnedAirports.calculation";
+import { settleFlightPins } from "~/features/flight/model/calculation/pinnedAirports.calculation";
+import type { PinnedFlight } from "~/features/flight/model/pinnedAirports.model";
 import { useLocalStorage } from "~/shared/hooks/useLocalStorage";
 
 export const PINNED_FLIGHTS_KEY = "pinnedFlightAirports";
 
-const REMEMBERED_FLIGHTS = 50;
-
-type PinnedFlight = {
-  flightId: string;
-  airportIds: string[];
-};
-
 export function usePinCurrentFlightAirports() {
-  const { currentFlight } = useCurrentFlight();
-  const { pin, isPinned } = usePinnedAirports();
+  const { currentFlight, loading, failed } = useCurrentFlight();
+  const { pinned, pin, unpin } = usePinnedAirports();
   const [pinnedFlights, setPinnedFlights] = useLocalStorage<PinnedFlight[]>(PINNED_FLIGHTS_KEY, []);
 
   useEffect(() => {
-    if (currentFlight === null || pinnedFlights.some(({ flightId }) => flightId === currentFlight.id)) {
+    if (loading || failed) {
       return;
     }
 
-    const added = airportsInRoleOrder(currentFlight.airports).filter(({ id }) => !isPinned(id));
+    const settled = settleFlightPins(
+      pinnedFlights,
+      pinned.map(({ id }) => id),
+      currentFlight?.id ?? null,
+      currentFlight?.airports ?? [],
+    );
 
-    for (const airport of added) {
-      pin(airport);
+    if (
+      settled.pin.length === 0 &&
+      settled.unpin.length === 0 &&
+      JSON.stringify(settled.records) === JSON.stringify(pinnedFlights)
+    ) {
+      return;
     }
 
-    setPinnedFlights((current) =>
-      [...current, { flightId: currentFlight.id, airportIds: added.map(({ id }) => id) }].slice(-REMEMBERED_FLIGHTS),
-    );
-  }, [currentFlight, pinnedFlights, pin, isPinned, setPinnedFlights]);
+    for (const id of settled.unpin) {
+      unpin(id);
+    }
+    for (const airport of settled.pin) {
+      pin(airport);
+    }
+    setPinnedFlights(settled.records);
+  }, [currentFlight, loading, failed, pinned, pinnedFlights, pin, unpin, setPinnedFlights]);
 }

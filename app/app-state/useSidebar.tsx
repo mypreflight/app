@@ -2,16 +2,16 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import { useLocalStorage } from "~/shared/hooks/useLocalStorage";
 
 type SidebarContextType = {
-  isCollapsed: boolean;
   isPanelShown: boolean;
+  isPanelHidden: boolean;
   toggle: () => void;
   expand: () => void;
   setPanelAvailable: (available: boolean) => void;
 };
 
 const SidebarContext = createContext<SidebarContextType>({
-  isCollapsed: false,
   isPanelShown: false,
+  isPanelHidden: false,
   toggle: () => {},
   expand: () => {},
   setPanelAvailable: () => {},
@@ -29,7 +29,13 @@ export function SidebarProvider({ children }: Props) {
   const expand = useCallback(() => setIsCollapsed(false), [setIsCollapsed]);
 
   const value = useMemo(
-    () => ({ isCollapsed, isPanelShown: isPanelAvailable && !isCollapsed, toggle, expand, setPanelAvailable }),
+    () => ({
+      isPanelShown: isPanelAvailable && !isCollapsed,
+      isPanelHidden: isPanelAvailable && isCollapsed,
+      toggle,
+      expand,
+      setPanelAvailable,
+    }),
     [isCollapsed, isPanelAvailable, toggle, expand],
   );
 

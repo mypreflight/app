@@ -1,5 +1,6 @@
 import type { PinnedAirport } from "~/features/airport/hooks/usePinnedAirports";
 import { type AirportOnFlight, AirportOnFlightType } from "~/features/flight/model/flight.model";
+import type { FlightPins, PinnedFlight } from "~/features/flight/model/pinnedAirports.model";
 
 type PinnedFlightAirport = {
   airport: PinnedAirport;
@@ -32,4 +33,38 @@ export function pinnedInFlightOrder(pinned: PinnedAirport[], airports: AirportOn
     .map((airport) => ({ airport, role: null }));
 
   return [...own, ...others];
+}
+
+export function settleFlightPins(
+  records: PinnedFlight[],
+  pinnedIds: string[],
+  currentFlightId: string | null,
+  currentAirports: AirportOnFlight[],
+): FlightPins {
+  const current = airportsInRoleOrder(currentAirports);
+  const currentIds = current.map(({ id }) => id);
+  const held = records.map((record) => ({
+    flightId: record.flightId,
+    airportIds: record.airportIds.filter((id) => pinnedIds.includes(id)),
+  }));
+  const released = [
+    ...new Set(held.filter(({ flightId }) => flightId !== currentFlightId).flatMap(({ airportIds }) => airportIds)),
+  ];
+  const unpin = released.filter((id) => !currentIds.includes(id));
+
+  if (currentFlightId === null) {
+    return { records: [], pin: [], unpin };
+  }
+
+  const own = held.find(({ flightId }) => flightId === currentFlightId);
+  const pin = own === undefined ? current.filter(({ id }) => !pinnedIds.includes(id)) : [];
+  const airportIds = [
+    ...new Set([
+      ...(own?.airportIds ?? []),
+      ...released.filter((id) => currentIds.includes(id)),
+      ...pin.map(({ id }) => id),
+    ]),
+  ];
+
+  return { records: [{ flightId: currentFlightId, airportIds }], pin, unpin };
 }

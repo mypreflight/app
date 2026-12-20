@@ -261,7 +261,7 @@ const config: StorybookConfig = {
           "Shell bars",
           "Top bar",
           "Side menu",
-          ["Menu", "Rail item", "Rail clock", "Group", "Row", "Links"],
+          ["Menu", "Rail item", "Rail clock", "Panel button", "Group", "Row", "Links"],
           "Account menu",
           "Theme mode switch",
           "Bottom bar",
