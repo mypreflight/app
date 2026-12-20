@@ -1,11 +1,13 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
-import React from "react";
+import React, { type ReactNode, useMemo, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { type AuthContextType, UseAuth } from "~/app-state/useAuth";
 import { FlightBottomBar } from "~/features/flight/components/Briefing/FlightBottomBar";
 import { CurrentFlightProvider } from "~/features/flight/hooks/useCurrentFlight";
 import { PINNED_FLIGHTS_KEY, usePinCurrentFlightAirports } from "~/features/flight/hooks/usePinCurrentFlightAirports";
-import { FlightStatus } from "~/features/flight/model/flight.model";
-import { UserRole } from "~/features/user/model/user.model";
+import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
+import type { PinnedFlight } from "~/features/flight/model/pinnedAirports.model";
+import { type User, UserRole } from "~/features/user/model/user.model";
 import { gander, libraryAirports, orly, pinnedSnapshot } from "../../fixtures/airportsLibrary";
 import { flightFixture } from "../../fixtures/flights";
 import { frankfurt } from "../../fixtures/frankfurt";
@@ -16,6 +18,8 @@ import { pinning, storedPins, withPinnedAirports } from "../../support/pins";
 
 const PILOT_ID = "e0370973-b095-4180-8bf0-ab96e224bcd2";
 const flight = flightFixture({ status: FlightStatus.InCruise });
+const closedFlight = flightFixture({ status: FlightStatus.Closed });
+const PREVIOUS_FLIGHT_ID = "5b0f1d8e-2c4a-4e7b-9f3d-8a6c1e2b4d70";
 const [boston, philadelphia, kennedy] = flight.airports;
 
 function cards(canvasElement: HTMLElement): string[] {
@@ -32,9 +36,9 @@ function roleOf(canvasElement: HTMLElement, iataCode: string): string | null {
   return card?.querySelector("[title]:not(button)")?.getAttribute("title") ?? null;
 }
 
-const forgetPinnedFlights = () => {
+const rememberPinnedFlights = (records: PinnedFlight[]) => {
   const stored = window.localStorage.getItem(PINNED_FLIGHTS_KEY);
-  window.localStorage.removeItem(PINNED_FLIGHTS_KEY);
+  window.localStorage.setItem(PINNED_FLIGHTS_KEY, JSON.stringify(records));
 
   return () => {
     if (stored === null) {
@@ -67,7 +71,9 @@ first, in the order departure, destination, alternates, ETOPS, each with its rol
 without one. A card leads to the airport in the Airports library, keeps its whole name however long, and swaps its
 outline for an unpin button on hover or focus (always on a touch screen). The row scrolls sideways and fades at its
 end when the cards don't fit. When a flight becomes the pilot's current one, its airports are pinned once
-(\`usePinCurrentFlightAirports\`, from \`PilotLayout\`), so unpinning one keeps it unpinned.
+(\`usePinCurrentFlightAirports\`, from \`PilotLayout\`), so unpinning one keeps it unpinned, and once it closes or is
+cancelled, the airports pinned for it are unpinned again. An airport the next flight uses stays, now pinned for that
+flight, and so does any airport the pilot pinned themselves.
 `,
       },
     },
@@ -165,14 +171,19 @@ export const ActionsStacked: Story = {
   },
 };
 
-function PinsTheCurrentFlight() {
+type PinsTheCurrentFlightProps = {
+  shown: Flight;
+};
+
+function PinsTheCurrentFlight({ shown }: PinsTheCurrentFlightProps) {
   usePinCurrentFlightAirports();
+  const flying = shown.status === FlightStatus.InCruise;
 
   return (
     <FlightBottomBar
-      flight={flight}
-      canDeclareEmergency={true}
-      canReportDiversion={true}
+      flight={shown}
+      canDeclareEmergency={flying}
+      canReportDiversion={flying}
       onDeclareEmergency={fn()}
       onReportDiversion={fn()}
     />
@@ -186,7 +197,7 @@ const asCurrentFlight: Decorator = (Story) => (
 );
 
 export const PinsTheCurrentFlightsAirports: Story = {
-  render: () => <PinsTheCurrentFlight />,
+  render: () => <PinsTheCurrentFlight shown={flight} />,
   decorators: [
     asCurrentFlight,
     signedInAs(UserRole.CabinCrew, PILOT_ID, flight.id),
@@ -194,7 +205,7 @@ export const PinsTheCurrentFlightsAirports: Story = {
   ],
   beforeEach: () => {
     const unpin = pinning([pinnedSnapshot(frankfurt)])();
-    const restore = forgetPinnedFlights();
+    const restore = rememberPinnedFlights([]);
 
     return () => {
       unpin();
@@ -221,5 +232,139 @@ export const PinsTheCurrentFlightsAirports: Story = {
     await expect(cards(canvasElement)).toEqual(["PHL", "JFK", "FRA"]);
     await new Promise((resolve) => setTimeout(resolve, 200));
     await expect(storedPins().map(({ iataCode }) => iataCode)).toEqual(["FRA", "PHL", "JFK"]);
+  },
+};
+
+type PilotClosingTheFlightProps = {
+  children: ReactNode;
+};
+
+function PilotClosingTheFlight({ children }: PilotClosingTheFlightProps) {
+  const [currentFlightId, setCurrentFlightId] = useState<string | null>(flight.id);
+  const auth = useMemo(
+    () =>
+      ({
+        user: { id: PILOT_ID, role: UserRole.CabinCrew, currentFlightId, name: "Rick Doe" } as User,
+        isLoading: false,
+      }) as AuthContextType,
+    [currentFlightId],
+  );
+
+  return (
+    <UseAuth.Provider value={auth}>
+      {children}
+      <button type="button" onClick={() => setCurrentFlightId(null)} className="mt-4 text-sm underline">
+        Close AA4912
+      </button>
+    </UseAuth.Provider>
+  );
+}
+
+export const UnpinsTheAirportsWhenTheFlightCloses: Story = {
+  render: () => <PinsTheCurrentFlight shown={flight} />,
+  decorators: [
+    asCurrentFlight,
+    (Story) => (
+      <PilotClosingTheFlight>
+        <Story />
+      </PilotClosingTheFlight>
+    ),
+    withApi({ flightService: { fetchById: async () => flight } }),
+  ],
+  beforeEach: () => {
+    const unpin = pinning([pinnedSnapshot(frankfurt)])();
+    const restore = rememberPinnedFlights([]);
+
+    return () => {
+      unpin();
+      restore();
+    };
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The pilot checks in for AA4912 with Frankfurt pinned, unpins JFK during the flight and then closes it. Boston and Philadelphia are unpinned with the flight, JFK stays unpinned, and Frankfurt stays.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await waitFor(() => expect(storedPins().map(({ iataCode }) => iataCode)).toEqual(["FRA", "BOS", "PHL", "JFK"]));
+    await userEvent.click(canvas.getByRole("button", { name: "Unpin JFK" }));
+    await expect(cards(canvasElement)).toEqual(["BOS", "PHL", "FRA"]);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Close AA4912" }));
+
+    await waitFor(() => expect(storedPins().map(({ iataCode }) => iataCode)).toEqual(["FRA"]));
+    await expect(cards(canvasElement)).toEqual(["FRA"]);
+    await expect(JSON.parse(window.localStorage.getItem(PINNED_FLIGHTS_KEY) ?? "[]")).toEqual([]);
+  },
+};
+
+export const UnpinsTheAirportsOfAFlightClosedElsewhere: Story = {
+  render: () => <PinsTheCurrentFlight shown={closedFlight} />,
+  decorators: [
+    asCurrentFlight,
+    signedInAs(UserRole.CabinCrew, PILOT_ID, flight.id),
+    withApi({ flightService: { fetchById: async () => closedFlight } }),
+  ],
+  beforeEach: () => {
+    const unpin = pinning([frankfurt, boston, philadelphia, kennedy].map(pinnedSnapshot))();
+    const restore = rememberPinnedFlights([
+      { flightId: flight.id, airportIds: [boston.id, philadelphia.id, kennedy.id] },
+    ]);
+
+    return () => {
+      unpin();
+      restore();
+    };
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The pilot opens the app after AA4912 was closed, while their account still names it as their flight. Its status says it ended, so Boston, Philadelphia and JFK, pinned for it, are unpinned, and Frankfurt, which the pilot pinned before the flight, stays.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(storedPins().map(({ iataCode }) => iataCode)).toEqual(["FRA"]));
+    await expect(cards(canvasElement)).toEqual(["FRA"]);
+    await expect(JSON.parse(window.localStorage.getItem(PINNED_FLIGHTS_KEY) ?? "[]")).toEqual([]);
+  },
+};
+
+export const KeepsTheAirportTheNextFlightLeavesFrom: Story = {
+  render: () => <PinsTheCurrentFlight shown={flight} />,
+  decorators: [
+    asCurrentFlight,
+    signedInAs(UserRole.CabinCrew, PILOT_ID, flight.id),
+    withApi({ flightService: { fetchById: async () => flight } }),
+  ],
+  beforeEach: () => {
+    const unpin = pinning([frankfurt, boston].map(pinnedSnapshot))();
+    const restore = rememberPinnedFlights([{ flightId: PREVIOUS_FLIGHT_ID, airportIds: [frankfurt.id, boston.id] }]);
+
+    return () => {
+      unpin();
+      restore();
+    };
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The pilot's last flight, from Frankfurt to Boston, pinned both. Checking in for AA4912 from Boston unpins Frankfurt, keeps Boston, now pinned for AA4912, and pins Philadelphia and JFK.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(storedPins().map(({ iataCode }) => iataCode)).toEqual(["BOS", "PHL", "JFK"]));
+    await expect(cards(canvasElement)).toEqual(["BOS", "PHL", "JFK"]);
+    await expect(JSON.parse(window.localStorage.getItem(PINNED_FLIGHTS_KEY) ?? "[]")).toEqual([
+      { flightId: flight.id, airportIds: [boston.id, philadelphia.id, kennedy.id] },
+    ]);
   },
 };

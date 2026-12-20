@@ -81,7 +81,6 @@ export function useCabinCrewPlaces(): MenuPlace[] {
   const { pinned } = usePinnedAirports();
   const { waiting } = usePostcards();
   const isTracking = isWithin(pathname, TRACK);
-  const trackedId = isTracking ? (pathname.split("/")[2] ?? null) : null;
   const flightPath = flight.flightId === null ? (isTracking ? pathname : null) : `${TRACK}/${flight.flightId}`;
 
   return [
@@ -96,9 +95,8 @@ export function useCabinCrewPlaces(): MenuPlace[] {
     },
     {
       key: "flight",
-      label: flight.flightNumber ?? "Flight",
-      title: flight.flightNumber !== null && trackedId === flight.flightId ? flight.flightNumber : "Flight",
-      mono: flight.flightNumber !== null,
+      label: "Flight",
+      title: "Flight",
       icon: flight.kind === FlightTabKind.Current ? LuNavigation : LuPlane,
       to: flightPath,
       unavailableReason: flight.kind === FlightTabKind.None ? NO_FLIGHT : undefined,

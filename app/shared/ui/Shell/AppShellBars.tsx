@@ -1,6 +1,7 @@
 import React, { type ReactNode } from "react";
 import { useAuth } from "~/app-state/useAuth";
 import { ShellSlot, useShellSlotTarget } from "~/app-state/useShellSlots";
+import { useSidebar } from "~/app-state/useSidebar";
 import { useAppEnvironment } from "~/shared/hooks/useAppEnvironment";
 import { AppBottomBar } from "~/shared/ui/Shell/AppBottomBar";
 import { AppTopBar } from "~/shared/ui/Shell/AppTopBar";
@@ -12,6 +13,7 @@ type Props = {
 export function AppShellBars({ children }: Props) {
   const { user } = useAuth();
   const { discordInvitationHash, appVersion } = useAppEnvironment();
+  const { isPanelHidden, expand } = useSidebar();
   const topBarRef = useShellSlotTarget(ShellSlot.TopBar);
   const bottomBarRef = useShellSlotTarget(ShellSlot.BottomBar);
 
@@ -23,6 +25,7 @@ export function AppShellBars({ children }: Props) {
           discordInviteUrl={discordInvitationHash ? `https://discord.gg/${discordInvitationHash}` : null}
           version={appVersion}
           contentRef={topBarRef}
+          onShowMenu={isPanelHidden ? expand : undefined}
         />
       )}
       {children}

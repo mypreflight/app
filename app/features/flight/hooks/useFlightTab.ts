@@ -12,7 +12,6 @@ export enum FlightTabKind {
 export type FlightTab = {
   kind: FlightTabKind;
   flightId: string | null;
-  flightNumber: string | null;
 };
 
 export function useFlightTab(): FlightTab {
@@ -22,20 +21,16 @@ export function useFlightTab(): FlightTab {
   const currentFlightId = currentFlight?.id ?? user?.currentFlightId ?? null;
 
   if (currentFlightId) {
-    return {
-      kind: FlightTabKind.Current,
-      flightId: currentFlightId,
-      flightNumber: currentFlight?.flightNumber ?? null,
-    };
+    return { kind: FlightTabKind.Current, flightId: currentFlightId };
   }
 
   if (loadingRotation || loadingNextFlight) {
-    return { kind: FlightTabKind.Loading, flightId: null, flightNumber: null };
+    return { kind: FlightTabKind.Loading, flightId: null };
   }
 
   if (nextFlight) {
-    return { kind: FlightTabKind.Next, flightId: nextFlight.id, flightNumber: nextFlight.flightNumber };
+    return { kind: FlightTabKind.Next, flightId: nextFlight.id };
   }
 
-  return { kind: FlightTabKind.None, flightId: null, flightNumber: null };
+  return { kind: FlightTabKind.None, flightId: null };
 }

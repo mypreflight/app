@@ -10,7 +10,6 @@ type Props = {
   to: string | null;
   isOpen: boolean;
   badge?: number;
-  mono?: boolean;
   unavailableReason?: string;
   controls?: string;
   isExpanded?: boolean;
@@ -33,7 +32,6 @@ export function SideMenuRailItem({
   to,
   isOpen,
   badge,
-  mono = false,
   unavailableReason,
   controls,
   isExpanded,
@@ -47,7 +45,7 @@ export function SideMenuRailItem({
           <CountBadge count={badge} size="sm" className="absolute -end-1 -top-1 ring-2 ring-white dark:ring-gray-900" />
         )}
       </span>
-      <span className={twMerge("max-w-full truncate", mono && "font-mono")}>{label}</span>
+      <span className="max-w-full truncate">{label}</span>
     </>
   );
 

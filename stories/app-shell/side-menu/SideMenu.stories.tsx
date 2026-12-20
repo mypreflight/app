@@ -17,6 +17,7 @@ import { FlightStatus } from "~/features/flight/model/flight.model";
 import { PostcardsProvider } from "~/features/postcard/hooks/usePostcards";
 import { type MyPostcard, PostcardStatus } from "~/features/postcard/model/postcard.model";
 import { UserRole } from "~/features/user/model/user.model";
+import { AppShellBars } from "~/shared/ui/Shell/AppShellBars";
 import { SideMenu } from "~/shared/ui/SideMenu/SideMenu";
 import { kennedy, pinnedSnapshot } from "../../fixtures/airportsLibrary";
 import { natApi, natCaptain, natFlight, natTrackedFlight, trackingMapView } from "../../fixtures/briefing";
@@ -96,7 +97,9 @@ function InTheApp({ children }: InTheAppProps) {
                   <ShellSlotsProvider>
                     <div className="flex h-[48rem] rounded-2xl bg-white dark:bg-gray-900">
                       {children}
-                      <div className="flex-1 rounded-2xl border border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-gray-950" />
+                      <AppShellBars>
+                        <div className="flex-1 rounded-2xl border border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-gray-950" />
+                      </AppShellBars>
                     </div>
                   </ShellSlotsProvider>
                 </SidebarProvider>
@@ -115,6 +118,10 @@ function rail(canvasElement: HTMLElement) {
 
 function panel(canvasElement: HTMLElement) {
   return canvasElement.querySelector<HTMLElement>("#side-menu-panel") as HTMLElement;
+}
+
+function topBar(canvasElement: HTMLElement) {
+  return within(within(canvasElement).getByRole("banner"));
 }
 
 function panelLinks(canvasElement: HTMLElement) {
@@ -176,15 +183,16 @@ const meta = {
         component: `
 The menu down the left of every signed-in page from \`md\` up; phones keep the bottom tab bar. It is a rail of
 places, each an icon over its name, and beside it a narrow panel listing what is inside the place the page belongs
-to. A pilot's places are Home, their flight (named by the flight number of the flight they are checked in for, or
-of their next one), Airports, Logbook and Postcards; Operations get Flights, Reviews, Census and Catalogue; an Admin
+to. A pilot's places are Home, their Flight (the one they are checked in for, or their next one), Airports, Logbook
+and Postcards; Operations get Flights, Reviews, Census and Catalogue; an Admin
 gets Reviews. A count on a place is work waiting there: new postcards, delay reports and data changes to review.
 
 A place with a single page, such as Home or Postcards, has no panel, so the page takes the room. The flight's panel
 is filled by the flight page itself (its views, documents, rotation and Cancel flight), and the flight page's
 readings sit at the panel's foot. Choosing another place opens its main page and its panel; choosing the place the
-page is in again hides or shows the panel, which the panel's own button also hides. The choice is remembered. The
-rail ends in the UTC clock, and the account menu sits in the top bar.
+page is in again hides or shows the panel, which the panel's own button also hides; while it is hidden, a button at
+the start of the top bar shows it again. The choice is remembered. The rail ends in the UTC clock, and the account
+menu sits in the top bar.
 `,
       },
     },
@@ -247,7 +255,7 @@ export const CabinCrewHidesThePanel: Story = {
     docs: {
       description: {
         story:
-          "A pilot reading their statistics hides the Logbook panel, first with the panel's own button and then by choosing Logbook again, which is also how it comes back.",
+          "A pilot reading their statistics hides the Logbook panel with the panel's own button, and the top bar offers to show it again; focus moves between the two buttons, so a keyboard stays where it was. Choosing Logbook again also shows and hides it.",
       },
     },
   },
@@ -261,10 +269,24 @@ export const CabinCrewHidesThePanel: Story = {
     );
     await expect(logbook).toHaveAttribute("aria-expanded", "true");
 
+    await expect(topBar(canvasElement).queryByRole("button", { name: "Show the menu" })).toBeNull();
+
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Hide the menu" }));
     await panelHidden(canvasElement);
     await expect(logbook).toHaveAttribute("aria-expanded", "false");
     await expect(window.localStorage.getItem(SIDEBAR_COLLAPSED)).toBe("true");
+
+    const show = topBar(canvasElement).getByRole("button", { name: "Show the menu" });
+    await expect(show).toHaveFocus();
+    await expect(show).toHaveAttribute("aria-expanded", "false");
+    await expect(show).toHaveAttribute("aria-controls", "side-menu-panel");
+    await userEvent.click(show);
+    await panelShows(canvasElement, "Logbook");
+    await expect(topBar(canvasElement).queryByRole("button", { name: "Show the menu" })).toBeNull();
+    await expect(within(panel(canvasElement)).getByRole("button", { name: "Hide the menu" })).toHaveFocus();
+
+    await userEvent.click(logbook);
+    await panelHidden(canvasElement);
 
     await userEvent.click(logbook);
     await panelShows(canvasElement, "Logbook");
@@ -347,16 +369,16 @@ export const CabinCrewOnTheFlightPage: Story = {
     docs: {
       description: {
         story:
-          "A pilot on the Tracking view of the flight they are checked in for. The flight place carries its number, and its panel is what the flight page fills: Briefing and Tracking, the plan, on-board and records documents, Cancel flight, and at the foot the flight's readings.",
+          "A pilot on the Tracking view of the flight they are checked in for. The Flight place is open, and its panel is what the flight page fills: Briefing and Tracking, the plan, on-board and records documents, Cancel flight, and at the foot the flight's readings.",
       },
     },
   },
   play: async ({ canvasElement }) => {
-    const flightPlace = await rail(canvasElement).findByRole("link", { name: "LH82" });
+    const flightPlace = await rail(canvasElement).findByRole("link", { name: "Flight" });
 
     await expect(flightPlace).toHaveAttribute("href", `/track/${flight.id}`);
     await expect(flightPlace).toHaveAttribute("aria-current", "page");
-    await panelShows(canvasElement, "LH82");
+    await panelShows(canvasElement, "Flight");
     const links = panelLinks(canvasElement);
 
     await expect(await links.findByRole("link", { name: "Tracking" })).toHaveAttribute("aria-current", "page");
