@@ -708,6 +708,47 @@ are not in it.
   same beat. A filter that matches nothing reads "No flights match. Clear the filter".
 - **Loading:** six skeleton rows pulse; a failed load reads "Your flight history could not be loaded." with Try again.
 
+### Aircraft History Page
+Every airframe the pilot has checked in on, once each, at `/aircraft-history` (`app/features/aircraft/components/History/`),
+and one airframe at `/aircraft-history/:id`.
+- **Band:** the day sky band (`.sky-band`, 16px corners) with "The aircraft you’ve flown" (bold 30px), one line of copy and
+  four figures in Data type at 24px with sentence-case labels under them: airframes, types, airlines and block time,
+  split by hairlines. At its right, from 60rem of band width, a 384px column holds the search ("Registration, type,
+  airline or airport", 40px, Escape clears it) and, with more than one airline flown, the airline chips Flight history
+  uses (All, then fin and IATA code, or the code alone). Its clouds and plane sit between the two columns and are left
+  out below 60rem. On a phone the heading and copy are hidden (the heading stays for screen readers), the figures sit in
+  one row at 18px and the chips scroll sideways.
+- **Airlines:** a section per airline, the airline of the latest check-in first: its fin, its name (semibold 16px) and at the
+  right its airframes, flights and block time in Data type ("4 airframes · 10 flights · 12h 50m"). Under it, cards in a
+  grid filling 15rem columns, 16px apart.
+- **Card:** 16px corners, a Hairline edge, white falling to Indigo 50 at 60%, no shadow. The art stands in an Indigo 100
+  plate (12px corners) that starts 46px down a 91px stage, 8px above the plate's foot and at most 224px wide, every type's
+  wheels on that one line: each art image is cropped by how much of it lies below the wheels
+  (`AIRCRAFT_ART_BELOW_WHEELS_PERCENT`). A type without art shows its code in the plate. Then the registration (bold 24px
+  Data type), the type with an Unconfirmed chip when Operations haven't confirmed it, the livery in Muted, and up to two
+  routes in Data type ("BOS → PHL") with "and 2 more routes". At the card's foot, over a hairline, the figures two by
+  two: flights and block time, then first and last flown as ICAO dates, one "Flown" day when every flight left the stand
+  the same day, or "Not yet off block" before the first did; a missing value is a grey en dash. Over a second hairline,
+  where it is now: "With you on AA4918" and an indigo dot with Checked in or Flying now, "Now at JFK" and "Where you left
+  it" or "Left at PHL 01JAN", or "Location not recorded". The whole card opens the airframe; pointing at it lifts the art
+  3px over 300ms (off with reduced motion) and focus rings it in Signal Indigo.
+- **Hero:** the sky band with the registration (bold 60px Data type, 48px below 560px), the type (18px), the fin, airline
+  and livery in Muted. The aircraft stands on the band's cloud rule at the right, up to 600px wide, its wheels on the
+  rule; it never rises out of the band's top edge, which a long, low type couldn't do at a readable size. Below the rule
+  the same figures as the card at 24px and, at the right, where it is now as a sentence ("Now at New York JFK. You left
+  it at Philadelphia Intl on 01JAN."), with "Open AA4918" while the pilot is flying it. Below 760px the text centres and
+  the aircraft stands under it on the rule.
+- **Below the hero:** tinted cards. "Your flights with N728AN", three fifths wide: each flight's number in bold Data
+  type, route, an orange "Diverted from JFK" chip where it landed elsewhere, the cities, block time and ICAO date, or
+  Checked in or Flying now. "Routes flown" beside it: the routes as 2px Signal Indigo great circles on the history sky
+  tint, the airports as indigo dots with their codes, a code that would collide left out. "Specifications" sits under
+  the flights, in the same column, so a short history leaves no empty ground beside the globe: type code, cruise speed,
+  service ceiling, wake category, SELCAL, ETOPS threshold and base. The hold diagram runs full width below. On a phone
+  the band's small plane is left out of the hero, where the aircraft art already spans the band.
+- **Loading and failure:** a skeleton band and four skeleton cards pulse; a failed load reads "Your aircraft history
+  could not be loaded" with Try again, and an empty history "No aircraft yet". A filter that matches nothing offers Clear
+  filter.
+
 ### Faces
 People are drawn as their initials, never as photos or generic person icons.
 - **Avatar** (`CrewAvatar`): a round tile with the first and last initials in bold, at 28px (`sm`, 12px text), 40px

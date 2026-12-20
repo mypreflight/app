@@ -38,3 +38,7 @@ export type Operator = {
   continent: Continent;
   alliance?: Alliance | null;
 };
+
+export type OperatorFinIdentity = Pick<Operator, "icaoCode" | "iataCode" | "shortName"> & {
+  logoUrl?: string | null;
+};
