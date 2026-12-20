@@ -11,6 +11,7 @@ import {
   widestAcross,
   widestFrame,
 } from "~/features/cabin-layout/model/calculation/cabinFrame.calculation";
+import { isPositionedDeck } from "~/features/cabin-layout/model/calculation/seatPosition.calculation";
 import { cabinClassMode, ratingMode } from "~/features/cabin-layout/model/mapper/seatAppearance.mapper";
 import type { SeatMode } from "~/features/cabin-layout/model/seatAppearance.model";
 import type { SeatAddress } from "~/features/cabin-layout/model/seatIndex.model";
@@ -83,11 +84,12 @@ export function SeatMap({
     setAreCabinsOpen(false);
   }
 
+  const drawnDecks = useMemo(() => seatMap.decks.filter(isPositionedDeck), [seatMap.decks]);
   const basis = useMemo(
-    () => (orientation === "vertical" ? widestAcross(seatMap.decks) : widestFrame(seatMap.decks)),
-    [seatMap.decks, orientation],
+    () => (orientation === "vertical" ? widestAcross(drawnDecks) : widestFrame(drawnDecks)),
+    [drawnDecks, orientation],
   );
-  const minScale = useMemo(() => minimumScale(seatMap.decks), [seatMap.decks]);
+  const minScale = useMemo(() => minimumScale(drawnDecks), [drawnDecks]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -113,23 +115,32 @@ export function SeatMap({
         </div>
       )}
 
-      <CabinDiagram
-        key={deck.deck}
-        deck={deck}
-        basis={basis}
-        minScale={minScale}
-        mode={activeMode}
-        spotlit={areCabinsOpen ? spotlit : null}
-        describedBy={diagramOnly ? undefined : summaryId}
-        orientation={orientation}
-        highlighted={highlighted?.deck === deck.deck ? highlighted.designator : null}
-        revealHighlighted={revealHighlighted}
-        onSeatHover={
-          onSeatHover && ((designator) => onSeatHover(designator === null ? null : { deck: deck.deck, designator }))
-        }
-      />
+      {isPositionedDeck(deck) ? (
+        <>
+          <CabinDiagram
+            key={deck.deck}
+            deck={deck}
+            basis={basis}
+            minScale={minScale}
+            mode={activeMode}
+            spotlit={areCabinsOpen ? spotlit : null}
+            describedBy={diagramOnly ? undefined : summaryId}
+            orientation={orientation}
+            highlighted={highlighted?.deck === deck.deck ? highlighted.designator : null}
+            revealHighlighted={revealHighlighted}
+            onSeatHover={
+              onSeatHover && ((designator) => onSeatHover(designator === null ? null : { deck: deck.deck, designator }))
+            }
+          />
 
-      <SeatLegend seats={deck.seats} deck={deck.deck} mode={activeMode} />
+          <SeatLegend seats={deck.seats} deck={deck.deck} mode={activeMode} />
+        </>
+      ) : (
+        <p className="rounded-lg bg-gray-50 px-4 py-6 text-center text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+          AeroLOPA no longer publishes where these seats are, so the {toHuman.cabinLayout.deck(deck.deck)} can't be
+          drawn.{!diagramOnly && " Every seat is under Available seats."}
+        </p>
+      )}
 
       {!diagramOnly && (
         <>

@@ -1,4 +1,4 @@
-import type { CabinClass, CabinSeat } from "~/features/cabin-layout/model/cabinLayout.model";
+import type { CabinClass, PositionedSeat } from "~/features/cabin-layout/model/cabinLayout.model";
 
 export type CabinOrientation = "horizontal" | "vertical";
 
@@ -11,7 +11,7 @@ export type CabinSection = {
   cabin: CabinClass;
   firstRow: string;
   lastRow: string;
-  seats: CabinSeat[];
+  seats: PositionedSeat[];
   letters: CabinLetter[];
   gutterStart: number;
   contentStart: number;

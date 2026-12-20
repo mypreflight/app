@@ -1,9 +1,9 @@
 import type { CabinFrame, CabinLetter } from "~/features/cabin-layout/model/cabinFrame.model";
 import {
   type CabinClass,
-  type CabinSeat,
-  type CabinSeatMapDeck,
   Deck,
+  type PositionedDeck,
+  type PositionedSeat,
 } from "~/features/cabin-layout/model/cabinLayout.model";
 import { parseDesignator } from "~/features/cabin-layout/model/mapper/designator.mapper";
 
@@ -19,12 +19,12 @@ const MIN_LETTER_SPACING_PX = 9;
 
 type Row = {
   label: string;
-  seats: CabinSeat[];
+  seats: PositionedSeat[];
   start: number;
 };
 
-function readRows(deck: CabinSeatMapDeck): Row[] {
-  const rows = new Map<string, CabinSeat[]>();
+function readRows(deck: PositionedDeck): Row[] {
+  const rows = new Map<string, PositionedSeat[]>();
   for (const seat of deck.seats) {
     const parsed = parseDesignator(seat.designator);
     const label = parsed === null ? seat.designator : String(parsed.row);
@@ -41,7 +41,7 @@ function readRows(deck: CabinSeatMapDeck): Row[] {
     .sort((left, right) => left.start - right.start);
 }
 
-function dominantCabin(seats: CabinSeat[]): CabinClass {
+function dominantCabin(seats: PositionedSeat[]): CabinClass {
   const tally = new Map<CabinClass, number>();
   for (const seat of seats) {
     tally.set(seat.cabin, (tally.get(seat.cabin) ?? 0) + 1);
@@ -49,7 +49,7 @@ function dominantCabin(seats: CabinSeat[]): CabinClass {
   return [...tally.entries()].sort(([, left], [, right]) => right - left)[0][0];
 }
 
-function lettersOf(seats: CabinSeat[]): CabinLetter[] {
+function lettersOf(seats: PositionedSeat[]): CabinLetter[] {
   const groups = new Map<string, number[]>();
   for (const seat of seats) {
     const parsed = parseDesignator(seat.designator);
@@ -73,7 +73,7 @@ function lettersOf(seats: CabinSeat[]): CabinLetter[] {
     .sort((left, right) => left.across - right.across);
 }
 
-function buildFrame(deck: CabinSeatMapDeck): CabinFrame | null {
+function buildFrame(deck: PositionedDeck): CabinFrame | null {
   const rows = readRows(deck);
   if (rows.length === 0) {
     return null;
@@ -138,9 +138,9 @@ function buildFrame(deck: CabinSeatMapDeck): CabinFrame | null {
   };
 }
 
-const frames = new WeakMap<CabinSeatMapDeck, CabinFrame | null>();
+const frames = new WeakMap<PositionedDeck, CabinFrame | null>();
 
-export function cabinFrame(deck: CabinSeatMapDeck): CabinFrame | null {
+export function cabinFrame(deck: PositionedDeck): CabinFrame | null {
   const cached = frames.get(deck);
   if (cached !== undefined) {
     return cached;
@@ -151,11 +151,11 @@ export function cabinFrame(deck: CabinSeatMapDeck): CabinFrame | null {
   return built;
 }
 
-export function widestFrame(decks: CabinSeatMapDeck[]): number {
+export function widestFrame(decks: PositionedDeck[]): number {
   return Math.max(...decks.map((deck) => cabinFrame(deck)?.length ?? 0), 1);
 }
 
-export function widestAcross(decks: CabinSeatMapDeck[]): number {
+export function widestAcross(decks: PositionedDeck[]): number {
   return Math.max(...decks.map((deck) => cabinFrame(deck)?.width ?? 0), 1);
 }
 
@@ -169,7 +169,7 @@ function tightestLetterGap(frame: CabinFrame): number {
   return tightest;
 }
 
-export function minimumScale(decks: CabinSeatMapDeck[]): number {
+export function minimumScale(decks: PositionedDeck[]): number {
   let scale = 0;
 
   for (const deck of decks) {

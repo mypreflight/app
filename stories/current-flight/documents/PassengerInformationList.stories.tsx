@@ -5,7 +5,7 @@ import { type CabinSeatMap, Deck } from "~/features/cabin-layout/model/cabinLayo
 import { PassengerInformationList } from "~/features/flight/components/Briefing/PassengerInformationList";
 import { type ManifestPassenger, PassengerStatus, SpecialServiceRequest } from "~/features/flight/model/flight.model";
 import tripleSevenSeatMap from "../../fixtures/boston-philadelphia-777-seat-map.json";
-import { natManifest, natSeatMap } from "../../fixtures/briefing";
+import { natManifest, natSeatMap, natSeatMapWithoutPositions } from "../../fixtures/briefing";
 import { atWidth, onCard } from "../../support/frames";
 
 type StatefulProps = {
@@ -207,6 +207,29 @@ export const SeatMapUnavailable: Story = {
     await showSeatMap(canvas);
 
     await expect(canvas.getByText(/could not be retrieved/)).toBeInTheDocument();
+  },
+};
+
+export const SeatMapWithoutPositions: Story = {
+  args: { seatMap: natSeatMapWithoutPositions },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await showSeatMap(canvas);
+
+    await expect(canvas.getByText(/can't be drawn, because where its seats are isn't published/)).toBeVisible();
+    await expect(canvasElement.querySelector("[data-seat]")).not.toBeInTheDocument();
+  },
+};
+
+export const SideBySideWithoutPositions: Story = {
+  args: { seatMap: natSeatMapWithoutPositions },
+  decorators: wide,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getAllByRole("row").slice(1)).toHaveLength(natManifest.length);
+    await expect(canvas.getByText(/can't be drawn, because where its seats are isn't published/)).toBeVisible();
+    await expect(canvasElement.querySelector("[data-seat]")).not.toBeInTheDocument();
   },
 };
 
