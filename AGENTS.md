@@ -191,9 +191,9 @@ Storybook 11 (`@storybook/react-vite`) documents components in isolation. Config
   postcards around two pieces of real art (Cape Town and Copenhagen, in `stories/fixtures/postcards/`), so the
   Postcards card and the envelope ceremony show art as a pilot sees it. `albumPostcards()` adds eight more cities as
   flat generated posters (an SVG data URL each), so the Postcards page has a wall; they are placeholders, not art.
-- **No live ADS-B:** a global `beforeEach` answers every `/api/v1/position/` request from the story's `adsbTrack`
-  parameter, or with an empty track. `.env` points ADS-B at production, so never remove this guard. Other API calls are
-  not stubbed: a story that makes one serves it with `withApi`.
+- **No live ADS-B:** a global `beforeEach` answers every `GET /api/v1/flight/:id/live-path` request from the story's
+  `adsbTrack` parameter, or with an empty track. `.env` points the API at production, so never remove this guard. Other
+  API calls are not stubbed: a story that makes one serves it with `withApi`.
 - **Tests:** `@storybook/addon-vitest` turns every story into a Vitest test in headless Chromium. A story passes when
   it renders without throwing and its `play` function, if any, passes. `waitFor` and `findBy…` wait up to 3 s
   (`asyncUtilTimeout` in `preview.tsx`), not Testing Library's 1 s: the suite runs in parallel, and under that load a
