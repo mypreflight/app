@@ -1,13 +1,15 @@
 import type { LatLngTuple } from "leaflet";
 import type { GlobeOverlay } from "~/shared/lib/globeStyle";
 
-export type HistoryTrack = { kind: "flown"; path: LatLngTuple[] } | { kind: "planned"; path: LatLngTuple[] };
-
-export type HistoryTracks = ReadonlyMap<string, HistoryTrack>;
+// The path flown of each flight that recorded one, by flight id. A flight without one is never drawn.
+export type HistoryTracks = ReadonlyMap<string, LatLngTuple[]>;
 
 export type HistoryOverviewTheme = "light" | "dark";
 
 export const HISTORY_HIT_LAYER = "history-hit";
+
+// The globe starts with the latest flights shown and adds the others as their rows scroll into view
+export const HISTORY_LATEST_DRAWN = 30;
 
 export type HistoryOverviewSources = GlobeOverlay["sources"];
 

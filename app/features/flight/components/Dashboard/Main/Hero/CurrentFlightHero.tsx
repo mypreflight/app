@@ -358,6 +358,7 @@ function CurrentFlightHeroContent({ flight }: Props) {
               key={orb ? "orb" : "card"}
               destination={arrival}
               origin={origin}
+              route={null}
               flight={globeFlight}
               ground={ground}
               groundZoom={standPosition ? STAND_ZOOM : AIRPORT_ZOOM}

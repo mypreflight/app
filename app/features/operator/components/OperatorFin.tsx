@@ -1,6 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import type { Operator } from "~/features/operator/model/operator.model";
+import type { OperatorFinIdentity } from "~/features/operator/model/operator.model";
 
 const finImages = import.meta.glob("../../../assets/operator/transparent/*.png", {
   eager: true,
@@ -20,8 +20,12 @@ export function operatorFinUrl(icaoCode: string): string | undefined {
   return finByIcao[icaoCode.toLowerCase()];
 }
 
+export function hasOperatorFin(operator: OperatorFinIdentity): boolean {
+  return operatorFinUrl(operator.icaoCode) !== undefined || Boolean(operator.logoUrl);
+}
+
 type Props = {
-  operator: Pick<Operator, "icaoCode" | "iataCode" | "shortName"> & { logoUrl?: string | null };
+  operator: OperatorFinIdentity;
   className?: string;
 };
 

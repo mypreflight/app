@@ -10,7 +10,7 @@ import React, {
 } from "react";
 import { useNavigate } from "react-router";
 import { useDataRefresh } from "~/app-state/useDataRefresh";
-import { filterHistory } from "~/features/flight/model/calculation/flightHistory.calculation";
+import { filterHistory, withRowsSeen } from "~/features/flight/model/calculation/flightHistory.calculation";
 import { historyTracks } from "~/features/flight/model/calculation/historyOverview.calculation";
 import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
 import { type HistoryFilter, type HistoryFlight, NO_HISTORY_FILTER } from "~/features/flight/model/flightHistory.model";
@@ -51,6 +51,9 @@ type FlightHistoryList = {
   open: (flightId: string) => void;
   readListScroll: () => number;
   rememberListScroll: (top: number) => void;
+  // The flights whose rows have been in the list's view
+  rowsSeen: ReadonlySet<string>;
+  reportRowsInView: (flightIds: ReadonlySet<string>) => void;
 };
 
 type FlightHistoryStageView = {
@@ -99,6 +102,7 @@ export function FlightHistoryStageProvider({ flightId, children }: Props) {
   const [returnCamera, setReturnCamera] = useState<GlobeEntryCamera | null>(null);
   const [shownFlightId, setShownFlightId] = useState(flightId);
   const [panelInset, setPanelInset] = useState(0);
+  const [rowsSeen, setRowsSeen] = useState<ReadonlySet<string>>(() => new Set());
   const [flightInsets, setFlightInsets] = useState<GlobeInsets | null>(null);
   const isListVisited = useRef(flightId === undefined);
   const isLoading = useRef(false);
@@ -256,6 +260,9 @@ export function FlightHistoryStageProvider({ flightId, children }: Props) {
   const rememberListScroll = useCallback((top: number) => {
     listScroll.current = top;
   }, []);
+  const reportRowsInView = useCallback((flightIds: ReadonlySet<string>) => {
+    setRowsSeen((current) => withRowsSeen(current, flightIds));
+  }, []);
   const reportFlightInsets = useCallback((insets: GlobeInsets) => {
     setFlightInsets((current) =>
       current !== null && current.top === insets.top && current.bottom === insets.bottom ? current : insets,
@@ -282,6 +289,8 @@ export function FlightHistoryStageProvider({ flightId, children }: Props) {
       open,
       readListScroll,
       rememberListScroll,
+      rowsSeen,
+      reportRowsInView,
       handoff,
       returnCamera,
       rememberStageCamera,
@@ -306,6 +315,8 @@ export function FlightHistoryStageProvider({ flightId, children }: Props) {
       open,
       readListScroll,
       rememberListScroll,
+      rowsSeen,
+      reportRowsInView,
       handoff,
       returnCamera,
       rememberStageCamera,

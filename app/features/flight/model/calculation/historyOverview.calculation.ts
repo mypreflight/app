@@ -1,10 +1,9 @@
 import type { LatLngTuple } from "leaflet";
-import { airportRoute } from "~/features/flight/model/calculation/flightMapBounds.calculation";
 import type { HistoryAirport, HistoryFlight } from "~/features/flight/model/flightHistory.model";
 import {
   HISTORY_HIT_LAYER,
+  HISTORY_LATEST_DRAWN,
   type HistoryOverviewSources,
-  type HistoryTrack,
   type HistoryTracks,
 } from "~/features/flight/model/historyOverview.model";
 import { unwrapAcrossAntimeridian } from "~/shared/lib/antimeridian";
@@ -14,23 +13,19 @@ function airportPosition(airport: HistoryAirport): LatLngTuple {
   return [airport.location.latitude, airport.location.longitude];
 }
 
-// The outline the API keeps of the path flown, or the great circle, dashed, when nothing was recorded
-export function historyTrack(flight: HistoryFlight): HistoryTrack {
-  if (flight.path !== null && flight.path.length > 1) {
-    return { kind: "flown", path: unwrapAcrossAntimeridian(flight.path) };
-  }
-
-  return { kind: "planned", path: airportRoute(flight.departureAirport, flight.destinationAirport) };
+// The outline the API keeps of the path flown, or nothing when no path was recorded: a straight line between the
+// airports would read as a route the pilot never flew
+export function historyTrack(flight: HistoryFlight): LatLngTuple[] | null {
+  return flight.path !== null && flight.path.length > 1 ? unwrapAcrossAntimeridian(flight.path) : null;
 }
 
 export function historyTracks(flights: HistoryFlight[]): HistoryTracks {
-  return new Map(flights.map((flight) => [flight.id, historyTrack(flight)]));
-}
-
-function linesOf(tracks: HistoryTracks, ids: ReadonlySet<string>, kind: HistoryTrack["kind"]): GlobeLine[] {
-  return [...tracks]
-    .filter(([id, track]) => ids.has(id) && track.kind === kind)
-    .map(([id, track]) => ({ path: track.path, properties: { id } }));
+  return new Map(
+    flights.flatMap((flight) => {
+      const track = historyTrack(flight);
+      return track === null ? [] : [[flight.id, track] as const];
+    }),
+  );
 }
 
 export function historyAirports(flights: HistoryFlight[]): ReadonlyMap<string, HistoryAirport> {
@@ -44,44 +39,45 @@ export function historyAirports(flights: HistoryFlight[]): ReadonlyMap<string, H
   return airports;
 }
 
-export function historyAirportIds(flights: HistoryFlight[]): ReadonlySet<string> {
-  return new Set(historyAirports(flights).keys());
+// The flights the globe draws, among those shown: the latest few and every one whose row has been in view, if a path
+// was recorded for it. Scrolling only ever adds routes; nothing already drawn goes away.
+export function historyDrawnFlights(
+  flights: HistoryFlight[],
+  tracks: HistoryTracks,
+  shownIds: ReadonlySet<string>,
+  seenIds: ReadonlySet<string>,
+): HistoryFlight[] {
+  return flights
+    .filter((flight) => shownIds.has(flight.id))
+    .filter((flight, index) => (index < HISTORY_LATEST_DRAWN || seenIds.has(flight.id)) && tracks.has(flight.id));
 }
 
-export function historyOverviewSources(
-  tracks: HistoryTracks,
-  airports: ReadonlyMap<string, HistoryAirport>,
-  flightIds: ReadonlySet<string>,
-  airportIds: ReadonlySet<string>,
-): HistoryOverviewSources {
-  const lines = [...linesOf(tracks, flightIds, "flown"), ...linesOf(tracks, flightIds, "planned")];
+// The grey lines of the flights drawn, a dot at each of their airports, and the wide lines a pointer finds them by
+export function historyOverviewSources(drawn: HistoryFlight[], tracks: HistoryTracks): HistoryOverviewSources {
+  const lines = drawn.flatMap((flight): GlobeLine[] => {
+    const path = tracks.get(flight.id);
+    return path === undefined ? [] : [{ path, properties: { id: flight.id } }];
+  });
 
   return {
-    "history-flown": lineSource(linesOf(tracks, flightIds, "flown")),
-    "history-planned": lineSource(linesOf(tracks, flightIds, "planned")),
+    "history-flown": lineSource(lines),
     "history-airports": pointSource(
-      [...airportIds].flatMap((id) => {
-        const airport = airports.get(id);
-        return airport === undefined ? [] : [{ position: airportPosition(airport) }];
-      }),
+      [...historyAirports(drawn).values()].map((airport) => ({ position: airportPosition(airport) })),
     ),
     [HISTORY_HIT_LAYER]: lineSource(lines),
   };
 }
 
-export function historyActiveSources(track: HistoryTrack | undefined): HistoryOverviewSources {
-  return {
-    "history-active-flown": lineSource(track?.kind === "flown" ? [{ path: track.path }] : []),
-    "history-active-planned": lineSource(track?.kind === "planned" ? [{ path: track.path }] : []),
-  };
+export function historyActiveSources(track: LatLngTuple[] | undefined): HistoryOverviewSources {
+  return { "history-active-flown": lineSource(track === undefined ? [] : [{ path: track }]) };
 }
 
 export function historyOverviewPoints(flights: HistoryFlight[]): LatLngTuple[] {
   return [...historyAirports(flights).values()].map(airportPosition);
 }
 
-export function historyFlightPoints(flight: HistoryFlight, track: HistoryTrack | undefined): LatLngTuple[] {
-  const lastPoint = track?.kind === "flown" ? track.path.at(-1) : undefined;
+export function historyFlightPoints(flight: HistoryFlight, track: LatLngTuple[] | undefined): LatLngTuple[] {
+  const lastPoint = track?.at(-1);
 
   return [
     airportPosition(flight.departureAirport),

@@ -61,18 +61,6 @@ export function historyOverviewOverlay({
         },
       },
       {
-        id: "history-planned",
-        type: "line",
-        source: "history-planned",
-        paint: {
-          "line-color": palette.line,
-          "line-width": 1.5,
-          "line-dasharray": [3, 3],
-          "line-opacity-transition": transition,
-          "line-opacity": lineOpacity,
-        },
-      },
-      {
         id: "history-airports",
         type: "circle",
         source: "history-airports",
@@ -92,12 +80,6 @@ export function historyOverviewOverlay({
         type: "line",
         source: HISTORY_HIT_LAYER,
         paint: { "line-color": palette.line, "line-width": 14, "line-opacity": 0 },
-      },
-      {
-        id: "history-active-planned",
-        type: "line",
-        source: "history-active-planned",
-        paint: { "line-color": palette.active, "line-width": 3, "line-dasharray": [2, 2] },
       },
       {
         id: "history-active-flown",

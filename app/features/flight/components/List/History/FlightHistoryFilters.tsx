@@ -1,39 +1,7 @@
 import React from "react";
 import { HiSearch } from "react-icons/hi";
-import { twMerge } from "tailwind-merge";
 import type { HistoryFilter, HistoryOperator } from "~/features/flight/model/flightHistory.model";
-import { OperatorFin } from "~/features/operator/components/OperatorFin";
-
-type ChipProps = {
-  pressed: boolean;
-  title: string;
-  operator: HistoryOperator | null;
-  onClick: () => void;
-};
-
-function AirlineChip({ pressed, title, operator, onClick }: ChipProps) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      title={title}
-      onClick={onClick}
-      className={twMerge(
-        "inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-lg border px-2.5 font-mono text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 motion-reduce:transition-none dark:focus-visible:ring-indigo-400",
-        pressed
-          ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-200"
-          : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:border-gray-600",
-      )}
-    >
-      {operator !== null && (
-        <span aria-hidden={true} className="flex h-3.5 w-4 items-center justify-center">
-          <OperatorFin operator={operator} />
-        </span>
-      )}
-      {operator === null ? "All" : operator.iataCode}
-    </button>
-  );
-}
+import { AirlineChip } from "~/features/operator/components/AirlineChip";
 
 type Props = {
   operators: HistoryOperator[];
@@ -41,7 +9,6 @@ type Props = {
   onChange: (filter: HistoryFilter) => void;
 };
 
-// The search over flight numbers, airports and cities, and a chip for each airline flown when there is more than one
 export function FlightHistoryFilters({ operators, filter, onChange }: Props) {
   return (
     <div className="flex flex-col gap-3">

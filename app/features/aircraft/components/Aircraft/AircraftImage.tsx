@@ -1,4 +1,8 @@
-import React from "react";
+import React, { type CSSProperties } from "react";
+import {
+  AIRCRAFT_ART_BELOW_WHEELS_DEFAULT_PERCENT,
+  AIRCRAFT_ART_BELOW_WHEELS_PERCENT,
+} from "~/features/aircraft/model/aircraftArt.model";
 
 const cardAvif = import.meta.glob("../../../../assets/aircraft/*/*-600x338.avif", {
   eager: true,
@@ -53,6 +57,15 @@ const sources = {
     png: indexByType(heroPng),
   },
 };
+
+export function hasAircraftImage(type: string): boolean {
+  return sources.card.png[type.toLowerCase()] !== undefined;
+}
+
+export function aircraftArtBelowWheels(type: string): CSSProperties {
+  const percent = AIRCRAFT_ART_BELOW_WHEELS_PERCENT[type.toLowerCase()] ?? AIRCRAFT_ART_BELOW_WHEELS_DEFAULT_PERCENT;
+  return { ["--art-below-wheels" as string]: `${percent}%` };
+}
 
 type Props = {
   type: string;

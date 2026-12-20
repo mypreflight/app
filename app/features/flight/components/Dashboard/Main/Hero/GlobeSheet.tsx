@@ -22,6 +22,7 @@ const SHEET_CONTROL =
 type Props = {
   destination: GlobeEndpoint;
   origin: GlobeEndpoint | null;
+  route: LatLngTuple[] | null;
   ground: LatLngTuple;
   groundZoom: number;
   groundControl: GlobeGroundControl;
@@ -35,6 +36,7 @@ type Props = {
 export function GlobeSheet({
   destination,
   origin,
+  route,
   ground,
   groundZoom,
   groundControl,
@@ -62,6 +64,7 @@ export function GlobeSheet({
                   <LocationGlobe
                     destination={destination}
                     origin={origin}
+                    route={route}
                     flight={null}
                     ground={ground}
                     groundZoom={groundZoom}

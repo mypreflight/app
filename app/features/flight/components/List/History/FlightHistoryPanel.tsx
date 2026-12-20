@@ -5,6 +5,7 @@ import { twMerge } from "tailwind-merge";
 import { FlightHistoryFilters } from "~/features/flight/components/List/History/FlightHistoryFilters";
 import { FlightHistoryPanelRow } from "~/features/flight/components/List/History/FlightHistoryPanelRow";
 import { useFlightHistoryStage } from "~/features/flight/hooks/useFlightHistoryStage";
+import { useRowsInView } from "~/features/flight/hooks/useRowsInView";
 import {
   filterHistory,
   historyMonths,
@@ -75,6 +76,7 @@ export function FlightHistoryPanel({ leaving, parked }: Props) {
     setPanelInset,
     readListScroll,
     rememberListScroll,
+    reportRowsInView,
   } = useFlightHistoryStage();
   const panelRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -86,6 +88,7 @@ export function FlightHistoryPanel({ leaving, parked }: Props) {
   const months = useMemo(() => historyMonths(listed), [listed]);
   const highlightedId = selectedId ?? hoveredId;
   const hasFlights = status === "ready" && flights.length > 0;
+  useRowsInView(listRef, listed, reportRowsInView);
 
   useLayoutEffect(() => {
     const panel = panelRef.current;

@@ -14,6 +14,15 @@ const cathayPacific: HistoryOperator = {
   logoUrl: null,
 };
 
+// No fin is drawn for Breeze, so its chip names it by its code alone
+const breezeAirways: HistoryOperator = {
+  id: "8e2b6c41-0d3f-4a59-b7e2-5c19f04a6d27",
+  icaoCode: "MXY",
+  iataCode: "MX",
+  shortName: "Breeze Airways",
+  logoUrl: null,
+};
+
 type Leg = {
   id: string;
   route: RouteFixture;
@@ -97,6 +106,14 @@ const LEGS: Leg[] = [
     recorded: false,
   },
   {
+    id: "history-mx412",
+    route: "short",
+    flightNumber: "MX412",
+    operator: breezeAirways,
+    offBlock: "2026-11-24T15:05:00Z",
+    blockMinutes: 81,
+  },
+  {
     id: "history-lh401",
     route: "longHaul",
     flightNumber: "LH401",
@@ -113,3 +130,15 @@ export const HISTORY_ENTRIES: ApiHistoryFlight[] = LEGS.map(historyEntry);
 const FIRST_LANDINGS: ReadonlySet<string> = new Set(["history-lh400", "history-lh401"]);
 
 export const HISTORY_FLIGHTS: HistoryFlight[] = HISTORY_ENTRIES.map((entry) => toHistoryFlight(entry, FIRST_LANDINGS));
+
+const LONG_HISTORY_DAYS_APART = 4;
+
+// Forty flights a few days apart over five months, the six legs again and again, for a list longer than its panel
+export const LONG_HISTORY_FLIGHTS: HistoryFlight[] = Array.from({ length: 40 }, (_, index) => {
+  const leg = LEGS[index % LEGS.length];
+  const offBlock = new Date(Date.parse("2026-12-14T10:05:00Z") - index * LONG_HISTORY_DAYS_APART * 86_400_000);
+  return toHistoryFlight(
+    historyEntry({ ...leg, id: `history-long-${index + 1}`, offBlock: offBlock.toISOString() }),
+    new Set(),
+  );
+});
