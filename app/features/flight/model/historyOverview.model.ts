@@ -8,6 +8,9 @@ export type HistoryOverviewTheme = "light" | "dark";
 
 export const HISTORY_HIT_LAYER = "history-hit";
 
+// The globe starts with the latest flights shown and adds the others as their rows scroll into view
+export const HISTORY_LATEST_DRAWN = 30;
+
 export type HistoryOverviewSources = GlobeOverlay["sources"];
 
 // "out" fades the routes away, "swapped" changes them while unseen, "in" fades them back, "shown" is at rest

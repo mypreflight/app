@@ -8,7 +8,7 @@ import {
   type FlightHistoryStage as FlightHistoryStageValue,
   type HistoryListStatus,
 } from "~/features/flight/hooks/useFlightHistoryStage";
-import { filterHistory, sameFlightIds } from "~/features/flight/model/calculation/flightHistory.calculation";
+import { filterHistory, withRowsSeen } from "~/features/flight/model/calculation/flightHistory.calculation";
 import { historyTracks } from "~/features/flight/model/calculation/historyOverview.calculation";
 import { type HistoryFilter, type HistoryFlight, NO_HISTORY_FILTER } from "~/features/flight/model/flightHistory.model";
 import { HISTORY_FLIGHTS, LONG_HISTORY_FLIGHTS } from "../../fixtures/flightHistory";
@@ -27,11 +27,11 @@ type Props = {
 function FlightHistoryList({ status, flights, hovered, onRowsInView }: Props) {
   const [hoveredId, setHoveredId] = useState(hovered);
   const [filter, setFilter] = useState<HistoryFilter>(NO_HISTORY_FILTER);
-  const [rowsInView, setRowsInView] = useState<ReadonlySet<string> | null>(null);
+  const [rowsSeen, setRowsSeen] = useState<ReadonlySet<string>>(() => new Set());
   const reportRowsInView = useCallback(
     (flightIds: ReadonlySet<string>) => {
       onRowsInView(flightIds);
-      setRowsInView((current) => (current !== null && sameFlightIds(current, flightIds) ? current : flightIds));
+      setRowsSeen((current) => withRowsSeen(current, flightIds));
     },
     [onRowsInView],
   );
@@ -51,7 +51,7 @@ function FlightHistoryList({ status, flights, hovered, onRowsInView }: Props) {
     open: fn(),
     readListScroll: () => 0,
     rememberListScroll: fn(),
-    rowsInView,
+    rowsSeen,
     reportRowsInView,
     handoff: null,
     returnCamera: null,
@@ -84,7 +84,7 @@ const meta = {
     status: { control: "inline-radio", options: ["loading", "ready", "failed"] },
     flights: { control: false },
     hovered: { control: false, description: "The flight pointed at, in the list or on the globe." },
-    onRowsInView: { description: "The flights whose rows the list has in view, which the globe draws." },
+    onRowsInView: { description: "The flights whose rows come into the list's view, which the globe adds." },
   },
   parameters: {
     layout: "padded",
@@ -102,8 +102,8 @@ request (\`GET user/me/flight-history\`). Cancelled flights are not part of it.
   chip for each airline flown filters to it, by its fin and code, or its code alone for an airline without a fin. The
   rows follow the search as it is typed, while another airline fades the list out and back in (100 ms out, 160 ms in)
   with the globe's routes fading on the same beat.
-- **Globe.** The flights whose rows are in view as grey lines, the outline of the path flown; scrolling the list adds
-  and drops routes. A flight without a recorded path draws nothing. The flight pointed at turns Signal Indigo with its
+- **Globe.** The latest 30 flights shown as grey lines, the outline of the path flown, and every flight whose row the
+  list has scrolled into view; scrolling only adds routes. A flight without a recorded path draws nothing. The flight pointed at turns Signal Indigo with its
   two airport codes. The globe sits on a quiet sky tint, centred in the space right of the list and framed on the
   latest ten flights.
 - **Opening a flight.** The list slides away, the other flights fade, the globe flies to the flight and the flight's
@@ -206,21 +206,21 @@ export const LongHistory: Story = {
     docs: {
       description: {
         story:
-          "Forty flights, more than the list shows at once. The globe draws only the flights whose rows are in view, and scrolling the list adds the routes of the rows it brings in and drops those it takes out.",
+          "Forty flights, more than the list shows at once. The globe starts with the latest 30, and scrolling the list adds the routes of the older rows it brings into view, keeping every route already drawn.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const lastReport = () => longHistoryRowsInView.mock.calls.at(-1)?.[0] ?? new Set<string>();
-    await waitFor(() => expect(lastReport().has("history-long-1")).toBe(true));
-    await expect(lastReport().has("history-long-40")).toBe(false);
+    const reported = (flightId: string) =>
+      longHistoryRowsInView.mock.calls.some(([flightIds]) => flightIds.has(flightId));
+    await waitFor(() => expect(reported("history-long-1")).toBe(true));
+    await expect(reported("history-long-40")).toBe(false);
 
     const [firstRow] = canvas.getAllByRole("link", { name: FLIGHT_ROW });
     const scroller = scrollerOf(firstRow);
     scroller.scrollTop = scroller.scrollHeight;
-    await waitFor(() => expect(lastReport().has("history-long-40")).toBe(true));
-    await expect(lastReport().has("history-long-1")).toBe(false);
+    await waitFor(() => expect(reported("history-long-40")).toBe(true));
   },
 };
 

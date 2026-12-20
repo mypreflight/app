@@ -2,6 +2,7 @@ import type { LatLngTuple } from "leaflet";
 import type { HistoryAirport, HistoryFlight } from "~/features/flight/model/flightHistory.model";
 import {
   HISTORY_HIT_LAYER,
+  HISTORY_LATEST_DRAWN,
   type HistoryOverviewSources,
   type HistoryTracks,
 } from "~/features/flight/model/historyOverview.model";
@@ -38,14 +39,17 @@ export function historyAirports(flights: HistoryFlight[]): ReadonlyMap<string, H
   return airports;
 }
 
-// The flights the globe draws: those shown whose rows the list has in view, if a path was recorded for them
+// The flights the globe draws, among those shown: the latest few and every one whose row has been in view, if a path
+// was recorded for it. Scrolling only ever adds routes; nothing already drawn goes away.
 export function historyDrawnFlights(
   flights: HistoryFlight[],
   tracks: HistoryTracks,
   shownIds: ReadonlySet<string>,
-  inViewIds: ReadonlySet<string>,
+  seenIds: ReadonlySet<string>,
 ): HistoryFlight[] {
-  return flights.filter((flight) => shownIds.has(flight.id) && inViewIds.has(flight.id) && tracks.has(flight.id));
+  return flights
+    .filter((flight) => shownIds.has(flight.id))
+    .filter((flight, index) => (index < HISTORY_LATEST_DRAWN || seenIds.has(flight.id)) && tracks.has(flight.id));
 }
 
 // The grey lines of the flights drawn, a dot at each of their airports, and the wide lines a pointer finds them by

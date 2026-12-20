@@ -568,8 +568,8 @@ that opens sits above the opener's overlay, so it stays its own target.
   its type. A footer over a rule names how the pilot got there ("Arrived from FRA on DLH400 · 3,349 nm"), with New travel
   and the card's opener, Airport details. Clouds drift along the top of that rule, the same drift as a modal's band.
   On the right a MapLibre globe (`LocationGlobe`) rises out of the card's top edge by up to 120px, so the card reserves
-  that room above it and the globe is never cut. It replays the last arrival along its great circle, then rests on the
-  airport; the stand control dives to the parked aircraft at its stand (`ParkedAircraftPin`), the globe control returns
+  that room above it and the globe is never cut. It replays the last arrival along the path flown, or its great circle when no path was recorded (a
+  travel), then rests on the airport; the stand control dives to the parked aircraft at its stand (`ParkedAircraftPin`), the globe control returns
   and Replay plays the arrival again. Under 880px of card width the globe stacks above the text. Under 480px, a phone,
   the globe is an orb instead (`heroLayout.ts`): a 167px disc in a 200px box whose top rises 104px above the card and
   dips into its top-right corner, with the greeting beside it, so on a 6.1-inch phone or larger the card down to its footer fits the first screen. The local time
@@ -700,9 +700,9 @@ are not in it.
   New York"); the block time at the right. Under them "Frankfurt to New York" in Muted and the ICAO date in Data type at
   the right. Pointing at or focusing a row tints it Signal Indigo Tint and draws its flight in Signal Indigo on the
   globe.
-- **Globe:** the flights whose rows are in view as grey lines, 1.75px (`gray-500` at 60%, `gray-400` at 50% in dark),
-  with a small dot at each of their airports. Scrolling the list adds and drops routes and leaves the others still. A
-  flight without a recorded path draws nothing. The flight pointed at is 3px Signal Indigo with its two airport codes.
+- **Globe:** the latest 30 flights shown as grey lines, 1.75px (`gray-500` at 60%, `gray-400` at 50% in dark), with a
+  small dot at each of their airports. Scrolling the list adds the routes of the older rows it brings into view and
+  leaves those already drawn still. A flight without a recorded path draws nothing. The flight pointed at is 3px Signal Indigo with its two airport codes.
 - **Filtering:** the rows follow the search as it is typed. Another airline fades the list out over 100ms, swaps its
   rows and scrolls to the top while unseen, and fades them in over 160ms; the globe's routes fade out and back in on the
   same beat. A filter that matches nothing reads "No flights match. Clear the filter".

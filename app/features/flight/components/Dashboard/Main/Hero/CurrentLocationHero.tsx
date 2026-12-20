@@ -19,8 +19,10 @@ import type {
   LocationGlobeView,
 } from "~/features/flight/components/Dashboard/Main/Hero/LocationGlobeDriver";
 import { ParkedAircraftPin } from "~/features/flight/components/Dashboard/Main/Hero/ParkedAircraftPin";
+import { useArrivalPath } from "~/features/flight/components/Dashboard/Main/Hero/useArrivalPath";
 import { useTravelOrigin } from "~/features/flight/components/Dashboard/Main/Hero/useTravelOrigin";
 import type { GroundStop } from "~/features/flight/hooks/useGroundStop";
+import { flownRoute } from "~/features/flight/model/calculation/currentFlightGlobe.calculation";
 import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import { InitiateTravelModal } from "~/features/travel/components/InitiateTravelModal";
 import { TravelType, type UserTravel } from "~/features/travel/model/travel.model";
@@ -127,6 +129,7 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
   const stand = layout.stand;
   const standPosition = stand?.coordinates ?? null;
   const { airport: origin, settled: originSettled } = useTravelOrigin(latestTravel, arrivedOn, airport);
+  const { path: arrivalPath, settled: pathSettled } = useArrivalPath(arrivedOn);
   const [globeUnavailable, setGlobeUnavailable] = useState(false);
 
   const destination = useMemo(
@@ -136,6 +139,11 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
   const originEndpoint = useMemo(
     (): GlobeEndpoint | null => (origin === null ? null : { position: position(origin), code: origin.iataCode }),
     [origin],
+  );
+  // The arrival replays along the path flown, or the great circle when none was recorded, as on a travel
+  const arrivalRoute = useMemo(
+    () => (originEndpoint === null ? null : flownRoute(originEndpoint.position, destination.position, arrivalPath)),
+    [originEndpoint, destination, arrivalPath],
   );
   const ground = useMemo(
     (): LatLngTuple => (standPosition ? [standPosition.latitude, standPosition.longitude] : position(airport)),
@@ -229,12 +237,13 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
           orb && ORB_GLOBE,
         )}
       >
-        {width > 0 && originSettled && !globeUnavailable && (
+        {width > 0 && originSettled && pathSettled && !globeUnavailable && (
           <Suspense fallback={null}>
             <LocationGlobe
               key={orb ? "orb" : "card"}
               destination={destination}
               origin={originEndpoint}
+              route={arrivalRoute}
               flight={null}
               ground={ground}
               groundZoom={standPosition ? STAND_ZOOM : AIRPORT_ZOOM}
@@ -272,6 +281,7 @@ export function CurrentLocationHero({ groundStop, layout, latestTravel, travelFl
         <GlobeSheet
           destination={destination}
           origin={originEndpoint}
+          route={arrivalRoute}
           ground={ground}
           groundZoom={standPosition ? STAND_ZOOM : AIRPORT_ZOOM}
           groundControl={{
