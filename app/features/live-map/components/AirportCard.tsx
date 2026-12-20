@@ -1,5 +1,5 @@
 import { Button, Spinner } from "flowbite-react";
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { LuX } from "react-icons/lu";
 import { layoutSummary } from "~/features/live-map/model/calculation/airportLayout.calculation";
 import { livePhaseOf } from "~/features/live-map/model/calculation/livePhase.calculation";
@@ -75,10 +75,10 @@ function LayoutControl({ layout, onShow, onHide }: LayoutControlProps) {
           {summary.length === 0
             ? "We hold no runways, gates or stands here yet."
             : summary.map((part, index) => (
-                <span key={part} className="whitespace-nowrap">
+                <Fragment key={part}>
                   {index > 0 && " · "}
-                  {part}
-                </span>
+                  <span className="whitespace-nowrap">{part}</span>
+                </Fragment>
               ))}
         </p>
         <Button color="alternative" size="xs" onClick={onHide}>
