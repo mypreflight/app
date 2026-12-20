@@ -40,7 +40,7 @@ export function useLiveFlightDetail(flightId: string | null, isLive: boolean): L
         }
         console.error("Cannot read the selected flight", error);
         setFlightAnswer({ flightId, state: LiveFlightDetailState.Failed, flight: null });
-        timer = window.setTimeout(load, LIVE_POLL_MS);
+        if (isLive) timer = window.setTimeout(load, LIVE_POLL_MS);
       }
     };
 
@@ -50,7 +50,7 @@ export function useLiveFlightDetail(flightId: string | null, isLive: boolean): L
       active = false;
       window.clearTimeout(timer);
     };
-  }, [flightId, publicFlightService]);
+  }, [flightId, isLive, publicFlightService]);
 
   useEffect(() => {
     if (flightId === null || !isLive) return;
@@ -99,10 +99,11 @@ export function useLiveFlightDetail(flightId: string | null, isLive: boolean): L
   if (flightId === null) return null;
 
   const answered = flightAnswer?.flightId === flightId ? flightAnswer : null;
+  const state = answered?.state ?? LiveFlightDetailState.Loading;
 
   return {
-    state: answered?.state ?? LiveFlightDetailState.Loading,
+    state,
     flight: answered?.flight ?? null,
-    path: pathAnswer?.flightId === flightId ? pathAnswer.path : NO_PATH,
+    path: pathAnswer?.flightId === flightId && state !== LiveFlightDetailState.Gone ? pathAnswer.path : NO_PATH,
   };
 }

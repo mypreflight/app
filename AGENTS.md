@@ -284,12 +284,13 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   row and a label draw, with its airports as ICAO codes. `toLiveFeed` (`liveFlight.mapper.ts`) takes their IATA codes
   from the airport markers, so the page shows nothing until both have answered, and a code the markers lack shows as
   its ICAO code. The aircraft type, the airline's logo and the track load only for the picked flight
-  (`useLiveFlightDetail`): `GET flight/:id` once, again every 10 seconds only while it fails, and
-  `GET flight/:id/live-path` every 10 seconds while the flight stays in the feed, both keyed on its id, so a refresh of
-  the feed never reads them again. A `404` means the flight is no longer public: the card says so and drops Track
-  flight. The track is drawn under the aircraft (`liveTrackLine`) and ends at the feed's position, dropping any point
-  the receiver reported after it, so the line always meets the glyph. Don't add a field to the feed for something only
-  the picked flight shows; load it here.
+  (`useLiveFlightDetail`): `GET flight/:id` when it is picked and again when it leaves the feed, and every 10 seconds
+  while that read fails and the flight is live, and `GET flight/:id/live-path` every 10 seconds while the flight stays in the feed, both
+  keyed on its id, so a refresh of the feed never reads them again. A `404` means its pilot hid it: the card says it
+  is no longer shared and drops Track flight and the track. A link-only flight still answers, so it only leaves the
+  map. The track is drawn under the aircraft (`liveTrackLine`), cut at the last report at the feed's position or else
+  ending at it, so the line always meets the glyph. Report times are the sim PC's clock, so they are never compared
+  with the browser's. Don't add a field to the feed for something only the picked flight shows; load it here.
   Which flights are in view is worked out from the data, not the rendered features: each position is projected,
   tested against the globe's horizon (`facesCamera`) and kept only outside the panel's inset, so aircraft hidden below
   zoom 11 (those on the ground) still count. The panel lists them by phase at 60 or fewer and sums them up above 80,

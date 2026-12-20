@@ -96,12 +96,8 @@ export function LiveMapStage({ feed, state, airports, detail, onSelectedFlightCh
   }
 
   const selected = liveSelected ?? (pinned !== null && pinned.id === selectedId ? pinned : null);
-  const receivedAt = feed?.receivedAt ?? 0;
   const selectedPath = detail?.path;
-  const selectedTrack = useMemo(
-    () => liveTrackLine(selectedPath ?? [], selected, receivedAt),
-    [selectedPath, selected, receivedAt],
-  );
+  const selectedTrack = useMemo(() => liveTrackLine(selectedPath ?? [], selected), [selectedPath, selected]);
   const selectedAirport = airportIcao === null ? null : (airportsByIcao.get(airportIcao) ?? null);
   const inViewFlights = useMemo(() => flights.filter((flight) => view.flightIds.has(flight.id)), [flights, view]);
   const inViewAirports = useMemo(
