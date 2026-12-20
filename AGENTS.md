@@ -298,7 +298,10 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   geometry (`liveAirportLayers.mapper.ts`); stands, gates and runway designators are symbol layers, not DOM markers,
   because a large airport holds hundreds. A shown layout stays drawn after the card closes (an empty click closes it,
   and the airfield is what the visitor clicks next) until hidden from the card; the map then frames the airport under
-  the card, which is anchored above the airport's northern edge instead of its point. The map zooms to 17 for this.
+  the card, which is anchored above the airport's northern edge instead of its point while that edge is on screen,
+  and at its point once zoomed in past it. The map zooms to 17 for this. On a phone, picking an airport folds the
+  flight list away so the card has room; the new map padding stops the ease to the airport part-way (MapLibre's
+  `setPadding` is a jump), so `LiveMapCanvas` aims it again if the padding changes within the ease's time.
   While nobody is on a public flight, the panel lists the latest arrivals under its message (`RecentFlightList`): the
   8 public flights that came on block last, from `GET live-flight/recent` (`useRecentFlights`, read when the feed
   turns empty and every minute while it stays so, so a hidden flight leaves), with their IATA codes from the markers.
