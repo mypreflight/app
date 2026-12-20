@@ -4,9 +4,9 @@ import { usePublicApi } from "~/shared/api/usePublicApi";
 
 const NO_AIRPORTS: AirportMarker[] = [];
 
-export function useAirportMarkers(): AirportMarker[] {
+export function useAirportMarkers(): AirportMarker[] | null {
   const { publicLiveMapService } = usePublicApi();
-  const [airports, setAirports] = useState<AirportMarker[]>(NO_AIRPORTS);
+  const [airports, setAirports] = useState<AirportMarker[] | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -16,7 +16,10 @@ export function useAirportMarkers(): AirportMarker[] {
       .then((markers) => {
         if (active) setAirports(markers);
       })
-      .catch((error: unknown) => console.error("Cannot read the airports", error));
+      .catch((error: unknown) => {
+        console.error("Cannot read the airports", error);
+        if (active) setAirports(NO_AIRPORTS);
+      });
 
     return () => {
       active = false;

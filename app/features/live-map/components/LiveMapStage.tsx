@@ -20,6 +20,7 @@ import {
 } from "~/features/live-map/model/calculation/livePanelMode.calculation";
 import { flightsInPhase, groupByPhase, phaseCounts } from "~/features/live-map/model/calculation/livePhase.calculation";
 import { searchLive } from "~/features/live-map/model/calculation/liveSearch.calculation";
+import { liveTrackLine } from "~/features/live-map/model/calculation/liveTrack.calculation";
 import {
   airlinesOf,
   airportTraffic,
@@ -34,6 +35,7 @@ import {
   type LiveFeed,
   LiveFeedState,
   type LiveFlight,
+  type LiveFlightDetail,
   type LiveMapFocus,
   type LiveMapInsets,
   LivePanelMode,
@@ -62,9 +64,11 @@ type Props = {
   feed: LiveFeed | null;
   state: LiveFeedState;
   airports: AirportMarker[];
+  detail: LiveFlightDetail | null;
+  onSelectedFlightChange: (flightId: string | null) => void;
 };
 
-export function LiveMapStage({ feed, state, airports }: Props) {
+export function LiveMapStage({ feed, state, airports, detail, onSelectedFlightChange }: Props) {
   const [projection, setProjection] = useMapProjection("map-projection.live-map");
   const desktop = useMediaQuery(SHELL_BARS_QUERY);
   const { ref: panelRef, height: panelHeight } = useElementSize<HTMLElement>();
@@ -92,6 +96,12 @@ export function LiveMapStage({ feed, state, airports }: Props) {
   }
 
   const selected = liveSelected ?? (pinned !== null && pinned.id === selectedId ? pinned : null);
+  const receivedAt = feed?.receivedAt ?? 0;
+  const selectedPath = detail?.path;
+  const selectedTrack = useMemo(
+    () => liveTrackLine(selectedPath ?? [], selected, receivedAt),
+    [selectedPath, selected, receivedAt],
+  );
   const selectedAirport = airportIcao === null ? null : (airportsByIcao.get(airportIcao) ?? null);
   const inViewFlights = useMemo(() => flights.filter((flight) => view.flightIds.has(flight.id)), [flights, view]);
   const inViewAirports = useMemo(
@@ -128,11 +138,12 @@ export function LiveMapStage({ feed, state, airports }: Props) {
   const selectFlight = useCallback(
     (flightId: string) => {
       setSelectedId(flightId);
+      onSelectedFlightChange(flightId);
       setExpanded(true);
       const flight = flightsById.get(flightId);
       if (flight !== undefined) focusOn(flight.position.latitude, flight.position.longitude);
     },
-    [flightsById, focusOn],
+    [flightsById, focusOn, onSelectedFlightChange],
   );
 
   const selectAirport = useCallback(
@@ -177,7 +188,8 @@ export function LiveMapStage({ feed, state, airports }: Props) {
   const closeFlight = useCallback(() => {
     setSelectedId(null);
     setPinned(null);
-  }, []);
+    onSelectedFlightChange(null);
+  }, [onSelectedFlightChange]);
 
   const listAirportFlights = useCallback((icaoCode: string) => {
     setFilterIcao(icaoCode);
@@ -337,6 +349,7 @@ export function LiveMapStage({ feed, state, airports }: Props) {
           flights={flights}
           airports={airports}
           selected={selected}
+          selectedTrack={selectedTrack}
           selectedAirport={selectedAirport}
           labelled={labelled}
           projection={projection}
@@ -363,6 +376,7 @@ export function LiveMapStage({ feed, state, airports }: Props) {
         {selected !== null && feed !== null && (
           <PinnedFlightCard
             flight={selected}
+            detail={detail}
             receivedAt={feed.receivedAt}
             departure={airportsByIcao.get(selected.departure.icaoCode)}
             destination={airportsByIcao.get(selected.destination.icaoCode)}

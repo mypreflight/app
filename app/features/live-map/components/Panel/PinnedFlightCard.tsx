@@ -6,7 +6,13 @@ import { hasAircraftImage } from "~/features/aircraft/components/Aircraft/Aircra
 import { AircraftProfile } from "~/features/aircraft/components/Aircraft/AircraftProfile";
 import { LiveOperatorMark } from "~/features/live-map/components/Panel/LiveOperatorMark";
 import { isOnGround, livePhaseOf } from "~/features/live-map/model/calculation/livePhase.calculation";
-import { type AirportMarker, type LiveFlight, LivePhase } from "~/features/live-map/model/liveMap.model";
+import {
+  type AirportMarker,
+  type LiveFlight,
+  type LiveFlightDetail,
+  LiveFlightDetailState,
+  LivePhase,
+} from "~/features/live-map/model/liveMap.model";
 import {
   formatLiveAltitude,
   formatLiveGroundSpeed,
@@ -22,6 +28,7 @@ import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 type Props = {
   flight: LiveFlight;
+  detail: LiveFlightDetail | null;
   receivedAt: number;
   departure: AirportMarker | undefined;
   destination: AirportMarker | undefined;
@@ -62,13 +69,32 @@ function placeName(airport: AirportMarker | undefined, fallback: string): string
   return airport?.city.name ?? fallback;
 }
 
-export function PinnedFlightCard({ flight, receivedAt, departure, destination, isLive, onClose }: Props) {
-  const now = useNow(AGE_TICK_MS);
-  const age = flight.position.ageSeconds + Math.max(0, (now.getTime() - receivedAt) / 1000);
-  const illustrated = hasAircraftImage(flight.aircraft.type);
+function noteOf(flight: LiveFlight, state: LiveFlightDetailState, isLive: boolean, age: number): string {
+  if (state === LiveFlightDetailState.Gone) {
+    return "This flight is no longer shared.";
+  }
+
+  if (!isLive) {
+    return "This flight has left the live map. Track it to see how it ended.";
+  }
+
   const where = isOnGround(flight)
     ? `On the ground at ${groundAirportOf(flight)}. ${positionAgeLabel(age)}.`
     : `${positionAgeLabel(age)}.`;
+
+  return state === LiveFlightDetailState.Failed
+    ? `${where} The aircraft and track aren’t available right now. Trying again every 10 seconds.`
+    : where;
+}
+
+export function PinnedFlightCard({ flight, detail, receivedAt, departure, destination, isLive, onClose }: Props) {
+  const now = useNow(AGE_TICK_MS);
+  const age = flight.position.ageSeconds + Math.max(0, (now.getTime() - receivedAt) / 1000);
+  const state = detail?.state ?? LiveFlightDetailState.Loading;
+  const loaded = detail?.flight ?? null;
+  const type = loaded?.aircraft.airframe.type ?? null;
+  const illustrated = type !== null && hasAircraftImage(type);
+  const operator = { ...flight.operator, logoUrl: loaded?.operator.logoUrl ?? null };
 
   return (
     <section
@@ -78,7 +104,7 @@ export function PinnedFlightCard({ flight, receivedAt, departure, destination, i
       <div className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center">
           <LiveOperatorMark
-            operator={flight.operator}
+            operator={operator}
             alt={`${flight.operator.shortName} tail fin`}
             className="max-h-[38px]"
             codeClassName="text-base"
@@ -103,14 +129,21 @@ export function PinnedFlightCard({ flight, receivedAt, departure, destination, i
       <p className="text-base font-bold text-gray-900 dark:text-white">
         {placeName(departure, flight.departure.iataCode)} to {placeName(destination, flight.destination.iataCode)}
       </p>
-      {illustrated && <AircraftProfile type={flight.aircraft.type} name={`${flight.aircraft.type} illustration`} />}
+      {state === LiveFlightDetailState.Loading && (
+        <div
+          aria-hidden
+          data-testid="aircraft-loading"
+          className="aspect-[1200/418] w-full rounded-md bg-indigo-100/70 motion-safe:animate-pulse dark:bg-indigo-400/10"
+        />
+      )}
+      {illustrated && <AircraftProfile type={type} name={`${type} illustration`} />}
       <p
         className={twMerge(
           "font-mono text-xs text-gray-600 dark:text-gray-300",
-          illustrated ? "text-center" : "text-left",
+          illustrated || state === LiveFlightDetailState.Loading ? "text-center" : "text-left",
         )}
       >
-        {flight.aircraft.type} · {flight.aircraft.registration}
+        {type === null ? flight.registration : `${type} · ${flight.registration}`}
       </p>
       <dl className="grid grid-cols-3 gap-2">
         {figuresOf(flight).map((figure) => (
@@ -129,12 +162,12 @@ export function PinnedFlightCard({ flight, receivedAt, departure, destination, i
           </div>
         ))}
       </dl>
-      <p className="text-xs text-gray-600 dark:text-gray-300">
-        {isLive ? where : "This flight has left the live map. Track it to see how it ended."}
-      </p>
-      <Button as={Link} to={`/map/${flight.id}`} color="indigo" className="w-full">
-        Track flight
-      </Button>
+      <p className="text-xs text-gray-600 dark:text-gray-300">{noteOf(flight, state, isLive, age)}</p>
+      {state !== LiveFlightDetailState.Gone && (
+        <Button as={Link} to={`/map/${flight.id}`} color="indigo" className="w-full">
+          Track flight
+        </Button>
+      )}
     </section>
   );
 }

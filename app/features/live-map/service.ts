@@ -1,9 +1,9 @@
-import type { AirportMarker, LiveFlight } from "~/features/live-map/model/liveMap.model";
+import type { AirportMarker, ApiLiveFlight } from "~/features/live-map/model/liveMap.model";
 import { AbstractApiService } from "~/shared/api/api.service";
 
 export class PublicLiveMapService extends AbstractApiService {
-  async fetchLiveFlights(): Promise<LiveFlight[]> {
-    return this.request<LiveFlight[]>("/api/v1/live-flight");
+  async fetchLiveFlights(): Promise<ApiLiveFlight[]> {
+    return this.request<ApiLiveFlight[]>("/api/v1/live-flight");
   }
 
   async fetchAirportMarkers(): Promise<AirportMarker[]> {

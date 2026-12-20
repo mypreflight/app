@@ -1,26 +1,48 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import React from "react";
+import React, { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { MapSettingsProvider } from "~/app-state/useMapSettings";
 import { LiveMapStage } from "~/features/live-map/components/LiveMapStage";
-import { type AirportMarker, LiveFeedState, type LiveFlight } from "~/features/live-map/model/liveMap.model";
-import { busyLiveFlights, LIVE_AIRPORTS, LIVE_FLIGHTS } from "../fixtures/liveMap";
+import {
+  type AirportMarker,
+  LiveFeedState,
+  type LiveFlight,
+  type LiveFlightDetail,
+} from "~/features/live-map/model/liveMap.model";
+import {
+  busyLiveFlights,
+  LIVE_AIRPORTS,
+  LIVE_FLIGHTS,
+  LOADING_LIVE_FLIGHT_DETAIL,
+  loadedLiveFlightDetail,
+} from "../fixtures/liveMap";
 
 const RECEIVED_AT = Date.now() - 4_000;
+
+const AA4912_ID = "2d1c92f6-8ed1-4921-9a70-f71b1ed2e72d";
 
 type Props = {
   flights: LiveFlight[] | null;
   state: LiveFeedState;
   airports: AirportMarker[];
+  details: Record<string, LiveFlightDetail>;
 };
 
-function LiveMap({ flights, state, airports }: Props) {
+function LiveMap({ flights, state, airports, details }: Props) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const feed = flights === null ? null : { flights, receivedAt: RECEIVED_AT };
+  const detail = selectedId === null ? null : (details[selectedId] ?? LOADING_LIVE_FLIGHT_DETAIL);
 
   return (
     <MapSettingsProvider>
       <div className="h-[46rem] overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
-        <LiveMapStage feed={feed} state={state} airports={airports} />
+        <LiveMapStage
+          feed={feed}
+          state={state}
+          airports={airports}
+          detail={detail}
+          onSelectedFlightChange={setSelectedId}
+        />
       </div>
     </MapSettingsProvider>
   );
@@ -29,10 +51,16 @@ function LiveMap({ flights, state, airports }: Props) {
 const meta = {
   title: "Live map/Live map",
   component: LiveMap,
-  args: { flights: LIVE_FLIGHTS, state: LiveFeedState.Ready, airports: LIVE_AIRPORTS },
+  args: {
+    flights: LIVE_FLIGHTS,
+    state: LiveFeedState.Ready,
+    airports: LIVE_AIRPORTS,
+    details: { [AA4912_ID]: loadedLiveFlightDetail() },
+  },
   argTypes: {
     flights: { control: false },
     airports: { control: false },
+    details: { control: false },
     state: { control: "inline-radio", options: Object.values(LiveFeedState) },
   },
   parameters: {
@@ -47,13 +75,13 @@ const meta = {
   and a figure, at 60 or fewer; above 80 a summary by phase, the busiest airports and the airlines in view. Between
   the two it keeps what it showed, so a pan doesn't flip it back and forth, and a refresh only ever moves it to the
   summary. In the list, each flight in view is labelled on the map.
-- **Selecting.** A flight from the list, a label or the map is pinned at the top of the panel with its aircraft
-  drawing and figures, and stays pinned while the list or summary changes under it. The map pans to it only when it is
-  off-screen.
+- **Selecting.** A flight from the list, a label or the map is pinned at the top of the panel with its figures, and
+  stays pinned while the list or summary changes under it. The map pans to it only when it is off-screen. The feed
+  carries only what a row draws, so picking a flight loads its aircraft and airline from the flight, and draws the
+  track it has flown so far, read again every 10 seconds while it stays live.
 - **Airports.** A click shows the airport above its point: local time, how many live flights leave or come in, those
   flights when there are four or fewer, and otherwise a link that lists them in the panel.
-- **Search.** Flight number, callsign, airline, registration, type or airport; a flight ID opens a flight shared by
-  link.
+- **Search.** Flight number, airline, registration or airport; a flight ID opens a flight shared by link.
 
 When the positions stop coming, the panel keeps the last ones and says when they stopped.`,
       },
@@ -69,7 +97,7 @@ export const List: Story = {
     docs: {
       description: {
         story:
-          "The seeded flights: few enough for the list, grouped by phase. Selecting AA4912 pins it at the top; closing it unpins it.",
+          "The seeded flights: few enough for the list, grouped by phase. Selecting AA4912 pins it at the top with its aircraft, loaded from the flight, and draws the track it has flown; closing it unpins it.",
       },
     },
   },
@@ -83,6 +111,7 @@ export const List: Story = {
       `/map/${LIVE_FLIGHTS[2].id}`,
     );
     await expect(within(pinned).getByText("Boston to Philadelphia")).toBeVisible();
+    await expect(within(pinned).getByText("B77W · N724AN")).toBeVisible();
     await userEvent.click(within(pinned).getByRole("button", { name: "Close flight" }));
     await waitFor(() => expect(canvas.queryByRole("region", { name: "Selected flight AA4912" })).toBeNull());
   },

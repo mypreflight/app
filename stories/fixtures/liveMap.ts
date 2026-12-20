@@ -1,5 +1,12 @@
 import { FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
-import type { AirportMarker, LiveFlight, LiveFlightOperator } from "~/features/live-map/model/liveMap.model";
+import {
+  type AirportMarker,
+  type LiveFlight,
+  type LiveFlightDetail,
+  LiveFlightDetailState,
+  type LiveFlightOperator,
+} from "~/features/live-map/model/liveMap.model";
+import { flightFixture, recordedTrack } from "./flights";
 
 export const LIVE_AIRPORTS: AirportMarker[] = [
   {
@@ -148,11 +155,10 @@ export const LIVE_FLIGHTS: LiveFlight[] = [
   {
     id: "b3899775-278e-4496-add1-21385a13d93e",
     flightNumber: "AA4908",
-    callsign: "AAL4908",
     status: FlightStatus.CheckedIn,
     serviceType: FlightServiceType.Passenger,
-    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines", logoUrl: null },
-    aircraft: { type: "B77W", registration: "N720AN" },
+    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines" },
+    registration: "N720AN",
     departure: { icaoCode: "KBOS", iataCode: "BOS" },
     destination: { icaoCode: "KPHL", iataCode: "PHL" },
     position: {
@@ -168,11 +174,10 @@ export const LIVE_FLIGHTS: LiveFlight[] = [
   {
     id: "05986dd3-ff01-4112-ad35-ecd85db05c77",
     flightNumber: "AA4909",
-    callsign: "AAL4909",
     status: FlightStatus.BoardingStarted,
     serviceType: FlightServiceType.Passenger,
-    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines", logoUrl: null },
-    aircraft: { type: "B77W", registration: "N721AN" },
+    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines" },
+    registration: "N721AN",
     departure: { icaoCode: "KBOS", iataCode: "BOS" },
     destination: { icaoCode: "KPHL", iataCode: "PHL" },
     position: {
@@ -188,11 +193,10 @@ export const LIVE_FLIGHTS: LiveFlight[] = [
   {
     id: "2d1c92f6-8ed1-4921-9a70-f71b1ed2e72d",
     flightNumber: "AA4912",
-    callsign: "AAL4912",
     status: FlightStatus.InCruise,
     serviceType: FlightServiceType.Passenger,
-    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines", logoUrl: null },
-    aircraft: { type: "B77W", registration: "N724AN" },
+    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines" },
+    registration: "N724AN",
     departure: { icaoCode: "KBOS", iataCode: "BOS" },
     destination: { icaoCode: "KPHL", iataCode: "PHL" },
     position: {
@@ -208,11 +212,10 @@ export const LIVE_FLIGHTS: LiveFlight[] = [
   {
     id: "04be266c-df78-4bec-9f50-281cc02ce7f2",
     flightNumber: "AA4913",
-    callsign: "AAL4913",
     status: FlightStatus.TaxiingIn,
     serviceType: FlightServiceType.Passenger,
-    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines", logoUrl: null },
-    aircraft: { type: "B77W", registration: "N78881" },
+    operator: { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines" },
+    registration: "N78881",
     departure: { icaoCode: "KBOS", iataCode: "BOS" },
     destination: { icaoCode: "KPHL", iataCode: "PHL" },
     position: {
@@ -228,11 +231,10 @@ export const LIVE_FLIGHTS: LiveFlight[] = [
   {
     id: "b88f1c0d-3a55-4ce0-9f7b-1c2d3e4f5a6b",
     flightNumber: "LH880",
-    callsign: "DLH880",
     status: FlightStatus.InCruise,
     serviceType: FlightServiceType.Passenger,
-    operator: { icaoCode: "DLH", iataCode: "LH", shortName: "Lufthansa", logoUrl: null },
-    aircraft: { type: "A339", registration: "D-AIML" },
+    operator: { icaoCode: "DLH", iataCode: "LH", shortName: "Lufthansa" },
+    registration: "D-AIML",
     departure: { icaoCode: "EDDF", iataCode: "FRA" },
     destination: { icaoCode: "LFPG", iataCode: "CDG" },
     position: {
@@ -248,19 +250,17 @@ export const LIVE_FLIGHTS: LiveFlight[] = [
 ];
 
 const BUSY_OPERATORS: LiveFlightOperator[] = [
-  { icaoCode: "DLH", iataCode: "LH", shortName: "Lufthansa", logoUrl: null },
-  { icaoCode: "UAL", iataCode: "UA", shortName: "United", logoUrl: null },
-  { icaoCode: "DAL", iataCode: "DL", shortName: "Delta", logoUrl: null },
-  { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines", logoUrl: null },
-  { icaoCode: "BAW", iataCode: "BA", shortName: "British Airways", logoUrl: null },
-  { icaoCode: "AFR", iataCode: "AF", shortName: "Air France", logoUrl: null },
-  { icaoCode: "KLM", iataCode: "KL", shortName: "KLM", logoUrl: null },
-  { icaoCode: "LOT", iataCode: "LO", shortName: "LOT", logoUrl: null },
-  { icaoCode: "ICE", iataCode: "FI", shortName: "Icelandair", logoUrl: null },
-  { icaoCode: "XMP", iataCode: "XP", shortName: "Example Air", logoUrl: null },
+  { icaoCode: "DLH", iataCode: "LH", shortName: "Lufthansa" },
+  { icaoCode: "UAL", iataCode: "UA", shortName: "United" },
+  { icaoCode: "DAL", iataCode: "DL", shortName: "Delta" },
+  { icaoCode: "AAL", iataCode: "AA", shortName: "American Airlines" },
+  { icaoCode: "BAW", iataCode: "BA", shortName: "British Airways" },
+  { icaoCode: "AFR", iataCode: "AF", shortName: "Air France" },
+  { icaoCode: "KLM", iataCode: "KL", shortName: "KLM" },
+  { icaoCode: "LOT", iataCode: "LO", shortName: "LOT" },
+  { icaoCode: "ICE", iataCode: "FI", shortName: "Icelandair" },
+  { icaoCode: "XMP", iataCode: "XP", shortName: "Example Air" },
 ];
-
-const BUSY_TYPES = ["A20N", "B738", "A333", "B77W", "B789", "A359", "E190"];
 
 const BUSY_STATUSES = [
   FlightStatus.InCruise,
@@ -303,11 +303,10 @@ function busyFlight(index: number): LiveFlight {
   return {
     id: `busy-${index}`,
     flightNumber: `${operator.iataCode}${number}`,
-    callsign: `${operator.icaoCode}${number}`,
     status,
     serviceType: FlightServiceType.Passenger,
     operator,
-    aircraft: { type: BUSY_TYPES[index % BUSY_TYPES.length], registration: `D-B${String(index).padStart(3, "0")}` },
+    registration: `D-B${String(index).padStart(3, "0")}`,
     departure: { icaoCode: departure.icaoCode, iataCode: departure.iataCode },
     destination: { icaoCode: destination.icaoCode, iataCode: destination.iataCode },
     position: {
@@ -329,3 +328,30 @@ function busyFlight(index: number): LiveFlight {
 export function busyLiveFlights(count: number): LiveFlight[] {
   return Array.from({ length: count }, (_, index) => busyFlight(index));
 }
+
+export function loadedLiveFlightDetail(type?: string): LiveFlightDetail {
+  const flight = flightFixture();
+  if (type !== undefined) {
+    flight.aircraft = { ...flight.aircraft, airframe: { ...flight.aircraft.airframe, type } };
+  }
+
+  return { state: LiveFlightDetailState.Loaded, flight, path: recordedTrack };
+}
+
+export const LOADING_LIVE_FLIGHT_DETAIL: LiveFlightDetail = {
+  state: LiveFlightDetailState.Loading,
+  flight: null,
+  path: [],
+};
+
+export const FAILED_LIVE_FLIGHT_DETAIL: LiveFlightDetail = {
+  state: LiveFlightDetailState.Failed,
+  flight: null,
+  path: [],
+};
+
+export const GONE_LIVE_FLIGHT_DETAIL: LiveFlightDetail = {
+  state: LiveFlightDetailState.Gone,
+  flight: null,
+  path: [],
+};

@@ -1,7 +1,8 @@
-import type { Feature, FeatureCollection, Point } from "geojson";
+import type { Feature, FeatureCollection, LineString, Point } from "geojson";
 import type { ExpressionSpecification, LayerSpecification } from "maplibre-gl";
 import type { MapProjection } from "~/features/flight/hooks/useMapProjection";
 import { isOnGround } from "~/features/live-map/model/calculation/livePhase.calculation";
+import type { TrackPosition } from "~/features/live-map/model/calculation/liveTrack.calculation";
 import { type AirportMarker, GROUND_AIRCRAFT_MIN_ZOOM, type LiveFlight } from "~/features/live-map/model/liveMap.model";
 import { composeGlobeStyle, type GlobeStyle } from "~/shared/lib/globeStyle";
 import type { BasemapTheme } from "~/shared/lib/versatilesBasemap";
@@ -10,6 +11,7 @@ export const AIRCRAFT_SOURCE = "live-aircraft";
 export const SELECTED_AIRCRAFT_SOURCE = "live-aircraft-selected";
 export const AIRPORT_SOURCE = "live-airports";
 export const SELECTED_AIRPORT_SOURCE = "live-airport-selected";
+export const SELECTED_TRACK_SOURCE = "live-track-selected";
 export const AIRCRAFT_IMAGE = "live-aircraft";
 
 export const AIRCRAFT_AIR_LAYER = "live-aircraft-air";
@@ -20,6 +22,7 @@ export const AIRPORT_CLUSTER_COUNT_LAYER = "live-airport-cluster-counts";
 export const AIRPORT_POINT_LAYER = "live-airport-points";
 export const AIRPORT_LABEL_LAYER = "live-airport-labels";
 export const AIRPORT_SELECTED_LAYER = "live-airport-selected";
+export const TRACK_SELECTED_LAYER = "live-track-selected";
 
 export const AIRPORT_CLUSTER_RADIUS = 44;
 export const AIRPORT_CLUSTER_MAX_ZOOM = 7;
@@ -111,6 +114,14 @@ function airportFeature(airport: AirportMarker): Feature<Point> {
     type: "Feature",
     properties: { icao: airport.icaoCode },
     geometry: { type: "Point", coordinates: [airport.location.longitude, airport.location.latitude] },
+  };
+}
+
+export function selectedTrackCollection(line: TrackPosition[]): FeatureCollection<LineString> {
+  return {
+    type: "FeatureCollection",
+    features:
+      line.length < 2 ? [] : [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: line } }],
   };
 }
 
@@ -223,9 +234,18 @@ export function liveMapLayers(theme: BasemapTheme, withText: boolean): LayerSpec
       ]
     : [];
 
+  const trackLayer: LayerSpecification = {
+    id: TRACK_SELECTED_LAYER,
+    type: "line",
+    source: SELECTED_TRACK_SOURCE,
+    layout: { "line-join": "round", "line-cap": "round" },
+    paint: { "line-color": palette.selected, "line-width": 2.5, "line-opacity": 0.9 },
+  };
+
   return [
     ...airportLayers,
     ...airportLabelLayers,
+    trackLayer,
     aircraftLayer(AIRCRAFT_GROUND_LAYER, AIRCRAFT_SOURCE, palette, true),
     aircraftLayer(AIRCRAFT_AIR_LAYER, AIRCRAFT_SOURCE, palette, false),
     ...clusterCountLayers,

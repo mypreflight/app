@@ -1,17 +1,10 @@
 import type { Airport } from "~/features/airport/model/airport.model";
-import type { FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
+import type { Flight, FlightPathElement, FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
 import type { Operator } from "~/features/operator/model/operator.model";
 
-export type LiveFlightOperator = Pick<Operator, "icaoCode" | "iataCode" | "shortName"> & {
-  logoUrl: string | null;
-};
+export type LiveFlightOperator = Pick<Operator, "icaoCode" | "iataCode" | "shortName">;
 
 export type LiveFlightAirport = Pick<Airport, "icaoCode" | "iataCode">;
-
-export type LiveFlightAircraft = {
-  type: string;
-  registration: string;
-};
 
 export type LivePosition = {
   ageSeconds: number;
@@ -23,17 +16,41 @@ export type LivePosition = {
   isOnGround: boolean | null;
 };
 
-export type LiveFlight = {
+export type ApiLiveFlight = {
   id: string;
   flightNumber: string;
-  callsign: string;
   status: FlightStatus;
   serviceType: FlightServiceType;
   operator: LiveFlightOperator;
-  aircraft: LiveFlightAircraft;
+  registration: string;
+  departure: string;
+  destination: string;
+  position: LivePosition;
+};
+
+export type LiveFlight = {
+  id: string;
+  flightNumber: string;
+  status: FlightStatus;
+  serviceType: FlightServiceType;
+  operator: LiveFlightOperator;
+  registration: string;
   departure: LiveFlightAirport;
   destination: LiveFlightAirport;
   position: LivePosition;
+};
+
+export enum LiveFlightDetailState {
+  Loading = "loading",
+  Loaded = "loaded",
+  Failed = "failed",
+  Gone = "gone",
+}
+
+export type LiveFlightDetail = {
+  state: LiveFlightDetailState;
+  flight: Flight | null;
+  path: FlightPathElement[];
 };
 
 export type AirportMarker = Pick<
@@ -83,6 +100,11 @@ export const EMPTY_LIVE_VIEW: LiveView = { flightIds: new Set(), airportIcaoCode
 
 export type LiveFeed = {
   flights: LiveFlight[];
+  receivedAt: number;
+};
+
+export type ApiLiveFeed = {
+  flights: ApiLiveFlight[];
   receivedAt: number;
 };
 

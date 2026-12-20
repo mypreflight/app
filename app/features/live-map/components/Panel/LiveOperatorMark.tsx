@@ -1,9 +1,9 @@
 import { twMerge } from "tailwind-merge";
-import type { LiveFlightOperator } from "~/features/live-map/model/liveMap.model";
 import { operatorFinUrl } from "~/features/operator/components/OperatorFin";
+import type { OperatorFinIdentity } from "~/features/operator/model/operator.model";
 
 type Props = {
-  operator: LiveFlightOperator;
+  operator: OperatorFinIdentity;
   alt: string;
   className?: string;
   codeClassName?: string;

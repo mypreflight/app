@@ -10,13 +10,11 @@ function compact(text: string): string {
 }
 
 function flightMatches(flight: LiveFlight, code: string, words: string): boolean {
-  const { operator, aircraft, departure, destination } = flight;
+  const { operator, departure, destination } = flight;
 
   return (
     compact(flight.flightNumber).includes(code) ||
-    compact(flight.callsign).includes(code) ||
-    compact(aircraft.registration).includes(code) ||
-    aircraft.type === code ||
+    compact(flight.registration).includes(code) ||
     operator.iataCode === code ||
     operator.icaoCode === code ||
     departure.icaoCode === code ||

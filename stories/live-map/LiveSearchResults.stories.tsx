@@ -24,7 +24,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "What the live map's search finds while something is typed: airports by code, name or city, then live flights by phase, matched on flight number, callsign, airline, registration, type or airport. A flight ID opens that flight's page.",
+          "What the live map's search finds while something is typed: airports by code, name or city, then live flights by phase, matched on flight number, airline, registration or airport. A flight ID opens that flight's page.",
       },
     },
   },

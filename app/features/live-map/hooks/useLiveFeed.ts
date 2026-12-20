@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { LIVE_POLL_MS, type LiveFeed, LiveFeedState } from "~/features/live-map/model/liveMap.model";
+import { type ApiLiveFeed, LIVE_POLL_MS, LiveFeedState } from "~/features/live-map/model/liveMap.model";
 import { usePublicApi } from "~/shared/api/usePublicApi";
 
 export type LiveFeedStatus = {
-  feed: LiveFeed | null;
+  feed: ApiLiveFeed | null;
   state: LiveFeedState;
 };
 

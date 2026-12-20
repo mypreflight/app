@@ -10,6 +10,7 @@ import type { MapProjection } from "~/features/flight/hooks/useMapProjection";
 import { LiveFlightLabel } from "~/features/live-map/components/Map/LiveFlightLabel";
 import { placeLabels } from "~/features/live-map/model/calculation/labelPlacement.calculation";
 import { isOnGround } from "~/features/live-map/model/calculation/livePhase.calculation";
+import type { TrackPosition } from "~/features/live-map/model/calculation/liveTrack.calculation";
 import {
   type AirportMarker,
   GROUND_AIRCRAFT_MIN_ZOOM,
@@ -38,8 +39,10 @@ import {
   liveMapStyle,
   SELECTED_AIRCRAFT_SOURCE,
   SELECTED_AIRPORT_SOURCE,
+  SELECTED_TRACK_SOURCE,
   selectedAircraftCollection,
   selectedAirportCollection,
+  selectedTrackCollection,
 } from "~/features/live-map/model/mapper/liveMapLayers.mapper";
 import { operatorFinUrl } from "~/features/operator/components/OperatorFin";
 import { SHELL_BARS_QUERY } from "~/shared/hooks/useMediaQuery";
@@ -83,6 +86,7 @@ type Props = {
   flights: LiveFlight[];
   airports: AirportMarker[];
   selected: LiveFlight | null;
+  selectedTrack: TrackPosition[];
   selectedAirport: AirportMarker | null;
   labelled: LiveFlight[];
   projection: MapProjection;
@@ -186,7 +190,7 @@ function viewOf(map: MapLibreMap, flights: LiveFlight[], airports: AirportMarker
 function labelWidth(flight: LiveFlight, hasFin: boolean): number {
   const text = Math.max(
     flight.flightNumber.length * FLIGHT_CHARACTER_WIDTH,
-    flight.aircraft.registration.length * REGISTRATION_CHARACTER_WIDTH,
+    flight.registration.length * REGISTRATION_CHARACTER_WIDTH,
   );
 
   return Math.ceil(text + LABEL_FRAME_WIDTH + (hasFin ? LABEL_FIN_WIDTH : 0));
@@ -232,6 +236,7 @@ export function LiveMapCanvas(props: Props) {
     flights,
     airports,
     selected,
+    selectedTrack,
     selectedAirport,
     labelled,
     projection,
@@ -283,7 +288,13 @@ export function LiveMapCanvas(props: Props) {
     instance.scrollZoom.setZoomRate(TRACKPAD_ZOOM_RATE);
 
     const install = () => {
-      const { flights: shown, airports: points, selected: chosen, selectedAirport: chosenAirport } = latest.current;
+      const {
+        flights: shown,
+        airports: points,
+        selected: chosen,
+        selectedTrack: chosenTrack,
+        selectedAirport: chosenAirport,
+      } = latest.current;
       const style = styled.current;
 
       instance.setMinZoom(minimumGlobeZoom(container.clientHeight));
@@ -303,6 +314,7 @@ export function LiveMapCanvas(props: Props) {
           type: "geojson",
           data: selectedAirportCollection(chosenAirport),
         });
+        instance.addSource(SELECTED_TRACK_SOURCE, { type: "geojson", data: selectedTrackCollection(chosenTrack) });
       }
 
       for (const layer of liveMapLayers(style.theme, hasTextGlyphs(style.basemap as GlobeStyle))) {
@@ -568,6 +580,12 @@ export function LiveMapCanvas(props: Props) {
 
     geoJsonSource(map, SELECTED_AIRPORT_SOURCE)?.setData(selectedAirportCollection(selectedAirport));
   }, [map, selectedAirport]);
+
+  useEffect(() => {
+    if (map === null) return;
+
+    geoJsonSource(map, SELECTED_TRACK_SOURCE)?.setData(selectedTrackCollection(selectedTrack));
+  }, [map, selectedTrack]);
 
   useLayoutEffect(() => {
     positionCard.current();

@@ -279,6 +279,16 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   track, with the airports clustered under them (`GET airport/marker`, every airport's point, loaded once) and the
   selected aircraft in a one-feature layer on top. `useLiveFeed` reads `GET live-flight` every 10 seconds while the tab
   is visible and keeps the last answer when a read fails; nothing on the page treats a failed read as an empty sky.
+  The feed is slim, about 380 bytes a flight, because thousands arrive every 10 seconds: a flight carries only what a
+  row and a label draw, with its airports as ICAO codes. `toLiveFeed` (`liveFlight.mapper.ts`) takes their IATA codes
+  from the airport markers, so the page shows nothing until both have answered, and a code the markers lack shows as
+  its ICAO code. The aircraft type, the airline's logo and the track load only for the picked flight
+  (`useLiveFlightDetail`): `GET flight/:id` once, again every 10 seconds only while it fails, and
+  `GET flight/:id/live-path` every 10 seconds while the flight stays in the feed, both keyed on its id, so a refresh of
+  the feed never reads them again. A `404` means the flight is no longer public: the card says so and drops Track
+  flight. The track is drawn under the aircraft (`liveTrackLine`) and ends at the feed's position, dropping any point
+  the receiver reported after it, so the line always meets the glyph. Don't add a field to the feed for something only
+  the picked flight shows; load it here.
   Which flights are in view is worked out from the data, not the rendered features: each position is projected,
   tested against the globe's horizon (`facesCamera`) and kept only outside the panel's inset, so aircraft hidden below
   zoom 11 (those on the ground) still count. The panel lists them by phase at 60 or fewer and sums them up above 80,
@@ -288,7 +298,8 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   does. Labels are DOM markers rendered through portals, because the basemap's glyphs can't draw the fins. A theme
   change replaces the whole style (`setStyle(…, { diff: false })`), so the sources, layers and the aircraft image are
   installed again on every `style.load`, and `styleimagemissing` adds the image back. The page is `LiveMapStage`,
-  which takes the feed and the airports as props so Storybook drives it; `LiveMap` wires it to the API.
+  which takes the feed, the airports and the picked flight's detail as props, and reports the pick up, so Storybook
+  drives it; `LiveMap` wires it to the API.
 - **Projection:** a Mercator / Globe switch, in Map options where a map has them and in the map top bar otherwise,
   stored per map under `map-projection.<map>` by `useMapProjection`; the globe is the default. The live map names it
   Globe | Mercator, globe first (`globeFirst`). Switching keeps the view: both renderers report a `MapCameraView` (the
