@@ -1,9 +1,9 @@
-import { PILOT_LICENSE_LENGTH, type PilotLookup, PilotLookupKind } from "~/features/user/model/pilotLookup.model";
+import { PILOT_LICENSE_PATTERN, type PilotLookup, PilotLookupKind } from "~/features/user/model/pilotLookup.model";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// An email address names the pilot by the address they sign in with; anything else is a license ID,
-// looked up once all of its characters are in.
+// An email address names the pilot by the address they sign in with, a license ID by its two letters and five
+// digits; anything else is still being typed, so it is looked up once it reads as one of them.
 export function toPilotLookup(input: string): PilotLookup | null {
   const value = input.trim();
 
@@ -11,7 +11,7 @@ export function toPilotLookup(input: string): PilotLookup | null {
     return EMAIL_PATTERN.test(value) ? { kind: PilotLookupKind.Email, value } : null;
   }
 
-  return value.length === PILOT_LICENSE_LENGTH ? { kind: PilotLookupKind.License, value: value.toUpperCase() } : null;
+  return PILOT_LICENSE_PATTERN.test(value) ? { kind: PilotLookupKind.License, value: value.toUpperCase() } : null;
 }
 
 type FailureReason = {

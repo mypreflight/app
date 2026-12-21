@@ -8,6 +8,7 @@ export type PilotLookup = {
   value: string;
 };
 
-export const PILOT_LICENSE_LENGTH = 8;
+// Two letters, a dash and five digits, as the API stores a pilot license ID
+export const PILOT_LICENSE_PATTERN = /^[A-Za-z]{2}-\d{5}$/;
 
 export const PILOT_EMAIL_LOOKUP_DELAY_MS = 400;

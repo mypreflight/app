@@ -154,7 +154,11 @@ const meta = {
       changeRequestService: { fetchAll: async () => [gsxProposal, crewProposal] },
       myPostcardService: { fetchMine: async () => ({ postcards: [NEW_POSTCARD], total: 1 }) },
       rotationService: { fetchMine: async () => [] },
-      flightService: { ...natApi.flightService, fetchById: async () => flight },
+      flightService: {
+        ...natApi.flightService,
+        fetchById: async () => flight,
+        fetchAllFlights: async () => ({ flights: [], totalCount: 0 }),
+      },
     }),
   ],
   render: () => (

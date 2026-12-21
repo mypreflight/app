@@ -187,6 +187,7 @@ export const InARotation: Story = {
           }),
         ],
       },
+      flightService: { fetchAllFlights: async () => ({ flights: [], totalCount: 0 }) },
     }),
   ],
   parameters: {

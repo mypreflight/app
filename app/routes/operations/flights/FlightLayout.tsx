@@ -51,7 +51,7 @@ function FlightLayoutContent() {
   const [serviceTypePending, setServiceTypePending] = useState(false);
 
   const choosingCaptain = releasePending || captainPending;
-  const rotationPilot = useRotationPilot(flight.operator.id, flight.id, choosingCaptain);
+  const rotationPilot = useRotationPilot(flight.operator.id, flight.id, choosingCaptain && flight.pilot === null);
   const defaultCaptainId = flight.pilot?.id ?? rotationPilot.pilotId;
 
   usePageTitle(`${flight.flightNumberWithoutSpaces} | Flight`);

@@ -92,7 +92,7 @@ export const FindingTheCaptainByEmail: Story = {
     docs: {
       description: {
         story:
-          "Operations know the pilot by the address they sign in with. The lookup waits until the address is typed in full.",
+          "Operations know the pilot by the address they sign in with. The lookup waits until the address is typed in full, and never takes the part before the @ for a license ID.",
       },
     },
   },
@@ -102,6 +102,7 @@ export const FindingTheCaptainByEmail: Story = {
 
     await waitFor(() => expect(pilotByEmail).toHaveBeenCalledWith(alanDoe.email));
     await expect(pilotByEmail).toHaveBeenCalledTimes(1);
+    await expect(pilotByLicense).not.toHaveBeenCalled();
     await expect(await dialog.findByText("Alan Doe")).toBeVisible();
 
     await pressConfirmShortcut(canvasElement);

@@ -6,38 +6,40 @@ type RotationPilot = {
   loading: boolean;
 };
 
+type FoundPilot = {
+  flightId: string;
+  pilotId: string | null;
+};
+
 // The pilot of the operator's rotation that flies this flight, if any: the captain Operations release a leg's
-// flight to, since the API refuses a leg's flight released to anyone else.
+// flight to, since the API refuses a leg's flight released to anyone else. Looked up once per flight, the first
+// time it is asked for, and loading until then, so a dialog waiting on it opens once.
 export function useRotationPilot(operatorId: string, flightId: string, enabled: boolean): RotationPilot {
   const { rotationService } = useApi();
-  const [pilotId, setPilotId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(enabled);
+  const [found, setFound] = useState<FoundPilot | null>(null);
+  const settled = found?.flightId === flightId;
 
   useEffect(() => {
-    if (!enabled) {
-      setLoading(false);
+    if (!enabled || settled) {
       return;
     }
 
     let active = true;
-    setLoading(true);
     rotationService
       .listForOperator(operatorId)
       .then((rotations) => {
-        if (active) setPilotId(rotations.find((rotation) => rotation.containsFlight(flightId))?.pilotId ?? null);
+        const rotation = rotations.find((candidate) => candidate.containsFlight(flightId));
+        if (active) setFound({ flightId, pilotId: rotation?.pilotId ?? null });
       })
       .catch((error) => {
         console.error("Cannot find the rotation that flies this flight", error);
-        if (active) setPilotId(null);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (active) setFound({ flightId, pilotId: null });
       });
 
     return () => {
       active = false;
     };
-  }, [enabled, operatorId, flightId, rotationService]);
+  }, [enabled, settled, operatorId, flightId, rotationService]);
 
-  return { pilotId, loading };
+  return { pilotId: settled ? found.pilotId : null, loading: enabled && !settled };
 }
