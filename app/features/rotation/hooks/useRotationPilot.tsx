@@ -11,9 +11,10 @@ type FoundPilot = {
   pilotId: string | null;
 };
 
-// The pilot of the operator's rotation that flies this flight, if any: the captain Operations release a leg's
-// flight to, since the API refuses a leg's flight released to anyone else. Looked up once per flight, the first
-// time it is asked for, and loading until then, so a dialog waiting on it opens once.
+// The pilot of the operator's rotation that flies this flight, if any: the captain a leg's flight is released to
+// unless Operations name another. The API checks a leg's captain only when a released flight is attached to it,
+// never at release. Looked up once per flight, the first time it is asked for, and loading until then, so a
+// dialog waiting on it opens once.
 export function useRotationPilot(operatorId: string, flightId: string, enabled: boolean): RotationPilot {
   const { rotationService } = useApi();
   const [found, setFound] = useState<FoundPilot | null>(null);
