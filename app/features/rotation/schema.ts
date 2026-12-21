@@ -7,7 +7,7 @@ export const createRotationSchema: ObjectSchema<CreateRotationRequest> = object(
     .required("Rotation name is required")
     .min(3, "Name must be at least 3 characters")
     .max(50, "Name must be at most 50 characters"),
-  pilotId: string().required("Pilot license ID is required").uuid("Invalid pilot ID format"),
+  pilotId: string().required("Find the pilot by license ID or email").uuid("Invalid pilot ID format"),
 });
 
 export const legSchema: ObjectSchema<LegFormData> = object({

@@ -9,6 +9,7 @@ import { EmergencyInProgressAlert } from "~/features/flight/components/Header/Em
 import { FlightCancellationNotice } from "~/features/flight/components/Header/FlightCancellationNotice";
 import { FlightHeader } from "~/features/flight/components/Header/FlightHeader";
 import { FlightTabs } from "~/features/flight/components/Header/FlightTabs";
+import { AssignCaptainModal } from "~/features/flight/components/Modal/AssignCaptainModal";
 import { CancelFlightModal } from "~/features/flight/components/Modal/CancelFlightModal";
 import { ReleaseFlightModal } from "~/features/flight/components/Modal/ReleaseFlightModal";
 import { RemoveFlightModal } from "~/features/flight/components/Modal/RemoveFlightModal";
@@ -16,9 +17,11 @@ import { UpdateServiceTypeModal } from "~/features/flight/components/Modal/Updat
 import { UpdateTrackingModal } from "~/features/flight/components/Modal/UpdateTrackingModal";
 import { TrackedFlightProvider, useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { FLIGHT_PLAN_REVIEWABLE_STATUSES } from "~/features/flight/model/flightPlanRevision.model";
+import { describeCaptainRefusal } from "~/features/flight/model/mapper/captainRefusal.mapper";
 import { flightListCrumb } from "~/features/flight/model/mapper/flightListCrumb.mapper";
 import { describeLoadsheetRefusal } from "~/features/flight/model/mapper/loadsheetRefusal.mapper";
 import { FlightService } from "~/features/flight/service";
+import { useRotationPilot } from "~/features/rotation/hooks/useRotationPilot";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
@@ -41,10 +44,15 @@ function FlightLayoutContent() {
   const revalidator = useRevalidator();
 
   const [releasePending, setReleasePending] = useState(false);
+  const [captainPending, setCaptainPending] = useState(false);
   const [removePending, setRemovePending] = useState(false);
   const [cancelPending, setCancelPending] = useState(false);
   const [trackingPending, setTrackingPending] = useState(false);
   const [serviceTypePending, setServiceTypePending] = useState(false);
+
+  const choosingCaptain = releasePending || captainPending;
+  const rotationPilot = useRotationPilot(flight.operator.id, flight.id, choosingCaptain);
+  const defaultCaptainId = flight.pilot?.id ?? rotationPilot.pilotId;
 
   usePageTitle(`${flight.flightNumberWithoutSpaces} | Flight`);
 
@@ -56,17 +64,29 @@ function FlightLayoutContent() {
     markRefreshed();
   }, [markRefreshed]);
 
-  const handleRelease = async (flightId: string) => {
+  const handleRelease = async (flightId: string, captainId: string) => {
     try {
-      await flightService.markAsReady(flightId);
-      success(`Flight ${flight.flightNumberWithoutSpaces} released for pilot.`);
+      await flightService.markAsReady(flightId, captainId);
+      success(`Flight ${flight.flightNumberWithoutSpaces} released to its captain.`);
       setReleasePending(false);
       revalidator.revalidate();
     } catch (reason: unknown) {
       error(
         describeLoadsheetRefusal(reason, flight.aircraft.cabinLayout?.id ?? null) ??
+          describeCaptainRefusal(reason) ??
           "Failed to release flight. Try again.",
       );
+    }
+  };
+
+  const handleAssignCaptain = async (flightId: string, captainId: string) => {
+    try {
+      await flightService.assignCaptain(flightId, captainId);
+      success(`Captain of flight ${flight.flightNumberWithoutSpaces} changed.`);
+      setCaptainPending(false);
+      revalidator.revalidate();
+    } catch (reason: unknown) {
+      error(describeCaptainRefusal(reason) ?? "Failed to change the captain. Try again.");
     }
   };
 
@@ -115,6 +135,7 @@ function FlightLayoutContent() {
           flight={flight}
           hasPreliminaryLoadsheet={loadsheets.preliminary !== null}
           onRelease={() => setReleasePending(true)}
+          onAssignCaptain={() => setCaptainPending(true)}
           onRemove={() => setRemovePending(true)}
           onCancel={() => setCancelPending(true)}
           onUpdateTracking={() => setTrackingPending(true)}
@@ -147,8 +168,21 @@ function FlightLayoutContent() {
       />
       <Outlet />
 
-      {releasePending && (
-        <ReleaseFlightModal flight={flight} release={handleRelease} cancel={() => setReleasePending(false)} />
+      {releasePending && !rotationPilot.loading && (
+        <ReleaseFlightModal
+          flight={flight}
+          defaultCaptainId={defaultCaptainId}
+          release={handleRelease}
+          cancel={() => setReleasePending(false)}
+        />
+      )}
+      {captainPending && !rotationPilot.loading && (
+        <AssignCaptainModal
+          flight={flight}
+          defaultCaptainId={defaultCaptainId}
+          assign={handleAssignCaptain}
+          cancel={() => setCaptainPending(false)}
+        />
       )}
       {cancelPending && (
         <CancelFlightModal close={() => setCancelPending(false)} onCancelled={() => revalidator.revalidate()} />

@@ -1,10 +1,10 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import { Form, Formik } from "formik";
 import React from "react";
-import { PilotLicenseInputBlock } from "~/features/rotation/components/PilotLicenseInputBlock";
 import { RotationTmi } from "~/features/rotation/components/RotationTmi";
 import type { CreateRotationRequest } from "~/features/rotation/request";
 import { createRotationSchema } from "~/features/rotation/schema";
+import { PilotLookupInputBlock } from "~/features/user/components/PilotLookupInputBlock";
 import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ManagedFloatingInputBlock } from "~/shared/ui/Form/Managed/ManagedFloatingInputBlock";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
@@ -37,9 +37,9 @@ export function EditRotationModal({ name, pilotId, onSave, onClose }: Props) {
             <ModalBody className="flex flex-col gap-4">
               <RotationTmi />
               <ManagedFloatingInputBlock field="name" label="Rotation name" />
-              <PilotLicenseInputBlock
+              <PilotLookupInputBlock
                 htmlName="pilotId"
-                label="Pilot license ID"
+                label="Pilot license ID or email"
                 defaultValue={pilotId}
                 setFieldValue={setFieldValue}
                 errors={touched.pilotId && errors.pilotId ? [errors.pilotId] : []}

@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext, useMemo } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
 import { useAuth } from "~/app-state/useAuth";
 import { useNextScheduledFlight } from "~/features/flight/hooks/useNextScheduledFlight";
 import type { Flight } from "~/features/flight/model/flight.model";
@@ -34,12 +34,17 @@ export function NextFlightProvider({ children }: NextFlightProviderProps) {
   const { user } = useAuth();
   const enabled = user?.role === UserRole.CabinCrew;
   const currentFlightId = user?.currentFlightId ?? null;
-  const { rotation, active, loading: loadingRotation, refresh } = useCurrentRotation(enabled);
+  const { rotation, loading: loadingRotation, refresh: refreshRotation } = useCurrentRotation(enabled);
   const {
     nextFlight,
     loading: loadingNextFlight,
     failed: failedNextFlight,
-  } = useNextScheduledFlight(active, loadingRotation, currentFlightId);
+    refresh: refreshNextFlight,
+  } = useNextScheduledFlight(enabled, currentFlightId);
+  const refresh = useCallback(() => {
+    refreshRotation();
+    refreshNextFlight();
+  }, [refreshRotation, refreshNextFlight]);
 
   const value = useMemo(
     (): NextFlightState =>

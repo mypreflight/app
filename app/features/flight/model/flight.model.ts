@@ -295,6 +295,7 @@ export enum FlightEventType {
   ArrivalRunwayWasChanged = "flight.arrival-runway-changed",
   AtcCallsignWasChanged = "flight.atc-callsign-changed",
   FlightWasReleased = "flight.released",
+  CaptainWasAssigned = "flight.captain-assigned",
   PilotCheckedIn = "flight.pilot-checked-in",
   BoardingWasStarted = "flight.boarding-started",
   BoardingWasFinished = "flight.boarding-finished",

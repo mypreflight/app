@@ -141,7 +141,7 @@ export const PilotRequired: Story = {
     await userEvent.click(dialog.getByRole("button", { name: "Clear selected pilot" }));
     await userEvent.click(dialog.getByRole("button", { name: /^Save changes/ }));
 
-    await waitFor(() => expect(dialog.getByText("Pilot license ID is required")).toBeVisible());
+    await waitFor(() => expect(dialog.getByText("Find the pilot by license ID or email")).toBeVisible());
     await expect(args.onSave).not.toHaveBeenCalled();
   },
 };

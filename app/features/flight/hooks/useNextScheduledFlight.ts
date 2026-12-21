@@ -1,70 +1,82 @@
-import { useEffect, useMemo, useState } from "react";
-import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
-import type { Rotation } from "~/features/rotation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useOnCurrentFlightChange } from "~/features/flight/hooks/useOnCurrentFlightChange";
+import {
+  type Flight,
+  FlightListOrder,
+  FlightListSort,
+  FlightPhase,
+  FlightStatus,
+} from "~/features/flight/model/flight.model";
 import { useApi } from "~/shared/api/useApi";
+
+// A pilot holds few flights released to them at once; the first few by scheduled off-block are enough to skip
+// one still being planned.
+const UPCOMING_FLIGHTS_READ = 5;
 
 type Response = {
   nextFlight: Flight | null;
   loading: boolean;
   failed: boolean;
+  refresh: () => void;
 };
 
-function nextReadyFlightId(rotations: Rotation[], currentFlightId: string | null): string | null {
-  const legs = rotations
-    .flatMap((rotation) => rotation.orderedLegs)
-    .filter((leg) => leg.flight?.status === FlightStatus.Ready && leg.flight.id !== currentFlightId)
-    .sort((a, b) => a.offBlockTime.getTime() - b.offBlockTime.getTime());
-
-  return legs[0]?.flight?.id ?? null;
-}
-
-export function useNextScheduledFlight(
-  rotations: Rotation[],
-  rotationsLoading: boolean,
-  currentFlightId: string | null,
-): Response {
+// The pilot's earliest ready flight by scheduled off-block among the flights Operations released to them, in a
+// rotation or not, leaving out the current flight.
+export function useNextScheduledFlight(enabled: boolean, currentFlightId: string | null): Response {
   const { flightService } = useApi();
-  const nextFlightId = useMemo(() => nextReadyFlightId(rotations, currentFlightId), [rotations, currentFlightId]);
   const [nextFlight, setNextFlight] = useState<Flight | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [failed, setFailed] = useState(false);
+  const pending = useRef<Promise<void> | null>(null);
+
+  const load = useCallback(
+    (silent = false) => {
+      if (!enabled) {
+        return Promise.resolve();
+      }
+      if (pending.current !== null) {
+        return pending.current;
+      }
+      if (!silent) {
+        setLoading(true);
+      }
+      pending.current = flightService
+        .fetchAllFlights({
+          captain: "me",
+          phase: FlightPhase.Upcoming,
+          sort: FlightListSort.ScheduledOffBlockTime,
+          order: FlightListOrder.Ascending,
+          limit: UPCOMING_FLIGHTS_READ,
+        })
+        .then(({ flights }) => {
+          const next = flights.find((flight) => flight.status === FlightStatus.Ready && flight.id !== currentFlightId);
+          setNextFlight(next ?? null);
+          setFailed(false);
+        })
+        .catch((error) => {
+          console.error("Cannot fetch the next scheduled flight", error);
+          setNextFlight(null);
+          setFailed(true);
+        })
+        .finally(() => {
+          pending.current = null;
+          setLoading(false);
+        });
+
+      return pending.current;
+    },
+    [enabled, flightService, currentFlightId],
+  );
 
   useEffect(() => {
-    if (rotationsLoading) {
-      return;
-    }
+    load();
+  }, [load]);
 
-    if (nextFlightId === null) {
-      setNextFlight(null);
-      setFailed(false);
-      setLoading(false);
-      return;
-    }
+  const refresh = useCallback(() => {
+    load(true);
+  }, [load]);
 
-    let active = true;
-    setLoading(true);
+  useOnCurrentFlightChange(refresh);
 
-    flightService
-      .fetchById(nextFlightId)
-      .then((flight) => {
-        if (!active) return;
-        setNextFlight(flight);
-        setFailed(false);
-      })
-      .catch((err) => {
-        if (!active) return;
-        console.error("Cannot fetch the next scheduled flight", err);
-        setNextFlight(null);
-        setFailed(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [flightService, nextFlightId, rotationsLoading]);
-
-  return { nextFlight, loading, failed };
+  return { nextFlight, loading, failed, refresh };
 }

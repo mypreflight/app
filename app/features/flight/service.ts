@@ -173,9 +173,17 @@ export class FlightService extends AbstractAuthorizedApiService {
     });
   }
 
-  async markAsReady(id: string): Promise<void> {
+  async markAsReady(id: string, captainId: string): Promise<void> {
     return this.fetchWithAuth<void>(`/api/v1/flight/${id}/mark-as-ready`, {
+      body: JSON.stringify({ captainId }),
       method: "POST",
+    });
+  }
+
+  async assignCaptain(id: string, captainId: string): Promise<void> {
+    await this.fetchWithAuth<ApiFlightResponse>(`/api/v1/flight/${id}/captain`, {
+      body: JSON.stringify({ captainId }),
+      method: "PUT",
     });
   }
 

@@ -4,8 +4,12 @@ import { expect, userEvent, within } from "storybook/test";
 import { FlightServiceType, FlightStatus } from "~/features/flight";
 import { NextStepPanel } from "~/features/flight/components/Dashboard/Tracking/FlightProgressControl/NextStepPanel";
 import { TrackedFlightContext } from "~/features/flight/hooks/useTrackedFlight";
+import type { Pilot } from "~/features/flight/model/flight.model";
+import { UserRole } from "~/features/user/model/user.model";
 import type { GsxSettingsResponse } from "~/features/user/request";
+import { alanDoe } from "../../fixtures/fleet";
 import { type FlightFixtureOptions, flightFixture, livePositionEvents, trackedFlight } from "../../fixtures/flights";
+import { signedInAs } from "../../support/auth";
 import { atWidth, onCard } from "../../support/frames";
 
 type NextStepArgs = FlightFixtureOptions & {
@@ -14,6 +18,24 @@ type NextStepArgs = FlightFixtureOptions & {
 };
 
 const SIDE_COLUMN = 304;
+
+const ALAN_AS_CAPTAIN: Pilot = {
+  id: alanDoe.id,
+  name: alanDoe.name,
+  pilotLicenseId: "UK-34560",
+  totalFlightTime: 0,
+};
+
+function readyFlightCaptainedBy(captain: Pilot | null) {
+  const flight = flightFixture({ status: FlightStatus.Ready });
+  flight.pilot = captain;
+
+  return (
+    <TrackedFlightContext.Provider value={trackedFlight(flight, [], null)}>
+      <NextStepPanel />
+    </TrackedFlightContext.Provider>
+  );
+}
 
 const gsxBothAutomatic: GsxSettingsResponse = {
   integrationEnabled: true,
@@ -75,6 +97,8 @@ the lifecycle track on narrow ones.
   "Board passengers" and a flight on block reads "Deboard passengers". There is no button to press. GSX can fail to
   start the phase and the panel can't tell, so **Didn’t work? Troubleshoot** reveals a manual start and a link to the
   GSX integration setup.
+- **Released to someone else.** A ready flight can only be checked in to by the captain Operations released it to, so
+  any other pilot reads whose flight it is, or that it awaits a captain, and gets no button.
 - **Closure blocked.** Before closing, an unsettled delay report or an active emergency replaces the context line with
   a warning and a link to fix it.
 
@@ -265,5 +289,56 @@ export const WideRow: Story = {
         story: "In a mid-width phase card (42rem and up) the panel lays its text and action side by side.",
       },
     },
+  },
+};
+
+export const ReadyToCheckIn: Story = {
+  args: { status: FlightStatus.Ready },
+  decorators: [signedInAs(UserRole.CabinCrew, alanDoe.id)],
+  render: () => readyFlightCaptainedBy(ALAN_AS_CAPTAIN),
+  parameters: {
+    docs: { description: { story: "Operations released the flight to Alan Doe, who opens it: he can check in." } },
+  },
+  play: async ({ canvasElement }) => {
+    const panel = within(canvasElement);
+    await expect(panel.getByText("Ready to check in?")).toBeVisible();
+    await expect(panel.getByRole("button", { name: /Check in/ })).toBeVisible();
+  },
+};
+
+export const ReleasedToAnotherPilot: Story = {
+  args: { status: FlightStatus.Ready },
+  decorators: [signedInAs(UserRole.CabinCrew)],
+  render: () => readyFlightCaptainedBy(ALAN_AS_CAPTAIN),
+  parameters: {
+    docs: {
+      description: {
+        story: "Another pilot opens a flight Operations released to Alan Doe: they see whose it is, and no Check in.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const panel = within(canvasElement);
+    await expect(panel.getByText("Released to Alan Doe")).toBeVisible();
+    await expect(panel.queryByRole("button", { name: /Check in/ })).toBeNull();
+  },
+};
+
+export const AwaitingACaptain: Story = {
+  args: { status: FlightStatus.Ready },
+  decorators: [signedInAs(UserRole.CabinCrew)],
+  render: () => readyFlightCaptainedBy(null),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A flight released before Operations named captains has none yet: nobody can check in until Operations assign one.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const panel = within(canvasElement);
+    await expect(panel.getByText("Awaiting a captain")).toBeVisible();
+    await expect(panel.queryByRole("button", { name: /Check in/ })).toBeNull();
   },
 };

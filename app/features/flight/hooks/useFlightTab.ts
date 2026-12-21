@@ -17,14 +17,14 @@ export type FlightTab = {
 export function useFlightTab(): FlightTab {
   const { user } = useAuth();
   const { currentFlight } = useCurrentFlight();
-  const { nextFlight, loadingRotation, loadingNextFlight } = useNextFlight();
+  const { nextFlight, loadingNextFlight } = useNextFlight();
   const currentFlightId = currentFlight?.id ?? user?.currentFlightId ?? null;
 
   if (currentFlightId) {
     return { kind: FlightTabKind.Current, flightId: currentFlightId };
   }
 
-  if (loadingRotation || loadingNextFlight) {
+  if (loadingNextFlight) {
     return { kind: FlightTabKind.Loading, flightId: null };
   }
 

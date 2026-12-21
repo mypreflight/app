@@ -159,4 +159,15 @@ export class UserService extends AbstractAuthorizedApiService {
 
     return users[0];
   }
+
+  // Operations get only pilot accounts back, so a staff address answers like an unknown one
+  async fetchUserByEmail(email: string) {
+    const users = await this.fetchWithAuth<ListUsersResponse>(`/api/v1/user?email=${encodeURIComponent(email)}`);
+
+    if (users.length !== 1) {
+      return Promise.reject(users);
+    }
+
+    return users[0];
+  }
 }

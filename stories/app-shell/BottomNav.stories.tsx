@@ -23,6 +23,9 @@ const legsWithNextFlight: RotationLegResponse[] = shuttleLegs.map((leg, index) =
   index === 0 ? { ...leg, flight: { id: nextFlight.id, flightNumber: nextFlight.flightNumber, status: "ready" } } : leg,
 );
 
+const releasedToThePilot = fn(async () => ({ flights: [nextFlight], totalCount: 1 }));
+const nothingReleased = fn(async () => ({ flights: [], totalCount: 0 }));
+
 function flightById(id: string): Promise<Flight> {
   if (id === currentFlight.id) return Promise.resolve(currentFlight);
   if (id === nextFlight.id) return Promise.resolve(nextFlight);
@@ -59,9 +62,9 @@ const meta = {
         component: `
 The tab bar a phone shows at the bottom of every page, below 768px. A pilot's middle tab is about flying: the
 raised, filled Tracking opens the flight they are checked in for; between flights, an outlined Next flight opens
-the next ready leg of their rotations; with neither it lies flat as No flight and leads nowhere. Operations and
-Admin have tabs of their own and never ask for rotations. Tracking shows as soon as the signed-in pilot names a
-current flight, and while the rotations load the tab lies flat as Next flight. The current tab sits on a light pill,
+the earliest ready flight Operations released to them; with neither it lies flat as No flight and leads nowhere.
+Operations and Admin have tabs of their own and never ask for a next flight. Tracking shows as soon as the signed-in
+pilot names a current flight, and while the next flight loads the tab lies flat as Next flight. The current tab sits on a light pill,
 and the bar fades into the page above it. The tabs lead to the same places as the side menu's rail from \`md\` up,
 and the Profile tab to the same pages as its panels. The frame here shows it in place of the fixed bar.
 `,
@@ -77,13 +80,16 @@ type Story = StoryObj<typeof meta>;
 export const Tracking: Story = {
   decorators: [
     signedInAs(UserRole.CabinCrew, PILOT_ID, currentFlight.id),
-    withApi({ flightService: { fetchById: flightById }, rotationService: { fetchMine } }),
+    withApi({
+      flightService: { fetchById: flightById, fetchAllFlights: releasedToThePilot },
+      rotationService: { fetchMine },
+    }),
   ],
   parameters: {
     docs: {
       description: {
         story:
-          "The pilot is checked in for a flight, with a ready leg after it: the raised tab opens the flight they are on, not the next one.",
+          "The pilot is checked in for a flight, with a ready flight after it: the raised tab opens the flight they are on, not the next one.",
       },
     },
   },
@@ -103,7 +109,10 @@ export const TrackingBeforeTheFlightLoads: Story = {
   decorators: [
     signedInAs(UserRole.CabinCrew, PILOT_ID, currentFlight.id),
     withApi({
-      flightService: { fetchById: () => new Promise<Flight>(() => undefined) },
+      flightService: {
+        fetchById: () => new Promise<Flight>(() => undefined),
+        fetchAllFlights: () => new Promise(() => undefined),
+      },
       rotationService: { fetchMine: () => new Promise(() => undefined) },
     }),
   ],
@@ -125,13 +134,16 @@ export const TrackingBeforeTheFlightLoads: Story = {
 export const LoadingTheNextFlight: Story = {
   decorators: [
     signedInAs(UserRole.CabinCrew, PILOT_ID, null),
-    withApi({ rotationService: { fetchMine: () => new Promise(() => undefined) } }),
+    withApi({
+      flightService: { fetchAllFlights: () => new Promise(() => undefined) },
+      rotationService: { fetchMine: async () => [] },
+    }),
   ],
   parameters: {
     docs: {
       description: {
         story:
-          "Between flights, while the rotations load, the tab lies flat as Next flight rather than claiming there is none.",
+          "Between flights, while the next flight loads, the tab lies flat as Next flight rather than claiming there is none.",
       },
     },
   },
@@ -147,12 +159,16 @@ export const LoadingTheNextFlight: Story = {
 export const NextFlight: Story = {
   decorators: [
     signedInAs(UserRole.CabinCrew, PILOT_ID, null),
-    withApi({ flightService: { fetchById: flightById }, rotationService: { fetchMine } }),
+    withApi({
+      flightService: { fetchById: flightById, fetchAllFlights: releasedToThePilot },
+      rotationService: { fetchMine },
+    }),
   ],
   parameters: {
     docs: {
       description: {
-        story: "Between flights, with a ready leg ahead in a rotation: the outlined tab opens that flight's page.",
+        story:
+          "Between flights, with a ready flight Operations released to the pilot ahead: the outlined tab opens that flight's page.",
       },
     },
   },
@@ -170,7 +186,10 @@ export const OnTheNextFlight: Story = {
   decorators: [
     onPage(`/track/${nextFlight.id}`),
     signedInAs(UserRole.CabinCrew, PILOT_ID, null),
-    withApi({ flightService: { fetchById: flightById }, rotationService: { fetchMine } }),
+    withApi({
+      flightService: { fetchById: flightById, fetchAllFlights: releasedToThePilot },
+      rotationService: { fetchMine },
+    }),
   ],
   parameters: {
     docs: {
@@ -187,7 +206,10 @@ export const OnTheNextFlight: Story = {
 export const NoFlight: Story = {
   decorators: [
     signedInAs(UserRole.CabinCrew, PILOT_ID, null),
-    withApi({ flightService: { fetchById: flightById }, rotationService: { fetchMine: async () => [] } }),
+    withApi({
+      flightService: { fetchById: flightById, fetchAllFlights: nothingReleased },
+      rotationService: { fetchMine: async () => [] },
+    }),
   ],
   parameters: {
     docs: {
@@ -213,7 +235,7 @@ export const Operations: Story = {
     withApi({ rotationService: { fetchMine: operationsFetchMine } }),
   ],
   parameters: {
-    docs: { description: { story: "Operations get their own tabs, and their bar never looks for rotations." } },
+    docs: { description: { story: "Operations get their own tabs, and their bar never looks for a next flight." } },
   },
   play: async ({ canvasElement }) => {
     const nav = navigation(canvasElement);

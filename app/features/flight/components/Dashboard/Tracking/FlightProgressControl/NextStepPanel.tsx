@@ -2,6 +2,7 @@ import React, { type ReactElement, useId, useState } from "react";
 import { LuArrowRight, LuCheck, LuChevronDown, LuTriangleAlert } from "react-icons/lu";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
+import { useAuth } from "~/app-state/useAuth";
 import { CheckInButton } from "~/features/flight/components/Dashboard/Tracking/FlightProgressControl/Button/CheckInButton";
 import { CloseFlightButton } from "~/features/flight/components/Dashboard/Tracking/FlightProgressControl/Button/CloseFlightButton";
 import { FinishBoardingButton } from "~/features/flight/components/Dashboard/Tracking/FlightProgressControl/Button/FinishBoardingButton";
@@ -21,6 +22,7 @@ import type { AutomationCondition, AutomationState } from "~/features/flight/mod
 import type { ClosureBlock } from "~/features/flight/model/flightClosure.model";
 import { manualReportLabel } from "~/features/flight/model/mapper/flightAutomation.mapper";
 import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
+import { mayCheckIn } from "~/features/flight/model/policy/captain.policy";
 import { gsxSettingsPath } from "~/features/user/model/gsxSettings.model";
 import { toHuman } from "~/i18n/translate";
 
@@ -210,6 +212,21 @@ function nextStep(flight: Flight, automation: AutomationState | null): NextStep 
   }
 }
 
+// A ready flight a pilot opens who isn't its captain: only the captain Operations released it to can check in.
+function releasedToAnother(flight: Flight): NextStep {
+  if (flight.pilot === null) {
+    return {
+      heading: "Awaiting a captain",
+      detail: "Operations haven’t given this flight a captain yet, so nobody can check in.",
+    };
+  }
+
+  return {
+    heading: `Released to ${flight.pilot.name}`,
+    detail: "Only the captain Operations released this flight to can check in.",
+  };
+}
+
 function progressTone(automation: AutomationState | null): FlightProgressTone {
   if (automation === null) {
     return "indigo";
@@ -271,6 +288,7 @@ type Props = {
 
 export function NextStepPanel({ className }: Props) {
   const tracked = useTrackedFlight();
+  const { user } = useAuth();
   const { flight, events } = tracked;
   const [detailsOpen, setDetailsOpen] = useState(false);
   const detailsId = useId();
@@ -281,19 +299,23 @@ export function NextStepPanel({ className }: Props) {
 
   const automation = flightAutomation(flight, events);
   const gsx = gsxHandling(flight, tracked.gsxSettings);
-  const step = gsx ?? nextStep(flight, automation);
+  const awaitsAnotherCaptain =
+    flight.status === FlightStatus.Ready && !mayCheckIn(flight.pilot?.id ?? null, user?.id ?? null);
+  const step = awaitsAnotherCaptain ? releasedToAnother(flight) : (gsx ?? nextStep(flight, automation));
   const block =
     flight.status === FlightStatus.OffboardingFinished
       ? closureBlock(tracked.activeEmergency, tracked.delayRequest)
       : null;
   const label = automation?.isAutomatic === true ? manualReportLabel(automation) : undefined;
-  const action = mapStatusToButton(
-    flight,
-    gsx === null
-      ? { tone: progressTone(automation), label, confirmNote: manualOverrideNote(automation) }
-      : { tone: "alternative", label: gsx.manualLabel },
-    tracked,
-  );
+  const action = awaitsAnotherCaptain
+    ? null
+    : mapStatusToButton(
+        flight,
+        gsx === null
+          ? { tone: progressTone(automation), label, confirmNote: manualOverrideNote(automation) }
+          : { tone: "alternative", label: gsx.manualLabel },
+        tracked,
+      );
   const conditions = automation?.conditions ?? [];
   const hasOptionalAction = (gsx !== null || automation?.isAutomatic === true) && action !== null;
   const toggle = gsx === null ? DETAILS_TOGGLE : GSX_TROUBLESHOOTING_TOGGLE;

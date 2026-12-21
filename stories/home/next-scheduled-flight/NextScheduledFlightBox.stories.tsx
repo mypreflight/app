@@ -17,7 +17,7 @@ const meta = {
   argTypes: {
     flight: {
       control: false,
-      description: "The earliest ready flight in a rotation Operations released to the pilot.",
+      description: "The earliest ready flight Operations released to the pilot, in a rotation or on its own.",
     },
     failed: { description: "The next flight could not be loaded." },
     departure: {
@@ -35,7 +35,7 @@ const meta = {
     docs: {
       description: {
         component: `
-The earliest ready flight in a rotation Operations released to the pilot. With nothing scheduled it shows the shape
+The earliest ready flight Operations released to the pilot, in a rotation or on its own. With nothing scheduled it shows the shape
 that flight will take instead of a blank placeholder: the departure filled in when the app knows it, and dashed slots for
 the rest. While the pilot has no flight in progress and nothing is scheduled for them, it imports their latest SimBrief
 plan, or asks for a SimBrief ID first.

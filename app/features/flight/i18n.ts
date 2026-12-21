@@ -99,6 +99,7 @@ export function translateEventType(
     [FlightEventType.ArrivalRunwayWasChanged]: "Arrival runway changed",
     [FlightEventType.AtcCallsignWasChanged]: "ATC callsign changed",
     [FlightEventType.FlightWasReleased]: "Flight released",
+    [FlightEventType.CaptainWasAssigned]: "Captain assigned",
     [FlightEventType.PilotCheckedIn]: "Crew checked in",
     [FlightEventType.BoardingWasStarted]: `${onboarding} started`,
     [FlightEventType.BoardingWasFinished]: onboardingFinished,
