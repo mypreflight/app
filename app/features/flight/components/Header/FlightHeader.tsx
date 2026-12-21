@@ -5,6 +5,7 @@ import { LuArrowRight, LuExternalLink, LuEye, LuLink, LuPackage, LuTrash2, LuUse
 import { useToast } from "~/app-state/useToast";
 import { type Flight, FlightServiceType, FlightSource, Tracking } from "~/features/flight/model/flight.model";
 import { canCancelFlight } from "~/features/flight/model/policy/cancellation.policy";
+import { canAssignCaptain } from "~/features/flight/model/policy/captain.policy";
 import { canChangeServiceType, canReleaseFlight, canRemoveFlight } from "~/features/flight/model/policy/flight.policy";
 import { toHuman } from "~/i18n/translate";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
@@ -16,6 +17,7 @@ type Props = {
   flight: Flight;
   hasPreliminaryLoadsheet: boolean;
   onRelease: () => void;
+  onAssignCaptain: () => void;
   onRemove: () => void;
   onCancel: () => void;
   onUpdateTracking: () => void;
@@ -26,6 +28,7 @@ export function FlightHeader({
   flight,
   hasPreliminaryLoadsheet,
   onRelease,
+  onAssignCaptain,
   onRemove,
   onCancel,
   onUpdateTracking,
@@ -33,6 +36,7 @@ export function FlightHeader({
 }: Props) {
   const { success } = useToast();
   const canRelease = canReleaseFlight(flight.status, hasPreliminaryLoadsheet);
+  const canChangeCaptain = canAssignCaptain(flight.status);
   const canRemove = canRemoveFlight(flight.status);
   const canCancel = canCancelFlight(flight.status);
   const canUpdateServiceType = canChangeServiceType(flight.status);
@@ -77,7 +81,17 @@ export function FlightHeader({
         <div className="flex flex-wrap items-center gap-2 md:justify-end">
           {canRelease && (
             <Button color="indigo" outline size="sm" onClick={onRelease}>
-              Release for pilot
+              Release to captain
+            </Button>
+          )}
+          {canChangeCaptain && (
+            <Button
+              color={flight.pilot === null ? "indigo" : "light"}
+              outline={flight.pilot === null}
+              size="sm"
+              onClick={onAssignCaptain}
+            >
+              {flight.pilot === null ? "Assign captain" : "Change captain"}
             </Button>
           )}
           {canUpdateServiceType && (
@@ -150,7 +164,8 @@ export function FlightHeader({
         </div>
       </div>
 
-      <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-gray-200 pt-4 sm:grid-cols-3 lg:grid-cols-6 dark:border-gray-800">
+      <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-gray-200 pt-4 sm:grid-cols-4 lg:grid-cols-7 dark:border-gray-800">
+        <Stat label="Captain" value={captainLabel(flight)} />
         <Stat label="Aircraft" value={flight.aircraft.airframe.name} />
         <Stat label="Registration" value={flight.aircraft.registration} mono />
         <Stat
@@ -168,6 +183,23 @@ export function FlightHeader({
         <Stat label="Source" value={flight.source === FlightSource.SimBrief ? "SimBrief" : "Manual"} />
       </dl>
     </Container>
+  );
+}
+
+function captainLabel(flight: Flight): React.ReactNode {
+  if (flight.pilot !== null) {
+    return (
+      <>
+        {flight.pilot.name}{" "}
+        <span className="font-mono text-gray-500 dark:text-gray-400">{flight.pilot.pilotLicenseId}</span>
+      </>
+    );
+  }
+
+  return canAssignCaptain(flight.status) ? (
+    <span className="text-amber-700 dark:text-amber-400">Awaiting a captain</span>
+  ) : (
+    <span className="text-gray-500 dark:text-gray-400">Chosen at release</span>
   );
 }
 

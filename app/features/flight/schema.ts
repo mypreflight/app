@@ -1,5 +1,5 @@
 import { array, date, mixed, number, type ObjectSchema, object, ref, string } from "yup";
-import type { CancelFlightFormData, CreateFlightFormData } from "~/features/flight/form";
+import type { CancelFlightFormData, CaptainFormData, CreateFlightFormData } from "~/features/flight/form";
 import {
   CANCELLATION_NOTE_MAX_LENGTH,
   CancelledLegChoice,
@@ -74,6 +74,10 @@ const optionalNonNegativeTons = () =>
     .default(0)
     .min(0, "Cannot be negative")
     .test("max-decimals", "Maximum 3 decimal places allowed", maxThreeDecimals);
+
+export const captainSchema: ObjectSchema<CaptainFormData> = object({
+  captainId: string().required("Find the captain by license ID or email"),
+});
 
 export const closeFlightSchema = object({
   actualFuelBurned: number()

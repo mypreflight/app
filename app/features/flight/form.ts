@@ -105,3 +105,11 @@ export type CancelFlightFormData = {
 export function initCancelFlightData(): CancelFlightFormData {
   return { reason: "", note: "", choice: "" };
 }
+
+export type CaptainFormData = {
+  captainId: string;
+};
+
+export function initCaptainData(captainId: string | null): CaptainFormData {
+  return { captainId: captainId ?? "" };
+}

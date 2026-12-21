@@ -5,6 +5,7 @@ import type { FlightProgressButtonProps } from "~/features/flight/components/Das
 import { CheckInFlightModal } from "~/features/flight/components/Modal/CheckInFlightModal";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import type { FilledSchedule } from "~/features/flight/model/flight.model";
+import { describeCheckInRefusal } from "~/features/flight/model/mapper/captainRefusal.mapper";
 import { toHuman } from "~/i18n/translate";
 
 export function CheckInButton({ tone, label }: FlightProgressButtonProps) {
@@ -17,7 +18,7 @@ export function CheckInButton({ tone, label }: FlightProgressButtonProps) {
       .then(() => setShowModal(false))
       .catch((err: unknown) => {
         console.error("Failed to check in", err);
-        error("Could not check in. Try again.");
+        error(describeCheckInRefusal(err) ?? "Could not check in. Try again.");
       });
   };
 

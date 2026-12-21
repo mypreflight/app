@@ -142,7 +142,7 @@ export const UnknownLicense: Story = {
     await expect(noSuchPilot).toHaveBeenCalledWith("UK-00000");
 
     await userEvent.click(dialog.getByRole("button", { name: /^Create rotation/ }));
-    await waitFor(() => expect(dialog.getByText("Pilot license ID is required")).toBeVisible());
+    await waitFor(() => expect(dialog.getByText("Find the pilot by license ID or email")).toBeVisible());
     await expect(created).not.toHaveBeenCalled();
   },
 };
@@ -158,7 +158,7 @@ export const PilotRequired: Story = {
     await userEvent.type(dialog.getByRole("textbox", { name: /^Rotation name/ }), NAME);
     await userEvent.click(dialog.getByRole("button", { name: /^Create rotation/ }));
 
-    await waitFor(() => expect(dialog.getByText("Pilot license ID is required")).toBeVisible());
+    await waitFor(() => expect(dialog.getByText("Find the pilot by license ID or email")).toBeVisible());
     await expect(pilotFound).not.toHaveBeenCalled();
     await expect(created).not.toHaveBeenCalled();
   },
