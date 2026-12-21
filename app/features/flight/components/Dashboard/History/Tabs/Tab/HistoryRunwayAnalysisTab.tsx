@@ -1,12 +1,10 @@
 import React from "react";
+import { BriefingDocumentText } from "~/features/flight/components/Briefing/BriefingDocumentText";
 import { useFlightOfp } from "~/features/flight/hooks/useFlightOfp";
 import { useHistoryFlight } from "~/features/flight/hooks/useHistoryFlight";
+import { runwayAnalysisHtml } from "~/features/flight/model/mapper/simbriefDocument.mapper";
 import { Container } from "~/shared/ui/Layout/Container";
 import { RawHtml } from "~/shared/ui/RawHtml";
-
-function unescapeRunwayAnalysis(html: string): string {
-  return html.replaceAll(" ", "&nbsp;").replaceAll("\n", "<br />");
-}
 
 export function HistoryRunwayAnalysisTab() {
   const { flight } = useHistoryFlight();
@@ -21,10 +19,11 @@ export function HistoryRunwayAnalysisTab() {
         <p className="text-sm text-gray-500 dark:text-gray-400">No runway analysis was filed for this flight.</p>
       )}
       {ofp?.runwayAnalysis && (
-        <RawHtml
-          className="max-h-186 overflow-auto font-mono text-xs leading-tight text-gray-700 dark:text-gray-300"
-          html={unescapeRunwayAnalysis(ofp.runwayAnalysis)}
-        />
+        <div className="max-h-186 overflow-y-auto">
+          <BriefingDocumentText>
+            <RawHtml html={runwayAnalysisHtml(ofp.runwayAnalysis)} />
+          </BriefingDocumentText>
+        </div>
       )}
     </Container>
   );

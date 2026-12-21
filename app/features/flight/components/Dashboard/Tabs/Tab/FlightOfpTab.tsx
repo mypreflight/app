@@ -4,15 +4,9 @@ import { BriefingDocumentText } from "~/features/flight/components/Briefing/Brie
 import { useFlightOfp } from "~/features/flight/hooks/useFlightOfp";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { ofpIssue } from "~/features/flight/model/calculation/simbriefIssue.calculation";
+import { ofpHtml } from "~/features/flight/model/mapper/simbriefDocument.mapper";
 import { Container } from "~/shared/ui/Layout/Container";
 import { RawHtml } from "~/shared/ui/RawHtml";
-
-function unescapeOFP(html: string): string {
-  return html
-    .replace(/\\n/g, "<br />")
-    .replace(/\\toHuman/g, "&nbsp;&nbsp;&nbsp;&nbsp;")
-    .replace(/\\r/g, "");
-}
 
 export function FlightOfpTab() {
   const { flight } = useTrackedFlight();
@@ -32,7 +26,7 @@ export function FlightOfpTab() {
       />
       <Container>
         <BriefingDocumentText>
-          <RawHtml html={unescapeOFP(ofp.ofpContent) || ""} />
+          <RawHtml html={ofpHtml(ofp.ofpContent)} />
         </BriefingDocumentText>
       </Container>
     </div>

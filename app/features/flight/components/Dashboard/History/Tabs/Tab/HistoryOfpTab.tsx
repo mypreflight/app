@@ -1,16 +1,11 @@
 import React from "react";
 import { FaFileLines } from "react-icons/fa6";
+import { BriefingDocumentText } from "~/features/flight/components/Briefing/BriefingDocumentText";
 import { useFlightOfp } from "~/features/flight/hooks/useFlightOfp";
 import { useHistoryFlight } from "~/features/flight/hooks/useHistoryFlight";
+import { ofpHtml } from "~/features/flight/model/mapper/simbriefDocument.mapper";
 import { Container } from "~/shared/ui/Layout/Container";
 import { RawHtml } from "~/shared/ui/RawHtml";
-
-function unescapeOFP(html: string): string {
-  return html
-    .replace(/\\n/g, "<br />")
-    .replace(/\\toHuman/g, "&nbsp;&nbsp;&nbsp;&nbsp;")
-    .replace(/\\r/g, "");
-}
 
 export function HistoryOfpTab() {
   const { flight } = useHistoryFlight();
@@ -24,14 +19,13 @@ export function HistoryOfpTab() {
         <FaFileLines size={13} />
         <span className="text-xs font-bold uppercase tracking-widest">Operational flight plan</span>
       </header>
-      <div className="max-h-[40rem] overflow-auto p-5">
+      <div className="max-h-[40rem] overflow-y-auto p-5">
         {loading && <p className="text-sm text-gray-500 dark:text-gray-400">Loading OFP…</p>}
         {!loading && !ofp && <p className="text-sm text-gray-500 dark:text-gray-400">No OFP available.</p>}
         {ofp && (
-          <RawHtml
-            className="font-mono text-xs text-gray-700 dark:text-gray-300"
-            html={unescapeOFP(ofp.ofpContent) || ""}
-          />
+          <BriefingDocumentText>
+            <RawHtml html={ofpHtml(ofp.ofpContent)} />
+          </BriefingDocumentText>
         )}
       </div>
     </Container>

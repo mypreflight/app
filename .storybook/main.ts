@@ -105,6 +105,7 @@ const config: StorybookConfig = {
             "Briefing document",
             "Nav log",
             ["Route end", "Fixes"],
+            "SimBrief text",
             "NOTOC",
             ["Sections", "Entries", "Changes", "Emergency response drill"],
             "Passenger information list",
