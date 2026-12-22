@@ -4,6 +4,8 @@ import { FaArrowUpRightFromSquare } from "react-icons/fa6";
 import { HiInformationCircle } from "react-icons/hi";
 import { useLoaderData } from "react-router";
 import type { FlightOfp } from "~/features/flight";
+import { BriefingDocumentText } from "~/features/flight/components/Briefing/BriefingDocumentText";
+import { ofpHtml, runwayAnalysisHtml } from "~/features/flight/model/mapper/simbriefDocument.mapper";
 import { FlightService } from "~/features/flight/service";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { Container } from "~/shared/ui/Layout/Container";
@@ -63,7 +65,7 @@ function DocumentCard({ ofp }: DocumentCardProps) {
             </a>
           )}
         </div>
-        <OfpHtml html={ofp.ofpContent} />
+        <OfpHtml html={ofpHtml(ofp.ofpContent)} />
       </div>
     </Container>
   );
@@ -79,7 +81,7 @@ function RunwayAnalysisCard({ ofp }: RunwayAnalysisCardProps) {
       <div className="h-1 bg-linear-to-r from-indigo-500 via-indigo-400 to-indigo-300 dark:from-indigo-600 dark:via-indigo-500 dark:to-indigo-400" />
       <div className="flex flex-col gap-4 p-5">
         <FieldLabel>Runway Analysis</FieldLabel>
-        <OfpHtml html={ofp.runwayAnalysis} />
+        <OfpHtml html={runwayAnalysisHtml(ofp.runwayAnalysis)} />
       </div>
     </Container>
   );
@@ -91,9 +93,10 @@ type OfpHtmlProps = {
 
 function OfpHtml({ html }: OfpHtmlProps) {
   return (
-    <RawHtml
-      className="overflow-x-auto rounded-lg border border-gray-200 bg-gray-50/60 p-4 font-mono text-xs leading-relaxed text-gray-800 dark:border-gray-800 dark:bg-gray-950/60 dark:text-gray-200 [&_a]:text-indigo-500 [&_a:hover]:underline [&_pre]:whitespace-pre-wrap [&_table]:w-full"
-      html={html}
-    />
+    <div className="rounded-lg border border-gray-200 bg-gray-50/60 p-4 dark:border-gray-800 dark:bg-gray-950/60 [&_a]:text-indigo-500 [&_a:hover]:underline">
+      <BriefingDocumentText>
+        <RawHtml html={html} />
+      </BriefingDocumentText>
+    </div>
   );
 }

@@ -4,12 +4,9 @@ import { BriefingDocumentText } from "~/features/flight/components/Briefing/Brie
 import { useFlightOfp } from "~/features/flight/hooks/useFlightOfp";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { runwayAnalysisIssue } from "~/features/flight/model/calculation/simbriefIssue.calculation";
+import { runwayAnalysisHtml } from "~/features/flight/model/mapper/simbriefDocument.mapper";
 import { Container } from "~/shared/ui/Layout/Container";
 import { RawHtml } from "~/shared/ui/RawHtml";
-
-function unescapeRunwayAnalysis(html: string): string {
-  return html.replaceAll(" ", "&nbsp;").replaceAll("\n", "<br />");
-}
 
 export function FlightRunwayAnalysisTab() {
   const { flight } = useTrackedFlight();
@@ -32,7 +29,7 @@ export function FlightRunwayAnalysisTab() {
           <b>[ Runway analysis ]</b>
           <br />
           <b>--------------------------------------------------------------------</b>
-          <RawHtml html={unescapeRunwayAnalysis(ofp.runwayAnalysis) || ""} />
+          <RawHtml html={runwayAnalysisHtml(ofp.runwayAnalysis)} />
         </BriefingDocumentText>
       </Container>
     </div>
