@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
 import { useMap, useMapEvents } from "react-leaflet";
 import { useMapSettings } from "~/app-state/useMapSettings";
+import type { RunwaysInUse } from "~/features/airport/model/atis.model";
+import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
+import { RUNWAYS_PANE } from "~/features/flight/components/Map/Element/airportPanes";
 import { RunwayApproach } from "~/features/flight/components/Map/Element/RunwayApproach";
 import { RunwayLines } from "~/features/flight/components/Map/Element/RunwayLines";
+import { RunwayStatusLayer } from "~/features/flight/components/Map/Element/RunwayStatusLayer";
 import {
   RUNWAY_APPROACH_ZOOM_THRESHOLD,
   RUNWAY_ZOOM_THRESHOLD,
 } from "~/features/flight/components/Map/Element/zoomThresholds";
 import { pickRunways } from "~/features/flight/model/calculation/airportLayoutFilters.calculation";
 import type { Runway } from "~/features/runway";
+
+const NO_RUNWAYS_IN_USE: RunwaysInUse = { arrival: [], departure: [] };
 
 type RunwaySource = {
   fetchAll: (airportId: string) => Promise<Runway[]>;
@@ -52,13 +58,27 @@ export function TrackingRunwaysLayer({
   const visibleDeparture = pickRunways(departureRunways, departureRunwayId, mapSettings.runwayDisplay);
   const visibleArrival = pickRunways(destinationRunways, arrivalRunwayId, mapSettings.runwayDisplay);
   const showRunways = zoom >= RUNWAY_ZOOM_THRESHOLD;
+  const flightRunwayIds = [departureRunwayId, arrivalRunwayId].filter((id) => id !== null);
 
   return (
     <>
       <RunwayApproach runways={visibleDeparture} selectedRunwayId={departureRunwayId} />
       <RunwayApproach runways={visibleArrival} selectedRunwayId={arrivalRunwayId} />
-      {showRunways && <RunwayLines runways={visibleDeparture} selectedRunwayId={departureRunwayId} />}
-      {showRunways && <RunwayLines runways={visibleArrival} selectedRunwayId={arrivalRunwayId} />}
+      {showRunways && (
+        <AirportPaneLayer pane={RUNWAYS_PANE}>
+          <RunwayLines runways={visibleDeparture} flightRunwayIds={flightRunwayIds} />
+          <RunwayLines runways={visibleArrival} flightRunwayIds={flightRunwayIds} />
+        </AirportPaneLayer>
+      )}
+      {showRunways && (
+        <RunwayStatusLayer
+          runways={[...visibleDeparture, ...visibleArrival]}
+          runwaysInUse={NO_RUNWAYS_IN_USE}
+          closedRunwayIds={[]}
+          atis="not-read"
+          flightRunwayIds={flightRunwayIds}
+        />
+      )}
     </>
   );
 }

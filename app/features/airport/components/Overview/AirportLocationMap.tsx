@@ -3,8 +3,11 @@ import { useEffect, useMemo, useRef } from "react";
 import { MapContainer, useMap } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
 import type { Airport } from "~/features/airport/model/airport.model";
+import type { RunwaysInUse } from "~/features/airport/model/atis.model";
 import { MapTopBar } from "~/features/flight/components/Map/Box/Overlay/MapTopBar";
+import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
 import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
+import { RUNWAYS_PANE, STANDS_PANE, TERMINALS_PANE } from "~/features/flight/components/Map/Element/airportPanes";
 import { GateMarkers } from "~/features/flight/components/Map/Element/GateMarkers";
 import { MapAirportLabel } from "~/features/flight/components/Map/Element/MapAirportLabel";
 import { MapResizeHandler } from "~/features/flight/components/Map/Element/MapResizeHandler";
@@ -12,6 +15,7 @@ import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLa
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
 import { ParkingPositionMarkers } from "~/features/flight/components/Map/Element/ParkingPositionMarkers";
 import { RunwayLines } from "~/features/flight/components/Map/Element/RunwayLines";
+import { RunwayStatusLayer } from "~/features/flight/components/Map/Element/RunwayStatusLayer";
 import { TerminalPolygons } from "~/features/flight/components/Map/Element/TerminalPolygons";
 import type { Gate } from "~/features/gate";
 import type { ParkingPosition } from "~/features/parking-position";
@@ -35,6 +39,8 @@ function withMinimumExtent(points: L.LatLngTuple[]): L.LatLngBounds {
   }
   return fitted.getCenter().toBounds(MIN_FIT_EXTENT_METERS);
 }
+
+const NO_RUNWAYS_IN_USE: RunwaysInUse = { arrival: [], departure: [] };
 
 type Props = {
   airport: Airport;
@@ -122,10 +128,26 @@ export function AirportLocationMap({
           <MapTileLayer />
           <MapWorldConstraint />
           {shows("shape") && <AirportShapePolygon airport={airport} />}
-          {shows("terminals") && <TerminalPolygons terminals={terminals} />}
-          {shows("parkingPositions") && <ParkingPositionMarkers parkingPositions={parkingPositions} />}
-          {shows("gates") && <GateMarkers gates={gates} />}
-          {shows("runways") && <RunwayLines runways={runways} />}
+          <AirportPaneLayer pane={TERMINALS_PANE}>
+            {shows("terminals") && <TerminalPolygons terminals={terminals} />}
+          </AirportPaneLayer>
+          <AirportPaneLayer pane={STANDS_PANE}>
+            {shows("parkingPositions") && <ParkingPositionMarkers parkingPositions={parkingPositions} />}
+            {shows("gates") && <GateMarkers gates={gates} />}
+          </AirportPaneLayer>
+          {shows("runways") && (
+            <AirportPaneLayer pane={RUNWAYS_PANE}>
+              <RunwayLines runways={runways} />
+            </AirportPaneLayer>
+          )}
+          {shows("runways") && (
+            <RunwayStatusLayer
+              runways={runways}
+              runwaysInUse={NO_RUNWAYS_IN_USE}
+              closedRunwayIds={[]}
+              atis="not-read"
+            />
+          )}
           <MapAirportLabel airport={airport} />
           <MapResizeHandler />
         </MapContainer>

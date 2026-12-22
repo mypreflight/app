@@ -1,0 +1,161 @@
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useAuth } from "~/app-state/useAuth";
+import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather";
+import { usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
+import type { Airport } from "~/features/airport/model/airport.model";
+import type { Gate } from "~/features/gate";
+import type { Notam } from "~/features/notam/model/notam.model";
+import type { ParkingPosition } from "~/features/parking-position";
+import type { Runway } from "~/features/runway";
+import type { Terminal } from "~/features/terminal";
+import { UserRole } from "~/features/user/model/user.model";
+import { useApi } from "~/shared/api/useApi";
+import { MINUTE_MS } from "~/shared/lib/time";
+
+export const WEATHER_REFRESH_MS = MINUTE_MS;
+export const NOTAMS_REFRESH_MS = 10 * MINUTE_MS;
+
+export type AirportNotams = { status: "loading" } | { status: "ready"; notams: Notam[] | null };
+
+export type AirportBriefing = {
+  airport: Airport | null;
+  runways: Runway[];
+  terminals: Terminal[];
+  parkingPositions: ParkingPosition[];
+  gates: Gate[];
+  weather: AirportWeather;
+  notams: AirportNotams;
+  refreshedAt: Date | null;
+};
+
+const EMPTY_BRIEFING: AirportBriefing = {
+  airport: null,
+  runways: [],
+  terminals: [],
+  parkingPositions: [],
+  gates: [],
+  weather: { status: "loading" },
+  notams: { status: "loading" },
+  refreshedAt: null,
+};
+
+type AirportBriefingsContextValue = {
+  briefingFor: (airportId: string) => AirportBriefing;
+};
+
+const AirportBriefingsContext = createContext<AirportBriefingsContextValue | null>(null);
+
+type Props = {
+  children: ReactNode;
+};
+
+export function AirportBriefingsProvider({ children }: Props) {
+  const { user } = useAuth();
+  const { pinned } = usePinnedAirports();
+  const { airportService, runwayService, terminalService, parkingPositionService, gateService } = useApi();
+  const [briefings, setBriefings] = useState<Record<string, AirportBriefing>>({});
+  const requested = useRef(new Set<string>());
+  const notamsFetchedAt = useRef(new Map<string, number>());
+  const isPilot = user?.role === UserRole.CabinCrew;
+  const ids = useMemo(() => (isPilot ? pinned.map((airport) => airport.id) : []), [isPilot, pinned]);
+
+  const update = useCallback((airportId: string, change: Partial<AirportBriefing>) => {
+    setBriefings((current) => ({
+      ...current,
+      [airportId]: { ...(current[airportId] ?? EMPTY_BRIEFING), ...change },
+    }));
+  }, []);
+
+  const refreshLive = useCallback(
+    (airportId: string) => {
+      airportService.fetchWeather(airportId).then(
+        (reports) => update(airportId, { weather: { status: "ready", reports }, refreshedAt: new Date() }),
+        () =>
+          setBriefings((current) =>
+            current[airportId]?.weather.status === "ready"
+              ? current
+              : {
+                  ...current,
+                  [airportId]: { ...(current[airportId] ?? EMPTY_BRIEFING), weather: { status: "failed" } },
+                },
+          ),
+      );
+      const lastNotams = notamsFetchedAt.current.get(airportId) ?? 0;
+
+      if (Date.now() - lastNotams < NOTAMS_REFRESH_MS) {
+        return;
+      }
+
+      notamsFetchedAt.current.set(airportId, Date.now());
+      airportService.fetchNotams(airportId).then(
+        (notams) => update(airportId, { notams: { status: "ready", notams } }),
+        () => update(airportId, { notams: { status: "ready", notams: null } }),
+      );
+    },
+    [airportService, update],
+  );
+
+  const loadLayout = useCallback(
+    (airportId: string) => {
+      const report = (what: string) => (error: unknown) => console.error(`Cannot fetch the airport ${what}`, error);
+
+      airportService.fetchById(airportId).then((airport) => update(airportId, { airport }), report("details"));
+      runwayService.fetchAll(airportId).then((runways) => update(airportId, { runways }), report("runways"));
+      terminalService.fetchAll(airportId).then((terminals) => update(airportId, { terminals }), report("terminals"));
+      parkingPositionService
+        .fetchAll(airportId)
+        .then((parkingPositions) => update(airportId, { parkingPositions }), report("parking stands"));
+      gateService.fetchAll(airportId).then((gates) => update(airportId, { gates }), report("gates"));
+    },
+    [airportService, runwayService, terminalService, parkingPositionService, gateService, update],
+  );
+
+  useEffect(() => {
+    for (const airportId of ids) {
+      if (!requested.current.has(airportId)) {
+        requested.current.add(airportId);
+        loadLayout(airportId);
+        refreshLive(airportId);
+      }
+    }
+  }, [ids, loadLayout, refreshLive]);
+
+  useEffect(() => {
+    if (ids.length === 0) {
+      return;
+    }
+
+    const refreshAll = () => {
+      if (document.visibilityState === "visible") {
+        ids.forEach(refreshLive);
+      }
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        refreshAll();
+      }
+    };
+    const timer = window.setInterval(refreshAll, WEATHER_REFRESH_MS);
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [ids, refreshLive]);
+
+  const briefingFor = useCallback((airportId: string) => briefings[airportId] ?? EMPTY_BRIEFING, [briefings]);
+  const value = useMemo(() => ({ briefingFor }), [briefingFor]);
+
+  return <AirportBriefingsContext.Provider value={value}>{children}</AirportBriefingsContext.Provider>;
+}
+
+export function useAirportBriefing(airportId: string): AirportBriefing {
+  const context = useContext(AirportBriefingsContext);
+
+  if (!context) {
+    throw new Error("useAirportBriefing must be used within an AirportBriefingsProvider");
+  }
+
+  return context.briefingFor(airportId);
+}

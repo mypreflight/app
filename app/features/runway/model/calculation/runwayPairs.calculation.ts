@@ -95,3 +95,18 @@ export function computeRunwayLines(runways: Runway[]): RunwayLine[] {
     return [{ key: pair.key, positions, ends: pair.ends }];
   });
 }
+
+export function ribbonOutline(ribbon: RunwayRibbon, margin: number): [number, number][] {
+  const [start, end] = ribbon.centerline;
+  const bearing = initialBearing(start[0], start[1], end[0], end[1]);
+  const half = ribbon.ends[0].width / 2 + margin;
+  const before = pointAtDistance(start, bearing + 180, margin);
+  const beyond = pointAtDistance(end, bearing, margin);
+
+  return [
+    pointAtDistance(before, bearing + 90, half),
+    pointAtDistance(beyond, bearing + 90, half),
+    pointAtDistance(beyond, bearing - 90, half),
+    pointAtDistance(before, bearing - 90, half),
+  ];
+}

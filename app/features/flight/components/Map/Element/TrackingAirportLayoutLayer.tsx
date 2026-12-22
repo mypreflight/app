@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useMap, useMapEvents } from "react-leaflet";
 import { useMapSettings } from "~/app-state/useMapSettings";
 import type { Airport } from "~/features/airport";
+import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
 import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
+import { STANDS_PANE, TERMINALS_PANE } from "~/features/flight/components/Map/Element/airportPanes";
 import { GateMarkers } from "~/features/flight/components/Map/Element/GateMarkers";
 import { ParkingPositionMarkers } from "~/features/flight/components/Map/Element/ParkingPositionMarkers";
 import { TerminalPolygons } from "~/features/flight/components/Map/Element/TerminalPolygons";
@@ -145,22 +147,26 @@ export function TrackingAirportLayoutLayer({
     <>
       <AirportShapePolygon airport={departureAirport} />
       <AirportShapePolygon airport={destinationAirport} />
-      {showStructure && <TerminalPolygons terminals={visibleDepartureTerminals} showLabels={showTerminalLabels} />}
-      {showStructure && <TerminalPolygons terminals={visibleArrivalTerminals} showLabels={showTerminalLabels} />}
-      {showLabels && (
-        <ParkingPositionMarkers
-          parkingPositions={visibleDepartureParkingPositions}
-          assignedParkingPositionId={departureParkingPositionId}
-        />
+      {showStructure && (
+        <AirportPaneLayer pane={TERMINALS_PANE}>
+          <TerminalPolygons terminals={visibleDepartureTerminals} showLabels={showTerminalLabels} />
+          <TerminalPolygons terminals={visibleArrivalTerminals} showLabels={showTerminalLabels} />
+        </AirportPaneLayer>
       )}
       {showLabels && (
-        <ParkingPositionMarkers
-          parkingPositions={visibleArrivalParkingPositions}
-          assignedParkingPositionId={arrivalParkingPositionId}
-        />
+        <AirportPaneLayer pane={STANDS_PANE}>
+          <ParkingPositionMarkers
+            parkingPositions={visibleDepartureParkingPositions}
+            assignedParkingPositionId={departureParkingPositionId}
+          />
+          <ParkingPositionMarkers
+            parkingPositions={visibleArrivalParkingPositions}
+            assignedParkingPositionId={arrivalParkingPositionId}
+          />
+          <GateMarkers gates={visibleDepartureGates} />
+          <GateMarkers gates={visibleArrivalGates} />
+        </AirportPaneLayer>
       )}
-      {showLabels && <GateMarkers gates={visibleDepartureGates} />}
-      {showLabels && <GateMarkers gates={visibleArrivalGates} />}
     </>
   );
 }

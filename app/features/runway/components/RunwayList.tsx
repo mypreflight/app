@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type ReactNode } from "react";
 import { LuPencil, LuTrash2 } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import { groupRunwaysByPair } from "~/features/runway/model/calculation/runwayPairs.calculation";
@@ -11,6 +11,7 @@ type Props = {
   runways: Runway[];
   onDelete?: (runway: Runway) => void;
   readOnly?: boolean;
+  renderEndAside?: (end: Runway) => ReactNode;
 };
 
 function surfaceLabel(value: string): string {
@@ -22,7 +23,7 @@ function formatHeading(value: number | null): string {
   return formatDegrees(value);
 }
 
-export function RunwayList({ airportId, runways, onDelete, readOnly }: Props) {
+export function RunwayList({ airportId, runways, onDelete, readOnly, renderEndAside }: Props) {
   const pairs = groupRunwaysByPair(runways);
 
   return (
@@ -52,6 +53,7 @@ export function RunwayList({ airportId, runways, onDelete, readOnly }: Props) {
                   <li key={end.id} className="flex items-center gap-2 px-3 py-1">
                     <RunwayDesignator designator={end.designator} />
                     <RunwayEndFigures end={end} />
+                    {renderEndAside?.(end)}
                     <RunwayEndActions airportId={airportId} end={end} onDelete={onDelete} readOnly={readOnly} />
                   </li>
                 ))}
@@ -64,6 +66,7 @@ export function RunwayList({ airportId, runways, onDelete, readOnly }: Props) {
                 <RunwayEndFigures end={pair.ends[0]} className="text-sm" />
                 <RunwaySpec runway={pair.ends[0]} className="text-sm @lg:ms-auto" />
               </div>
+              {renderEndAside?.(pair.ends[0])}
               <RunwayEndActions airportId={airportId} end={pair.ends[0]} onDelete={onDelete} readOnly={readOnly} />
             </div>
           )}

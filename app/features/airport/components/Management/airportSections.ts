@@ -57,6 +57,8 @@ export const airportSections: AirportSection[] = [
   },
 ];
 
+export const librarySections: AirportSection[] = airportSections.filter((section) => section.key !== "notams");
+
 export function resolveActiveSection(pathname: string): AirportSection {
   const segments = pathname.split("/").filter(Boolean);
   return airportSections.find((section) => segments.includes(section.path)) ?? airportSections[0];

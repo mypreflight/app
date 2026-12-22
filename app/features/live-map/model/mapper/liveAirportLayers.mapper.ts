@@ -8,16 +8,17 @@ import {
   AirportLayoutState,
 } from "~/features/live-map/model/liveMap.model";
 import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
-import { lineSource, pointSource, polygonSource } from "~/shared/lib/globeStyle";
-import { TERMINAL_COLOR } from "~/shared/lib/mapColors";
+import { lineSource, markOpacity, pointSource, polygonSource } from "~/shared/lib/globeStyle";
+import { CHART_PALETTES } from "~/shared/lib/mapColors";
 import { roundedLatLngPolygon } from "~/shared/lib/roundedPolygon";
 import type { BasemapTheme } from "~/shared/lib/versatilesBasemap";
 
 export const AIRPORT_OUTLINE_SOURCE = "live-airport-outlines";
 export const AIRPORT_TERMINAL_SOURCE = "live-airport-terminals";
 export const AIRPORT_RUNWAY_SOURCE = "live-airport-runways";
-export const AIRPORT_RUNWAY_MARKING_SOURCE = "live-airport-runway-markings";
-export const AIRPORT_RUNWAY_BAND_SOURCE = "live-airport-runway-bands";
+export const AIRPORT_RUNWAY_STRIPE_SOURCE = "live-airport-runway-stripes";
+export const AIRPORT_RUNWAY_CHEVRON_SOURCE = "live-airport-runway-chevrons";
+export const AIRPORT_RUNWAY_LENGTH_SOURCE = "live-airport-runway-lengths";
 export const AIRPORT_RUNWAY_CENTERLINE_SOURCE = "live-airport-runway-centerlines";
 export const AIRPORT_RUNWAY_DESIGNATOR_SOURCE = "live-airport-runway-designators";
 export const AIRPORT_STAND_SOURCE = "live-airport-stands";
@@ -29,53 +30,24 @@ type LayoutPalette = {
   outline: string;
   outlineOpacity: number;
   selected: string;
-  runway: string;
-  runwayOpacity: number;
-  paint: string;
-  text: string;
-  halo: string;
-  stand: string;
-  gate: string;
-  gateText: string;
-  pointRing: string;
 };
 
 const PALETTES: Record<BasemapTheme, LayoutPalette> = {
-  light: {
-    outline: "#6b7280",
-    outlineOpacity: 0.05,
-    selected: "#5850ec",
-    runway: "#64748b",
-    runwayOpacity: 0.88,
-    paint: "#f8fafc",
-    text: "#374151",
-    halo: "#ffffff",
-    stand: "#4b5563",
-    gate: "#ca8a04",
-    gateText: "#854d0e",
-    pointRing: "#ffffff",
-  },
-  dark: {
-    outline: "#9ca3af",
-    outlineOpacity: 0.08,
-    selected: "#8da2fb",
-    runway: "#94a3b8",
-    runwayOpacity: 0.6,
-    paint: "#0f172a",
-    text: "#e5e7eb",
-    halo: "#030712",
-    stand: "#cbd5e1",
-    gate: "#facc15",
-    gateText: "#fde68a",
-    pointRing: "#030712",
-  },
+  light: { outline: "#6b7280", outlineOpacity: 0.05, selected: "#5850ec" },
+  dark: { outline: "#9ca3af", outlineOpacity: 0.08, selected: "#8da2fb" },
 };
 
+const RUNWAY_END_FILL = "#8b1d1d";
+
+function uprightAlong(bearing: number): number {
+  const along = (((bearing - 90) % 180) + 180) % 180;
+  return along > 90 ? along - 180 : along;
+}
+const FEET_PER_METRE = 3.28084;
 const OUTLINE_CORNER_FRACTION = 0.03;
 const STRUCTURE_MIN_ZOOM = 10;
 const MARKINGS_MIN_ZOOM = 14;
 const DESIGNATOR_MIN_ZOOM = 12;
-const POINT_MIN_ZOOM = 13;
 const GATE_LABEL_MIN_ZOOM = 14;
 const STAND_LABEL_MIN_ZOOM = 15;
 
@@ -135,15 +107,28 @@ export function liveAirportOverlay(scenes: GlobeAirportScene[], selectedAirportI
       ),
     ),
     [AIRPORT_RUNWAY_SOURCE]: polygonSource(runways.surfaces.map(({ ring }) => ({ ring }))),
-    [AIRPORT_RUNWAY_MARKING_SOURCE]: polygonSource(runways.markings.map((ring) => ({ ring }))),
-    [AIRPORT_RUNWAY_BAND_SOURCE]: polygonSource(runways.bands.map((ring) => ({ ring }))),
+    [AIRPORT_RUNWAY_STRIPE_SOURCE]: polygonSource(
+      runways.stripes.map(({ ring, narrowAtZoomZero }) => ({ ring, properties: { narrowAtZoomZero } })),
+    ),
+    [AIRPORT_RUNWAY_CHEVRON_SOURCE]: polygonSource(
+      runways.chevrons.map(({ ring, narrowAtZoomZero }) => ({ ring, properties: { narrowAtZoomZero } })),
+    ),
+    [AIRPORT_RUNWAY_LENGTH_SOURCE]: pointSource(
+      runways.lengths.map(({ position, bearing, length }) => ({
+        position,
+        properties: {
+          length: `${Math.round(length)}m ${Math.round(length * FEET_PER_METRE)}'`,
+          rotation: uprightAlong(bearing),
+        },
+      })),
+    ),
     [AIRPORT_RUNWAY_CENTERLINE_SOURCE]: lineSource(runways.centerlines.map((path) => ({ path }))),
     [AIRPORT_RUNWAY_DESIGNATOR_SOURCE]: pointSource(
       runways.designators
         .filter(({ threshold }) => threshold.designator !== "")
-        .map(({ threshold }) => ({
-          position: threshold.designatorPosition,
-          properties: { designator: threshold.designator },
+        .map(({ threshold, edge, course }) => ({
+          position: edge,
+          properties: { designator: threshold.designator, course, rotation: threshold.inbound },
         })),
     ),
     [AIRPORT_STAND_SOURCE]: pointSource(
@@ -173,7 +158,7 @@ export function emptyAirportOverlay(): LiveAirportOverlay {
 
 export function liveAirportLayers(theme: BasemapTheme, withText: boolean): LayerSpecification[] {
   const palette = PALETTES[theme];
-  const dark = theme === "dark";
+  const chart = CHART_PALETTES[theme];
   const shapes: LayerSpecification[] = [
     {
       id: "live-airport-outline-fill",
@@ -202,7 +187,7 @@ export function liveAirportLayers(theme: BasemapTheme, withText: boolean): Layer
       type: "fill",
       source: AIRPORT_TERMINAL_SOURCE,
       minzoom: STRUCTURE_MIN_ZOOM,
-      paint: { "fill-color": TERMINAL_COLOR, "fill-opacity": dark ? 0.2 : 0.12 },
+      paint: { "fill-color": chart.terminal, "fill-opacity": 1 },
     },
     {
       id: "live-airport-terminal",
@@ -210,28 +195,36 @@ export function liveAirportLayers(theme: BasemapTheme, withText: boolean): Layer
       source: AIRPORT_TERMINAL_SOURCE,
       minzoom: STRUCTURE_MIN_ZOOM,
       layout: { "line-join": "round" },
-      paint: { "line-color": TERMINAL_COLOR, "line-width": 1.25 },
+      paint: { "line-color": chart.terminalEdge, "line-width": 1.25 },
+    },
+    {
+      id: "live-airport-runway-casing",
+      type: "line",
+      source: AIRPORT_RUNWAY_SOURCE,
+      minzoom: STRUCTURE_MIN_ZOOM,
+      layout: { "line-join": "round" },
+      paint: { "line-color": chart.runwayEdge, "line-width": 1.5, "line-opacity": chart.runwayEdgeOpacity },
     },
     {
       id: "live-airport-runway",
       type: "fill",
       source: AIRPORT_RUNWAY_SOURCE,
       minzoom: STRUCTURE_MIN_ZOOM,
-      paint: { "fill-color": palette.runway, "fill-opacity": palette.runwayOpacity },
+      paint: { "fill-color": chart.runway, "fill-opacity": 1 },
     },
     {
-      id: "live-airport-runway-marking",
+      id: "live-airport-runway-chevron",
       type: "fill",
-      source: AIRPORT_RUNWAY_MARKING_SOURCE,
+      source: AIRPORT_RUNWAY_CHEVRON_SOURCE,
       minzoom: MARKINGS_MIN_ZOOM,
-      paint: { "fill-color": palette.paint, "fill-opacity": dark ? 0.6 : 0.9 },
+      paint: { "fill-color": chart.chevron, "fill-opacity": markOpacity(0.95) },
     },
     {
-      id: "live-airport-runway-band",
+      id: "live-airport-runway-stripe",
       type: "fill",
-      source: AIRPORT_RUNWAY_BAND_SOURCE,
+      source: AIRPORT_RUNWAY_STRIPE_SOURCE,
       minzoom: MARKINGS_MIN_ZOOM,
-      paint: { "fill-color": palette.paint, "fill-opacity": dark ? 0.3 : 0.45 },
+      paint: { "fill-color": chart.paint, "fill-opacity": markOpacity(0.95) },
     },
     {
       id: "live-airport-runway-centerline",
@@ -239,34 +232,10 @@ export function liveAirportLayers(theme: BasemapTheme, withText: boolean): Layer
       source: AIRPORT_RUNWAY_CENTERLINE_SOURCE,
       minzoom: MARKINGS_MIN_ZOOM,
       paint: {
-        "line-color": palette.paint,
+        "line-color": chart.paint,
         "line-width": 1.25,
-        "line-opacity": dark ? 0.55 : 0.85,
+        "line-opacity": 0.85,
         "line-dasharray": [6.8, 4.5],
-      },
-    },
-    {
-      id: "live-airport-stand",
-      type: "circle",
-      source: AIRPORT_STAND_SOURCE,
-      minzoom: POINT_MIN_ZOOM,
-      paint: {
-        "circle-color": palette.stand,
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], POINT_MIN_ZOOM, 2, 17, 4],
-        "circle-stroke-color": palette.pointRing,
-        "circle-stroke-width": 1,
-      },
-    },
-    {
-      id: "live-airport-gate",
-      type: "circle",
-      source: AIRPORT_GATE_SOURCE,
-      minzoom: POINT_MIN_ZOOM,
-      paint: {
-        "circle-color": palette.pointRing,
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], POINT_MIN_ZOOM, 2.5, 17, 4.5],
-        "circle-stroke-color": palette.gate,
-        "circle-stroke-width": 1.5,
       },
     },
   ];
@@ -278,17 +247,44 @@ export function liveAirportLayers(theme: BasemapTheme, withText: boolean): Layer
   return [
     ...shapes,
     {
+      id: "live-airport-runway-length",
+      type: "symbol",
+      source: AIRPORT_RUNWAY_LENGTH_SOURCE,
+      minzoom: DESIGNATOR_MIN_ZOOM + 1,
+      layout: {
+        "text-field": ["get", "length"],
+        "text-font": ["noto_sans_bold"],
+        "text-size": 11,
+        "text-rotate": ["get", "rotation"],
+        "text-rotation-alignment": "map",
+        "text-allow-overlap": true,
+      },
+      paint: { "text-color": chart.paint, "text-halo-color": chart.runway, "text-halo-width": 2.5 },
+    },
+    {
       id: "live-airport-runway-designator",
       type: "symbol",
       source: AIRPORT_RUNWAY_DESIGNATOR_SOURCE,
       minzoom: DESIGNATOR_MIN_ZOOM,
       layout: {
-        "text-field": ["get", "designator"],
+        "text-field": [
+          "format",
+          ["get", "designator"],
+          { "font-scale": 1.15 },
+          "\n",
+          {},
+          ["get", "course"],
+          { "font-scale": 0.75 },
+        ],
         "text-font": ["noto_sans_bold"],
-        "text-size": 11,
+        "text-size": 12,
+        "text-line-height": 1,
+        "text-rotate": ["get", "rotation"],
+        "text-rotation-alignment": "map",
+        "text-offset": [0, 1.5],
         "text-allow-overlap": true,
       },
-      paint: { "text-color": palette.text, "text-halo-color": palette.halo, "text-halo-width": 1.5 },
+      paint: { "text-color": "#ffffff", "text-halo-color": RUNWAY_END_FILL, "text-halo-width": 3 },
     },
     {
       id: "live-airport-gate-label",
@@ -299,10 +295,8 @@ export function liveAirportLayers(theme: BasemapTheme, withText: boolean): Layer
         "text-field": ["get", "name"],
         "text-font": ["noto_sans_bold"],
         "text-size": 10,
-        "text-anchor": "left",
-        "text-offset": [0.6, 0],
       },
-      paint: { "text-color": palette.gateText, "text-halo-color": palette.halo, "text-halo-width": 1.5 },
+      paint: { "text-color": chart.gateText, "text-halo-color": chart.gatePatch, "text-halo-width": 3 },
     },
     {
       id: "live-airport-stand-label",
@@ -311,12 +305,10 @@ export function liveAirportLayers(theme: BasemapTheme, withText: boolean): Layer
       minzoom: STAND_LABEL_MIN_ZOOM,
       layout: {
         "text-field": ["get", "name"],
-        "text-font": ["noto_sans_regular"],
+        "text-font": ["noto_sans_bold"],
         "text-size": 10,
-        "text-anchor": "left",
-        "text-offset": [0.5, 0],
       },
-      paint: { "text-color": palette.text, "text-halo-color": palette.halo, "text-halo-width": 1.5 },
+      paint: { "text-color": chart.label, "text-halo-color": chart.standPatch, "text-halo-width": 3 },
     },
   ];
 }

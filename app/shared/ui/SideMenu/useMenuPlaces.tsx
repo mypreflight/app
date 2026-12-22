@@ -13,7 +13,6 @@ import {
 } from "react-icons/lu";
 import { useLocation } from "react-router";
 import { ShellSlot, useShellSlotTarget } from "~/app-state/useShellSlots";
-import { usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
 import { usePendingChangeRequestCount } from "~/features/change-request/hooks/usePendingChangeRequests";
 import { usePendingDelayCount } from "~/features/delay/hooks/usePendingDelays";
 import { FlightTabKind, useFlightTab } from "~/features/flight/hooks/useFlightTab";
@@ -32,9 +31,7 @@ import {
   type MenuLink,
 } from "~/shared/ui/SideMenu/menuLinks";
 import type { MenuPlace } from "~/shared/ui/SideMenu/SideMenu";
-import { SideMenuGroup } from "~/shared/ui/SideMenu/SideMenuGroup";
 import { SideMenuLinks } from "~/shared/ui/SideMenu/SideMenuLinks";
-import { SideMenuRow } from "~/shared/ui/SideMenu/SideMenuRow";
 
 const TRACK = "/track";
 const NO_FLIGHT = "No current or next flight";
@@ -43,42 +40,9 @@ function FlightPanel() {
   return <div ref={useShellSlotTarget(ShellSlot.MenuPanel)} className="flex flex-col gap-4" />;
 }
 
-function AirportsPanel() {
-  const { pathname } = useLocation();
-  const { pinned } = usePinnedAirports();
-  const openPin = pinned.find(({ id }) => isWithin(pathname, `${AIRPORTS_LIBRARY.href}/${id}`));
-
-  return (
-    <>
-      <SideMenuGroup>
-        <SideMenuRow
-          label={AIRPORTS_LIBRARY.label}
-          to={AIRPORTS_LIBRARY.href}
-          icon={AIRPORTS_LIBRARY.icon}
-          isCurrent={openPin === undefined && isWithin(pathname, AIRPORTS_LIBRARY.href)}
-          replace={true}
-        />
-      </SideMenuGroup>
-      <SideMenuGroup label="Pinned">
-        {pinned.map((airport) => (
-          <SideMenuRow
-            key={airport.id}
-            code={airport.iataCode}
-            label={airport.name}
-            to={`${AIRPORTS_LIBRARY.href}/${airport.id}`}
-            isCurrent={airport === openPin}
-            replace={true}
-          />
-        ))}
-      </SideMenuGroup>
-    </>
-  );
-}
-
 export function useCabinCrewPlaces(): MenuPlace[] {
   const { pathname } = useLocation();
   const flight = useFlightTab();
-  const { pinned } = usePinnedAirports();
   const { waiting } = usePostcards();
   const isTracking = isWithin(pathname, TRACK);
   const flightPath = flight.flightId === null ? (isTracking ? pathname : null) : `${TRACK}/${flight.flightId}`;
@@ -110,7 +74,7 @@ export function useCabinCrewPlaces(): MenuPlace[] {
       icon: LuTowerControl,
       to: AIRPORTS_LIBRARY.href,
       isCurrent: isWithin(pathname, AIRPORTS_LIBRARY.href),
-      panel: pinned.length === 0 ? null : <AirportsPanel />,
+      panel: null,
     },
     {
       key: "logbook",

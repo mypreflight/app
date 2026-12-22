@@ -13,12 +13,20 @@ export type RunwayThreshold = {
   outbound: number;
 };
 
+export type RunwayMarkingSizes = {
+  thresholdStripeLength: number;
+  aimingPoint: number;
+  displacedBar: number;
+};
+
 export type RunwayPlate = {
   thresholds: RunwayThreshold[];
   thresholdBars: Ring[];
-  thresholdBands: Ring[];
-  thresholdBarWidth: number;
-  markings: Ring[];
+  touchdownBars: Ring[];
+  aimingPoints: Ring[];
+  displacedBars: Ring[];
+  chevrons: Ring[];
+  sizes: RunwayMarkingSizes;
   paintedCenterline: Segment | null;
 };
 

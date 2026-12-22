@@ -1,3 +1,4 @@
+import { SurfaceType } from "~/features/runway/model/runway.model";
 import type {
   ApproachPath,
   Point,
@@ -19,21 +20,39 @@ const THRESHOLD_BAR_LENGTH_M = 30;
 
 const CENTERLINE_CLEARANCE_M = 18;
 
-const AIMING_POINT_DISTANCE_M = 400;
+const AIMING_POINT_START_M = 311;
 
-const AIMING_POINT_LENGTH_M = 50;
-
-const AIMING_POINT_WIDTH_M = 8;
-
-const AIMING_POINT_LATERAL_M = 11;
+const AIMING_POINT_LENGTH_M = 45;
 
 const AIMING_POINT_MIN_RUNWAY_M = 1200;
 
-const CHEVRON_SPACING_M = 90;
+const TOUCHDOWN_BAR_LENGTH_M = 22.5;
 
-const CHEVRON_LENGTH_M = 40;
+const TOUCHDOWN_BAR_WIDTH_M = 1.8;
 
-const CHEVRON_MAX_COUNT = 4;
+const TOUCHDOWN_BAR_SPACING_M = 1.5;
+
+const TOUCHDOWN_ZONE: TouchdownGroup[] = [
+  { start: 152, bars: 3 },
+  { start: 457, bars: 2 },
+  { start: 610, bars: 2 },
+  { start: 762, bars: 1 },
+  { start: 914, bars: 1 },
+];
+
+const MIDPOINT_CLEARANCE_M = 60;
+
+const DISPLACED_BAR_WIDTH_M = 3;
+
+const CHEVRON_STRIPE_M = 1.5;
+
+const CHEVRON_SPACING_M = 30;
+
+const CHEVRON_CLEARANCE_M = 4;
+
+const MIN_CHEVRON_DEPTH_M = 3;
+
+const UNPAVED = new Set([SurfaceType.Grass, SurfaceType.Gravel]);
 
 const MINOR_TICK_HALF_M = 150;
 
@@ -46,6 +65,11 @@ const LONG_TICK_EVERY_NM = 5;
 const LABEL_EVERY_NM = 2;
 
 const DESIGNATOR_INSET_M = 75;
+
+type TouchdownGroup = {
+  start: number;
+  bars: number;
+};
 
 function shift(point: Point, bearing: number, distance: number): Point {
   if (distance === 0) return point;
@@ -77,10 +101,10 @@ function paintedBar(
 }
 
 function thresholdBarCount(width: number): number {
-  if (width < 18) return 4;
-  if (width < 23) return 6;
-  if (width < 30) return 8;
-  if (width < 45) return 12;
+  if (width < 20.5) return 4;
+  if (width < 26.5) return 6;
+  if (width < 37.5) return 8;
+  if (width < 52.5) return 12;
   return 16;
 }
 
@@ -89,46 +113,94 @@ function thresholdBarSpan(width: number): number {
 }
 
 export function thresholdBarWidth(width: number): number {
-  return thresholdBarSpan(width) / (thresholdBarCount(width) * 2 - 1);
+  return thresholdBarSpan(width) / (thresholdBarCount(width) * 2);
 }
 
 function thresholdBars(threshold: Point, inbound: number, width: number): Ring[] {
-  const count = thresholdBarCount(width);
-  const usable = thresholdBarSpan(width);
-  const pitch = thresholdBarWidth(width);
+  const perSide = thresholdBarCount(width) / 2;
+  const unit = thresholdBarWidth(width);
   const along = THRESHOLD_BAR_INSET_M + THRESHOLD_BAR_LENGTH_M / 2;
 
-  return Array.from({ length: count }, (_, index) =>
-    paintedBar(threshold, inbound, along, -usable / 2 + pitch / 2 + index * pitch * 2, THRESHOLD_BAR_LENGTH_M, pitch),
+  return [-1, 1].flatMap((side) =>
+    Array.from({ length: perSide }, (_, index) =>
+      paintedBar(threshold, inbound, along, side * (1.5 + index * 2) * unit, THRESHOLD_BAR_LENGTH_M, unit),
+    ),
   );
 }
 
-function thresholdBand(threshold: Point, inbound: number, width: number): Ring {
-  const along = THRESHOLD_BAR_INSET_M + THRESHOLD_BAR_LENGTH_M / 2;
-
-  return paintedBar(threshold, inbound, along, 0, THRESHOLD_BAR_LENGTH_M, thresholdBarSpan(width));
+function markingInnerEdge(width: number): number {
+  return Math.min(11, width * 0.2);
 }
 
-function aimingPoints(threshold: Point, inbound: number): Ring[] {
-  const along = AIMING_POINT_DISTANCE_M + AIMING_POINT_LENGTH_M / 2;
-  return [-AIMING_POINT_LATERAL_M, AIMING_POINT_LATERAL_M].map((across) =>
-    paintedBar(threshold, inbound, along, across, AIMING_POINT_LENGTH_M, AIMING_POINT_WIDTH_M),
+function aimingPointWidth(width: number): number {
+  return Math.min(9, width * 0.2);
+}
+
+function touchdownBarWidth(width: number): number {
+  return Math.min(TOUCHDOWN_BAR_WIDTH_M, width * 0.04);
+}
+
+function aimingPoints(threshold: Point, inbound: number, width: number): Ring[] {
+  const pointWidth = aimingPointWidth(width);
+  const across = markingInnerEdge(width) + pointWidth / 2;
+  const along = AIMING_POINT_START_M + AIMING_POINT_LENGTH_M / 2;
+
+  return [-across, across].map((offset) =>
+    paintedBar(threshold, inbound, along, offset, AIMING_POINT_LENGTH_M, pointWidth),
+  );
+}
+
+function touchdownZone(threshold: Point, inbound: number, width: number, reach: number): Ring[] {
+  const barWidth = touchdownBarWidth(width);
+  const spacing = Math.min(TOUCHDOWN_BAR_SPACING_M, width * 0.033);
+  const inner = markingInnerEdge(width);
+
+  return TOUCHDOWN_ZONE.filter(({ start }) => start + TOUCHDOWN_BAR_LENGTH_M <= reach).flatMap(({ start, bars }) =>
+    [-1, 1].flatMap((side) =>
+      Array.from({ length: bars }, (_, index) =>
+        paintedBar(
+          threshold,
+          inbound,
+          start + TOUCHDOWN_BAR_LENGTH_M / 2,
+          side * (inner + barWidth / 2 + index * (barWidth + spacing)),
+          TOUCHDOWN_BAR_LENGTH_M,
+          barWidth,
+        ),
+      ),
+    ),
+  );
+}
+
+function displacedBar(threshold: Point, inbound: number, width: number): Ring {
+  return paintedBar(
+    threshold,
+    inbound,
+    -DISPLACED_BAR_WIDTH_M / 2,
+    0,
+    DISPLACED_BAR_WIDTH_M,
+    width - EDGE_MARGIN_M * 2,
   );
 }
 
 function displacedChevrons(pavementEnd: Point, inbound: number, displace: number, width: number): Ring[] {
-  const usable = displace - CHEVRON_LENGTH_M;
-  if (usable < 0) return [];
+  const start = CHEVRON_CLEARANCE_M;
+  const end = displace - DISPLACED_BAR_WIDTH_M - CHEVRON_CLEARANCE_M;
+  const reach = width / 2 - EDGE_MARGIN_M;
+  const thickness = CHEVRON_STRIPE_M * Math.SQRT2;
+  const depth = Math.min(reach, end - start - thickness);
+  if (depth < MIN_CHEVRON_DEPTH_M) return [];
 
-  const count = Math.min(CHEVRON_MAX_COUNT, Math.floor(usable / CHEVRON_SPACING_M) + 1);
-  const arm = width * 0.35;
+  const count = Math.floor((end - start - thickness - depth) / CHEVRON_SPACING_M) + 1;
 
   return Array.from({ length: count }, (_, index) => {
-    const base = usable - index * CHEVRON_SPACING_M;
+    const apex = end - index * CHEVRON_SPACING_M;
     return [
-      place(pavementEnd, inbound, base + CHEVRON_LENGTH_M, 0),
-      place(pavementEnd, inbound, base, arm),
-      place(pavementEnd, inbound, base, -arm),
+      place(pavementEnd, inbound, apex, 0),
+      place(pavementEnd, inbound, apex - depth, reach),
+      place(pavementEnd, inbound, apex - depth - thickness, reach),
+      place(pavementEnd, inbound, apex - thickness, 0),
+      place(pavementEnd, inbound, apex - depth - thickness, -reach),
+      place(pavementEnd, inbound, apex - depth, -reach),
     ];
   });
 }
@@ -146,17 +218,30 @@ export function uprightRotation(from: Point, to: Point): number {
 export function computeRunwayPlate(ribbon: RunwayRibbon): RunwayPlate {
   const [head, tail] = ribbon.centerline;
   const bearing = initialBearing(head[0], head[1], tail[0], tail[1]);
-  const { width, length } = ribbon.ends[0];
+  const { width, length, surfaceType } = ribbon.ends[0];
+  const painted = !UNPAVED.has(surfaceType);
+  const thresholdSpan = length - (ribbon.ends[0].displace ?? 0) - (ribbon.ends[1]?.displace ?? 0);
+  const reach = (ribbon.ends[1] === undefined ? thresholdSpan : thresholdSpan / 2) - MIDPOINT_CLEARANCE_M;
 
   const pavementEnds = [
     { point: head, inbound: bearing, runway: ribbon.ends[0] },
     { point: tail, inbound: bearing + 180, runway: ribbon.ends[1] },
   ];
 
-  const thresholds: RunwayThreshold[] = [];
-  const bars: Ring[] = [];
-  const bands: Ring[] = [];
-  const markings: Ring[] = [];
+  const plate: RunwayPlate = {
+    thresholds: [],
+    thresholdBars: [],
+    touchdownBars: [],
+    aimingPoints: [],
+    displacedBars: [],
+    chevrons: [],
+    sizes: {
+      thresholdStripeLength: THRESHOLD_BAR_LENGTH_M,
+      aimingPoint: aimingPointWidth(width),
+      displacedBar: DISPLACED_BAR_WIDTH_M,
+    },
+    paintedCenterline: null,
+  };
   const centerlineEnds: Point[] = [];
 
   for (const { point, inbound, runway } of pavementEnds) {
@@ -164,7 +249,7 @@ export function computeRunwayPlate(ribbon: RunwayRibbon): RunwayPlate {
     const position = shift(point, inbound, displace);
 
     if (runway) {
-      thresholds.push({
+      plate.thresholds.push({
         id: runway.id,
         designator: runway.designator,
         position,
@@ -174,33 +259,33 @@ export function computeRunwayPlate(ribbon: RunwayRibbon): RunwayPlate {
       });
     }
 
-    bars.push(...thresholdBars(position, inbound, width));
-    bands.push(thresholdBand(position, inbound, width));
-    markings.push(...displacedChevrons(point, inbound, displace, width));
-    if (length >= AIMING_POINT_MIN_RUNWAY_M) {
-      markings.push(...aimingPoints(position, inbound));
-    }
-
     centerlineEnds.push(
       shift(position, inbound, THRESHOLD_BAR_INSET_M + THRESHOLD_BAR_LENGTH_M + CENTERLINE_CLEARANCE_M),
     );
+
+    if (!painted || runway === undefined) {
+      continue;
+    }
+
+    plate.thresholdBars.push(...thresholdBars(position, inbound, width));
+    if (displace > DISPLACED_BAR_WIDTH_M) {
+      plate.displacedBars.push(displacedBar(position, inbound, width));
+      plate.chevrons.push(...displacedChevrons(point, inbound, displace, width));
+    }
+    if (length >= AIMING_POINT_MIN_RUNWAY_M) {
+      if (AIMING_POINT_START_M + AIMING_POINT_LENGTH_M <= reach) {
+        plate.aimingPoints.push(...aimingPoints(position, inbound, width));
+      }
+      plate.touchdownBars.push(...touchdownZone(position, inbound, width, reach));
+    }
   }
 
   const [centerlineHead, centerlineTail] = centerlineEnds;
-  const usableLength = length - (ribbon.ends[0].displace ?? 0) - (ribbon.ends[1]?.displace ?? 0);
-  const paintedCenterline: Segment | null =
-    usableLength > (THRESHOLD_BAR_INSET_M + THRESHOLD_BAR_LENGTH_M + CENTERLINE_CLEARANCE_M) * 2
-      ? [centerlineHead, centerlineTail]
-      : null;
+  if (painted && thresholdSpan > (THRESHOLD_BAR_INSET_M + THRESHOLD_BAR_LENGTH_M + CENTERLINE_CLEARANCE_M) * 2) {
+    plate.paintedCenterline = [centerlineHead, centerlineTail];
+  }
 
-  return {
-    thresholds,
-    thresholdBars: bars,
-    thresholdBands: bands,
-    thresholdBarWidth: thresholdBarWidth(width),
-    markings,
-    paintedCenterline,
-  };
+  return plate;
 }
 
 export function computeApproachPath(threshold: RunwayThreshold, distanceNm: number): ApproachPath {

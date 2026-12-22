@@ -1,5 +1,10 @@
 import type { LatLngTuple } from "leaflet";
-import type { GeoJSONSourceSpecification, LayerSpecification, MapOptions } from "maplibre-gl";
+import type {
+  DataDrivenPropertyValueSpecification,
+  GeoJSONSourceSpecification,
+  LayerSpecification,
+  MapOptions,
+} from "maplibre-gl";
 
 export type GlobeStyle = Exclude<MapOptions["style"], string | undefined>;
 
@@ -95,4 +100,16 @@ export function composeGlobeStyle(
       ...overlay.layers.filter((layer) => hasGlyphs || layer.type !== "symbol"),
     ],
   };
+}
+
+const MARK_FADE_FROM_PX = 0.6;
+const MARK_FADE_ZOOMS = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
+
+export function markOpacity(full: number): DataDrivenPropertyValueSpecification<number> {
+  const stops = MARK_FADE_ZOOMS.flatMap((zoom) => [
+    zoom,
+    ["min", full, ["max", 0, ["*", full, ["-", ["*", ["get", "narrowAtZoomZero"], 2 ** zoom], MARK_FADE_FROM_PX]]]],
+  ]);
+
+  return ["interpolate", ["linear"], ["zoom"], ...stops] as DataDrivenPropertyValueSpecification<number>;
 }

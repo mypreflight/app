@@ -1,0 +1,125 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
+import { AirportAtisNow } from "~/features/airport/components/Briefing/AirportAtisNow";
+import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather";
+import { WeatherSource } from "~/features/airport/model/airport.model";
+import { UserRole } from "~/features/user/model/user.model";
+import { frankfurtLayoutRunways, frankfurtRecentWeather } from "../../fixtures/airportBriefing";
+import { signedInAs } from "../../support/auth";
+import { atWidth } from "../../support/frames";
+
+const runway07C = frankfurtLayoutRunways.find(({ designator }) => designator === "07C");
+const runway07L = frankfurtLayoutRunways.find(({ designator }) => designator === "07L");
+const closingWeather: AirportWeather =
+  frankfurtRecentWeather.status === "ready"
+    ? {
+        status: "ready",
+        reports: frankfurtRecentWeather.reports.map((report) =>
+          report.source === WeatherSource.SayIntentions
+            ? { ...report, content: `${report.content} Runway 7 left closed.` }
+            : report,
+        ),
+      }
+    : frankfurtRecentWeather;
+
+const meta = {
+  title: "Library/Airport briefing/ATIS now",
+  component: AirportAtisNow,
+  decorators: [atWidth(440), signedInAs(UserRole.CabinCrew)],
+  args: { weather: frankfurtRecentWeather, runways: frankfurtLayoutRunways, ownRunway: null },
+  parameters: {
+    docs: {
+      description: {
+        component: `
+The airport's ATIS: its letter in words, the source and when it was published, a table titled "Runways in use" with
+the runways it puts in use for arrivals and departures, and the text below. Each runway shows the METAR wind as an
+arrow across the runway and as the wind chip the flight briefing uses, with the head or tailwind and the crosswind; a
+tailwind is orange. An airport with separate arrival and departure ATIS shows both. On the pinned airports drawer,
+the runway the pilot's flight plans to use is listed too, marked "Not in use" when the ATIS uses another, or
+"Closed" when the ATIS closes it. The switch
+picks the source, starting from the pilot's default ATIS source.
+`,
+      },
+    },
+  },
+} satisfies Meta<typeof AirportAtisNow>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const OneAtis: Story = {
+  parameters: {
+    docs: { description: { story: "SayIntentions' Frankfurt Kilo: arrivals on 25L, departures on 25C and 18." } },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Information Kilo")).toBeVisible();
+    const inUse = within(canvas.getByRole("list", { name: "Runways in use" })).getAllByRole("listitem");
+    const designators = inUse.map((row) => row.textContent?.match(/^\d{2}[LCR]?/)?.[0]);
+    await expect(designators).toHaveLength(3);
+    await expect(designators).toEqual(expect.arrayContaining(["25L", "25C", "18"]));
+    await expect(inUse.find((row) => row.textContent?.startsWith("25L"))).toHaveTextContent(/Wind: headwind/);
+  },
+};
+
+export const ArrivalAndDepartureAtis: Story = {
+  parameters: {
+    docs: { description: { story: "atis.guru's separate arrival (T) and departure (R) ATIS." } },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      within(canvas.getByRole("group", { name: "ATIS source" })).getByRole("button", { name: /Real/ }),
+    );
+    await expect(canvas.getByText(/Information Tango$/)).toBeVisible();
+    await expect(canvas.getByText(/Information Romeo$/)).toBeVisible();
+  },
+};
+
+export const YourRunwayNotInUse: Story = {
+  args: { ownRunway: runway07C === undefined ? null : { runway: runway07C, end: "departure" } },
+  parameters: {
+    docs: {
+      description: {
+        story: "The flight plans to leave from 07C while the ATIS uses 25C and 18: 07C is listed with a tailwind.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement)
+      .getAllByRole("listitem")
+      .find((item) => item.textContent?.startsWith("07C"));
+    await expect(row).toHaveTextContent("Not in use");
+    await expect(row).toHaveTextContent("Your departure runway");
+    await expect(row).toHaveTextContent(/Wind: tailwind/);
+  },
+};
+
+export const YourRunwayClosed: Story = {
+  args: {
+    weather: closingWeather,
+    ownRunway: runway07L === undefined ? null : { runway: runway07L, end: "departure" },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: "The ATIS says runway 7 left is closed, and the flight plans to leave from 07L: it is marked Closed.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement)
+      .getAllByRole("listitem")
+      .find((item) => item.textContent?.startsWith("07L"));
+    await expect(row).toHaveTextContent("Closed");
+    await expect(row).not.toHaveTextContent("Not in use");
+  },
+};
+
+export const NoAtis: Story = {
+  args: { weather: { status: "ready", reports: [] } },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("No ATIS for this airport right now.")).toBeVisible();
+  },
+};

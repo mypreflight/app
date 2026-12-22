@@ -58,7 +58,6 @@ export function FlightRecords({ trackingView }: Props) {
           </ShellSlotPortal>
           <ShellSlotPortal slot={ShellSlot.BottomBar}>
             <FlightBottomBar
-              flight={flight}
               canDeclareEmergency={emergencyPossible}
               canReportDiversion={diversionPossible}
               onDeclareEmergency={() => setDeclaring(true)}

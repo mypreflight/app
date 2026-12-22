@@ -58,12 +58,16 @@ export function RunwayApproach({ runways, selectedRunwayId }: Props) {
         <Fragment key={approach.key}>
           <Polyline
             positions={approach.centerline}
-            pathOptions={{ className: "rw-approach", fill: false, interactive: false }}
+            className={"rw-approach"}
+            interactive={false}
+            pathOptions={{ fill: false }}
           />
           {showDetail && (
             <Polyline
               positions={approach.ticks}
-              pathOptions={{ className: "rw-approach-tick", fill: false, interactive: false }}
+              className={"rw-approach-tick"}
+              interactive={false}
+              pathOptions={{ fill: false }}
             />
           )}
           {showDetail &&

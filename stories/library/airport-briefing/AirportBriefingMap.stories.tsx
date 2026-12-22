@@ -1,0 +1,349 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import React from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { AirportBriefingMap } from "~/features/airport/components/Briefing/AirportBriefingMap";
+import {
+  frankfurtLayoutGates,
+  frankfurtLayoutRunways,
+  frankfurtLayoutStands,
+  frankfurtLayoutTerminals,
+  frankfurtWithOutline,
+} from "../../fixtures/airportBriefing";
+
+const byDesignator = (designator: string) =>
+  frankfurtLayoutRunways.find((runway) => runway.designator === designator)?.id ?? "";
+
+function runwayEnd(canvasElement: HTMLElement, designator: string): HTMLElement | null {
+  return (
+    [...canvasElement.querySelectorAll<HTMLElement>(".map-runway-end")].find(
+      (end) => end.querySelector(".map-runway-end__designator")?.textContent === designator,
+    ) ?? null
+  );
+}
+
+async function zoomOnce(canvasElement: HTMLElement, zoom: () => void) {
+  const pane = canvasElement.querySelector<HTMLElement>(".leaflet-map-pane") as HTMLElement;
+  zoom();
+  await waitFor(() => expect(pane).toHaveClass("leaflet-zoom-anim"));
+  await waitFor(() => expect(pane).not.toHaveClass("leaflet-zoom-anim"));
+}
+
+async function zoomUntilStands(canvasElement: HTMLElement, zoom: () => void) {
+  const stands = within(canvasElement).getByRole("button", { name: "Stands" });
+  for (let step = 0; step < 8 && stands.hasAttribute("title"); step += 1) {
+    await zoomOnce(canvasElement, zoom);
+  }
+  await waitFor(() => expect(stands).not.toHaveAttribute("title"));
+}
+
+async function zoomToStands(canvasElement: HTMLElement) {
+  const zoomIn = within(canvasElement).getByRole("button", { name: "Zoom in" });
+  await zoomUntilStands(canvasElement, () => zoomIn.click());
+}
+
+type ScreenPoint = {
+  x: number;
+  y: number;
+};
+
+function runwayMiddle(canvasElement: HTMLElement, first: string, second: string): ScreenPoint {
+  const [a, b] = [first, second].map((designator) => {
+    const box = runwayEnd(canvasElement, designator)?.getBoundingClientRect();
+    return { x: ((box?.left ?? 0) + (box?.right ?? 0)) / 2, y: ((box?.top ?? 0) + (box?.bottom ?? 0)) / 2 };
+  });
+
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+}
+
+function doubleClickAt(map: HTMLElement, point: ScreenPoint) {
+  map.dispatchEvent(
+    new MouseEvent("dblclick", { bubbles: true, cancelable: true, clientX: point.x, clientY: point.y }),
+  );
+}
+
+const meta = {
+  title: "Library/Airport briefing/Briefing map",
+  component: AirportBriefingMap,
+  decorators: [
+    (Story) => (
+      <div className="h-[32rem] w-[40rem] overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
+        <Story />
+      </div>
+    ),
+  ],
+  args: {
+    airport: frankfurtWithOutline,
+    runways: frankfurtLayoutRunways,
+    terminals: frankfurtLayoutTerminals,
+    parkingPositions: frankfurtLayoutStands,
+    gates: frankfurtLayoutGates,
+    runwaysInUse: { arrival: [byDesignator("25L")], departure: [byDesignator("25C"), byDesignator("18")] },
+    hasAtis: true,
+    closedRunwayIds: [byDesignator("25R")],
+    wind: { direction: 240, speed: 8 },
+    standNote: "Your stand: V155",
+    assignedStand: { end: "departure", parkingPositionId: frankfurtLayoutStands[0]?.id ?? null },
+    flightRunways: [],
+    isExpanded: false,
+    onToggleExpand: fn(),
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `
+The airport drawn from its outline, runways and terminals and framed on the whole outline. The runways are asphalt
+with their paint: threshold stripes by width, touchdown zone bars and aiming points, and yellow chevrons over a
+displaced threshold. Each mark is drawn as stripes once a stripe is wide enough on screen to read, as one block
+before that, and not at all when even the block is too small, so from far out a runway shows its white threshold caps
+and any yellow displaced section. Past each end an oval, turned to point along that end's course, names it and its
+magnetic course: green with a light green outline for a runway the ATIS puts in use, maroon otherwise, grey for
+every end while no ATIS is on hand, and with CLSD for a runway the ATIS calls closed, which is drawn red with a red
+outline. Ovals and lengths grow with the runway; an end out of view keeps its oval on the runway at the map's edge,
+and each length sits on the visible part clear of the other runways and labels. The wind sits in the bottom right
+corner, the pilot's stand on the drawer in the bottom left. Stands and gates show from stand level (zoom 15), because
+an airport like Frankfurt has hundreds; their layer buttons say so until then. Clicking a stand opens its popup, with
+the page's actions under it. Each layer can be hidden. The expand button widens the map across its own row; the page
+decides what that means.
+`,
+      },
+    },
+  },
+} satisfies Meta<typeof AirportBriefingMap>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Framed: Story = {
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(runwayEnd(canvasElement, "25L")).toHaveTextContent(/^25L\d{3}°$/));
+    await expect(canvas.getByText("Your stand: V155")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Stands" })).toHaveAttribute("title", "Shown once you zoom in");
+    await userEvent.click(canvas.getByRole("button", { name: "Widen the map" }));
+    await expect(args.onToggleExpand).toHaveBeenCalled();
+  },
+};
+
+export const YourStand: Story = {
+  args: {
+    initialLayers: ["runways", "terminals"],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The pilot's own stand is a pin with its name and ARR or DEP, shown at every zoom and with the Stands layer off; it opens the stand's popup.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const name = frankfurtLayoutStands[0]?.name ?? "";
+    const pin = await waitFor(() => {
+      const found = canvasElement.querySelector<HTMLElement>(".leaflet-marker-icon[title^='Your departure stand']");
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    await expect(pin).toHaveTextContent("DEP");
+    await expect(canvasElement.querySelectorAll(".map-parking")).toHaveLength(0);
+    pin.click();
+    const popup = await within(canvasElement).findByRole("region", { name: new RegExp(`^Stand ${name}`) });
+    await waitFor(() => expect(popup).toBeVisible());
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Close stand details" }));
+  },
+};
+
+export const FlightRunway: Story = {
+  args: {
+    flightRunways: [{ end: "departure", runwayId: byDesignator("07C") }],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The pilot departs from 07C, which ATIS K doesn't use for departures, so the whole runway is tinted orange under its paint, inside an orange outline as thin as the in-use ones.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll("path.rw-surface--flight")).toHaveLength(1));
+    await expect(canvasElement.querySelectorAll("path.rw-status--flight")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll("path.rw-surface--confirmed")).toHaveLength(0);
+  },
+};
+
+export const FlightRunwayInAtis: Story = {
+  args: {
+    flightRunways: [{ end: "departure", runwayId: byDesignator("25C") }],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The pilot departs from 25C, which ATIS K also gives for departures, so the whole runway is tinted green under its paint and keeps the in-use outline.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll("path.rw-surface--confirmed")).toHaveLength(1));
+    await expect(canvasElement.querySelectorAll("path.rw-surface--flight")).toHaveLength(0);
+    await expect(canvasElement.querySelectorAll("path.rw-status--flight")).toHaveLength(0);
+  },
+};
+
+export const NoAtis: Story = {
+  args: {
+    runwaysInUse: { arrival: [], departure: [] },
+    closedRunwayIds: [],
+    hasAtis: false,
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Without an ATIS nothing says which runways are in use, so every end oval is grey and no runway is outlined.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(runwayEnd(canvasElement, "25C")).toHaveClass("map-runway-end--unknown"));
+    const ends = [...canvasElement.querySelectorAll(".map-runway-end")];
+    await expect(ends.every((end) => end.classList.contains("map-runway-end--unknown"))).toBe(true);
+    await expect(canvasElement.querySelectorAll("path.rw-status")).toHaveLength(0);
+  },
+};
+
+export const RunwayEnds: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Arrivals on 25L, departures on 25C and 18, and 07L/25R closed by the ATIS; every end shows its course.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(runwayEnd(canvasElement, "25C")).toHaveClass("map-runway-end--in-use"));
+    await expect(runwayEnd(canvasElement, "18")).toHaveClass("map-runway-end--in-use");
+    await expect(runwayEnd(canvasElement, "25R")).toHaveClass("map-runway-end--closed");
+    await expect(runwayEnd(canvasElement, "07L")).toHaveTextContent("CLSD");
+    await expect(runwayEnd(canvasElement, "07C")).toHaveClass("map-runway-end--idle");
+    await expect(runwayEnd(canvasElement, "07C")).toHaveTextContent(/^07C\d{3}°$/);
+    await expect(runwayEnd(canvasElement, "07C")?.getAttribute("style")).toMatch(/rotate\(6\d\.\ddeg\)/);
+    await expect(runwayEnd(canvasElement, "25C")?.getAttribute("style")).toMatch(/rotate\(24\d\.\ddeg\)/);
+    await waitFor(() => expect(canvasElement.querySelectorAll("path.rw-status--closed")).toHaveLength(1));
+    await expect(canvasElement.querySelectorAll("path.rw-status--in-use")).toHaveLength(3);
+  },
+};
+
+export const ZoomedToStands: Story = {
+  play: async ({ canvasElement }) => {
+    await zoomToStands(canvasElement);
+  },
+};
+
+export const ZoomedOnRunway: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Zoomed in on 07C/25C, whose ends are both out of view: each end oval rides on the runway at the map's edge, the length sits on the visible part clear of the other runways and labels, larger the closer the map is, and the 306 m displaced threshold of 25C is drawn yellow.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const map = canvasElement.querySelector<HTMLElement>(".leaflet-container") as HTMLElement;
+    await waitFor(() => expect(runwayEnd(canvasElement, "25C")).not.toBeNull());
+    await zoomUntilStands(canvasElement, () => doubleClickAt(map, runwayMiddle(canvasElement, "07C", "25C")));
+    await expect(canvasElement.querySelector(".leaflet-image-layer path.rw-chevron")).not.toBeNull();
+    await expect(canvasElement.querySelector(".leaflet-image-layer path.rw-marking")).not.toBeNull();
+    const frame = map.getBoundingClientRect();
+    for (const designator of ["07C", "25C"]) {
+      const box = runwayEnd(canvasElement, designator)?.getBoundingClientRect();
+      await expect(box?.left).toBeGreaterThanOrEqual(frame.left);
+      await expect(box?.right).toBeLessThanOrEqual(frame.right);
+      await expect(box?.top).toBeGreaterThanOrEqual(frame.top);
+      await expect(box?.bottom).toBeLessThanOrEqual(frame.bottom);
+    }
+    const label = await waitFor(() => {
+      const found = [...canvasElement.querySelectorAll<HTMLElement>(".map-runway-length")].find((length) =>
+        length.textContent?.startsWith("4000m"),
+      );
+      expect(found).toBeDefined();
+      return found as HTMLElement;
+    });
+    const before = Number.parseFloat(label.style.fontSize);
+    await zoomOnce(canvasElement, () => doubleClickAt(map, runwayMiddle(canvasElement, "07C", "25C")));
+    await waitFor(() => {
+      const sizes = [...canvasElement.querySelectorAll<HTMLElement>(".map-runway-length")].map((length) =>
+        Number.parseFloat(length.style.fontSize),
+      );
+      expect(Math.max(...sizes)).toBeGreaterThan(before);
+    });
+  },
+};
+
+export const StandPopup: Story = {
+  args: {
+    renderStandActions: (parkingPosition) => (
+      <button type="button" className="text-sm underline">
+        Set {parkingPosition.name} as departure stand
+      </button>
+    ),
+  },
+  parameters: {
+    docs: {
+      description: { story: "A stand clicked at stand level opens its popup, with the page's actions under it." },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await zoomToStands(canvasElement);
+    const marker = await waitFor(() => {
+      const found = canvasElement.querySelector<HTMLElement>('.leaflet-marker-icon[title^="Stand "]');
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    const name = marker.getAttribute("title")?.replace("Stand ", "") ?? "";
+    marker.click();
+    const popup = await within(canvasElement).findByRole("region", { name: `Stand ${name}` });
+    await waitFor(() => expect(within(popup).getByRole("button", { name: /as departure stand$/ })).toBeVisible());
+    await userEvent.click(within(popup).getByRole("button", { name: "Close stand details" }));
+    await waitFor(() => expect(within(canvasElement).queryByRole("region", { name: `Stand ${name}` })).toBeNull());
+  },
+};
+
+export const RunwayPopup: Story = {
+  args: {
+    renderRunwayActions: (runway) => (
+      <button type="button" className="text-sm underline">
+        Set {runway.designator} as departure runway
+      </button>
+    ),
+  },
+  parameters: {
+    docs: {
+      description: { story: "A runway end oval clicked opens the runway's popup, with the page's actions under it." },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const oval = await waitFor(() => {
+      const found = canvasElement.querySelector<HTMLElement>('.leaflet-marker-icon[title="Runway 25C"]');
+      expect(found).not.toBeNull();
+      return found as HTMLElement;
+    });
+    oval.click();
+    const popup = await within(canvasElement).findByRole("region", { name: "Runway 25C" });
+    await waitFor(() => expect(popup).toBeVisible());
+    await expect(within(popup).getByRole("button", { name: "Set 25C as departure runway" })).toBeVisible();
+    await userEvent.click(within(popup).getByRole("button", { name: "Close runway details" }));
+    await waitFor(() => expect(within(canvasElement).queryByRole("region", { name: "Runway 25C" })).toBeNull());
+  },
+};
+
+export const LayerHidden: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Runways" }));
+    await expect(canvas.getByRole("button", { name: "Runways" })).toHaveAttribute("aria-pressed", "false");
+    await waitFor(() => expect(runwayEnd(canvasElement, "25L")).toBeNull());
+  },
+};
