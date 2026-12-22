@@ -1,9 +1,15 @@
-import React from "react";
-import { useAirportPreview } from "~/features/airport/components/Library/airportPreviewContext";
-import { NotamsPanel } from "~/features/notam/components/NotamsPanel";
+import type { Route } from ".react-router/types/app/routes/pilot/airports/+types/AirportNotamsTab";
+import { redirect } from "react-router";
+import {
+  AIRPORT_LIBRARY_BASE,
+  librarySections,
+  sectionPath,
+} from "~/features/airport/components/Management/airportSections";
+
+export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+  return redirect(sectionPath(AIRPORT_LIBRARY_BASE, params.id, librarySections[0]));
+}
 
 export default function AirportNotamsTab() {
-  const { airport, notams, isFiltered, clearFilter } = useAirportPreview();
-
-  return <NotamsPanel icaoCode={airport.icaoCode} notams={notams} isFiltered={isFiltered} clearFilter={clearFilter} />;
+  return null;
 }

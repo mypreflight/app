@@ -3,22 +3,15 @@ import React from "react";
 import { expect, fn, within } from "storybook/test";
 import { FlightBottomBar } from "~/features/flight/components/Briefing/FlightBottomBar";
 import { AppBottomBar } from "~/shared/ui/Shell/AppBottomBar";
-import { pinnedSnapshot } from "../fixtures/airportsLibrary";
-import { flightFixture } from "../fixtures/flights";
-import { pinning, withPinnedAirports } from "../support/pins";
-
-const flight = flightFixture();
 
 const meta = {
   title: "App shell/Bottom bar",
   component: AppBottomBar,
-  decorators: [withPinnedAirports],
-  beforeEach: pinning(flight.airports.map(pinnedSnapshot)),
   parameters: {
     docs: {
       description: {
         component:
-          "The bar below the outlet, from `md` up. It belongs to the page, which fills it through `ShellSlotPortal` with `ShellSlot.BottomBar`, and it takes no room while the page leaves it empty. The flight page puts the pinned airports and its abnormal actions there (`FlightBottomBar`).",
+          "The bar below the outlet, from `md` up. It belongs to the page, which fills it through `ShellSlotPortal` with `ShellSlot.BottomBar`, and it takes no room while the page leaves it empty. Operations and admins see it this way; a pilot gets the pinned airports drawer in its place (`PinnedAirportsDrawer`), which sets what the page puts here at the end of its row.",
       },
     },
   },
@@ -32,7 +25,6 @@ export const OnAFlightPage: Story = {
   render: () => (
     <AppBottomBar>
       <FlightBottomBar
-        flight={flight}
         canDeclareEmergency={true}
         canReportDiversion={true}
         onDeclareEmergency={fn()}
@@ -40,12 +32,8 @@ export const OnAFlightPage: Story = {
       />
     </AppBottomBar>
   ),
-  parameters: { docs: { description: { story: "AA4912 in cruise, with its three airports pinned." } } },
+  parameters: { docs: { description: { story: "The flight page's abnormal actions, in cruise." } } },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(within(canvas.getByRole("list", { name: "Pinned airports" })).getAllByRole("listitem")).toHaveLength(
-      3,
-    );
-    await expect(canvas.getByRole("button", { name: "Declare emergency" })).toBeVisible();
+    await expect(within(canvasElement).getByRole("button", { name: "Declare emergency" })).toBeVisible();
   },
 };

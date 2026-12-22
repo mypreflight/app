@@ -12,10 +12,11 @@ type Props = {
   airportId: string;
   activeSection: AirportSection;
   counts?: Partial<Record<AirportSectionKey, number>>;
+  sections?: AirportSection[];
 };
 
-export function AirportSectionTabs({ basePath, airportId, activeSection, counts }: Props) {
-  const items = airportSections.map((section) => ({
+export function AirportSectionTabs({ basePath, airportId, activeSection, counts, sections = airportSections }: Props) {
+  const items = sections.map((section) => ({
     key: section.key,
     title: section.title,
     to: sectionPath(basePath, airportId, section),

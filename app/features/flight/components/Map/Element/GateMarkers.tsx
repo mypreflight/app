@@ -9,7 +9,7 @@ type Props = {
 
 function gateChipIcon(name: string) {
   return new L.DivIcon({
-    html: `<span class="map-gate-chip"><span class="map-gate-chip__dot"></span>${escapeHtml(name)}</span>`,
+    html: `<span class="map-gate-chip">${escapeHtml(name)}</span>`,
     className: "map-marker",
     iconSize: [0, 0],
     iconAnchor: [0, 0],

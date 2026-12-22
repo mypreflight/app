@@ -1,15 +1,22 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import { type AuthContextType, UseAuth } from "~/app-state/useAuth";
 import { ShellSlot, ShellSlotPortal, ShellSlotsProvider } from "~/app-state/useShellSlots";
+import { AirportBriefingsProvider } from "~/features/airport/hooks/useAirportBriefings";
+import { PinnedAirportsProvider } from "~/features/airport/hooks/usePinnedAirports";
 import { FlightBottomBar } from "~/features/flight/components/Briefing/FlightBottomBar";
-import type { User } from "~/features/user/model/user.model";
+import { CurrentFlightProvider } from "~/features/flight/hooks/useCurrentFlight";
+import { type User, UserRole } from "~/features/user/model/user.model";
 import { AppShellBars } from "~/shared/ui/Shell/AppShellBars";
+import { airportBriefingApi } from "../fixtures/airportBriefing";
 import { pinnedSnapshot } from "../fixtures/airportsLibrary";
 import { flightFixture } from "../fixtures/flights";
-import { pinning, withPinnedAirports } from "../support/pins";
+import { withApi } from "../support/api";
+import { signedInAs } from "../support/auth";
+import { pinning } from "../support/pins";
 
+const PILOT_ID = "e0370973-b095-4180-8bf0-ab96e224bcd2";
 const flight = flightFixture();
 
 const OUTLET = (
@@ -61,33 +68,70 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("button", { name: "Account menu, Rick Doe" })).toBeVisible();
-    await expect(canvas.queryByRole("region", { name: "Pinned airports and abnormal situations" })).toBeNull();
+    await expect(canvas.queryByRole("region", { name: "Abnormal situations" })).toBeNull();
   },
 };
 
+const FLIGHT_PAGE = (
+  <>
+    {OUTLET}
+    <ShellSlotPortal slot={ShellSlot.BottomBar}>
+      <FlightBottomBar
+        canDeclareEmergency={false}
+        canReportDiversion={false}
+        onDeclareEmergency={() => {}}
+        onReportDiversion={() => {}}
+      />
+    </ShellSlotPortal>
+  </>
+);
+
 export const WithABottomBar: Story = {
-  decorators: [withPinnedAirports],
-  beforeEach: pinning(flight.airports.map(pinnedSnapshot)),
-  parameters: { docs: { description: { story: "The flight page fills the bottom bar." } } },
+  parameters: { docs: { description: { story: "Operations on a page that fills the bottom bar." } } },
   play: async ({ canvasElement }) => {
+    await expect(await within(canvasElement).findByRole("region", { name: "Abnormal situations" })).toBeVisible();
+    await expect(within(canvasElement).queryByRole("navigation", { name: "Pinned airports" })).toBeNull();
+  },
+  args: { children: FLIGHT_PAGE },
+};
+
+const pilotProviders: Decorator = (Story) => (
+  <PinnedAirportsProvider>
+    <CurrentFlightProvider>
+      <AirportBriefingsProvider>
+        <Story />
+      </AirportBriefingsProvider>
+    </CurrentFlightProvider>
+  </PinnedAirportsProvider>
+);
+
+export const ForAPilot: Story = {
+  decorators: [
+    pilotProviders,
+    signedInAs(UserRole.CabinCrew, PILOT_ID, flight.id),
+    withApi({ ...airportBriefingApi(flight.airports), flightService: { fetchById: async () => flight } }),
+  ],
+  beforeEach: pinning(flight.airports.map(pinnedSnapshot)),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A pilot gets the pinned airports drawer in place of the bottom bar, and the page's bottom bar content at the end of its row. Opening an airport raises a modal sheet over the whole window, and that content waits, hidden, until it closes.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const actions = await canvas.findByRole("region", { name: "Abnormal situations" });
     await expect(
-      await within(canvasElement).findByRole("region", { name: "Pinned airports and abnormal situations" }),
-    ).toBeVisible();
+      within(canvas.getByRole("navigation", { name: "Pinned airports" })).getAllByRole("button"),
+    ).toHaveLength(3);
+
+    await userEvent.click(canvas.getByRole("button", { name: /^Open the briefing for BOS,/ }));
+
+    const sheet = await canvas.findByRole("dialog");
+    await expect(sheet.matches(":modal")).toBe(true);
+    await expect(actions.closest("[inert]")).not.toBeNull();
   },
-  args: {
-    children: (
-      <>
-        {OUTLET}
-        <ShellSlotPortal slot={ShellSlot.BottomBar}>
-          <FlightBottomBar
-            flight={flight}
-            canDeclareEmergency={false}
-            canReportDiversion={false}
-            onDeclareEmergency={() => {}}
-            onReportDiversion={() => {}}
-          />
-        </ShellSlotPortal>
-      </>
-    ),
-  },
+  args: { children: FLIGHT_PAGE },
 };

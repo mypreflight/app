@@ -1,6 +1,13 @@
 import type { PinnedAirport } from "~/features/airport/hooks/usePinnedAirports";
-import { type AirportOnFlight, AirportOnFlightType } from "~/features/flight/model/flight.model";
-import type { FlightPins, PinnedFlight } from "~/features/flight/model/pinnedAirports.model";
+import type { RunwaysInUse } from "~/features/airport/model/atis.model";
+import { type AirportOnFlight, AirportOnFlightType, type Flight } from "~/features/flight/model/flight.model";
+import type {
+  FlightPins,
+  FlightRunway,
+  FlightStand,
+  FlightUseOfAirport,
+  PinnedFlight,
+} from "~/features/flight/model/pinnedAirports.model";
 
 type PinnedFlightAirport = {
   airport: PinnedAirport;
@@ -67,4 +74,83 @@ export function settleFlightPins(
   ];
 
   return { records: [{ flightId: currentFlightId, airportIds }], pin, unpin };
+}
+
+export function flightUseOfAirport(flight: Flight | null, airportId: string): FlightUseOfAirport | null {
+  const airport = flight === null ? undefined : airportsInRoleOrder(flight.airports).find(({ id }) => id === airportId);
+
+  if (flight === null || airport === undefined) {
+    return null;
+  }
+
+  switch (airport.type) {
+    case AirportOnFlightType.Departure:
+      return {
+        role: airport.type,
+        end: "departure",
+        runwayId: flight.departureRunwayId,
+        parkingPositionId: flight.departureParkingPositionId,
+      };
+    case AirportOnFlightType.Destination:
+      return {
+        role: airport.type,
+        end: "arrival",
+        runwayId: flight.arrivalRunwayId,
+        parkingPositionId: flight.arrivalParkingPositionId,
+      };
+    default:
+      return { role: airport.type, end: null, runwayId: null, parkingPositionId: null };
+  }
+}
+
+export function flightRunwaysAt(flight: Flight | null, airportId: string): FlightRunway[] {
+  if (flight === null) {
+    return [];
+  }
+
+  return airportsInRoleOrder(flight.airports).flatMap(({ id, type }): FlightRunway[] => {
+    if (id !== airportId) {
+      return [];
+    }
+
+    switch (type) {
+      case AirportOnFlightType.Departure:
+        return [{ end: "departure", runwayId: flight.departureRunwayId }];
+      case AirportOnFlightType.Destination:
+        return [{ end: "arrival", runwayId: flight.arrivalRunwayId }];
+      default:
+        return [];
+    }
+  });
+}
+
+export function flightStandsAt(flight: Flight | null, airportId: string): FlightStand[] {
+  if (flight === null) {
+    return [];
+  }
+
+  return airportsInRoleOrder(flight.airports).flatMap(({ id, type }): FlightStand[] => {
+    if (id !== airportId) {
+      return [];
+    }
+
+    switch (type) {
+      case AirportOnFlightType.Departure:
+        return [{ end: "departure", parkingPositionId: flight.departureParkingPositionId }];
+      case AirportOnFlightType.Destination:
+        return [{ end: "arrival", parkingPositionId: flight.arrivalParkingPositionId }];
+      default:
+        return [];
+    }
+  });
+}
+
+export function assignedRunwayIds(flightRunways: FlightRunway[]): string[] {
+  return flightRunways.flatMap(({ runwayId }) => (runwayId === null ? [] : [runwayId]));
+}
+
+export function runwaysConfirmedByAtis(flightRunways: FlightRunway[], runwaysInUse: RunwaysInUse): string[] {
+  return flightRunways.flatMap(({ end, runwayId }) =>
+    runwayId !== null && runwaysInUse[end].includes(runwayId) ? [runwayId] : [],
+  );
 }

@@ -1,36 +1,93 @@
 import L from "leaflet";
 import { Fragment, useMemo, useState } from "react";
-import { Marker, Polygon, Polyline, useMap, useMapEvents } from "react-leaflet";
-import {
-  RUNWAY_DESIGNATOR_ZOOM_THRESHOLD,
-  RUNWAY_MARKINGS_ZOOM_THRESHOLD,
-} from "~/features/flight/components/Map/Element/zoomThresholds";
+import { Polygon, Polyline, SVGOverlay, useMap, useMapEvents } from "react-leaflet";
+import { RUNWAY_MARKINGS_ZOOM_THRESHOLD } from "~/features/flight/components/Map/Element/zoomThresholds";
 import type { Runway } from "~/features/runway";
-import { computeRunwayPlate, uprightRotation } from "~/features/runway/model/calculation/runwayMarkings.calculation";
+import { computeRunwayPlate } from "~/features/runway/model/calculation/runwayMarkings.calculation";
 import { computeRunwayRibbons } from "~/features/runway/model/calculation/runwayPairs.calculation";
-import { escapeHtml } from "~/shared/lib/escapeHtml";
+import type { Ring } from "~/features/runway/model/runwayMarkings.model";
 import { metersPerPixel, metersToDashArray } from "~/shared/lib/mapScale";
 
 type Props = {
   runways: Runway[];
-  selectedRunwayId?: string | null;
+  closedRunwayIds?: string[];
+  confirmedRunwayIds?: string[];
+  flightRunwayIds?: string[];
+  inUseRunwayIds?: string[];
 };
 
 const CENTERLINE_STRIPE_M = 30;
 const CENTERLINE_GAP_M = 20;
-const MIN_RESOLVED_BAR_DEVICE_PX = 2.5;
+const VISIBLE_MARK_DEVICE_PX = 2;
+const PAINT_ZOOM = 22;
 
-function designatorIcon(designator: string, active: boolean, rotation: number) {
-  const plateClass = `map-runway-plate${active ? " map-runway-plate--active" : ""}`;
-  return new L.DivIcon({
-    html: `<div class="map-runway-anchor"><span class="${plateClass}" style="transform: rotate(${rotation}deg)">${escapeHtml(designator)}</span></div>`,
-    className: "map-marker",
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-  });
+type PaintLayer = {
+  key: string;
+  className: string;
+  rings: Ring[];
+};
+
+type RunwayPaintProps = {
+  polygon: [number, number][];
+  layers: PaintLayer[];
+};
+
+function RunwayPaint({ polygon, layers }: RunwayPaintProps) {
+  const map = useMap();
+  const frame = useMemo(() => {
+    const bounds = L.latLngBounds(polygon);
+    const origin = map.project(bounds.getNorthWest(), PAINT_ZOOM);
+    const size = map.project(bounds.getSouthEast(), PAINT_ZOOM).subtract(origin);
+
+    return { bounds, origin, viewBox: `0 0 ${size.x.toFixed(2)} ${size.y.toFixed(2)}` };
+  }, [map, polygon]);
+  const toPath = (rings: Ring[]) =>
+    rings
+      .map(
+        (ring) =>
+          `M${ring
+            .map((point) => {
+              const projected = map.project(point, PAINT_ZOOM).subtract(frame.origin);
+              return `${projected.x.toFixed(2)} ${projected.y.toFixed(2)}`;
+            })
+            .join("L")}Z`,
+      )
+      .join("");
+
+  return (
+    <SVGOverlay
+      key={frame.viewBox}
+      bounds={frame.bounds}
+      attributes={{ viewBox: frame.viewBox, preserveAspectRatio: "none", "pointer-events": "none" }}
+    >
+      {layers.map((layer) =>
+        layer.rings.length > 0 ? <path key={layer.key} className={layer.className} d={toPath(layer.rings)} /> : null,
+      )}
+    </SVGOverlay>
+  );
 }
 
-export function RunwayLines({ runways, selectedRunwayId }: Props) {
+function surfaceClass(closed: boolean, confirmed: boolean, flown: boolean, inUse: boolean): string {
+  if (closed) {
+    return "rw-surface rw-surface--closed";
+  }
+  if (confirmed) {
+    return "rw-surface rw-surface--confirmed";
+  }
+  if (flown) {
+    return "rw-surface rw-surface--flight";
+  }
+
+  return inUse ? "rw-surface rw-surface--in-use" : "rw-surface";
+}
+
+export function RunwayLines({
+  runways,
+  closedRunwayIds = [],
+  confirmedRunwayIds = [],
+  flightRunwayIds = [],
+  inUseRunwayIds = [],
+}: Props) {
   const map = useMap();
   const [zoom, setZoom] = useState(map.getZoom());
 
@@ -44,74 +101,64 @@ export function RunwayLines({ runways, selectedRunwayId }: Props) {
   );
 
   const showMarkings = zoom >= RUNWAY_MARKINGS_ZOOM_THRESHOLD;
-  const showEveryDesignator = zoom >= RUNWAY_DESIGNATOR_ZOOM_THRESHOLD;
 
   return (
     <>
       {plates.map(({ ribbon, plate }) => {
-        const active = ribbon.ends.some((end) => end.id === selectedRunwayId);
+        const closed = ribbon.ends.some((end) => closedRunwayIds.includes(end.id));
+        const surface = surfaceClass(
+          closed,
+          ribbon.ends.some(({ id }) => confirmedRunwayIds.includes(id)),
+          ribbon.ends.some(({ id }) => flightRunwayIds.includes(id)),
+          ribbon.ends.some(({ id }) => inUseRunwayIds.includes(id)),
+        );
         const latitude = ribbon.centerline[0][0];
-        const barsResolve =
-          (plate.thresholdBarWidth / metersPerPixel(latitude, zoom)) * window.devicePixelRatio >=
-          MIN_RESOLVED_BAR_DEVICE_PX;
-        const rotation = uprightRotation(ribbon.centerline[0], ribbon.centerline[1]);
+        const shows = (metres: number) =>
+          (metres / metersPerPixel(latitude, zoom)) * window.devicePixelRatio >= VISIBLE_MARK_DEVICE_PX;
+        const { sizes } = plate;
+        const stripes = [
+          ...(shows(sizes.thresholdStripeLength) ? plate.thresholdBars : []),
+          ...(shows(sizes.aimingPoint) ? [...plate.touchdownBars, ...plate.aimingPoints] : []),
+          ...(shows(sizes.displacedBar) ? plate.displacedBars : []),
+        ];
+        const chevrons = shows(sizes.thresholdStripeLength) ? plate.chevrons : [];
 
         return (
           <Fragment key={ribbon.key}>
             <Polygon
               positions={ribbon.polygon}
-              pathOptions={{ className: "rw-casing", fill: false, interactive: false }}
+              className={"rw-casing"}
+              interactive={false}
+              pathOptions={{ fill: false }}
             />
             <Polygon
+              key={surface}
               positions={ribbon.polygon}
-              pathOptions={{
-                className: active ? "rw-surface rw-surface--active" : "rw-surface",
-                stroke: false,
-                interactive: false,
-              }}
+              className={surface}
+              interactive={false}
+              pathOptions={{ stroke: false }}
             />
 
             {showMarkings && plate.paintedCenterline && (
               <Polyline
                 positions={plate.paintedCenterline}
+                className={"rw-centerline"}
+                interactive={false}
                 pathOptions={{
-                  className: "rw-centerline",
                   fill: false,
-                  interactive: false,
                   dashArray: metersToDashArray(latitude, zoom, CENTERLINE_STRIPE_M, CENTERLINE_GAP_M),
                 }}
               />
             )}
 
-            {showMarkings && plate.markings.length > 0 && (
-              <Polygon
-                positions={plate.markings}
-                smoothFactor={0}
-                pathOptions={{ className: "rw-marking", stroke: false, interactive: false }}
+            {stripes.length + chevrons.length > 0 && (
+              <RunwayPaint
+                polygon={ribbon.polygon}
+                layers={[
+                  { key: "chevrons", className: "rw-chevron", rings: chevrons },
+                  { key: "stripes", className: "rw-marking", rings: stripes },
+                ]}
               />
-            )}
-
-            {showMarkings && (
-              <Polygon
-                key={barsResolve ? "bars" : "bands"}
-                positions={barsResolve ? plate.thresholdBars : plate.thresholdBands}
-                smoothFactor={0}
-                pathOptions={{
-                  className: barsResolve ? "rw-marking" : "rw-marking rw-marking--band",
-                  stroke: false,
-                  interactive: false,
-                }}
-              />
-            )}
-
-            {plate.thresholds.map((threshold) =>
-              showEveryDesignator || active ? (
-                <Marker
-                  key={threshold.id}
-                  position={threshold.designatorPosition}
-                  icon={designatorIcon(threshold.designator, threshold.id === selectedRunwayId, rotation)}
-                />
-              ) : null,
             )}
           </Fragment>
         );

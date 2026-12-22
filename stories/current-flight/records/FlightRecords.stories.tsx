@@ -48,7 +48,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Where the flight page puts its documents and abnormal actions, on both views. From `md` up the documents go to the side menu's flight panel (`FlightMenu`, drawn here on the left) and the pinned airports with Declare emergency and Report diversion to the bottom bar (`FlightBottomBar`, below); below `md` everything ends the page as the records strip. A document opens in the side panel over the view the pilot is on, so the Tracking map stays behind the timesheet. LH82, seeded, with the signed-in pilot as its captain.",
+          "Where the flight page puts its documents and abnormal actions, on both views. From `md` up the documents go to the side menu's flight panel (`FlightMenu`, drawn here on the left) and Declare emergency and Report diversion to the bottom bar (`FlightBottomBar`, below), which the shell sets at the end of a pilot's pinned airports; below `md` everything ends the page as the records strip. A document opens in the side panel over the view the pilot is on, so the Tracking map stays behind the timesheet. LH82, seeded, with the signed-in pilot as its captain.",
       },
     },
   },
@@ -60,7 +60,7 @@ type Story = StoryObj<typeof meta>;
 
 export const OnTheTrackingMap: Story = {
   parameters: {
-    docs: { description: { story: "In cruise on the Tracking view, with no airport pinned yet." } },
+    docs: { description: { story: "In cruise on the Tracking view." } },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -70,7 +70,6 @@ export const OnTheTrackingMap: Story = {
       expect.stringMatching(/\/tracking\?document=timesheet$/),
     );
     await expect(canvas.getByRole("button", { name: "Declare emergency" })).toBeEnabled();
-    await expect(canvas.getByText("Airports you pin show here.")).toBeVisible();
   },
 };
 
@@ -130,6 +129,6 @@ export const OnAPhone: Story = {
     const strip = within(canvas.getByRole("region", { name: "On board, records and abnormal situations" }));
     await expect(strip.getByRole("link", { name: "Timesheet" })).toBeVisible();
     await expect(strip.getByRole("button", { name: "Cancel flight" })).toBeVisible();
-    await expect(canvas.queryByRole("region", { name: "Pinned airports and abnormal situations" })).toBeNull();
+    await expect(canvas.queryByRole("region", { name: "Abnormal situations" })).toBeNull();
   },
 };

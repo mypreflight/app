@@ -1,4 +1,5 @@
 import type { LatLngTuple } from "leaflet";
+import type { CSSProperties } from "react";
 import ReactDOMServer from "react-dom/server";
 import type { Airport } from "~/features/airport";
 import { AirportHaloLabel } from "~/features/flight/components/Map/Element/AirportHaloLabel";
@@ -88,6 +89,12 @@ function anchoredHtml(className: string, text: string): string {
   );
 }
 
+const FEET_PER_METRE = 3.28084;
+
+function runwayWidthStyle(widthAtZoomZero: number): CSSProperties {
+  return { "--runway-width-z0": widthAtZoomZero.toPrecision(6) } as CSSProperties;
+}
+
 function ringCentre(ring: LatLngTuple[]): LatLngTuple {
   const latitude = ring.reduce((sum, point) => sum + point[0], 0) / ring.length;
   const longitude = ring.reduce((sum, point) => sum + point[1], 0) / ring.length;
@@ -123,12 +130,7 @@ export function airportLayoutGlobeMarkers(
       markers.push({
         id: `gate-${gate.id}`,
         position: [gate.coordinates.latitude, gate.coordinates.longitude],
-        html: ReactDOMServer.renderToString(
-          <span className="map-gate-chip">
-            <span className="map-gate-chip__dot" />
-            {gate.name}
-          </span>,
-        ),
+        html: ReactDOMServer.renderToString(<span className="map-gate-chip">{gate.name}</span>),
         minZoom: globeZoom(AIRPORT_LABELS_ZOOM_THRESHOLD),
         layer: 1,
       });
@@ -136,14 +138,14 @@ export function airportLayoutGlobeMarkers(
 
     for (const parkingPosition of scene.parkingPositions) {
       if (!parkingPosition.coordinates) continue;
-      const assigned = scene.assignedParkingPositionId !== null;
       const selected = parkingPosition.id === scene.assignedParkingPositionId;
-      const filled = !assigned || selected;
+      const muted = scene.assignedParkingPositionId !== null && !selected;
       const pickable = onParkingPositionPick !== undefined;
       const className = [
         "map-parking",
         pickable && "map-parking--pickable",
-        pickable && selected && "map-parking--selected",
+        selected && "map-parking--assigned",
+        muted && "map-parking--muted",
       ]
         .filter(Boolean)
         .join(" ");
@@ -152,38 +154,60 @@ export function airportLayoutGlobeMarkers(
         position: [parkingPosition.coordinates.latitude, parkingPosition.coordinates.longitude],
         html: ReactDOMServer.renderToString(
           <span className={className}>
-            <span className={`map-parking__dot map-parking__dot--${filled ? "filled" : "hollow"}`} />
             <span className="map-parking__label">{standName(parkingPosition.name)}</span>
           </span>,
         ),
         minZoom: globeZoom(AIRPORT_LABELS_ZOOM_THRESHOLD),
-        layer: pickable && selected ? 3 : 1,
+        layer: selected ? 3 : 1,
         onClick: pickable ? () => onParkingPositionPick(parkingPosition.id) : undefined,
       });
     }
   }
 
-  for (const { threshold, active, onActiveRunway, bearing } of runways.designators) {
+  for (const { threshold, active, onActiveRunway, edge, course, widthAtZoomZero } of runways.designators) {
     const pickable = onRunwayPick !== undefined;
     const className = [
-      "map-runway-plate",
-      active && "map-runway-plate--active",
-      pickable && "map-runway-plate--pickable",
+      "map-runway-end",
+      "map-runway-end--globe",
+      "map-runway-end--idle",
+      pickable && "map-runway-end--pickable",
     ]
       .filter(Boolean)
       .join(" ");
 
     markers.push({
       id: `runway-${threshold.id}`,
-      position: threshold.designatorPosition,
-      html: anchoredHtml(className, threshold.designator),
-      heading: bearing,
-      upright: true,
+      position: edge,
+      html: ReactDOMServer.renderToString(
+        <span className={className} style={runwayWidthStyle(widthAtZoomZero)}>
+          <span className="map-runway-end__designator">{threshold.designator}</span>
+          <span className="map-runway-end__course">{course}</span>
+        </span>,
+      ),
+      heading: threshold.inbound,
       minZoom: pickable
         ? undefined
         : globeZoom(onActiveRunway ? RUNWAY_ZOOM_THRESHOLD : RUNWAY_DESIGNATOR_ZOOM_THRESHOLD),
-      layer: pickable && active ? 3 : 2,
+      layer: active ? 3 : 2,
       onClick: pickable ? () => onRunwayPick(threshold.id) : undefined,
+    });
+  }
+
+  for (const length of runways.lengths) {
+    markers.push({
+      id: `runway-length-${length.key}`,
+      position: length.position,
+      html: ReactDOMServer.renderToString(
+        <span
+          className={`map-runway-length map-runway-length--globe${length.active ? " map-runway-length--flight" : ""}`}
+          style={runwayWidthStyle(length.widthAtZoomZero)}
+        >
+          {Math.round(length.length)}m <small>{Math.round(length.length * FEET_PER_METRE)}'</small>
+        </span>,
+      ),
+      heading: length.bearing,
+      upright: true,
+      minZoom: globeZoom(RUNWAY_DESIGNATOR_ZOOM_THRESHOLD),
     });
   }
 

@@ -1,3 +1,4 @@
+import "~/shared/lib/leafletSetup";
 import { useThemeMode } from "flowbite-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TileLayer, useMap } from "react-leaflet";

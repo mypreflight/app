@@ -7,30 +7,41 @@ import { escapeHtml } from "~/shared/lib/escapeHtml";
 type Props = {
   parkingPositions: ParkingPosition[];
   assignedParkingPositionId?: string | null;
+  onSelect?: (parkingPosition: ParkingPosition) => void;
 };
 
-function parkingIcon(name: string, filled: boolean) {
-  const dotClass = `map-parking__dot ${filled ? "map-parking__dot--filled" : "map-parking__dot--hollow"}`;
+function parkingIcon(name: string, assigned: boolean, muted: boolean, pickable: boolean) {
+  const standClass = [
+    "map-parking",
+    pickable ? "map-parking--pickable" : null,
+    assigned ? "map-parking--assigned" : null,
+    muted ? "map-parking--muted" : null,
+  ]
+    .filter((part) => part !== null)
+    .join(" ");
   return new L.DivIcon({
-    html: `<span class="map-parking"><span class="${dotClass}"></span><span class="map-parking__label">${escapeHtml(name)}</span></span>`,
+    html: `<span class="${standClass}"><span class="map-parking__label">${escapeHtml(name)}</span></span>`,
     className: "map-marker",
     iconSize: [0, 0],
     iconAnchor: [0, 0],
   });
 }
 
-export function ParkingPositionMarkers({ parkingPositions, assignedParkingPositionId }: Props) {
+export function ParkingPositionMarkers({ parkingPositions, assignedParkingPositionId, onSelect }: Props) {
   return (
     <>
       {parkingPositions.map((parkingPosition) => {
         if (!parkingPosition.coordinates) return null;
         const assigned = Boolean(assignedParkingPositionId) && parkingPosition.id === assignedParkingPositionId;
-        const filled = !assignedParkingPositionId || assigned;
+        const muted = Boolean(assignedParkingPositionId) && !assigned;
         return (
           <Marker
             key={parkingPosition.id}
             position={[parkingPosition.coordinates.latitude, parkingPosition.coordinates.longitude]}
-            icon={parkingIcon(standName(parkingPosition.name), filled)}
+            icon={parkingIcon(standName(parkingPosition.name), assigned, muted, onSelect !== undefined)}
+            title={onSelect === undefined ? undefined : `Stand ${standName(parkingPosition.name)}`}
+            keyboard={onSelect !== undefined}
+            eventHandlers={onSelect === undefined ? undefined : { click: () => onSelect(parkingPosition) }}
           />
         );
       })}

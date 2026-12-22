@@ -326,18 +326,13 @@ export const CabinCrewWithPinnedAirports: Story = {
     docs: {
       description: {
         story:
-          "A pilot who pinned Frankfurt and New York JFK, reading Frankfurt: the Airports panel lists the library and the pins, and marks Frankfurt rather than the library.",
+          "A pilot who pinned Frankfurt and New York JFK, reading Frankfurt: the Airports place opens no panel, because the pins live in the airport drawer at the foot of the page.",
       },
     },
   },
   play: async ({ canvasElement }) => {
-    await panelShows(canvasElement, "Airports");
-    const links = panelLinks(canvasElement);
-    const pinned = within(links.getByRole("list", { name: "Pinned" }));
-
-    await expect(pinned.getByRole("link", { name: /^FRA/ })).toHaveAttribute("aria-current", "page");
-    await expect(pinned.getByRole("link", { name: /^JFK/ })).toHaveAttribute("href", `/airports-library/${kennedy.id}`);
-    await expect(links.getByRole("link", { name: "Airports library" })).not.toHaveAttribute("aria-current");
+    await expect(rail(canvasElement).getByRole("link", { name: "Airports" })).toHaveAttribute("aria-current", "page");
+    await panelHidden(canvasElement);
   },
 };
 
@@ -345,7 +340,7 @@ export const CabinCrewWithoutPinnedAirports: Story = {
   decorators: [signedInAs(UserRole.CabinCrew), onPage("/airports-library")],
   parameters: {
     docs: {
-      description: { story: "With nothing pinned the Airports place is the library alone, so it opens no panel." },
+      description: { story: "The Airports place is the library alone, so it opens no panel." },
     },
   },
   play: async ({ canvasElement }) => {

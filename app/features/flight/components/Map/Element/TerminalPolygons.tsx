@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { Polygon, Tooltip } from "react-leaflet";
 import type { Terminal } from "~/features/terminal";
-import { TERMINAL_COLOR } from "~/shared/lib/mapColors";
 import { roundedLatLngPolygon } from "~/shared/lib/roundedPolygon";
 
 type Props = {
@@ -35,7 +34,7 @@ function TerminalPolygon({ terminal, showLabel }: TerminalPolygonProps) {
   if (!positions) return null;
 
   return (
-    <Polygon positions={positions} pathOptions={{ className: "terminal-polygon", color: TERMINAL_COLOR, weight: 1.25 }}>
+    <Polygon positions={positions} className="terminal-polygon" pathOptions={{ weight: 1.25 }}>
       {showLabel && (
         <Tooltip permanent direction="center" className="map-terminal-label">
           {terminal.fullName}

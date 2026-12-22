@@ -496,7 +496,9 @@ export function GlobeMap({
       limitZoomOut(instance);
       reframe();
     });
+    container.style.setProperty("--map-zoom", instance.getZoom().toFixed(3));
     instance.on("move", () => {
+      container.style.setProperty("--map-zoom", instance.getZoom().toFixed(3));
       refreshMarkers(instance, markersOnMap);
       latest.current.onCameraChange?.(cameraSnapshot(instance));
     });

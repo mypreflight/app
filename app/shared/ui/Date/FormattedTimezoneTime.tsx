@@ -11,7 +11,7 @@ export function dateToTimezoneTime(date: Date, timezone: string): string {
   return formatter.format(date);
 }
 
-function getTimezoneAbbreviation(date: Date, timezone: string): string {
+export function getTimezoneAbbreviation(date: Date, timezone: string): string {
   const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone: timezone,
     timeZoneName: "short",
