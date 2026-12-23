@@ -7,13 +7,16 @@ import { createPortal } from "react-dom";
 import { LuMinus, LuPlus } from "react-icons/lu";
 import { MapProjectionSwitch } from "~/features/flight/components/Map/Element/MapProjectionSwitch";
 import type { MapProjection } from "~/features/flight/hooks/useMapProjection";
+import { AIRCRAFT_PATH } from "~/features/live-map/components/Map/aircraftGlyph";
+import { LiveAirportChart } from "~/features/live-map/components/Map/LiveAirportChart";
 import { LiveFlightLabel } from "~/features/live-map/components/Map/LiveFlightLabel";
+import { airportFrame, type FrameRoom } from "~/features/live-map/model/calculation/airportFrame.calculation";
 import { placeLabels } from "~/features/live-map/model/calculation/labelPlacement.calculation";
-import { isOnGround } from "~/features/live-map/model/calculation/livePhase.calculation";
+import { isDrawn } from "~/features/live-map/model/calculation/livePhase.calculation";
 import type { TrackPosition } from "~/features/live-map/model/calculation/liveTrack.calculation";
 import {
   type AirportMarker,
-  GROUND_AIRCRAFT_MIN_ZOOM,
+  type ChartedAirport,
   type LabelCandidate,
   type LiveAirportAnchor,
   type LiveFlight,
@@ -57,8 +60,6 @@ import { facesCamera } from "~/shared/ui/Globe/screenProjection";
 import { CompactMapAttribution } from "~/shared/ui/Map/CompactMapAttribution";
 import { MapAttribution } from "~/shared/ui/Map/MapAttribution";
 
-const AIRCRAFT_PATH =
-  "M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z";
 const AIRCRAFT_IMAGE_SIZE = 64;
 const MAX_ZOOM = 17;
 const FRAME_MOST_ZOOM = 16;
@@ -80,11 +81,13 @@ const CONTROLS_BOTTOM = 36;
 const ATTRIBUTION_WIDTH = 300;
 const ATTRIBUTION_HEIGHT = 28;
 const COMPACT_ATTRIBUTION = 52;
+const PROJECTION_SWITCH_HEIGHT = 36;
 const BOTTOM_CONTROLS_WIDTH = 216;
 const BOTTOM_CONTROLS_HEIGHT = 156;
 const LABEL_HEIGHT = 34;
 const LABEL_FIN_WIDTH = 32;
 const LABEL_FRAME_WIDTH = 18;
+const CHART_CONTROLS = ".chart-taxiway-plate";
 const FLIGHT_CHARACTER_WIDTH = 8.6;
 const REGISTRATION_CHARACTER_WIDTH = 7.3;
 
@@ -101,10 +104,12 @@ type Props = {
   airportCard: ReactNode;
   airportOverlay: LiveAirportOverlay;
   airportAnchor: LiveAirportAnchor | null;
+  charted: ChartedAirport | null;
   airportFrame: LiveMapFrame | null;
   onProjectionChange: (projection: MapProjection) => void;
   onSelectFlight: (flightId: string) => void;
   onSelectAirport: (icaoCode: string) => void;
+  onChartClick: (icaoCode: string) => void;
   onEmptyClick: () => void;
   onViewChange: (change: LiveViewChange) => void;
 };
@@ -201,6 +206,12 @@ function viewOf(map: MapLibreMap, flights: LiveFlight[], airports: AirportMarker
   };
 }
 
+function cameraOf(map: MapLibreMap): Pick<LiveViewChange, "zoom" | "center"> {
+  const { lat, lng } = map.getCenter();
+
+  return { zoom: map.getZoom(), center: { latitude: lat, longitude: lng } };
+}
+
 function labelWidth(flight: LiveFlight, hasFin: boolean): number {
   const text = Math.max(
     flight.flightNumber.length * FLIGHT_CHARACTER_WIDTH,
@@ -241,8 +252,26 @@ function controlBoxes(area: Area, desktop: boolean): ScreenBox[] {
   ];
 }
 
-function isDrawn(flight: LiveFlight, zoom: number, selectedId: string | null): boolean {
-  return flight.id === selectedId || !isOnGround(flight) || zoom >= GROUND_AIRCRAFT_MIN_ZOOM;
+// The room for an airport: clear of the panel, of the card above it and of the controls, which stand beside it, or on a
+// phone, where only the projection switch is left of them, below it.
+function frameRoom(map: MapLibreMap, card: HTMLDivElement | null): FrameRoom {
+  const container = map.getContainer();
+  const { left = 0, right = 0, top = 0, bottom = 0 } = map.getPadding();
+  const desktop = window.matchMedia(SHELL_BARS_QUERY).matches;
+  const covered = desktop ? CARD_TOP + (card?.offsetHeight ?? 0) + CARD_GAP : cardBottom(card, container);
+
+  return {
+    width: container.clientWidth - left - right,
+    height: container.clientHeight - top - bottom,
+    top: covered + FRAME_MARGIN,
+    bottom: desktop ? FRAME_MARGIN : CONTROLS_BOTTOM + PROJECTION_SWITCH_HEIGHT + FRAME_MARGIN / 2,
+    left: FRAME_MARGIN,
+    right: desktop ? CONTROLS_WIDTH + FRAME_MARGIN : FRAME_MARGIN,
+  };
+}
+
+function isChartControl(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest(CHART_CONTROLS) !== null;
 }
 
 export function LiveMapCanvas(props: Props) {
@@ -258,7 +287,8 @@ export function LiveMapCanvas(props: Props) {
     focus,
     airportCard,
     airportOverlay,
-    airportFrame,
+    charted,
+    airportFrame: framed,
     onProjectionChange,
   } = props;
   const basemaps = use(loadBasemapStyles()) ?? OFFLINE_BASEMAP_STYLES;
@@ -267,12 +297,16 @@ export function LiveMapCanvas(props: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibreMap | null>(null);
+  const [chartHost, setChartHost] = useState<HTMLDivElement | null>(null);
+  const [openingZoom, setOpeningZoom] = useState<number | null>(null);
   const latest = useRef(props);
   const styled = useRef({ theme, projection, basemap: basemaps[theme] });
   const labelElements = useRef(new Map<string, HTMLDivElement>());
   const labelMarkers = useRef(new Map<string, Marker>());
   const userMoved = useRef(false);
   const fitted = useRef(false);
+
+  const chartedId = charted?.airport.id ?? null;
 
   useLayoutEffect(() => {
     latest.current = props;
@@ -304,6 +338,12 @@ export function LiveMapCanvas(props: Props) {
     instance.scrollZoom.setWheelZoomRate(WHEEL_ZOOM_RATE);
     instance.scrollZoom.setZoomRate(TRACKPAD_ZOOM_RATE);
 
+    // Over the map's canvas and under the flights' labels, which MapLibre adds after it.
+    const host = document.createElement("div");
+    host.className = "live-airport-chart airport-chart";
+    instance.getCanvas().after(host);
+    setChartHost(host);
+
     const install = () => {
       const {
         flights: shown,
@@ -312,6 +352,7 @@ export function LiveMapCanvas(props: Props) {
         selectedTrack: chosenTrack,
         selectedAirport: chosenAirport,
         airportOverlay: overlay,
+        charted: drawn,
       } = latest.current;
       const style = styled.current;
       const withText = hasTextGlyphs(style.basemap as GlobeStyle);
@@ -324,14 +365,14 @@ export function LiveMapCanvas(props: Props) {
         instance.addSource(SELECTED_AIRCRAFT_SOURCE, { type: "geojson", data: selectedAircraftCollection(chosen) });
         instance.addSource(AIRPORT_SOURCE, {
           type: "geojson",
-          data: airportCollection(points),
+          data: airportCollection(points, drawn?.airport.id ?? null),
           cluster: true,
           clusterRadius: AIRPORT_CLUSTER_RADIUS,
           clusterMaxZoom: AIRPORT_CLUSTER_MAX_ZOOM,
         });
         instance.addSource(SELECTED_AIRPORT_SOURCE, {
           type: "geojson",
-          data: selectedAirportCollection(chosenAirport),
+          data: selectedAirportCollection(chosenAirport, drawn?.airport.id ?? null),
         });
         instance.addSource(SELECTED_TRACK_SOURCE, { type: "geojson", data: selectedTrackCollection(chosenTrack) });
         for (const [id, source] of Object.entries(overlay)) {
@@ -339,7 +380,7 @@ export function LiveMapCanvas(props: Props) {
         }
       }
 
-      for (const layer of [...liveAirportLayers(style.theme, withText), ...liveMapLayers(style.theme, withText)]) {
+      for (const layer of [...liveAirportLayers(style.theme), ...liveMapLayers(style.theme, withText)]) {
         if (instance.getLayer(layer.id) === undefined) {
           instance.addLayer(layer);
         }
@@ -348,11 +389,11 @@ export function LiveMapCanvas(props: Props) {
 
     const report = (cause: LiveViewCause) => {
       const { flights: shown, airports: points, insets: free, onViewChange } = latest.current;
-      onViewChange({ view: viewOf(instance, shown, points, free), zoom: instance.getZoom(), cause });
+      onViewChange({ view: viewOf(instance, shown, points, free), ...cameraOf(instance), cause });
     };
 
     layoutLabels.current = () => {
-      const { labelled: named, selected: chosen, airports: points, insets: free } = latest.current;
+      const { labelled: named, selected: chosen, airports: points, charted: drawn, insets: free } = latest.current;
       const area = freeArea(instance, free);
       const zoom = instance.getZoom();
       const selectedId = chosen?.id ?? null;
@@ -377,6 +418,7 @@ export function LiveMapCanvas(props: Props) {
 
       if (zoom > AIRPORT_CLUSTER_MAX_ZOOM) {
         for (const airport of points) {
+          if (airport.id === drawn?.airport.id) continue;
           const { latitude, longitude } = airport.location;
           if (!isShown(instance, area, latitude, longitude)) continue;
           const point = screenPoint(instance, latitude, longitude);
@@ -403,7 +445,7 @@ export function LiveMapCanvas(props: Props) {
 
     positionCard.current = () => {
       const card = cardRef.current;
-      const { selectedAirport: chosenAirport, airportAnchor, insets: free } = latest.current;
+      const { selectedAirport: chosenAirport, airportAnchor, charted: drawn, insets: free } = latest.current;
       if (card === null || chosenAirport === null) return;
 
       if (!window.matchMedia(SHELL_BARS_QUERY).matches) {
@@ -415,14 +457,16 @@ export function LiveMapCanvas(props: Props) {
       }
 
       const area = freeArea(instance, free);
-      // Above the airport's northern edge while its layout is drawn, so the card leaves the airfield clear; zoomed in
-      // past that edge, back to the airport's point, so the card stays while the airport is in view.
+      // Above the airport's northern edge once it was asked for, so the card leaves the airfield clear. While its map is
+      // drawn the card stays, at the edge of the view when that edge is out of it.
+      const isCharted = airportAnchor !== null && drawn?.airport.id === chosenAirport.id;
       const { latitude, longitude } =
-        airportAnchor !== null && isShown(instance, area, airportAnchor.latitude, airportAnchor.longitude)
+        airportAnchor !== null &&
+        (isCharted || isShown(instance, area, airportAnchor.latitude, airportAnchor.longitude))
           ? airportAnchor
           : chosenAirport.location;
 
-      if (!isShown(instance, area, latitude, longitude)) {
+      if (!isCharted && !isShown(instance, area, latitude, longitude)) {
         card.style.opacity = "0";
         card.style.pointerEvents = "none";
         card.inert = true;
@@ -435,7 +479,7 @@ export function LiveMapCanvas(props: Props) {
       const x = Math.min(Math.max(point.x - width / 2, area.left + EDGE), area.right - width - EDGE);
       const top = x + width > area.right + TOP_CONTROLS.left ? CARD_TOP_UNDER_CONTROLS : CARD_TOP;
       const above = point.y - height - CARD_GAP;
-      const y = Math.min(above >= top ? above : point.y + CARD_GAP, area.bottom - height - EDGE);
+      const y = Math.min(above >= top || isCharted ? above : point.y + CARD_GAP, area.bottom - height - EDGE);
 
       card.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(y, top))}px)`;
       card.style.opacity = "";
@@ -494,17 +538,21 @@ export function LiveMapCanvas(props: Props) {
       window.cancelAnimationFrame(hovering);
       hovering = window.requestAnimationFrame(() => {
         const clickable = featuresNear(event.point.x, event.point.y).length > 0;
-        instance.getCanvas().style.cursor = clickable ? "pointer" : "";
+        const cursor = clickable ? "pointer" : "";
+        instance.getCanvas().style.cursor = cursor;
+        host.style.cursor = cursor;
       });
     });
     instance.on("click", (event) => {
-      if (isOnLabel(event.originalEvent.target)) return;
+      const { target } = event.originalEvent;
+      if (isOnLabel(target) || isChartControl(target)) return;
 
       const [feature] = featuresNear(event.point.x, event.point.y);
-      const { onSelectFlight, onSelectAirport, onEmptyClick } = latest.current;
+      const { charted: drawn, onSelectFlight, onSelectAirport, onChartClick, onEmptyClick } = latest.current;
 
       if (feature === undefined) {
-        onEmptyClick();
+        if (drawn !== null && target instanceof Node && host.contains(target)) onChartClick(drawn.airport.icaoCode);
+        else onEmptyClick();
         return;
       }
 
@@ -532,6 +580,7 @@ export function LiveMapCanvas(props: Props) {
       for (const marker of markers.values()) marker.remove();
       markers.clear();
       setMap(null);
+      setChartHost(null);
       instance.remove();
     };
   }, []);
@@ -583,7 +632,7 @@ export function LiveMapCanvas(props: Props) {
     }
 
     const { airports: points, insets: free, onViewChange } = latest.current;
-    onViewChange({ view: viewOf(map, flights, points, free), zoom: map.getZoom(), cause: LiveViewCause.Data });
+    onViewChange({ view: viewOf(map, flights, points, free), ...cameraOf(map), cause: LiveViewCause.Data });
     layoutLabels.current();
   }, [map, flights, insets.left, insets.bottom]);
 
@@ -597,16 +646,22 @@ export function LiveMapCanvas(props: Props) {
   useEffect(() => {
     if (map === null) return;
 
-    geoJsonSource(map, AIRPORT_SOURCE)?.setData(airportCollection(airports));
+    geoJsonSource(map, AIRPORT_SOURCE)?.setData(airportCollection(airports, chartedId));
+    layoutLabels.current();
+  }, [map, airports, chartedId]);
+
+  useEffect(() => {
+    if (map === null) return;
+
     const { flights: shown, insets: free, onViewChange } = latest.current;
-    onViewChange({ view: viewOf(map, shown, airports, free), zoom: map.getZoom(), cause: LiveViewCause.Data });
+    onViewChange({ view: viewOf(map, shown, airports, free), ...cameraOf(map), cause: LiveViewCause.Data });
   }, [map, airports]);
 
   useEffect(() => {
     if (map === null) return;
 
-    geoJsonSource(map, SELECTED_AIRPORT_SOURCE)?.setData(selectedAirportCollection(selectedAirport));
-  }, [map, selectedAirport]);
+    geoJsonSource(map, SELECTED_AIRPORT_SOURCE)?.setData(selectedAirportCollection(selectedAirport, chartedId));
+  }, [map, selectedAirport, chartedId]);
 
   useEffect(() => {
     if (map === null) return;
@@ -623,29 +678,22 @@ export function LiveMapCanvas(props: Props) {
   }, [map, airportOverlay]);
 
   useEffect(() => {
-    if (map === null || airportFrame === null) return;
+    if (map === null || framed === null) return;
 
-    const { south, west, north, east } = airportFrame.bounds;
-    const desktop = window.matchMedia(SHELL_BARS_QUERY).matches;
-    const card = cardRef.current?.offsetHeight ?? 0;
-    const top = desktop ? CARD_TOP + card + CARD_GAP : cardBottom(cardRef.current, map.getContainer());
-    map.fitBounds(
-      [
-        [west, south],
-        [east, north],
-      ],
-      {
-        padding: {
-          top: top + FRAME_MARGIN,
-          bottom: FRAME_MARGIN,
-          left: FRAME_MARGIN,
-          right: CONTROLS_WIDTH + FRAME_MARGIN,
-        },
-        maxZoom: FRAME_MOST_ZOOM,
-        duration: PAN_MS * 2,
-      },
-    );
-  }, [map, airportFrame]);
+    const frame = airportFrame(framed.bounds, frameRoom(map, cardRef.current), FRAME_MOST_ZOOM);
+    if (frame === null) return;
+
+    const { center, zoom } = frame;
+    map.flyTo({ center: [center.longitude, center.latitude], zoom, duration: PAN_MS * 2 });
+  }, [map, framed]);
+
+  const chartedBounds = charted?.bounds ?? null;
+  useLayoutEffect(() => {
+    if (map === null || chartedBounds === null) return;
+
+    const frame = airportFrame(chartedBounds, frameRoom(map, cardRef.current), FRAME_MOST_ZOOM);
+    setOpeningZoom(frame?.zoom ?? map.getZoom());
+  }, [map, chartedBounds]);
 
   useLayoutEffect(() => {
     positionCard.current();
@@ -707,6 +755,22 @@ export function LiveMapCanvas(props: Props) {
         ref={containerRef}
         className="h-full w-full bg-gray-100 dark:bg-gray-950 [&_.maplibregl-canvas:focus-visible]:outline-2 [&_.maplibregl-canvas:focus-visible]:-outline-offset-2 [&_.maplibregl-canvas:focus-visible]:outline-indigo-500"
       />
+      {map !== null &&
+        chartHost !== null &&
+        charted !== null &&
+        openingZoom !== null &&
+        createPortal(
+          <LiveAirportChart
+            key={charted.airport.id}
+            liveMap={map}
+            charted={charted}
+            openingZoom={openingZoom}
+            flights={flights}
+            selected={selected}
+            track={selectedTrack}
+          />,
+          chartHost,
+        )}
       {labelTargets.map((flight) => {
         let element = labelElements.current.get(flight.id);
         if (element === undefined) {

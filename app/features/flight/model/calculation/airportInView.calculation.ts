@@ -5,8 +5,13 @@ import { distanceInNauticalMiles } from "~/shared/lib/greatCircle";
 const CHART_FROM_ZOOM = 11;
 const NEAR_AIRPORT_NM = 12;
 
-export function airportInView(airports: Airport[], center: LatLngTuple, zoom: number): Airport | null {
-  if (zoom < CHART_FROM_ZOOM) {
+export function airportInView(
+  airports: Airport[],
+  center: LatLngTuple,
+  zoom: number,
+  fromZoom = CHART_FROM_ZOOM,
+): Airport | null {
+  if (zoom < fromZoom) {
     return null;
   }
 

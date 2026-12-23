@@ -15,7 +15,11 @@ import { LiveSearchResults } from "~/features/live-map/components/Panel/LiveSear
 import { LiveSummary } from "~/features/live-map/components/Panel/LiveSummary";
 import { PinnedFlightCard } from "~/features/live-map/components/Panel/PinnedFlightCard";
 import { RecentFlightList } from "~/features/live-map/components/Panel/RecentFlightList";
-import { layoutBounds, northAnchor } from "~/features/live-map/model/calculation/airportLayout.calculation";
+import {
+  chartedAirport,
+  layoutBounds,
+  northAnchor,
+} from "~/features/live-map/model/calculation/airportLayout.calculation";
 import {
   initialPanelMode,
   panelModeAfterMove,
@@ -53,9 +57,10 @@ import {
   type LiveViewChange,
   type RecentFlight,
 } from "~/features/live-map/model/liveMap.model";
-import { liveAirportOverlay, liveAirportScenes } from "~/features/live-map/model/mapper/liveAirportLayers.mapper";
+import { liveAirportOverlay, outlinedAirports } from "~/features/live-map/model/mapper/liveAirportLayers.mapper";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 import { SHELL_BARS_QUERY, useMediaQuery } from "~/shared/hooks/useMediaQuery";
+import type { Coordinates } from "~/shared/models/coordinates";
 
 const NO_FLIGHTS: LiveFlight[] = [];
 const NO_AIRPORT_IDS: string[] = [];
@@ -112,6 +117,7 @@ export function LiveMapStage({
   const [view, setView] = useState<LiveView>(EMPTY_LIVE_VIEW);
   const [focus, setFocus] = useState<LiveMapFocus | null>(null);
   const [zoom, setZoom] = useState(0);
+  const [center, setCenter] = useState<Coordinates | null>(null);
   const [frame, setFrame] = useState<LiveMapFrame | null>(null);
   const [framing, setFraming] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -144,9 +150,18 @@ export function LiveMapStage({
           .map((airport) => airport.id)
           .join(",");
   const outlineIds = useMemo(() => (outlineKey === "" ? NO_AIRPORT_IDS : outlineKey.split(",")), [outlineKey]);
+  const drawable = useMemo(
+    () => (center === null ? null : chartedAirport(airportLayouts, center, zoom)),
+    [airportLayouts, center, zoom],
+  );
+  const [charted, setCharted] = useState(drawable);
+  if (drawable?.chart !== charted?.chart) {
+    setCharted(drawable);
+  }
+  const chartedId = charted?.airport.id ?? null;
   const airportOverlay = useMemo(
-    () => liveAirportOverlay(liveAirportScenes(airportOutlines, airportLayouts), selectedAirport?.id ?? null),
-    [airportOutlines, airportLayouts, selectedAirport],
+    () => liveAirportOverlay(outlinedAirports(airportOutlines, airportLayouts, chartedId), selectedAirport?.id ?? null),
+    [airportOutlines, airportLayouts, chartedId, selectedAirport],
   );
   const selectedLayout = selectedAirport === null ? null : (airportLayouts.get(selectedAirport.id) ?? null);
   const selectedBounds = useMemo(
@@ -193,10 +208,11 @@ export function LiveMapStage({
 
   const loaded = feed !== null;
   const handleViewChange = useCallback(
-    ({ view: next, zoom: nextZoom, cause }: LiveViewChange) => {
+    ({ view: next, zoom: nextZoom, center: nextCenter, cause }: LiveViewChange) => {
       const inView = next.flightIds.size;
       setView(next);
       setZoom(nextZoom);
+      setCenter(nextCenter);
       if (!loaded) return;
       setMode((current) => {
         if (current === null) return initialPanelMode(inView);
@@ -241,6 +257,14 @@ export function LiveMapStage({
     },
     [selectAirport],
   );
+
+  // The airport's own map has no point to click, so a click anywhere on it brings its card back, and the map stays.
+  const selectChartedAirport = useCallback((icaoCode: string) => {
+    airportOpener.current = null;
+    setAirportFocused(false);
+    setAirportIcao(icaoCode);
+    setExpanded(false);
+  }, []);
 
   const openAirport = useCallback(
     (icaoCode: string) => {
@@ -444,10 +468,12 @@ export function LiveMapStage({
           airportCard={airportCard}
           airportOverlay={airportOverlay}
           airportAnchor={airportAnchor}
+          charted={charted}
           airportFrame={frame}
           onProjectionChange={setProjection}
           onSelectFlight={selectFlight}
           onSelectAirport={selectAirportOnMap}
+          onChartClick={selectChartedAirport}
           onEmptyClick={dismissAirport}
           onViewChange={handleViewChange}
         />

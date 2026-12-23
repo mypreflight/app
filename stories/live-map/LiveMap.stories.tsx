@@ -23,7 +23,10 @@ import {
   LOADING_LIVE_FLIGHT_DETAIL,
   loadedLiveFlightDetail,
   RECENT_FLIGHTS,
+  WARSAW_TAXIING_FLIGHT,
+  warsawLayout,
 } from "../fixtures/liveMap";
+import { warsawAirport } from "../fixtures/warsawAirportMap";
 
 const RECEIVED_AT = Date.now() - 4_000;
 
@@ -31,8 +34,13 @@ const AA4912_ID = "2d1c92f6-8ed1-4921-9a70-f71b1ed2e72d";
 
 const OUTLINES: ReadonlyMap<string, Airport> = new Map([[FRANKFURT_OUTLINE.id, FRANKFURT_OUTLINE]]);
 
+const LAYOUTS: Record<string, AirportLayout> = {
+  [FRANKFURT_OUTLINE.id]: frankfurtLayout(),
+  [warsawAirport.id]: warsawLayout(),
+};
+
 function layoutOf(airportId: string): AirportLayout {
-  return airportId === FRANKFURT_OUTLINE.id ? frankfurtLayout() : EMPTY_AIRPORT_LAYOUT;
+  return LAYOUTS[airportId] ?? EMPTY_AIRPORT_LAYOUT;
 }
 
 type Props = {
@@ -114,8 +122,8 @@ const meta = {
   track it has flown so far, read again every 10 seconds while it stays live.
 - **Airports.** Zoomed in, each airport in view shows its outline. A click shows the airport above its point: local
   time, how many live flights leave or come in, those flights when there are four or fewer, and otherwise a link that
-  lists them in the panel. Its runways, terminals, gates and stands load onto the map on request, and the map frames
-  the airport under the card.
+  lists them in the panel. On request the airport is drawn as MyPreflight Map, the same drawing as everywhere else in
+  the app, on the globe and on Mercator alike, and the map frames it under the card. Aircraft stay above it.
 - **Search.** Flight number, airline, registration or airport; a flight ID opens a flight shared by link.
 - **Nobody in the air.** The panel lists the latest arrivals, the 8 public flights that came on block last, each
   opening the flight's page.
@@ -201,25 +209,31 @@ export const AirportFromSearch: Story = {
 };
 
 export const AirportLayoutOnTheMap: Story = {
+  args: { flights: [...LIVE_FLIGHTS, WARSAW_TAXIING_FLIGHT] },
   parameters: {
     docs: {
       description: {
         story:
-          "Showing an airport's runways, terminals, gates and stands draws them on the map and frames the airport under its card; they stay drawn when the card closes, until hidden.",
+          "Showing an airport's runways, gates and stands draws it as MyPreflight Map, with the flight taxiing there on top, and frames it under its card. It stays drawn when the card closes, and a click on it brings the card back, until it is hidden.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(() => expect(canvas.getByRole("heading", { name: /In the air/ })).toBeVisible(), { timeout: 15000 });
-    await userEvent.type(canvas.getByLabelText("Search live flights and airports"), "FRA");
-    await userEvent.click(await canvas.findByRole("button", { name: /EDDF/ }));
-    const card = await canvas.findByRole("region", { name: /Frankfurt.* airport/ });
+    await userEvent.type(canvas.getByLabelText("Search live flights and airports"), "WAW");
+    await userEvent.click(await canvas.findByRole("button", { name: /EPWA/ }));
+    const card = await canvas.findByRole("region", { name: "Warsaw Chopin airport" });
     await userEvent.click(within(card).getByRole("button", { name: "Show runways, gates and stands" }));
     await expect(await within(card).findByRole("status")).toHaveTextContent(
-      "4 runways · 2 terminals · 3 gates · 4 stands",
+      "2 runways · 7 terminals · 45 gates · 132 stands",
     );
+    await waitFor(() => expect(canvasElement.querySelector(".live-airport-chart .chart-pavement")).not.toBeNull(), {
+      timeout: 15000,
+    });
+    await expect(canvasElement.querySelectorAll(".live-airport-chart .live-aircraft")).toHaveLength(1);
     await userEvent.click(within(card).getByRole("button", { name: "Hide" }));
+    await waitFor(() => expect(canvasElement.querySelector(".live-airport-chart .leaflet-container")).toBeNull());
     await expect(within(card).getByRole("button", { name: "Show runways, gates and stands" })).toBeVisible();
   },
 };
