@@ -88,10 +88,12 @@ type LengthLabelProps = {
 const CLOSED_BADGE_EXTRA_OFFSET_PX = 6;
 const BADGE_INSET_PX = 24;
 const BADGE_MIN_GAP_PX = 52;
-const OUTLINE_GAP_PX = 3;
-const THINNEST_OUTLINE_PX = 3;
-const THICKEST_OUTLINE_PX = 7;
-const OUTLINE_WIDTH_SHARE = 0.125;
+const NARROWEST_OUTLINE_GAP_PX = 1.75;
+const WIDEST_OUTLINE_GAP_PX = 3;
+const OUTLINE_GAP_SHARE = 0.07;
+const THINNEST_OUTLINE_PX = 1.25;
+const THICKEST_OUTLINE_PX = 3;
+const OUTLINE_WIDTH_SHARE = 0.055;
 const FEET_PER_METRE = 3.28084;
 const LENGTH_LABEL_INSET_PX = 48;
 const LENGTH_LABEL_GAP_PX = 4;
@@ -377,8 +379,9 @@ export function RunwayStatusLayer({
           const metresPerPx = metersPerPixel(ribbon.centerline[0][0], zoom);
           const widthPx = ribbon.ends[0].width / metresPerPx;
           const weight = Math.min(THICKEST_OUTLINE_PX, Math.max(THINNEST_OUTLINE_PX, widthPx * OUTLINE_WIDTH_SHARE));
+          const gap = Math.min(WIDEST_OUTLINE_GAP_PX, Math.max(NARROWEST_OUTLINE_GAP_PX, widthPx * OUTLINE_GAP_SHARE));
           const outline: RunwayOutline = {
-            positions: ribbonOutline(ribbon, metresPerPx * (OUTLINE_GAP_PX + weight / 2)),
+            positions: ribbonOutline(ribbon, metresPerPx * (gap + weight / 2)),
             weight,
           };
           return [ribbon.key, outline];
