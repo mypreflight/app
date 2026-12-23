@@ -18,10 +18,11 @@ const meta = {
     keyPoint: landingDebrief.key,
     keyLabel: "Touchdown",
     spans: [
-      { key: "touchdown", label: "390 m", from: 0, to: landingDebrief.key.along },
+      { key: "touchdown", label: "390 m", summary: "390 m", from: 0, to: landingDebrief.key.along },
       {
         key: "rollout",
         label: "2,000 m rollout",
+        summary: "2,000 m rollout",
         from: landingDebrief.key.along,
         to: landingDebrief.exit?.along ?? landingDebrief.key.along,
       },
@@ -85,7 +86,7 @@ export const Takeoff: Story = {
     points: takeoffDebrief.trace.filter(({ along }) => along <= runwayReach(takeoffDebrief.frame)[1]),
     keyPoint: takeoffDebrief.key,
     keyLabel: "Lift-off",
-    spans: [{ key: "roll", label: "1,840 m roll", from: 0, to: takeoffDebrief.key.along }],
+    spans: [{ key: "roll", label: "1,840 m roll", summary: "1,840 m roll", from: 0, to: takeoffDebrief.key.along }],
     speedMarks: [],
     exit: null,
     showsTouchdownZone: false,

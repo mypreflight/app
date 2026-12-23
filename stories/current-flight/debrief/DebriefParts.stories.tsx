@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { DebriefParts } from "~/features/debrief/components/DebriefParts";
 import { landingDebrief, takeoffDebrief } from "../../fixtures/debrief";
 import { atWidth } from "../../support/frames";
@@ -58,6 +58,38 @@ export const OnADesktop: Story = {
     within(landing).getByRole("slider", { name: "Sink rate, pitch and G around touchdown" }).focus();
     await userEvent.keyboard("{ArrowLeft}");
     await expect(climb).toHaveAttribute("aria-valuenow", before);
+  },
+};
+
+const SHORT_WINDOW_HEIGHT = 604;
+
+export const InAShortWindow: Story = {
+  decorators: [
+    (Story) => (
+      <div
+        data-window={true}
+        className="overflow-auto p-4 [container-type:size]"
+        style={{ width: 1200, height: SHORT_WINDOW_HEIGHT }}
+      >
+        <Story />
+      </div>
+    ),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Too low for three charts a tile: each keeps two, without the speed or the G its dial already gives, and the runway's distances move beside its title.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const landing = await canvas.findByRole("region", { name: "Landing" });
+    await waitFor(() => expect(within(landing).getByText(/m past the threshold/)).toBeVisible());
+    await expect(canvas.queryByText("Ground speed")).toBeNull();
+    await expect(within(landing).getByText("Centreline")).toBeVisible();
+    await expect(canvasElement.querySelector("[data-window]")?.scrollHeight).toBe(SHORT_WINDOW_HEIGHT);
   },
 };
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
 import { RunwayTile } from "~/features/debrief/components/Section/RunwayTile";
 import { runwayReach } from "~/features/debrief/model/calculation/runwayFrame.calculation";
@@ -14,7 +14,8 @@ const meta = {
   args: {
     controls: null,
     note: "Within 3.5 m of centre",
-    children: (
+    spans: [{ key: "roll", label: "1,840 m roll", summary: "1,840 m roll", from: 0, to: key.along }],
+    children: (spans) => (
       <RunwayTrack
         frame={frame}
         reach={runwayReach(frame)}
@@ -22,7 +23,8 @@ const meta = {
         points={trace.filter(({ along }) => along <= runwayReach(frame)[1])}
         keyPoint={key}
         keyLabel="Lift-off"
-        spans={[{ key: "roll", label: "1,840 m roll", from: 0, to: key.along }]}
+        spans={spans}
+        isFitted
         showsTouchdownZone={false}
         at={key.at}
         zoom={{ view: null, least: 1, change: () => undefined }}
@@ -48,5 +50,24 @@ export const Takeoff: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("img", { name: /Runway 07C from above/ })).toBeVisible();
     await expect(canvas.getByText("Within 3.5 m of centre")).toBeVisible();
+  },
+};
+
+export const InAShortWindow: Story = {
+  args: { isFitted: true },
+  decorators: [
+    (Story) => (
+      <div className="flex h-32 flex-col">
+        <Story />
+      </div>
+    ),
+  ],
+  parameters: {
+    docs: { description: { story: "Too low to measure on the drawing, so the title names the distances." } },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvas.getByText("1,840 m roll").tagName).toBe("SPAN"));
+    await expect(canvas.queryByText("Within 3.5 m of centre")).toBeNull();
   },
 };

@@ -166,7 +166,7 @@ export function approachRows(landing: LandingDebrief, points: TracePoint[]): Plo
       band: hasRunway ? oneDotBand(reach) : undefined,
       keys: hasRunway ? APPROACH_KEYS : [],
     },
-    ...(hasSpeed(approachPoints(landing)) ? [groundSpeedRow(points)] : []),
+    ...(hasSpeed(approachPoints(landing)) ? [{ ...groundSpeedRow(points), isSpare: true }] : []),
     ...(hasRunway
       ? [{ ...centrelineRow(points, ({ right }) => right, localiserGuides(reach)), keys: LOCALISER_KEYS }]
       : []),
@@ -187,7 +187,7 @@ export function climbRows({ trace, frame }: TakeoffDebrief, points: TracePoint[]
 
   return [
     heightRow(points, 124),
-    ...(hasSpeed(trace) ? [groundSpeedRow(points)] : []),
+    ...(hasSpeed(trace) ? [{ ...groundSpeedRow(points), isSpare: true }] : []),
     ...(frame.runway === null ? [] : [centrelineRow(points, ({ at, right }) => (at < turnedAt ? right : null), [])]),
   ];
 }
@@ -250,12 +250,12 @@ export function flareRows({ closeUp, key, sinkRate: touchdownSink }: LandingDebr
       },
     },
     pitchRow(points),
-    loadRow(points),
+    { ...loadRow(points), isSpare: true },
   ]);
 }
 
 export function rotationRows({ closeUp }: TakeoffDebrief, points: TracePoint[]): PlotRow[] {
-  return recordedRows(closeUp, [heightRow(points, 84), pitchRow(points), loadRow(points)]);
+  return recordedRows(closeUp, [heightRow(points, 84), pitchRow(points), { ...loadRow(points), isSpare: true }]);
 }
 
 export function secondsFrom(at: number): (point: TracePoint) => number {

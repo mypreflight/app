@@ -44,6 +44,7 @@ export type PlotRow = {
   guides?: PlotGuide[];
   band?: PlotBand;
   keys?: PlotKeyEntry[];
+  isSpare?: boolean;
 };
 
 export type PlotMark = {

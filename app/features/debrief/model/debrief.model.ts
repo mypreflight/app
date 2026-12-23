@@ -105,6 +105,7 @@ export type SpeedMark = {
 export type RunwaySpan = {
   key: string;
   label: string;
+  summary: string;
   from: number;
   to: number;
 };

@@ -28,6 +28,7 @@ const NATURAL_GROUND = 150;
 const LEAST_GROUND = 44;
 const SPANS_HEIGHT = 28;
 const SHORT_SPANS_HEIGHT = 22;
+const NO_SPANS_HEIGHT = 2;
 const ONE_SIDED_PLACE = 0.78;
 const MARGIN = 2;
 const CHARACTER_WIDTH = 7.3;
@@ -176,7 +177,8 @@ export function RunwayTrack({
   const isWithin = (along: number) => isWithinDomain([from, to], along);
   const isShort = isFitted && room < SHORT_ROOM;
   const topOfGround = isShort ? SHORT_LABELS_HEIGHT : LABELS_HEIGHT;
-  const spansHeight = isShort ? SHORT_SPANS_HEIGHT : SPANS_HEIGHT;
+  const measuredHeight = isShort ? SHORT_SPANS_HEIGHT : SPANS_HEIGHT;
+  const spansHeight = spans.length === 0 ? NO_SPANS_HEIGHT : measuredHeight;
   const groundHeight = isFitted ? Math.max(LEAST_GROUND, room - topOfGround - spansHeight) : NATURAL_GROUND;
   const depth = Math.max(
     isShort ? SHORT_LEAST_DEPTH : LEAST_DEPTH,
@@ -239,7 +241,7 @@ export function RunwayTrack({
           width={width}
           height={height}
           role="img"
-          aria-label={`Runway ${runway.designator} from above, with the path over it: ${spans.map(({ label }) => label).join(", ")}`}
+          aria-label={`Runway ${runway.designator} from above, with the path over it${spans.length === 0 ? "" : `: ${spans.map(({ label }) => label).join(", ")}`}`}
           className="block font-mono"
         >
           <defs>

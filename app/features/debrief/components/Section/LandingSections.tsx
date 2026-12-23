@@ -41,13 +41,20 @@ type Props = {
 
 function landingSpans({ key, exit }: LandingDebrief): RunwaySpan[] {
   return [
-    { key: "touchdown", label: `${figure(key.along)} m`, from: 0, to: key.along },
+    {
+      key: "touchdown",
+      label: `${figure(key.along)} m`,
+      summary: `${figure(key.along)} m past the threshold`,
+      from: 0,
+      to: key.along,
+    },
     ...(exit === null
       ? []
       : [
           {
             key: "rollout",
             label: `${figure(exit.along - key.along)} m rollout`,
+            summary: `${figure(exit.along - key.along)} m rollout`,
             from: key.along,
             to: exit.along,
           },
@@ -106,23 +113,27 @@ export function LandingSections({ landing, airport, at, onPick, isFitted = false
                 focus={shareOf(reach, nearestPoint(onRunway, at).along)}
               />
             }
+            spans={landingSpans(landing)}
+            isFitted={isFitted}
           >
-            <RunwayTrack
-              frame={frame}
-              ground={ground}
-              exitTaxiway={exitTaxiway}
-              points={onRunway}
-              keyPoint={key}
-              keyLabel="Touchdown"
-              speedMarks={speedMarks}
-              exit={exit}
-              showsTouchdownZone
-              reach={reach}
-              zoom={runwayZoom}
-              spans={landingSpans(landing)}
-              isFitted={isFitted}
-              at={at}
-            />
+            {(shownSpans) => (
+              <RunwayTrack
+                frame={frame}
+                ground={ground}
+                exitTaxiway={exitTaxiway}
+                points={onRunway}
+                keyPoint={key}
+                keyLabel="Touchdown"
+                speedMarks={speedMarks}
+                exit={exit}
+                showsTouchdownZone
+                reach={reach}
+                zoom={runwayZoom}
+                spans={shownSpans}
+                isFitted={isFitted}
+                at={at}
+              />
+            )}
           </RunwayTile>
         )}
 

@@ -79,7 +79,11 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
   return (
     <RouteBriefingProvider flight={flight} loadsheets={loadsheets} canReportFuel={canReportFixFuel(flight.status)}>
       <ShellSlotPortal slot={ShellSlot.TopBar}>
-        <FlightTopBar flight={flight} diverted={diversion !== null} />
+        <FlightTopBar
+          flight={flight}
+          diverted={diversion !== null}
+          showsCities={trackingView?.view !== TrackingView.Debrief}
+        />
       </ShellSlotPortal>
       {!isSettling && (
         <ShellSlotPortal slot={ShellSlot.MenuReadings}>

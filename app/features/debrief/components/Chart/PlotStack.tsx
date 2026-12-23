@@ -25,6 +25,8 @@ const ROW_LABEL_HEIGHT = 16;
 const ROW_GAP = 12;
 const SHORT_ROW_GAP = 4;
 const SHORT_ROOM = 250;
+const SPARE_ROOM = 200;
+const LEAST_ROWS = 2;
 const LEAST_ROW_HEIGHT = 14;
 const LEAST_TICK_GAP = 15;
 const LANE_HEIGHT = 18;
@@ -90,6 +92,12 @@ function laneGroups(changes: ConfigurationChange[], leftOf: (change: Configurati
   return groups;
 }
 
+function rowsWithin(rows: PlotRow[], room: number): PlotRow[] {
+  const kept = rows.filter(({ isSpare }) => isSpare !== true);
+
+  return room < SPARE_ROOM && kept.length >= LEAST_ROWS ? kept : rows;
+}
+
 function fitRows(rows: PlotRow[], room: number, gap: number): PlotRow[] {
   const taken = rows.length * (ROW_LABEL_HEIGHT + PAD_TOP + PAD) + (rows.length - 1) * gap;
   const wanted = rows.reduce((sum, { height }) => sum + height, 0);
@@ -147,7 +155,9 @@ export function PlotStack({
   );
   const laneHeight = configuration.length === 0 ? 0 : LANE_HEIGHT;
   const gap = isFitted && room < SHORT_ROOM ? SHORT_ROW_GAP : ROW_GAP;
-  const rows = isFitted ? fitRows(rowsFor(shown), room - AXIS_HEIGHT - laneHeight, gap) : rowsFor(shown);
+  const rows = isFitted
+    ? fitRows(rowsWithin(rowsFor(shown), room), room - AXIS_HEIGHT - laneHeight, gap)
+    : rowsFor(shown);
   const shownMarks = marks.filter((mark) => isWithin(mark.at));
 
   const pick = (event: PointerEvent<HTMLDivElement>) => {

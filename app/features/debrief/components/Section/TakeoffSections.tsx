@@ -21,7 +21,7 @@ import {
 import { nearestPoint } from "~/features/debrief/model/calculation/moment.calculation";
 import { runwayReach } from "~/features/debrief/model/calculation/runwayFrame.calculation";
 import { shareOf } from "~/features/debrief/model/calculation/zoom.calculation";
-import type { TakeoffDebrief } from "~/features/debrief/model/debrief.model";
+import type { RunwaySpan, TakeoffDebrief } from "~/features/debrief/model/debrief.model";
 import { figure } from "~/features/debrief/model/mapper/debriefFigures.mapper";
 import type { PlotDomain } from "~/features/debrief/model/plot.model";
 
@@ -37,8 +37,16 @@ type Props = {
   isFitted?: boolean;
 };
 
+function rollSpans({ frame, key, rollStart, rollLength }: TakeoffDebrief): RunwaySpan[] {
+  const roll = `${figure(rollLength)} m roll`;
+  const label =
+    frame.runway === null ? roll : `${roll}, ${figure((rollLength / frame.runway.length) * 100)}% of the runway`;
+
+  return [{ key: "roll", label, summary: label, from: rollStart.along, to: key.along }];
+}
+
 export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false }: Props) {
-  const { frame, ground, key, trace, closeUp, climb, widestOnRoll, peakG, rollStart, rollLength } = takeoff;
+  const { frame, ground, key, trace, closeUp, climb, widestOnRoll, peakG } = takeoff;
   const seconds = secondsDomain(closeUp, key.at);
   const distance: PlotDomain = [0, distanceFlown(trace[trace.length - 1])];
   const reach = runwayReach(frame);
@@ -62,27 +70,24 @@ export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false
               />
             }
             note={`Within ${figure(Math.abs(widestOnRoll.right), 1)} m of centre`}
+            spans={rollSpans(takeoff)}
+            isFitted={isFitted}
           >
-            <RunwayTrack
-              frame={frame}
-              ground={ground}
-              points={overRunway}
-              keyPoint={key}
-              keyLabel="Lift-off"
-              showsTouchdownZone={false}
-              reach={reach}
-              zoom={runwayZoom}
-              spans={[
-                {
-                  key: "roll",
-                  label: `${figure(rollLength)} m roll, ${figure((rollLength / frame.runway.length) * 100)}% of the runway`,
-                  from: rollStart.along,
-                  to: key.along,
-                },
-              ]}
-              isFitted={isFitted}
-              at={at}
-            />
+            {(shownSpans) => (
+              <RunwayTrack
+                frame={frame}
+                ground={ground}
+                points={overRunway}
+                keyPoint={key}
+                keyLabel="Lift-off"
+                showsTouchdownZone={false}
+                reach={reach}
+                zoom={runwayZoom}
+                spans={shownSpans}
+                isFitted={isFitted}
+                at={at}
+              />
+            )}
           </RunwayTile>
         )}
 

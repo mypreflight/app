@@ -5,6 +5,7 @@ import { FlightHistoryDate } from "~/features/flight/components/Dashboard/Histor
 import { FlightTopBarIdentity } from "~/features/flight/components/Dashboard/Tracking/Header/FlightTopBar";
 import { FlightStatusBadge } from "~/features/flight/components/Flight/FlightStatusBadge";
 import type { Flight } from "~/features/flight/model/flight.model";
+import { HistoryView } from "~/features/flight/model/historyView.model";
 import { ViewSwitch, type ViewSwitchOption } from "~/shared/ui/Tabs/ViewSwitch";
 
 type Props = {
@@ -32,6 +33,7 @@ export function FlightHistoryTopBar({ flight, diverted, views, activeView }: Pro
           flight={flight}
           diverted={diverted}
           showsBlockTime={false}
+          showsCities={activeView !== HistoryView.Debrief}
           citiesClassName="@max-[41rem]:hidden"
         />
       </div>
