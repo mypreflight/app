@@ -12,10 +12,8 @@ export function HistoryFuelAndLoadTab() {
 
   return (
     <FuelAndLoadsheetPanel
-      flightId={flight.id}
-      serviceType={flight.serviceType}
-      preliminary={loadsheets.preliminary}
-      final={loadsheets.final}
+      flight={flight}
+      loadsheets={loadsheets}
       fuel={<FlightFuelCard flight={flight} loadsheets={loadsheets} className="lg:col-span-1" />}
       crew={<FlightCrewCard flight={flight} passengers={loadsheetPassengers(loadsheets)} className="lg:col-span-1" />}
     />

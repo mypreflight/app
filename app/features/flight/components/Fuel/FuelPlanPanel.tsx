@@ -19,14 +19,17 @@ import { useLoadsheetVariant } from "~/features/flight/hooks/useLoadsheetVariant
 import { flownTrack, oceanicFixes } from "~/features/flight/model/calculation/briefingPhase.calculation";
 import {
   aboveMinimumTakeoffFuel,
-  blockFuelChange,
   fuelEnduranceMinutes,
   minimumTakeoffFuel,
   plannedLandingFuel,
   plannedTakeoffFuel,
   tripCo2Tonnes,
 } from "~/features/flight/model/calculation/fuelSummary.calculation";
-import { finalisedAt, shownLoadsheetIssuer } from "~/features/flight/model/calculation/loadsheets.calculation";
+import {
+  finalisedAt,
+  shownLoadsheetIssuer,
+  weightChange,
+} from "~/features/flight/model/calculation/loadsheets.calculation";
 import type { Flight, FlightLoadsheet, FuelBreakdown, Loadsheets } from "~/features/flight/model/flight.model";
 import { type RouteBriefingState, usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import {
@@ -146,7 +149,7 @@ export function FuelPlanPanel({ flight, loadsheets, initial }: Props) {
 
       <FuelSummary
         loadsheet={loadsheet}
-        change={variant === "final" && final !== null ? blockFuelChange(final, preliminary) : null}
+        change={variant === "final" && final !== null ? weightChange("blockFuel", final, preliminary) : null}
         destination={flight.destinationAirport.icaoCode}
       />
 
