@@ -1,4 +1,4 @@
-import { OsmChangeStatus, type OsmProposedChange } from "~/features/airport/model/airport.model";
+import { OsmChangeStatus, type OsmProposedChange, OsmResource } from "~/features/airport/model/airport.model";
 import { allOsmResources } from "~/features/airport/model/calculation/airport.calculation";
 import type { OsmResourceGroup } from "~/features/airport/model/osmProposal.model";
 
@@ -98,4 +98,12 @@ export function deselectChanges(
 
 export function changesWithStatus(changes: OsmProposedChange[], status: OsmChangeStatus): OsmProposedChange[] {
   return changes.filter((change) => change.status === status);
+}
+
+export function keysSelectedAtFirst(changes: OsmProposedChange[]): Set<string> {
+  return new Set(
+    changes
+      .filter((change) => change.resource === OsmResource.GroundDetail && writesRecords(change))
+      .map((change) => change.key),
+  );
 }

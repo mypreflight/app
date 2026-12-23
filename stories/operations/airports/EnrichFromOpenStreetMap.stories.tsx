@@ -122,6 +122,18 @@ const changes: OsmProposedChange[] = [
     ],
     requires: ["terminal:T3", "parkingPosition:H 1"],
   },
+  {
+    key: "groundDetail:all",
+    resource: OsmResource.GroundDetail,
+    label: "all",
+    status: OsmChangeStatus.Updated,
+    fields: [
+      { field: "taxiways", current: 598, proposed: 606 },
+      { field: "holdingPoints", current: 214, proposed: 217 },
+      { field: "papis", current: 12, proposed: 12 },
+    ],
+    requires: [],
+  },
 ];
 
 const heldProposal: AirportOsmProposal = {
@@ -131,8 +143,18 @@ const heldProposal: AirportOsmProposal = {
   providerName: "Flughafen Frankfurt am Main",
   pulledAt: new Date(Date.now() - 20 * MINUTE_MS).toISOString(),
   fromCache: true,
-  summary: { added: 3, updated: 2, removed: 1, notChanged: 11 },
+  isGroundDetailRead: true,
+  groundDetailFailure: null,
+  summary: { added: 3, updated: 3, removed: 1, notChanged: 11 },
   changes,
+};
+
+const withoutGroundDetail: AirportOsmProposal = {
+  ...heldProposal,
+  isGroundDetailRead: false,
+  groundDetailFailure: OsmPullFailureReason.Unavailable,
+  summary: { added: 3, updated: 2, removed: 1, notChanged: 11 },
+  changes: changes.filter((change) => change.resource !== OsmResource.GroundDetail),
 };
 
 const nothingToApply: AirportOsmProposal = {
@@ -228,6 +250,7 @@ const refreshing: PullStub = fn(async (_airportId: string) => (refreshing.mock.c
 const unreachable = fn(async (_airportId: string) => unreachableAfterThreeTries);
 const noAerodrome = fn(async (_airportId: string) => noAerodromeUnderEddf);
 const proposed = fn(async (_airportId: string) => heldProposal);
+const proposedWithoutGround = fn(async (_airportId: string) => withoutGroundDetail);
 const pushed = fn(async (_airportId: string, items: string[]) => appliedAsSelected(items));
 const pushedInPart = fn(async (_airportId: string, _items: string[]) => partlyApplied);
 const pushPending = fn((_airportId: string, _items: string[]) => new Promise<never>(() => {}));
@@ -304,6 +327,7 @@ export const BeforeTheRead: Story = {
       "Terminals",
       "Parking stands",
       "Gates",
+      "Ground detail",
     ]);
 
     const footerClose = dialog.getAllByRole("button", { name: "Close" }).at(-1);
@@ -414,13 +438,14 @@ export const Review: Story = {
     await expect(proposed).toHaveBeenCalledWith(frankfurt.id);
     await expect(dialog.getByText(/listed as Flughafen Frankfurt am Main/)).toBeInTheDocument();
     await expect(dialog.getByRole("checkbox", { name: /3\s*to add/ })).not.toBeChecked();
-    await expect(dialog.getByRole("checkbox", { name: /2\s*to update/ })).not.toBeChecked();
+    await expect(dialog.getByRole("checkbox", { name: /3\s*to update/ })).not.toBeChecked();
+    await expect(dialog.getByRole("checkbox", { name: "Update ground detail" })).toBeChecked();
     await expect(dialog.getByRole("checkbox", { name: /1\s*to remove/ })).not.toBeChecked();
     await expect(dialog.getByText("already matching")).toBeInTheDocument();
     for (const record of ["Add gate H1", "Update runway 25C", "Remove parking stand V 152"]) {
       await expect(dialog.getByRole("checkbox", { name: record })).not.toBeChecked();
     }
-    await expect(dialog.getByRole("button", { name: "Apply changes" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Apply 1 change" })).toBeEnabled();
     await expect(dialog.getByText("Nothing is written until you apply.")).toBeInTheDocument();
 
     await expect(dialog.queryByText("07L")).not.toBeInTheDocument();
@@ -438,7 +463,55 @@ export const Review: Story = {
   },
 };
 
+export const GroundDetail: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The taxiways, holding points and the rest of the ground come with the same read, as one change that starts ticked. It counts each kind that differs, and says when the elements of a kind were only redrawn. Applying it alone sends just that.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Enrich airport from OpenStreetMap");
+    await readOpenStreetMap(dialog);
+
+    await expect(dialog.getByText("and 2 more kinds")).toBeInTheDocument();
+    await userEvent.click(dialog.getByRole("button", { name: /Whole airport/ }));
+    await expect(dialog.getByText("Holding points")).toBeInTheDocument();
+    await expect(dialog.getByText("redrawn, none added or removed")).toBeInTheDocument();
+
+    await userEvent.click(dialog.getByRole("button", { name: "Apply 1 change" }));
+    await waitFor(() => expect(pushed).toHaveBeenCalledWith(frankfurt.id, ["groundDetail:all"]));
+    await expect(await dialog.findByText("Outcome")).toBeInTheDocument();
+    await expect(dialog.getByText("Whole airport")).toBeInTheDocument();
+  },
+};
+
+export const GroundDetailUnreachable: Story = {
+  decorators: [airportApi({ fetchOpenStreetMapProposal: proposedWithoutGround })],
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The runways, terminals, stands and gates were read but the ground detail wasn't. The review says so, and the rest can be applied without it.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Enrich airport from OpenStreetMap");
+    await readOpenStreetMap(dialog);
+
+    await expect(dialog.getByRole("alert")).toHaveTextContent(
+      "The ground detail could not be read. Apply the rest now, or pull fresh data to try again.",
+    );
+    await expect(dialog.queryByRole("checkbox", { name: "Update ground detail" })).not.toBeInTheDocument();
+    await expect(dialog.getByRole("button", { name: "Apply changes" })).toBeDisabled();
+  },
+};
+
 export const SelectingWithDependencies: Story = {
+  decorators: [airportApi({ fetchOpenStreetMapProposal: proposedWithoutGround })],
   parameters: {
     docs: {
       description: {
@@ -470,6 +543,7 @@ export const SelectingWithDependencies: Story = {
 };
 
 export const Applying: Story = {
+  decorators: [airportApi({ fetchOpenStreetMapProposal: proposedWithoutGround })],
   parameters: {
     docs: {
       description: {
@@ -501,7 +575,9 @@ export const Applying: Story = {
 };
 
 export const WaitingForTheApply: Story = {
-  decorators: [airportApi({ pushOpenStreetMapProposal: pushPending })],
+  decorators: [
+    airportApi({ fetchOpenStreetMapProposal: proposedWithoutGround, pushOpenStreetMapProposal: pushPending }),
+  ],
   parameters: {
     docs: {
       description: {
@@ -522,6 +598,7 @@ export const WaitingForTheApply: Story = {
 };
 
 export const RemovingARecord: Story = {
+  decorators: [airportApi({ fetchOpenStreetMapProposal: proposedWithoutGround })],
   parameters: {
     docs: {
       description: {
@@ -547,6 +624,7 @@ export const RemovingARecord: Story = {
 };
 
 export const PullingFreshData: Story = {
+  decorators: [airportApi({ fetchOpenStreetMapProposal: proposedWithoutGround })],
   parameters: {
     docs: {
       description: {
@@ -562,14 +640,20 @@ export const PullingFreshData: Story = {
     await userEvent.click(dialog.getByRole("button", { name: "Pull fresh data" }));
 
     await expect(readAtOnce).toHaveBeenCalledTimes(2);
-    await waitFor(() => expect(proposed).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(proposedWithoutGround).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(dialog.getByRole("checkbox", { name: "Add gate H1" })).not.toBeChecked());
     await expect(dialog.getByRole("button", { name: "Apply changes" })).toBeDisabled();
   },
 };
 
 export const ReadingFreshData: Story = {
-  decorators: [airportApi({ fetchOpenStreetMapPull: stillReading, startOpenStreetMapPull: refreshing })],
+  decorators: [
+    airportApi({
+      fetchOpenStreetMapProposal: proposedWithoutGround,
+      fetchOpenStreetMapPull: stillReading,
+      startOpenStreetMapPull: refreshing,
+    }),
+  ],
   parameters: {
     docs: {
       description: {
@@ -614,7 +698,9 @@ export const NothingToApply: Story = {
 };
 
 export const NoPullHeld: Story = {
-  decorators: [airportApi({ pushOpenStreetMapProposal: pullExpired })],
+  decorators: [
+    airportApi({ fetchOpenStreetMapProposal: proposedWithoutGround, pushOpenStreetMapProposal: pullExpired }),
+  ],
   parameters: {
     docs: {
       description: {
@@ -639,7 +725,9 @@ export const NoPullHeld: Story = {
 };
 
 export const PartlyApplied: Story = {
-  decorators: [airportApi({ pushOpenStreetMapProposal: pushedInPart })],
+  decorators: [
+    airportApi({ fetchOpenStreetMapProposal: proposedWithoutGround, pushOpenStreetMapProposal: pushedInPart }),
+  ],
   parameters: {
     docs: {
       description: {
@@ -665,7 +753,7 @@ export const PartlyApplied: Story = {
     await expect(args.onApplied).toHaveBeenCalled();
 
     await userEvent.click(dialog.getByRole("button", { name: /Review again/ }));
-    await waitFor(() => expect(proposed).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(proposedWithoutGround).toHaveBeenCalledTimes(2));
     await expect(readAtOnce).toHaveBeenCalledTimes(1);
     await expect(await dialog.findByRole("button", { name: "Apply changes" })).toBeDisabled();
     await expect(args.close).not.toHaveBeenCalled();
@@ -673,7 +761,9 @@ export const PartlyApplied: Story = {
 };
 
 export const ReviewingAgainAfterThePullExpired: Story = {
-  decorators: [airportApi({ fetchOpenStreetMapPull: opensOnNothing })],
+  decorators: [
+    airportApi({ fetchOpenStreetMapProposal: proposedWithoutGround, fetchOpenStreetMapPull: opensOnNothing }),
+  ],
   parameters: {
     docs: {
       description: {
@@ -693,7 +783,7 @@ export const ReviewingAgainAfterThePullExpired: Story = {
       await dialog.findByText("The pull held for this airport has expired. Pull the data again."),
     ).toBeInTheDocument();
     await expect(dialog.getByRole("button", { name: "Pull data from OpenStreetMap" })).toBeEnabled();
-    await expect(proposed).toHaveBeenCalledTimes(1);
+    await expect(proposedWithoutGround).toHaveBeenCalledTimes(1);
   },
 };
 

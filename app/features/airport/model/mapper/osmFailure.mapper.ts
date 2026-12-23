@@ -62,3 +62,16 @@ export function describeOsmPushFailure(error: unknown): string {
       return response?.message ?? "The selected changes could not be applied.";
   }
 }
+
+export function describeMissingGroundDetail(reason: OsmPullFailureReason | null): string {
+  switch (reason) {
+    case OsmPullFailureReason.AerodromeNotFound:
+      return "OpenStreetMap holds no ground detail for this airport. The rest can still be applied.";
+    case OsmPullFailureReason.TooLarge:
+      return "OpenStreetMap holds more ground detail here than one read can return. The rest can still be applied.";
+    case OsmPullFailureReason.Unavailable:
+      return "The ground detail could not be read. Apply the rest now, or pull fresh data to try again.";
+    case null:
+      return "This pull holds no ground detail. Pull fresh data to read it too.";
+  }
+}

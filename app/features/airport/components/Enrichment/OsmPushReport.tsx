@@ -7,6 +7,7 @@ import {
   type OsmPushedChange,
   OsmPushOutcome,
 } from "~/features/airport/model/airport.model";
+import { osmChangeLabel } from "~/features/airport/model/mapper/osmProposal.mapper";
 import { toHuman } from "~/i18n/translate";
 import { StatBlock } from "~/shared/ui/Display/StatBlock";
 import { CardHeader } from "~/shared/ui/Layout/CardHeader";
@@ -42,7 +43,7 @@ function OutcomeRow({ pushed, change }: OutcomeRowProps) {
         ) : (
           <span className="text-sm text-gray-600 dark:text-gray-300">
             {toHuman.airport.osm.record(change.resource)}{" "}
-            <span className="font-mono font-bold text-gray-900 dark:text-white">{change.label}</span>
+            <span className="font-mono font-bold text-gray-900 dark:text-white">{osmChangeLabel(change)}</span>
           </span>
         )}
       </span>

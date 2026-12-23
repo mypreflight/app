@@ -11,12 +11,6 @@ export class GroundDetailService extends AbstractAuthorizedApiService {
     return this.fetchWithAuth<CorrectableGroundDetail>(`/api/v1/airport/${airportId}/ground-detail`);
   }
 
-  async startPull(airportId: string) {
-    return this.fetchWithAuth<GroundDetailPullState>(`/api/v1/airport/${airportId}/ground-detail/pull`, {
-      method: "POST",
-    });
-  }
-
   async fetchPull(airportId: string) {
     return this.fetchWithAuth<GroundDetailPullState>(`/api/v1/airport/${airportId}/ground-detail/pull`);
   }
