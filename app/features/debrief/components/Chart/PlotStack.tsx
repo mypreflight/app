@@ -10,7 +10,7 @@ const LEFT = 48;
 const RIGHT = 10;
 const PAD = 6;
 const AXIS_HEIGHT = 34;
-const LANE_HEIGHT = 34;
+const LANE_PADDING = 6;
 const LANE_ROW = 14;
 const LANE_LABEL_WIDTH = 66;
 const PAGE_STEP = 10;
@@ -39,21 +39,17 @@ function linePath(points: [number, number][]): string {
 }
 
 function laneEntries(changes: ConfigurationChange[], leftOf: (change: ConfigurationChange) => number): LaneEntry[] {
-  const ends = [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY];
+  const ends: number[] = [];
 
   return changes
     .map((change) => ({ ...change, left: leftOf(change) }))
     .sort((a, b) => a.left - b.left)
-    .flatMap((change) => {
-      const row = ends.findIndex((end) => change.left > end);
-
-      if (row === -1) {
-        return [];
-      }
-
+    .map((change) => {
+      const free = ends.findIndex((end) => change.left > end);
+      const row = free === -1 ? ends.length : free;
       ends[row] = change.left + LANE_LABEL_WIDTH;
 
-      return [{ ...change, row }];
+      return { ...change, row };
     });
 }
 
@@ -83,6 +79,8 @@ export function PlotStack({
     configuration.filter((change) => isWithin(x(nearestPoint(points, change.at)))),
     (change) => left(x(nearestPoint(points, change.at))),
   );
+
+  const laneHeight = lane.length === 0 ? 0 : LANE_PADDING + LANE_ROW * (Math.max(...lane.map(({ row }) => row)) + 1);
 
   const pick = (event: PointerEvent<HTMLDivElement>) => {
     const offset = event.clientX - event.currentTarget.getBoundingClientRect().left;
@@ -159,7 +157,7 @@ export function PlotStack({
           [[]],
         );
         const cursorValue = cursor === null ? null : row.read(cursor);
-        const height = bottom + PAD + (isLast ? AXIS_HEIGHT : 0) + (index === 0 && lane.length > 0 ? LANE_HEIGHT : 0);
+        const height = bottom + PAD + (isLast ? AXIS_HEIGHT : 0) + (index === 0 ? laneHeight : 0);
 
         return (
           <div key={row.key}>
