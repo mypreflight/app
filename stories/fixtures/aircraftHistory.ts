@@ -179,6 +179,9 @@ export const movedAircraft = entry({
   ],
 });
 
+// The day the flight came on block: the day after off-block when it lands past midnight UTC.
+export const movedAircraftLeftOn = movedAircraft.flights[0]?.onBlock ?? daysAgo(6);
+
 export const homeBaseAircraft = entry({
   id: "8694eb6d-83e4-4f24-8a72-b67523b4d6bf",
   registration: "N724AN",

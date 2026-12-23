@@ -4,7 +4,14 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AirportBriefingMap } from "~/features/airport/components/Briefing/AirportBriefingMap";
 import { toAirportMap } from "~/features/airport-map/model/mapper/airportMap.mapper";
 import { NO_GROUND_DETAIL } from "~/features/ground-detail/model/groundDetail.model";
-import { warsawAirport, warsawMap, warsawRecords, warsawTaxiwaysOnlyMap } from "../../fixtures/warsawAirportMap";
+import {
+  warsawAirport,
+  warsawMap,
+  warsawRecords,
+  warsawTaxiwaysOnlyMap,
+  warsawTerminalBuildingMap,
+  warsawTerminalBuildingRecords,
+} from "../../fixtures/warsawAirportMap";
 
 const byDesignator = (designator: string) =>
   warsawRecords.runways.find((runway) => runway.designator === designator)?.id ?? "";
@@ -241,6 +248,30 @@ export const LayersHidden: Story = {
     await expect(everyElement(canvasElement, "path.rw-surface")).toHaveLength(0);
     await expect(everyElement(canvasElement, ".airport-terminals-layer path")).toHaveLength(0);
     await expect(everyElement(canvasElement, ".chart-pavement").length).toBeGreaterThan(0);
+  },
+};
+
+export const TerminalBuilding: Story = {
+  args: { ...warsawTerminalBuildingRecords, groundMap: warsawTerminalBuildingMap },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A terminal building with no name and no stand of its own isn't in the airport's list of terminals. The map draws it like one, without a name, and the Terminals switch hides it with the others.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const building = ".chart-buildings-layer path.terminal-polygon";
+    await chartDrawn(canvasElement);
+    await expect(everyElement(canvasElement, building)).toHaveLength(1);
+    await expect(getComputedStyle(everyElement(canvasElement, building)[0]).fill).toBe(
+      getComputedStyle(everyElement(canvasElement, ".airport-terminals-layer path")[0]).fill,
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Terminals" }));
+    await waitFor(() => expect(everyElement(canvasElement, building)).toHaveLength(0));
+    await expect(everyElement(canvasElement, "path.chart-building").length).toBeGreaterThan(0);
   },
 };
 
