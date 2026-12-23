@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { LuChevronRight, LuCircleEqual } from "react-icons/lu";
+import { LuChevronRight } from "react-icons/lu";
 import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 import type { CabinClass } from "~/features/cabin-layout/model/cabinLayout.model";
@@ -11,6 +11,7 @@ import {
   TechnicalSeatsIllustration,
 } from "~/features/flight/components/Briefing/PassengersIllustration";
 import { NewManifestVersionNotice } from "~/features/flight/components/Cabin/NewManifestVersionNotice";
+import { LoadsheetChange } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetChange";
 import { type LoadsheetVariant, VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import { useLoadsheetVariant } from "~/features/flight/hooks/useLoadsheetVariant";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
@@ -41,13 +42,6 @@ import {
   TINTED_TILE,
   TINTED_TITLE,
 } from "~/shared/ui/Layout/tintedCardLayout";
-
-const UNCHANGED = "No change from the preliminary loadsheet";
-
-const CHANGE_SIZES = {
-  lead: { text: "text-sm", icon: "size-4" },
-  tile: { text: "text-xs", icon: "size-3.5" },
-};
 
 const LEAD_SCENE = "pointer-events-none absolute end-0 bottom-0 hidden h-15 @[20rem]/passengers:block";
 
@@ -118,7 +112,7 @@ export function PassengersSummaryCard({ serviceType, loadsheets, passengers, man
         <p className="flex flex-col gap-1.5">
           <span className="flex items-baseline gap-2">
             <span className={twMerge(TINTED_FIGURE, "text-3xl/none")}>{load.passengers}</span>
-            {load.change !== null && <Change value={load.change} size="lead" />}
+            {load.change !== null && <LoadsheetChange value={load.change} less="fewer" />}
           </span>
           <span className={TINTED_MUTED}>{loadsheet === null ? "on the manifest" : CAPTIONS[variant]}</span>
         </p>
@@ -180,7 +174,7 @@ function CabinTile({ cabin }: CabinTileProps) {
       <span className="row-start-2 flex min-w-0 flex-wrap items-baseline gap-x-2 self-end">
         <span className="flex items-baseline gap-1">
           <span className={twMerge(TINTED_FIGURE, "text-base")}>{cabin.count}</span>
-          {cabin.change !== null && <Change value={cabin.change} size="tile" />}
+          {cabin.change !== null && <LoadsheetChange value={cabin.change} less="fewer" size="tile" />}
         </span>
         <span className="font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">{`${cabin.share}%`}</span>
       </span>
@@ -208,39 +202,5 @@ function NoCabinSplit({ cabins }: NoCabinSplitProps) {
       </span>
       <p className={TINTED_MUTED}>No cabin split on this loadsheet.</p>
     </div>
-  );
-}
-
-type ChangeProps = {
-  value: number;
-  size: keyof typeof CHANGE_SIZES;
-};
-
-function Change({ value, size }: ChangeProps) {
-  const { text, icon } = CHANGE_SIZES[size];
-
-  if (value === 0) {
-    return (
-      <span title={UNCHANGED} className="inline-flex self-center text-gray-300 dark:text-gray-600">
-        <LuCircleEqual aria-hidden={true} className={icon} />
-        <span className="sr-only">{UNCHANGED}</span>
-      </span>
-    );
-  }
-
-  const more = value > 0;
-  const amount = Math.abs(value);
-
-  return (
-    <span
-      className={twMerge(
-        "font-mono font-semibold tabular-nums",
-        text,
-        more ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400",
-      )}
-    >
-      <span aria-hidden={true}>{`${more ? "+" : "−"}${amount}`}</span>
-      <span className="sr-only">{`${amount} ${more ? "more" : "fewer"} than the preliminary loadsheet`}</span>
-    </span>
   );
 }

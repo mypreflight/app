@@ -1,19 +1,13 @@
 import { Button } from "flowbite-react";
-import React, { useState } from "react";
-import { HiInformationCircle, HiPencil } from "react-icons/hi";
+import React from "react";
+import { HiPencil } from "react-icons/hi";
 import { LuRefreshCw } from "react-icons/lu";
-import { LoadsheetFigures } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetFigures";
-import { type LoadsheetVariant, VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
-import type { FlightServiceType, Loadsheet } from "~/features/flight/model/flight.model";
-import { CardHeader } from "~/shared/ui/Layout/CardHeader";
-import { CardToolbar } from "~/shared/ui/Layout/CardToolbar";
-import { Container } from "~/shared/ui/Layout/Container";
+import { LoadsheetSummaryCard } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetSummaryCard";
+import type { Flight, Loadsheets } from "~/features/flight/model/flight.model";
 
 type Props = {
-  flightId: string;
-  serviceType: FlightServiceType;
-  preliminary: Loadsheet | null;
-  final: Loadsheet | null;
+  flight: Pick<Flight, "id" | "pilot">;
+  loadsheets: Loadsheets;
   fuel: React.ReactNode;
   canEditPreliminary?: boolean;
   onEditPreliminary?: () => void;
@@ -23,88 +17,47 @@ type Props = {
 };
 
 export function FuelAndLoadsheetPanel({
-  flightId,
-  serviceType,
-  preliminary,
-  final,
+  flight,
+  loadsheets,
   fuel,
-  canEditPreliminary,
+  canEditPreliminary = false,
   onEditPreliminary,
   onRegeneratePreliminary,
   arrangement = "row",
   crew,
 }: Props) {
-  const hasPreliminary = preliminary !== null;
-  const hasFinal = final !== null;
-  const defaultVariant: LoadsheetVariant = hasFinal ? "final" : "preliminary";
-
-  const [loadVariant, setLoadVariant] = useState<LoadsheetVariant>(defaultVariant);
-
-  const loadLoadsheet = loadVariant === "final" ? final : preliminary;
-  const hasAny = hasPreliminary || hasFinal;
-  const showEditPreliminary =
-    loadVariant === "preliminary" && Boolean(canEditPreliminary) && Boolean(onEditPreliminary);
-  const showRegeneratePreliminary = showEditPreliminary && hasPreliminary && Boolean(onRegeneratePreliminary);
-
   const isRow = arrangement === "row";
+  const hasPreliminary = loadsheets.preliminary !== null;
 
   const cards = (
     <>
       {fuel}
 
-      <Container
-        className={isRow ? "@container lg:col-span-2" : "@container"}
-        header={<CardHeader title="Loadsheet" />}
-      >
-        {hasAny && (
-          <CardToolbar>
-            <VariantSwitch
-              value={loadVariant}
-              onChange={setLoadVariant}
-              hasPreliminary={hasPreliminary}
-              hasFinal={hasFinal}
-            />
-          </CardToolbar>
-        )}
-        {loadLoadsheet ? (
-          <LoadsheetFigures
-            flightId={flightId}
-            loadsheet={loadLoadsheet}
-            variant={loadVariant}
-            serviceType={serviceType}
-          />
-        ) : (
-          <EmptyState />
-        )}
-
-        {showEditPreliminary && (
-          <div className="mt-auto flex justify-end gap-2 border-t border-gray-200 pt-3 dark:border-gray-800">
-            {showRegeneratePreliminary && (
-              <Button color="gray" outline size="xs" onClick={onRegeneratePreliminary}>
-                <LuRefreshCw className="me-1.5" />
-                Regenerate manifest
+      <LoadsheetSummaryCard
+        flight={flight}
+        loadsheets={loadsheets}
+        className={isRow ? "lg:col-span-2" : undefined}
+        preliminaryActions={
+          canEditPreliminary && onEditPreliminary !== undefined ? (
+            <>
+              {hasPreliminary && onRegeneratePreliminary !== undefined && (
+                <Button color="gray" outline size="xs" onClick={onRegeneratePreliminary}>
+                  <LuRefreshCw className="me-1.5" />
+                  Regenerate manifest
+                </Button>
+              )}
+              <Button color="gray" outline size="xs" onClick={onEditPreliminary}>
+                <HiPencil className="me-1.5" />
+                {hasPreliminary ? "Update" : "Fill"}
               </Button>
-            )}
-            <Button color="gray" outline size="xs" onClick={onEditPreliminary}>
-              <HiPencil className="me-1.5" />
-              {hasPreliminary ? "Update" : "Fill"}
-            </Button>
-          </div>
-        )}
-      </Container>
+            </>
+          ) : undefined
+        }
+      />
 
       {crew}
     </>
   );
 
   return isRow ? <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">{cards}</div> : cards;
-}
-
-function EmptyState() {
-  return (
-    <div className="flex items-center gap-3 rounded-lg border border-dashed border-gray-300 bg-gray-50/40 px-4 py-5 text-sm text-gray-500 dark:border-gray-700 dark:bg-gray-900/40 dark:text-gray-400">
-      <HiInformationCircle className="size-5 shrink-0 text-gray-500 dark:text-gray-400" />
-      <span>No loadsheet has been issued yet.</span>
-    </div>
-  );
 }
