@@ -42,6 +42,7 @@ const warsaw: ManagedAirport = {
   shape: null,
   awaitsOsmUpdate: false,
   osmUpdateFailure: null,
+  lastDataUpdate: null,
 };
 
 const loadedCountries = async () => countries;

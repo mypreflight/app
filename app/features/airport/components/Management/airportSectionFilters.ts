@@ -46,6 +46,7 @@ export function filterAirportSection(
           return matchesFilter(query, gate.name, terminal?.shortName, terminal?.fullName);
         }),
       };
+    case "history":
     case "weather":
     case "atis":
     case "groundDetail":
