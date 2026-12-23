@@ -124,17 +124,23 @@ export const WholeAirport: Story = {
 };
 
 export const FarOut: Story = {
+  args: { assignedStand: { end: "departure", parkingPositionId: warsawRecords.parkingPositions[0]?.id ?? null } },
   parameters: {
     docs: {
-      description: { story: "Zoomed far out, only the runways are left, with the airport's code and name under them." },
+      description: {
+        story:
+          "Zoomed far out, only the runways are left, with the airport's code and name under them. The pilot's own stand goes with the taxiways.",
+      },
     },
   },
   play: async ({ canvasElement }) => {
     await chartDrawn(canvasElement);
+    await waitFor(() => expect(canvasElement.querySelector(".map-your-stand")).toBeVisible());
     await zoomBy(canvasElement, "Zoom out", 3);
     const style = (selector: string) => getComputedStyle(everyElement(canvasElement, selector)[0]);
     await waitFor(() => expect(style(".leaflet-chart-far-label-pane").opacity).toBe("1"));
     await expect(style(".chart-taxiways-layer").opacity).toBe("0");
+    await expect(canvasElement.querySelector(".map-your-stand")).not.toBeVisible();
     await expect(everyElement(canvasElement, ".chart-far-label")[0]).toHaveTextContent("EPWAWarsaw Chopin");
   },
 };

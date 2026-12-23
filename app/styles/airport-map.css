@@ -152,9 +152,14 @@
     .airport-terminals-layer,
     .leaflet-chart-navaids-pane,
     .chart-control-tower,
-    .map-runway-end
+    .chart-picked-stand,
+    .map-runway-end,
+    .map-your-stand
   ) {
   opacity: var(--chart-structure-shown, 1);
+}
+.airport-chart--far .leaflet-marker-icon:has(.map-runway-end, .map-your-stand) {
+  visibility: hidden;
 }
 .airport-chart .rw-surface:not([class*="rw-surface--"]) {
   fill: color-mix(in srgb, #33373b calc(var(--chart-structure-shown, 1) * 100%), var(--chart-runway-far));
