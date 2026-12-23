@@ -1,7 +1,6 @@
 import React from "react";
 import { LuTriangleAlert } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
-import { ColdChainRisk } from "~/features/cargo-manifest/model/cargoManifest.model";
 import { FuelFigure } from "~/features/flight/components/Fuel/FuelFigures";
 import { LoadsheetColdChain } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetColdChain";
 import { loadUnits } from "~/features/flight/model/mapper/loadsheetLoad.mapper";
@@ -11,7 +10,7 @@ import type { NotocCompartmentLoad, NotocLoadSummary, NotocStage } from "~/featu
 import { toHuman } from "~/i18n/translate";
 import { TINTED_MUTED, TINTED_TILE, TINTED_TITLE } from "~/shared/ui/Layout/tintedCardLayout";
 
-const TILES = "grid grid-cols-1 gap-3 @[32rem]/loadsheet:grid-cols-2";
+const TILES = "flex flex-col gap-3";
 
 type Props = {
   flightId: string;
@@ -30,10 +29,9 @@ export function LoadsheetLoad({ flightId, stage }: Props) {
   }
 
   const { summary, coldChain } = state.notoc.document;
-  const listsRisk = coldChain.some(({ risk }) => risk !== ColdChainRisk.Low);
 
   return (
-    <div className={twMerge(TILES, !listsRisk && "@[32rem]/loadsheet:grid-cols-1")}>
+    <div className={TILES}>
       <CompartmentsTile summary={summary} />
       {coldChain.length > 0 && <LoadsheetColdChain key={`${flightId}-${stage}`} coldChain={coldChain} />}
     </div>

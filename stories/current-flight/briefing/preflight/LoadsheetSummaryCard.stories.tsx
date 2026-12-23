@@ -128,7 +128,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The loadsheet as a tinted card, beside the Fuel card. Zero fuel weight leads, with two containers on their dollies; two tiles hold the payload and the cargo. Passengers, crew and block fuel are on their own cards. Below them the load in each compartment adds up to the deadload, each bar drawn against the heaviest compartment, and the cold chain lists only the shipments at risk until the pilot opens the rest, riskiest first, the same shipment once with how many there are. The switch reads the preliminary or the final loadsheet and opens on the final once there is one, marking how far each figure moved. The card opens nothing, so its border holds still. On the Operations loadsheet it carries Regenerate manifest and Update, and from 32rem of width the compartments and the shipments at risk sit side by side.",
+          "The loadsheet as a tinted card, beside the Fuel card. Zero fuel weight leads, with two containers on their dollies; two tiles hold the payload and the cargo. Passengers, crew and block fuel are on their own cards. Below them the load in each compartment adds up to the deadload, each bar drawn against the heaviest compartment, and the cold chain lists only the shipments at risk until the pilot opens the rest, riskiest first, the same shipment once with how many there are. The switch reads the preliminary or the final loadsheet and opens on the final once there is one, marking how far each figure moved. The card opens nothing, so its border holds still. On the Operations loadsheet it carries Regenerate manifest and Update.",
       },
     },
   },

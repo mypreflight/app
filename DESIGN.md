@@ -500,14 +500,14 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
   leads at 30px over "Zero fuel weight on the final loadsheet", with two containers on their dollies at the row's end.
   Payload and Cargo follow as two even Tiles on tint, each figure 16px Data type under its caption Muted label, with a
   change marker on the final. Passengers, crew and block fuel stay on their own cards and are never repeated here. Below
-  them two more Tiles, side by side from 32rem when a shipment is at risk and stacked otherwise. Load in compartments
-  gives each compartment a line, its name, a 6px gray bar and its kilograms; the bar is drawn against the heaviest
-  compartment and has no track, because it shows how the load is spread and not how full the hold is. The lines add up
-  to a ruled Deadload. Cold chain says how many shipments there are and how many are at risk, then lists only those at
-  risk, riskiest first and by margin, each with a chip and its reason. Show all opens the low-risk ones after them,
-  without a chip, and folds them away again. The same shipment is listed once with "×3" after it. The footer names the
-  revision and when it was issued, and on the Operations loadsheet holds Regenerate manifest and Update. The card opens
-  nothing, so its border stays put on hover (`TINTED_STILL`).
+  them two more Tiles, stacked at every width. Load in compartments gives each compartment a line, its name, a 6px gray
+  bar and its kilograms; the bar is drawn against the heaviest compartment and has no track, because it shows how the
+  load is spread and not how full the hold is. The lines add up to a ruled Deadload. Cold chain says how many shipments
+  there are and how many are at risk, then lists only those at risk, riskiest first and by margin, each with a chip and
+  its reason. Show all opens the low-risk ones after them, without a chip, and folds them away again. The same shipment
+  is listed once with "×3" after it. The footer names the revision and when it was issued, and on the Operations
+  loadsheet holds Regenerate manifest and Update. The card opens nothing, so its border stays put on hover
+  (`TINTED_STILL`).
 - **Airport card** (`BriefingAirportCard` in `app/features/flight/components/Briefing/Airport/`): one per end of the
   flight, two briefing columns wide. It opens nothing, so it has no footer and its border stays put on hover
   (`TINTED_STILL`). The airport leads: its IATA code in Data type at 30px, linked to the Airports library, the name at
