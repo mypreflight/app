@@ -225,7 +225,9 @@ export const AirportLayoutOnTheMap: Story = {
     await userEvent.click(await canvas.findByRole("button", { name: /EPWA/ }));
     const card = await canvas.findByRole("region", { name: "Warsaw Chopin airport" });
     await userEvent.click(within(card).getByRole("button", { name: "Show runways, gates and stands" }));
-    await expect(await within(card).findByRole("status")).toHaveTextContent("2 runways · 7 terminals · 45 gates · 132 stands");
+    await expect(await within(card).findByRole("status")).toHaveTextContent(
+      "2 runways · 7 terminals · 45 gates · 132 stands",
+    );
     await waitFor(() => expect(canvasElement.querySelector(".live-airport-chart .chart-pavement")).not.toBeNull(), {
       timeout: 15000,
     });
