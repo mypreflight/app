@@ -8,11 +8,12 @@ import { NoFilterMatchesState } from "~/shared/ui/Filter/NoFilterMatchesState";
 type Props = {
   icaoCode: string;
   notams: Notam[] | null;
+  comesWithFlightPlans: boolean;
   isFiltered: boolean;
   clearFilter: () => void;
 };
 
-export function NotamsPanel({ icaoCode, notams, isFiltered, clearFilter }: Props) {
+export function NotamsPanel({ icaoCode, notams, comesWithFlightPlans, isFiltered, clearFilter }: Props) {
   if (notams === null) {
     return <NotamListUnavailableState icaoCode={icaoCode} />;
   }
@@ -23,7 +24,7 @@ export function NotamsPanel({ icaoCode, notams, isFiltered, clearFilter }: Props
 
   return (
     <div className="space-y-3">
-      <NotamSourceNote />
+      {comesWithFlightPlans && <NotamSourceNote />}
       {notams.length === 0 ? <NotamListEmptyState icaoCode={icaoCode} /> : <NotamList notams={notams} />}
     </div>
   );

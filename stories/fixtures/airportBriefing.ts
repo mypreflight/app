@@ -1,13 +1,14 @@
 import type { Airport, AirportWeatherReport } from "~/features/airport";
 import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import type { Gate } from "~/features/gate";
-import type { Notam } from "~/features/notam";
+import { type Notam, NotamSource } from "~/features/notam";
 import type { ParkingPosition } from "~/features/parking-position";
 import type { Runway } from "~/features/runway";
 import type { Terminal } from "~/features/terminal";
 import type { ServiceStubs } from "../support/api";
 import { settledAirport } from "./airports";
 import { frankfurtWeather } from "./briefing";
+import { notamClosures } from "./closures";
 import { frankfurt } from "./frankfurt";
 import layout from "./frankfurt-layout.json";
 
@@ -74,6 +75,7 @@ export const frankfurtNotams: Notam[] = [
     qcodeCategory: "Airport",
     qcodeSubject: "Runway",
     qcodeStatus: "Closed",
+    source: NotamSource.SimBrief,
   },
 ];
 
@@ -89,6 +91,8 @@ export function airportBriefingApi(others: Airport[] = []): ServiceStubs {
       fetchWeather: async (airportId: string) =>
         airportId === frankfurt.id ? recentReports(frankfurtWeather) : ([] as AirportWeatherReport[]),
       fetchNotams: async (airportId: string) => (airportId === frankfurt.id ? frankfurtNotams : []),
+      fetchClosures: async (airportId: string) =>
+        airportId === frankfurt.id ? notamClosures(null, "07L", "25R") : notamClosures(null),
     },
     runwayService: {
       fetchAll: async (airportId: string) => (airportId === frankfurt.id ? frankfurtLayoutRunways : []),

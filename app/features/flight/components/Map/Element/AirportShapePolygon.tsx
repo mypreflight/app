@@ -21,7 +21,8 @@ export function AirportShapePolygon({ airport }: Props) {
   return (
     <Polygon
       positions={positions}
-      className={"airport-shape-polygon"}
+      className="airport-shape-polygon"
+      interactive={false}
       pathOptions={{ color: FLIGHT_COLOR, weight: 1.5, fillColor: FLIGHT_COLOR }}
     />
   );

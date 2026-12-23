@@ -5,18 +5,20 @@ import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather"
 import { WeatherSource } from "~/features/airport/model/airport.model";
 import { UserRole } from "~/features/user/model/user.model";
 import { frankfurtLayoutRunways, frankfurtRecentWeather } from "../../fixtures/airportBriefing";
+import { closure, notamClosures } from "../../fixtures/closures";
 import { signedInAs } from "../../support/auth";
 import { atWidth } from "../../support/frames";
 
 const runway07C = frankfurtLayoutRunways.find(({ designator }) => designator === "07C");
 const runway07L = frankfurtLayoutRunways.find(({ designator }) => designator === "07L");
+const closed07L = closure("07L", "ATIS K", { text: "Runway 7 left closed" });
 const closingWeather: AirportWeather =
   frankfurtRecentWeather.status === "ready"
     ? {
         status: "ready",
         reports: frankfurtRecentWeather.reports.map((report) =>
           report.source === WeatherSource.SayIntentions
-            ? { ...report, content: `${report.content} Runway 7 left closed.` }
+            ? { ...report, content: `${report.content} Runway 7 left closed.`, closures: [closed07L] }
             : report,
         ),
       }
@@ -26,7 +28,12 @@ const meta = {
   title: "Library/Airport briefing/ATIS now",
   component: AirportAtisNow,
   decorators: [atWidth(440), signedInAs(UserRole.CabinCrew)],
-  args: { weather: frankfurtRecentWeather, runways: frankfurtLayoutRunways, ownRunway: null },
+  args: {
+    weather: frankfurtRecentWeather,
+    runways: frankfurtLayoutRunways,
+    ownRunway: null,
+    notams: { status: "ready", value: notamClosures(null) },
+  },
   parameters: {
     docs: {
       description: {
@@ -36,7 +43,7 @@ the runways it puts in use for arrivals and departures, and the text below. Each
 arrow across the runway and as the wind chip the flight briefing uses, with the head or tailwind and the crosswind; a
 tailwind is orange. An airport with separate arrival and departure ATIS shows both. On the pinned airports drawer,
 the runway the pilot's flight plans to use is listed too, marked "Not in use" when the ATIS uses another, or
-"Closed" when the ATIS closes it. The switch
+"Closed by" with the ATIS or the NOTAM that closes it. The switch
 picks the source, starting from the pilot's default ATIS source.
 `,
       },
@@ -104,7 +111,8 @@ export const YourRunwayClosed: Story = {
   parameters: {
     docs: {
       description: {
-        story: "The ATIS says runway 7 left is closed, and the flight plans to leave from 07L: it is marked Closed.",
+        story:
+          "The ATIS says runway 7 left is closed, and the flight plans to leave from 07L: it is marked closed by ATIS K.",
       },
     },
   },
@@ -112,8 +120,22 @@ export const YourRunwayClosed: Story = {
     const row = within(canvasElement)
       .getAllByRole("listitem")
       .find((item) => item.textContent?.startsWith("07L"));
-    await expect(row).toHaveTextContent("Closed");
+    await expect(row).toHaveTextContent("Closed by ATIS K");
     await expect(row).not.toHaveTextContent("Not in use");
+  },
+};
+
+export const InUseButClosedByNotam: Story = {
+  args: { notams: { status: "ready", value: notamClosures(null, "07C", "25C") } },
+  parameters: {
+    docs: { description: { story: "ATIS K departs from 25C while a NOTAM closes it, so the row says both." } },
+  },
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement)
+      .getAllByRole("listitem")
+      .find((item) => item.textContent?.startsWith("25C"));
+    await expect(row).toHaveTextContent("Closed by NOTAM A2841/26");
+    await expect(row).toHaveTextContent("Departures");
   },
 };
 

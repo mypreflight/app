@@ -14,6 +14,7 @@ import {
 } from "~/features/parking-position";
 import { UserRole } from "~/features/user/model/user.model";
 import { frankfurtRunways, natFlight } from "../../../fixtures/briefing";
+import { notamClosures } from "../../../fixtures/closures";
 import { frankfurtStand, frankfurtTerminals } from "../../../fixtures/frankfurt";
 import { warsawAirport, warsawGround, warsawRecords } from "../../../fixtures/warsawAirportMap";
 import { withApi } from "../../../support/api";
@@ -64,6 +65,7 @@ const STANDS = [V155, B42, A26, S412, E2, D1];
 
 function serving(parkingPositions: () => Promise<ParkingPosition[]>, runways = async () => frankfurtRunways) {
   return withApi({
+    airportService: { fetchWeather: async () => [], fetchClosures: async () => notamClosures(null) },
     parkingPositionService: { fetchAll: parkingPositions as never },
     terminalService: { fetchAll: async () => frankfurtTerminals as never },
     runwayService: { fetchAll: runways as never },
@@ -136,6 +138,7 @@ export const PickingOnTheMap: Story = {
   args: { airport: warsawAirport, currentSelectionId: warsawStand("14") },
   decorators: [
     withApi({
+      airportService: { fetchWeather: async () => [], fetchClosures: async () => notamClosures(null) },
       parkingPositionService: { fetchAll: async () => warsawRecords.parkingPositions },
       terminalService: { fetchAll: async () => warsawRecords.terminals },
       runwayService: { fetchAll: async () => warsawRecords.runways },

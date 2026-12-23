@@ -14,7 +14,8 @@ import { type AirportBriefing, useAirportBriefing } from "~/features/airport/hoo
 import { useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
 import type { PinnedAirport } from "~/features/airport/hooks/usePinnedAirports";
 import { resolveWeatherSource } from "~/features/airport/model/calculation/airport.calculation";
-import { closedRunwayIds } from "~/features/airport/model/calculation/closedRunways.calculation";
+import { type ClosureSource, ClosureSourceKind } from "~/features/airport/model/closure.model";
+import { toReportedClosures } from "~/features/airport/model/mapper/reportedClosures.mapper";
 import { metarWind } from "~/features/airport/model/mapper/wind.mapper";
 import {
   flightRunwaysAt,
@@ -56,6 +57,10 @@ function standNoteOf(briefing: AirportBriefing, use: FlightUseOfAirport | null):
 
   return stand === undefined ? "Your stand: not assigned" : `Your stand: ${stand.name}`;
 }
+
+type AskedSource = Pick<ClosureSource, "kind" | "id"> & {
+  key: string;
+};
 
 type HeaderProps = {
   airport: PinnedAirport;
@@ -106,6 +111,7 @@ export function DrawerAirportSheet({ airport, flight, onUnpin }: Props) {
   const { user } = useAuth();
   const briefing = useAirportBriefing(airport.id);
   const [isMapExpanded, setIsMapExpanded] = useState(false);
+  const [asked, setAsked] = useState<AskedSource | null>(null);
   const use = flightUseOfAirport(flight, airport.id);
   const stands = flightStandsAt(flight, airport.id);
   const flightRunways = flightRunwaysAt(flight, airport.id);
@@ -116,10 +122,11 @@ export function DrawerAirportSheet({ airport, flight, onUnpin }: Props) {
     arrival: atis.reports.flatMap((report) => report.arrivalRunways),
     departure: atis.reports.flatMap((report) => report.departureRunways),
   };
-  const closedRunways = closedRunwayIds(
-    atis.reports.map(({ content }) => content),
-    briefing.runways,
-  );
+  const closures = toReportedClosures(atis.reports, briefing.closures);
+  const openSource = ({ kind, id }: ClosureSource) => {
+    setIsMapExpanded(false);
+    setAsked({ kind, id, key: String(Date.now()) });
+  };
 
   return (
     <div className="@container/drawer flex h-full min-h-0 flex-col">
@@ -139,8 +146,15 @@ export function DrawerAirportSheet({ airport, flight, onUnpin }: Props) {
               weather={briefing.weather}
               runways={briefing.runways}
               ownRunway={ownRunwayOf(briefing, use)}
+              notams={briefing.closures}
+              asked={asked?.kind === ClosureSourceKind.Atis ? { reportId: asked.id, key: asked.key } : null}
             />
-            <AirportNotamsBrief icaoCode={airport.icaoCode} notams={briefing.notams} />
+            <AirportNotamsBrief
+              icaoCode={airport.icaoCode}
+              notams={briefing.notams}
+              closures={briefing.closures}
+              asked={asked?.kind === ClosureSourceKind.Notam ? { notamId: asked.id, key: asked.key } : null}
+            />
           </div>
         </div>
         <div
@@ -161,12 +175,13 @@ export function DrawerAirportSheet({ airport, flight, onUnpin }: Props) {
               groundMap={briefing.groundMap}
               runwaysInUse={runwaysInUse}
               hasAtis={atis.reports.length > 0}
-              closedRunwayIds={closedRunways}
+              closures={closures}
               wind={wind}
               standNote={standNoteOf(briefing, use)}
               assignedStand={stands[0] ?? null}
               flightRunways={flightRunways}
               isExpanded={isMapExpanded}
+              onOpenSource={openSource}
               onToggleExpand={() => setIsMapExpanded((value) => !value)}
               renderStandActions={
                 flight === null || stands.length === 0

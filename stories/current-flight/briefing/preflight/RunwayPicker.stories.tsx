@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AtisSource } from "~/features/airport";
 import { SelectRunwayModal } from "~/features/flight/components/Modal/SelectRunwayModal";
 import { frankfurtRunways, frankfurtWeather, natFlight } from "../../../fixtures/briefing";
+import { notamClosures } from "../../../fixtures/closures";
 import assignments from "../../../fixtures/frankfurt-departure-assignments.json";
 import { withApi } from "../../../support/api";
 
@@ -13,6 +14,7 @@ const meta = {
   component: SelectRunwayModal,
   decorators: [
     withApi({
+      airportService: { fetchClosures: async () => notamClosures(null) },
       runwayService: { fetchAll: async () => frankfurtRunways as never },
       terminalService: { fetchAll: async () => assignments.terminals as never },
     }),
@@ -30,7 +32,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Set and Change on a runway open this picker: the airport's runways beside MyPreflight Map, where the oval at a runway's end picks it too. Above them, the ATIS source (SayIntentions AI or the newest real ATIS), the provider and time of the ATIS shown, and the METAR wind. Each row reads designator, then chips, then the runway's size, surface and course: an ATIS chip with the information letter on each runway that ATIS puts in use for this end, and a wind chip with the wind along and across the runway, down for headwind and up for tailwind in amber. The Operations flight page opens the same picker and loads the weather itself. LH82 at Frankfurt.",
+          "Set and Change on a runway open this picker: the airport's runways beside MyPreflight Map, where the oval at a runway's end picks it too. Above them, the ATIS source (SayIntentions AI or the newest real ATIS), the provider and time of the ATIS shown, and the METAR wind. Each row reads designator, then chips, then the runway's size, surface and course: an ATIS chip with the information letter on each runway that ATIS puts in use for this end, and a wind chip with the wind along and across the runway, down for headwind and up for tailwind in amber. A runway the ATIS or a NOTAM closes is red on the map and says who closes it in its row; it can still be picked. The Operations flight page opens the same picker and loads the weather itself. LH82 at Frankfurt.",
       },
     },
   },
@@ -80,6 +82,25 @@ export const Arrival: Story = {
     const body = within(document.body);
 
     await expect(await body.findAllByText("ATIS T: in use for arrival")).toHaveLength(2);
+  },
+};
+
+export const ClosedByNotam: Story = {
+  decorators: [
+    withApi({
+      airportService: { fetchClosures: async () => notamClosures(null, "07C", "25C") },
+      runwayService: { fetchAll: async () => frankfurtRunways as never },
+      terminalService: { fetchAll: async () => assignments.terminals as never },
+    }),
+  ],
+  parameters: {
+    docs: { description: { story: "A NOTAM closes 07C/25C, which ATIS K still departs from: the runway is red." } },
+  },
+  play: async () => {
+    const body = within(document.body);
+
+    await expect(await body.findAllByText("Closed by NOTAM A2841/26")).toHaveLength(2);
+    await waitFor(() => expect(document.querySelectorAll("path.rw-surface--closed")).toHaveLength(1));
   },
 };
 

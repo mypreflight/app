@@ -2,6 +2,9 @@ import L from "leaflet";
 import { useEffect, useMemo, useRef } from "react";
 import { MapContainer, useMap } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
+import { ClosedGroundPopup } from "~/features/airport/components/Briefing/ClosedGroundPopup";
+import { usePickedGround } from "~/features/airport/hooks/usePickedGround";
+import { useReportedClosures } from "~/features/airport/hooks/useReportedClosures";
 import type { Airport } from "~/features/airport/model/airport.model";
 import type { RunwaysInUse } from "~/features/airport/model/atis.model";
 import { AirportChart } from "~/features/airport-map/components/AirportChart";
@@ -9,6 +12,7 @@ import { ChartMovement } from "~/features/airport-map/components/ChartMovement";
 import { ChartRunways } from "~/features/airport-map/components/ChartRunways";
 import { ChartSheets } from "~/features/airport-map/components/ChartSheets";
 import { useAirportMap } from "~/features/airport-map/hooks/useAirportMap";
+import { useClosedGround } from "~/features/airport-map/hooks/useClosedGround";
 import { MapTopBar } from "~/features/flight/components/Map/Box/Overlay/MapTopBar";
 import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
 import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
@@ -71,6 +75,9 @@ export function AirportLocationMap({
     [runways, terminals, parkingPositions, gates],
   );
   const chart = useAirportMap(airport.id, records);
+  const { closures } = useReportedClosures(airport.id);
+  const closed = useClosedGround(chart, runways, closures);
+  const ground = usePickedGround(closures);
   const { isMaximized, toggle, containerRef, containerClassName } = useMapMaximize();
 
   const bounds = useMemo(() => {
@@ -153,6 +160,9 @@ export function AirportLocationMap({
                 showsStands={shows("parkingPositions")}
                 showsGates={shows("gates")}
                 onSelectStand={ignoreStand}
+                closed={closed}
+                selectedTaxiway={ground.taxiway}
+                onSelectTaxiway={ground.pickTaxiway}
                 namesFromZoom={NAMES_FROM_ZOOM}
               />
               <AirportPaneLayer pane={TERMINALS_PANE}>
@@ -161,21 +171,24 @@ export function AirportLocationMap({
               <AirportPaneLayer pane={RUNWAYS_PANE}>
                 <ChartRunways
                   runways={runways}
-                  closedRunwayIds={NO_RUNWAYS}
+                  closedRunwayIds={closed.runwayIds}
                   confirmedRunwayIds={NO_RUNWAYS}
                   flightRunwayIds={NO_RUNWAYS}
                   inUseRunwayIds={NO_RUNWAYS}
+                  selectedRunwayId={ground.runwayId}
+                  onSelectClosed={ground.pickRunway}
                 />
               </AirportPaneLayer>
               {shows("runways") && (
                 <RunwayStatusLayer
                   runways={runways}
                   runwaysInUse={NO_RUNWAYS_IN_USE}
-                  closedRunwayIds={NO_RUNWAYS}
+                  closedRunwayIds={closed.runwayIds}
                   atis="not-read"
                   paintsNumbers
                 />
               )}
+              <ClosedGroundPopup picked={ground.picked} closures={closures} onClose={ground.drop} />
             </ChartSheets>
           )}
           <MapResizeHandler />

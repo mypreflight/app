@@ -3,16 +3,20 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { LuArrowUp, LuMaximize2, LuMinimize2, LuMinus, LuPlus } from "react-icons/lu";
 import { MapContainer, Popup, useMap, useMapEvents } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
+import { ClosurePopupCard } from "~/features/airport/components/Briefing/ClosurePopupCard";
 import { RunwayPopupCard } from "~/features/airport/components/Briefing/RunwayPopupCard";
-
 import { StandPopupCard } from "~/features/airport/components/Briefing/StandPopupCard";
+import { UndrawnClosures } from "~/features/airport/components/Briefing/UndrawnClosures";
 import type { Airport } from "~/features/airport/model/airport.model";
 import type { RunwaysInUse } from "~/features/airport/model/atis.model";
+import { closedEnd, closuresOf } from "~/features/airport/model/calculation/groundClosures.calculation";
+import { ClosureFacility, type ClosureSource, type ReportedClosures } from "~/features/airport/model/closure.model";
 import type { Wind } from "~/features/airport/model/wind.model";
 import { AirportChart } from "~/features/airport-map/components/AirportChart";
 import { ChartMovement } from "~/features/airport-map/components/ChartMovement";
 import { ChartRunways } from "~/features/airport-map/components/ChartRunways";
 import { ChartSheets } from "~/features/airport-map/components/ChartSheets";
+import { useClosedGround } from "~/features/airport-map/hooks/useClosedGround";
 import type { AirportMap } from "~/features/airport-map/model/airportMap.model";
 import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
 import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
@@ -50,6 +54,9 @@ const STAND_ZOOM = 16;
 const NO_LOCATION_EXTENT_METERS = 4000;
 const FIT_PADDING = 32;
 const POPUP_PADDING = 16;
+const POPUP_WIDTH = 232;
+const CLOSURE_POPUP_WIDTH = 300;
+const NO_RUNWAYS: string[] = [];
 
 const CONTROL =
   "flex size-8 cursor-pointer items-center justify-center text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-gray-200 dark:hover:bg-gray-800";
@@ -61,7 +68,7 @@ type Props = {
   groundMap: AirportMap | null;
   runwaysInUse: RunwaysInUse;
   hasAtis: boolean;
-  closedRunwayIds: string[];
+  closures: ReportedClosures;
   wind: Wind | null;
   standNote: string | null;
   assignedStand: FlightStand | null;
@@ -70,6 +77,8 @@ type Props = {
   coveredStart?: number;
   isExpanded?: boolean;
   onToggleExpand?: () => void;
+  /** Opens the ATIS or the NOTAM that closes something, where the page shows them. */
+  onOpenSource?: (source: ClosureSource) => void;
   renderStandActions?: (parkingPosition: ParkingPosition) => ReactNode;
   renderRunwayActions?: (runway: Runway) => ReactNode;
   className?: string;
@@ -166,6 +175,13 @@ function WindBadge({ wind }: WindBadgeProps) {
 type SelectedRunway = {
   runway: Runway;
   position: L.LatLng;
+  pickedAt: number;
+};
+
+type SelectedTaxiway = {
+  ref: string;
+  position: L.LatLngTuple;
+  pickedAt: number;
 };
 
 export function AirportBriefingMap({
@@ -175,7 +191,7 @@ export function AirportBriefingMap({
   groundMap,
   runwaysInUse,
   hasAtis,
-  closedRunwayIds,
+  closures,
   wind,
   standNote,
   assignedStand,
@@ -184,6 +200,7 @@ export function AirportBriefingMap({
   coveredStart = 0,
   isExpanded = false,
   onToggleExpand,
+  onOpenSource,
   renderStandActions,
   renderRunwayActions,
   className,
@@ -207,19 +224,45 @@ export function AirportBriefingMap({
   const expandLabel = isExpanded ? "Narrow the map" : "Widen the map";
   const [selectedStandId, setSelectedStandId] = useState<string | null>(null);
   const [selectedRunway, setSelectedRunway] = useState<SelectedRunway | null>(null);
+  const [selectedTaxiway, setSelectedTaxiway] = useState<SelectedTaxiway | null>(null);
+  const closed = useClosedGround(groundMap, runways, closures.closures);
   const stands = groundMap?.stands ?? [];
   const selectedStand = stands.find(({ id }) => id === selectedStandId) ?? null;
   const closeStand = () => setSelectedStandId(null);
   const closeStandIf = (id: string) => setSelectedStandId((current) => (current === id ? null : current));
   const selectStand = (id: string) => {
     setSelectedRunway(null);
+    setSelectedTaxiway(null);
     setSelectedStandId(id);
   };
   const selectRunway = (runway: Runway, position: L.LatLng) => {
     setSelectedStandId(null);
-    setSelectedRunway({ runway, position });
+    setSelectedTaxiway(null);
+    setSelectedRunway({ runway, position, pickedAt: Date.now() });
   };
-  const closeRunwayIf = (id: string) => setSelectedRunway((current) => (current?.runway.id === id ? null : current));
+  const selectClosedRunway = (ends: Runway[], position: L.LatLng) => {
+    const runway = closedEnd(closures.closures, ends, position);
+    if (runway !== null) selectRunway(runway, position);
+  };
+  const closeRunwayIf = (pickedAt: number) =>
+    setSelectedRunway((current) => (current?.pickedAt === pickedAt ? null : current));
+  const closeTaxiwayIf = (pickedAt: number) =>
+    setSelectedTaxiway((current) => (current?.pickedAt === pickedAt ? null : current));
+  const selectTaxiway = (ref: string, position: L.LatLngTuple) => {
+    setSelectedStandId(null);
+    setSelectedRunway(null);
+    setSelectedTaxiway((current) => (current?.ref === ref ? null : { ref, position, pickedAt: Date.now() }));
+  };
+  const runwayClosures =
+    selectedRunway === null
+      ? []
+      : closuresOf(closures.closures, ClosureFacility.Runway, selectedRunway.runway.designator);
+  const taxiwayClosures =
+    selectedTaxiway === null ? [] : closuresOf(closures.closures, ClosureFacility.Taxiway, selectedTaxiway.ref);
+  const standClosures =
+    selectedStand === null ? [] : closuresOf(closures.closures, ClosureFacility.Stand, selectedStand.name);
+  const popupWidth =
+    [...runwayClosures, ...taxiwayClosures, ...standClosures].length > 0 ? CLOSURE_POPUP_WIDTH : POPUP_WIDTH;
   const yourStand = stands.find(({ id }) => id === assignedStand?.parkingPositionId) ?? null;
 
   const chart = groundMap !== null && (
@@ -230,6 +273,7 @@ export function AirportBriefingMap({
         map={groundMap}
         runways={runways}
         bounds={bounds}
+        arrivalsInUse={hasAtis ? runwaysInUse.arrival : NO_RUNWAYS}
         arrivalRunwayId={flightRunways.find(({ end }) => end === "arrival")?.runwayId ?? null}
         ownStandId={yourStand?.id ?? null}
         showsRunways={shows("runways")}
@@ -237,6 +281,9 @@ export function AirportBriefingMap({
         showsStands={shows("parkingPositions")}
         showsGates={shows("gates")}
         onSelectStand={selectStand}
+        closed={closed}
+        selectedTaxiway={selectedTaxiway?.ref ?? null}
+        onSelectTaxiway={selectTaxiway}
       />
       <AirportPaneLayer pane={TERMINALS_PANE}>
         {shows("terminals") && <TerminalPolygons terminals={terminals} />}
@@ -245,10 +292,12 @@ export function AirportBriefingMap({
         <AirportPaneLayer pane={RUNWAYS_PANE}>
           <ChartRunways
             runways={runways}
-            closedRunwayIds={closedRunwayIds}
+            closedRunwayIds={closed.runwayIds}
             confirmedRunwayIds={confirmedRunwayIds}
             flightRunwayIds={assignedRunwayIds(flightRunways)}
             inUseRunwayIds={hasAtis ? [...runwaysInUse.arrival, ...runwaysInUse.departure] : []}
+            selectedRunwayId={selectedRunway?.runway.id ?? null}
+            onSelectClosed={selectClosedRunway}
           />
         </AirportPaneLayer>
       )}
@@ -256,7 +305,7 @@ export function AirportBriefingMap({
         <RunwayStatusLayer
           runways={runways}
           runwaysInUse={runwaysInUse}
-          closedRunwayIds={closedRunwayIds}
+          closedRunwayIds={closed.runwayIds}
           atis={hasAtis ? "reported" : "missing"}
           confirmedRunwayIds={confirmedRunwayIds}
           flightRunwayIds={assignedRunwayIds(flightRunways)}
@@ -266,24 +315,47 @@ export function AirportBriefingMap({
       )}
       {selectedRunway !== null && (
         <Popup
-          key={selectedRunway.runway.id}
+          key={selectedRunway.pickedAt}
           position={selectedRunway.position}
           className="map-stand-popup"
           closeButton={false}
           offset={[0, -14]}
-          minWidth={232}
-          maxWidth={232}
+          minWidth={popupWidth}
+          maxWidth={popupWidth}
           autoPanPaddingTopLeft={popupCorner}
           autoPanPaddingBottomRight={[POPUP_PADDING, POPUP_PADDING]}
-          eventHandlers={{ remove: () => closeRunwayIf(selectedRunway.runway.id) }}
+          eventHandlers={{ remove: () => closeRunwayIf(selectedRunway.pickedAt) }}
         >
           <RunwayPopupCard
             runway={selectedRunway.runway}
-            closed={closedRunwayIds.includes(selectedRunway.runway.id)}
+            closures={runwayClosures}
+            onOpenSource={onOpenSource}
             hasAtis={hasAtis}
             runwaysInUse={runwaysInUse}
             actions={renderRunwayActions?.(selectedRunway.runway)}
             onClose={() => setSelectedRunway(null)}
+          />
+        </Popup>
+      )}
+      {selectedTaxiway !== null && taxiwayClosures.length > 0 && (
+        <Popup
+          key={selectedTaxiway.pickedAt}
+          position={selectedTaxiway.position}
+          className="map-stand-popup"
+          closeButton={false}
+          offset={[0, -6]}
+          minWidth={popupWidth}
+          maxWidth={popupWidth}
+          autoPanPaddingTopLeft={popupCorner}
+          autoPanPaddingBottomRight={[POPUP_PADDING, POPUP_PADDING]}
+          eventHandlers={{ remove: () => closeTaxiwayIf(selectedTaxiway.pickedAt) }}
+        >
+          <ClosurePopupCard
+            kind="Taxiway"
+            name={selectedTaxiway.ref}
+            closures={taxiwayClosures}
+            onOpenSource={onOpenSource}
+            onClose={() => setSelectedTaxiway(null)}
           />
         </Popup>
       )}
@@ -294,14 +366,16 @@ export function AirportBriefingMap({
           className="map-stand-popup"
           closeButton={false}
           offset={[0, -6]}
-          minWidth={232}
-          maxWidth={232}
+          minWidth={popupWidth}
+          maxWidth={popupWidth}
           autoPanPaddingTopLeft={popupCorner}
           autoPanPaddingBottomRight={[POPUP_PADDING, POPUP_PADDING]}
           eventHandlers={{ remove: () => closeStandIf(selectedStand.id) }}
         >
           <StandPopupCard
             parkingPosition={selectedStand}
+            closures={standClosures}
+            onOpenSource={onOpenSource}
             terminal={terminals.find(({ id }) => id === selectedStand.terminalId) ?? null}
             actions={renderStandActions?.(selectedStand)}
             onClose={closeStand}
@@ -372,6 +446,16 @@ export function AirportBriefingMap({
           </button>
         ))}
       </fieldset>
+
+      {groundMap !== null && (
+        <UndrawnClosures
+          undrawn={closed.undrawn}
+          unread={closures.unread}
+          isMissingNotams={closures.isMissingNotams}
+          insetStart={coveredStart + 12}
+          onOpenSource={onOpenSource}
+        />
+      )}
 
       <div className="absolute end-3 top-3 z-10">
         <div className="flex flex-col divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-900">

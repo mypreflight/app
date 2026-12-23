@@ -8,24 +8,35 @@ import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 
 const SUMMARY_MIN_RECORDS = 6;
 
-type Props = {
-  notams: Notam[];
+export type AskedNotam = {
+  notamId: string;
+  /** New each time it is asked for. */
+  key: string;
 };
 
-export function NotamList({ notams }: Props) {
+type Props = {
+  notams: Notam[];
+  asked?: AskedNotam | null;
+};
+
+type SeverityTallyProps = Pick<Props, "notams">;
+
+export function NotamList({ notams, asked = null }: Props) {
   const { inForce, upcoming } = useMemo(() => groupNotams(notams, new Date()), [notams]);
   const isSplit = inForce.length > 0 && upcoming.length > 0;
 
   return (
     <div className="space-y-4">
       {notams.length >= SUMMARY_MIN_RECORDS && <SeverityTally notams={notams} />}
-      {inForce.length > 0 && <NotamGroup heading={isSplit ? "In force" : null} notams={inForce} />}
-      {upcoming.length > 0 && <NotamGroup heading={isSplit ? "Not yet in force" : null} notams={upcoming} />}
+      {inForce.length > 0 && <NotamGroup heading={isSplit ? "In force" : null} notams={inForce} asked={asked} />}
+      {upcoming.length > 0 && (
+        <NotamGroup heading={isSplit ? "Not yet in force" : null} notams={upcoming} asked={asked} />
+      )}
     </div>
   );
 }
 
-function SeverityTally({ notams }: Props) {
+function SeverityTally({ notams }: SeverityTallyProps) {
   return (
     <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
       {tallyBySeverity(notams).map((tally) => (
@@ -41,14 +52,15 @@ function SeverityTally({ notams }: Props) {
 type NotamGroupProps = {
   heading: string | null;
   notams: Notam[];
+  asked: AskedNotam | null;
 };
 
-function NotamGroup({ heading, notams }: NotamGroupProps) {
+function NotamGroup({ heading, notams, asked }: NotamGroupProps) {
   return (
     <section className="space-y-2">
       {heading && <RuledHeading>{heading}</RuledHeading>}
       {notams.map((notam) => (
-        <NotamRecord key={notam.notamId} notam={notam} />
+        <NotamRecord key={notam.notamId} notam={notam} askedFor={asked?.notamId === notam.notamId ? asked.key : null} />
       ))}
     </section>
   );

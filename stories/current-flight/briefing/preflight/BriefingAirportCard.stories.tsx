@@ -22,6 +22,7 @@ import {
 import { LightingType, type Runway, SurfaceType } from "~/features/runway";
 import type { Terminal } from "~/features/terminal";
 import { frankfurtRunways, frankfurtWeather, natFlight, natTrackedFlight } from "../../../fixtures/briefing";
+import { notamClosures } from "../../../fixtures/closures";
 import assignments from "../../../fixtures/frankfurt-departure-assignments.json";
 import newYorkLayout from "../../../fixtures/new-york-layout.json";
 import { type ServiceStubs, withApi } from "../../../support/api";
@@ -91,6 +92,8 @@ const newYorkWeather: AirportWeatherReport[] = [
     publishedAt: null,
     arrivalRunways: [],
     departureRunways: [],
+    closures: [],
+    hasUnreadClosures: false,
   },
   {
     id: "7c0e4b92-3a6d-4f18-b5c7-1e9a2d8f6b30",
@@ -101,6 +104,8 @@ const newYorkWeather: AirportWeatherReport[] = [
     publishedAt: null,
     arrivalRunways: [],
     departureRunways: [],
+    closures: [],
+    hasUnreadClosures: false,
   },
   {
     id: "4d7a1e95-2c3b-4f80-9e6d-8b1f0a5c7e32",
@@ -112,6 +117,8 @@ const newYorkWeather: AirportWeatherReport[] = [
     publishedAt: "2026-07-08T17:51:00.000Z",
     arrivalRunways: ["8d3b6f21-5c4e-4a7d-9e10-2b7c4f6a1d93"],
     departureRunways: ["12881dbb-929e-466c-86a7-3639d8472269"],
+    closures: [],
+    hasUnreadClosures: false,
   },
 ];
 
@@ -121,6 +128,7 @@ const failing = () => Promise.reject(new Error("Service unavailable"));
 const servedApi: ServiceStubs = {
   airportService: {
     fetchWeather: async (airportId: string) => (airportId === FRANKFURT_ID ? frankfurtWeather : newYorkWeather),
+    fetchClosures: async () => notamClosures(null),
   },
   runwayService: {
     fetchById: async (airportId: string) => (airportId === FRANKFURT_ID ? assignments.runway : newYorkRunway) as never,

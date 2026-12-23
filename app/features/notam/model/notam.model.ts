@@ -4,6 +4,11 @@ export enum NotamSeverity {
   Advisory = "advisory",
 }
 
+export enum NotamSource {
+  SimBrief = "simbrief",
+  Faa = "faa",
+}
+
 export type Notam = {
   notamId: string;
   dateCreated: string;
@@ -19,4 +24,5 @@ export type Notam = {
   qcodeCategory: string;
   qcodeSubject: string;
   qcodeStatus: string;
+  source: NotamSource;
 };
