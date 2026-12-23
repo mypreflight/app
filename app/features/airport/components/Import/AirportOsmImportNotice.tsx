@@ -24,7 +24,7 @@ export function AirportOsmImportNotice({ airport, enrichPath }: Props) {
           tone="info"
           icon={LuCloudDownload}
           title="Importing from OpenStreetMap"
-          description="The boundary, runways, terminals, stands and gates are read in the background and appear here once they land. A read takes from seconds to a few minutes."
+          description="The boundary, runways, terminals, stands and gates are read in the background and appear here once they land, and the ground detail follows. A read takes from seconds to a few minutes."
         />
       );
     case OsmImportState.Retrying:

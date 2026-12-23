@@ -77,6 +77,7 @@ export enum OsmResource {
   Terminal = "terminal",
   ParkingPosition = "parkingPosition",
   Gate = "gate",
+  GroundDetail = "groundDetail",
 }
 
 export enum OsmChangeStatus {
@@ -123,6 +124,8 @@ export type AirportOsmProposal = {
   providerName: string | null;
   pulledAt: string;
   fromCache: boolean;
+  isGroundDetailRead: boolean;
+  groundDetailFailure: OsmPullFailureReason | null;
   summary: OsmProposalSummary;
   changes: OsmProposedChange[];
 };

@@ -46,5 +46,12 @@ export function allAtisInformationTypes(): WeatherInformationType[] {
 }
 
 export function allOsmResources(): OsmResource[] {
-  return [OsmResource.Airport, OsmResource.Runway, OsmResource.Terminal, OsmResource.ParkingPosition, OsmResource.Gate];
+  return [
+    OsmResource.Airport,
+    OsmResource.Runway,
+    OsmResource.Terminal,
+    OsmResource.ParkingPosition,
+    OsmResource.Gate,
+    OsmResource.GroundDetail,
+  ];
 }

@@ -56,6 +56,7 @@ export default function AirportLayout() {
   const section = resolveActiveSection(pathname);
   const [draft, setDraft] = useState({ section: section.key, filter: "" });
   const filter = draft.section === section.key ? draft.filter : "";
+  const [importsApplied, setImportsApplied] = useState(0);
   const setFilter = (value: string) => setDraft({ section: section.key, filter: value });
 
   const visible = useMemo(() => filterAirportSection(section, data, filter), [section, data, filter]);
@@ -63,6 +64,7 @@ export default function AirportLayout() {
     ...visible,
     isFiltered: filter !== "",
     clearFilter: () => setFilter(""),
+    importsApplied,
   };
 
   return (
@@ -117,7 +119,11 @@ export default function AirportLayout() {
       )}
 
       {isAirportEnrichRequested(searchParams) && (
-        <EnrichAirportDataModal airport={data.airport} close={() => navigate(pathname)} />
+        <EnrichAirportDataModal
+          airport={data.airport}
+          close={() => navigate(pathname)}
+          onApplied={() => setImportsApplied((count) => count + 1)}
+        />
       )}
     </div>
   );

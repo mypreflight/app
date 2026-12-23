@@ -3,10 +3,9 @@ import type { OsmChangeStatus, OsmProposedChange } from "~/features/airport/mode
 import {
   changesWithStatus,
   deselectChanges,
+  keysSelectedAtFirst,
   selectChanges,
 } from "~/features/airport/model/calculation/osmProposal.calculation";
-
-const NO_KEYS: ReadonlySet<string> = new Set();
 
 export type OsmSelection = {
   keys: ReadonlySet<string>;
@@ -14,18 +13,23 @@ export type OsmSelection = {
   selectStatus: (status: OsmChangeStatus, select: boolean) => void;
 };
 
+type PullSelection = {
+  pullNumber: number;
+  keys: ReadonlySet<string>;
+};
+
 export function useOsmSelection(changes: OsmProposedChange[], pullNumber: number): OsmSelection {
-  const [state, setState] = useState({ pullNumber, keys: NO_KEYS });
-  const keys = state.pullNumber === pullNumber ? state.keys : NO_KEYS;
+  const [state, setState] = useState<PullSelection | null>(null);
+  const keys = state?.pullNumber === pullNumber ? state.keys : keysSelectedAtFirst(changes);
 
   const replace = useCallback(
-    (next: (current: Set<string>) => Set<string>) => {
+    (next: (current: ReadonlySet<string>) => ReadonlySet<string>) => {
       setState((current) => ({
         pullNumber,
-        keys: next(new Set(current.pullNumber === pullNumber ? current.keys : NO_KEYS)),
+        keys: next(current?.pullNumber === pullNumber ? current.keys : keysSelectedAtFirst(changes)),
       }));
     },
-    [pullNumber],
+    [changes, pullNumber],
   );
 
   const toggle = useCallback(

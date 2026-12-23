@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { OsmPullFailureReason, OsmPullStatus } from "~/features/airport/model/airport.model";
 import { GroundDetailPanel } from "~/features/ground-detail/components/GroundDetailPanel";
 import type { GroundDetailService } from "~/features/ground-detail/service";
 import { correctedWarsaw, groundPull, movedWindsock, warsaw } from "../../../fixtures/groundDetail";
@@ -9,20 +8,16 @@ import { withApi } from "../../../support/api";
 
 const fetchByAirport = fn<GroundDetailService["fetchByAirport"]>();
 const fetchPull = fn<GroundDetailService["fetchPull"]>();
-const startPull = fn<GroundDetailService["startPull"]>();
 const correct = fn<GroundDetailService["correct"]>();
 const removeCorrection = fn<GroundDetailService["removeCorrection"]>();
 
 const meta = {
   title: "Operations/Airports/Ground detail/Ground panel",
   component: GroundDetailPanel,
-  decorators: [withApi({ groundDetailService: { fetchByAirport, fetchPull, startPull, correct, removeCorrection } })],
+  decorators: [withApi({ groundDetailService: { fetchByAirport, fetchPull, correct, removeCorrection } })],
   beforeEach: () => {
     fetchByAirport.mockReset().mockResolvedValue(correctedWarsaw);
     fetchPull.mockReset().mockResolvedValue(groundPull());
-    startPull
-      .mockReset()
-      .mockResolvedValue(groundPull({ status: OsmPullStatus.Pulling, elapsedSeconds: 0, attempt: 1 }));
     correct.mockReset().mockResolvedValue(undefined);
     removeCorrection.mockReset().mockResolvedValue(undefined);
   },
@@ -105,20 +100,13 @@ export const NeverRead: Story = {
   beforeEach: () => {
     fetchPull.mockResolvedValue(groundPull({ stored: null }));
   },
-  parameters: { docs: { description: { story: "Nothing was read for the airport yet, and the first read fails." } } },
+  parameters: {
+    docs: { description: { story: "Nothing was imported for the airport yet. Enrich data opens the importer." } },
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    startPull.mockResolvedValue(
-      groundPull({
-        status: OsmPullStatus.Failed,
-        stored: null,
-        attempt: 1,
-        failure: { reason: OsmPullFailureReason.AerodromeNotFound, message: "No aerodrome." },
-      }),
-    );
 
-    await userEvent.click(await canvas.findByRole("button", { name: "Read OpenStreetMap" }));
-    await expect(await canvas.findByRole("alert")).toHaveTextContent("OpenStreetMap holds no aerodrome under EPWA.");
+    await expect(await canvas.findByRole("link", { name: "Enrich data" })).toBeVisible();
     await expect(fetchByAirport).not.toHaveBeenCalled();
   },
 };
