@@ -111,6 +111,7 @@ export default [
           route("new", "routes/operations/airports/gates/CreateGateRoute.tsx"),
           route(":gateId/edit", "routes/operations/airports/gates/EditGateRoute.tsx"),
         ]),
+        route("airports/:id/history", "routes/operations/airports/AirportHistoryRoute.tsx"),
         route("airports/:id/runways", "routes/operations/airports/AirportRunwaysRoute.tsx", [
           route("new", "routes/operations/airports/runways/CreateRunwayRoute.tsx"),
           route(":runwayId/edit", "routes/operations/airports/runways/EditRunwayRoute.tsx"),

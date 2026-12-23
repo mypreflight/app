@@ -3,12 +3,12 @@ import { redirect } from "react-router";
 import {
   AIRPORT_MANAGEMENT_BASE,
   airportEditPath,
-  airportSections,
+  landingSection,
   sectionPath,
 } from "~/features/airport/components/Management/airportSections";
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  return redirect(airportEditPath(sectionPath(AIRPORT_MANAGEMENT_BASE, params.id, airportSections[0])));
+  return redirect(airportEditPath(sectionPath(AIRPORT_MANAGEMENT_BASE, params.id, landingSection)));
 }
 
 export default function EditAirportRoute() {

@@ -155,6 +155,7 @@ export type AirportOsmUpdateFailure = {
 export type ManagedAirport = Airport & {
   awaitsOsmUpdate: boolean;
   osmUpdateFailure: AirportOsmUpdateFailure | null;
+  lastDataUpdate: string | null;
 };
 
 export type OsmPullProgress = {

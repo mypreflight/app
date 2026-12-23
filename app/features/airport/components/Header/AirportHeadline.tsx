@@ -6,13 +6,15 @@ import { AirportQualityIcon } from "~/features/airport/components/Airport/Airpor
 import { airportEditPath, airportEnrichPath } from "~/features/airport/components/Management/airportSections";
 import type { Airport } from "~/features/airport/model/airport.model";
 import { getUtcOffset } from "~/shared/lib/formatGeo";
+import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 
 type Props = {
   airport: Airport;
   readOnly?: boolean;
+  lastDataUpdate?: string | null;
 };
 
-export function AirportHeadline({ airport, readOnly }: Props) {
+export function AirportHeadline({ airport, readOnly, lastDataUpdate }: Props) {
   const utcOffset = getUtcOffset(airport.timezone);
   const { pathname } = useLocation();
 
@@ -37,6 +39,17 @@ export function AirportHeadline({ airport, readOnly }: Props) {
             <>
               <span aria-hidden>·</span>
               <span className="font-mono">{utcOffset}</span>
+            </>
+          ) : null}
+          {lastDataUpdate ? (
+            <>
+              <span aria-hidden>·</span>
+              <span>
+                Data updated{" "}
+                <time dateTime={lastDataUpdate}>
+                  <FormattedIcaoDate date={new Date(lastDataUpdate)} />
+                </time>
+              </span>
             </>
           ) : null}
         </div>

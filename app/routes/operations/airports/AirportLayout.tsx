@@ -73,13 +73,13 @@ export default function AirportLayout() {
         <PageHeader
           crumbs={airportCrumbs({ path: AIRPORT_MANAGEMENT_BASE, label: "Airports" }, data.airport, section)}
         />
-        <AirportHeadline airport={data.airport} />
+        <AirportHeadline airport={data.airport} lastDataUpdate={data.airport.lastDataUpdate} />
         <div className="mt-4 empty:hidden">
           <AirportOsmImportNotice airport={data.airport} enrichPath={airportEnrichPath(pathname)} />
         </div>
       </div>
 
-      <div className={section.hasOwnMap ? "grid grid-cols-1" : "grid grid-cols-1 gap-4 lg:grid-cols-2"}>
+      <div className={section.isFullWidth ? "grid grid-cols-1" : "grid grid-cols-1 gap-4 lg:grid-cols-2"}>
         <div className="min-w-0 space-y-4">
           <AirportSectionTabs
             basePath={AIRPORT_MANAGEMENT_BASE}
@@ -99,7 +99,7 @@ export default function AirportLayout() {
           <Outlet context={context} />
         </div>
 
-        {!section.hasOwnMap && (
+        {!section.isFullWidth && (
           <div className="h-80 lg:sticky lg:top-0 lg:h-[36rem]">
             <AirportLocationMap
               airport={visible.airport}

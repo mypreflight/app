@@ -6,6 +6,7 @@ import type {
   Continent,
   DataQuality,
 } from "~/features/airport/model/airport.model";
+import type { AirportDataChange } from "~/features/airport/model/dataChange.model";
 import { NEAREST_AIRPORTS_LIMIT, type NearestAirport } from "~/features/airport/model/nearestAirport.model";
 import type {
   CreateAirportRequest,
@@ -49,6 +50,10 @@ export class AirportService extends AbstractAuthorizedApiService {
 
   async fetchNotams(airportId: string) {
     return this.fetchWithAuth<Notam[]>(`/api/v1/airport/${airportId}/notam`);
+  }
+
+  async fetchDataChanges(airportId: string) {
+    return this.fetchWithAuth<AirportDataChange[]>(`/api/v1/airport/${airportId}/data-change`);
   }
 
   async createNew(airport: CreateAirportRequest) {

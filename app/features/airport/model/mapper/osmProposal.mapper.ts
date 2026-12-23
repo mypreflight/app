@@ -16,6 +16,7 @@ const FIELD_UNITS: Record<string, string> = {
   elevation: "m",
   length: "m",
   magneticHeading: "°",
+  maxWingspan: "m",
   trueHeading: "°",
   width: "m",
 };

@@ -19,6 +19,7 @@ const sylt: ManagedAirport = {
   shape: null,
   awaitsOsmUpdate: true,
   osmUpdateFailure: null,
+  lastDataUpdate: null,
 };
 
 function refusal(statusCode: number, error: string, message: string) {
