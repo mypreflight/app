@@ -112,7 +112,7 @@ export function resolveActiveSection(pathname: string, sections: AirportSection[
   const segments = pathname.split("/").filter(Boolean);
   return (
     sections.find((section) => segments.includes(section.path)) ??
-    (sections.includes(landingSection) ? landingSection : sections[0])
+    (sections === airportSections ? landingSection : sections[0])
   );
 }
 
