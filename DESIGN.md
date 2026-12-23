@@ -496,6 +496,18 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
   them in code order and not the plan's. The footer names when the shown loadsheet was issued, "Plan issued 09:42z" on the
   preliminary and "Final issued 12:18z" on the final, with the date before the time when it was not today, and opens
   the "Fuel plan". Before a loadsheet the card says "No loadsheet has been issued yet." and opens nothing.
+- **Loadsheet card** (`LoadsheetSummaryCard` in `app/features/flight/components/FuelAndLoadsheet/`): zero fuel weight
+  leads at 30px over "Zero fuel weight on the final loadsheet", with two containers on their dollies at the row's end.
+  Payload and Cargo follow as two even Tiles on tint, each figure 16px Data type under its caption Muted label, with a
+  change marker on the final. Passengers, crew and block fuel stay on their own cards and are never repeated here. Below
+  them two more Tiles, side by side from 32rem when a shipment is at risk and stacked otherwise. Load in compartments
+  gives each compartment a line, its name, a 6px gray bar and its kilograms; the bar is drawn against the heaviest
+  compartment and has no track, because it shows how the load is spread and not how full the hold is. The lines add up
+  to a ruled Deadload. Cold chain says how many shipments there are and how many are at risk, then lists only those at
+  risk, riskiest first and by margin, each with a chip and its reason. Show all opens the low-risk ones after them,
+  without a chip, and folds them away again. The same shipment is listed once with "×3" after it. The footer names the
+  revision and when it was issued, and on the Operations loadsheet holds Regenerate manifest and Update. The card opens
+  nothing, so its border stays put on hover (`TINTED_STILL`).
 - **Airport card** (`BriefingAirportCard` in `app/features/flight/components/Briefing/Airport/`): one per end of the
   flight, two briefing columns wide. It opens nothing, so it has no footer and its border stays put on hover
   (`TINTED_STILL`). The airport leads: its IATA code in Data type at 30px, linked to the Airports library, the name at
@@ -837,6 +849,9 @@ kinds of one thing. Both are decoration: `aria-hidden`, and never the only place
   `--body-*`, `--box-*`, `--shade`, `--shade-deep`, `--ink`, `--hub`, `--lamp` and `--plate`): a domed tank with seams,
   a stripe, manlids, a top rail and a hazard diamond, a hose-reel cabinet at the rear, a pump cabinet, a cab with a dark
   window, and three wheels, on one Plate. It is drawn whenever the card has a loadsheet, the same at every figure.
+- **Containers:** the Loadsheet card draws two lower-deck containers on a dolly train from the side
+  (`ContainersIllustration`, colours in `--box-*`, `--door-*`, `--shade`, `--shade-deep`, `--ink`, `--hub`, `--tag` and
+  `--plate`): the cut lower corner, a netted door, a tag and the tow bar, on one Plate, the same at every figure.
 - **Earth and Moon:** the Your activity card draws the two in SVG at either end of the trip (`MoonTripTile`): the Earth
   a disc in Indigo 100 with a 1.5px Indigo 400 rim at 60%, a meridian and three parallels, the Moon a smaller disc in
   `gray-200` with a `gray-400` rim and two faint craters (dark: a deep indigo Earth with an Indigo 300 rim, a slate Moon
@@ -920,7 +935,8 @@ documents, such as the nav log.
 ### Rollout
 Moved to tinted cards: the Crew card, on the Preflight briefing, the Operations loadsheet and flight history; the
 Passengers card, on the Preflight briefing; the Fuel card, on the Preflight briefing, the Operations loadsheet and
-flight history, where the fuel plan moved from the card into its side panel; the Airport card, Departure on the
+flight history, where the fuel plan moved from the card into its side panel; the Loadsheet card, in the same three
+places; the Airport card, Departure on the
 Preflight briefing and Arrival on the Arrival briefing; the active rotation card, the rotation page's header, Legs,
 Route and Cancellation cards, and the Completed card, on Rotations. Every other card moves as it is reworked and stays
 flat until then. Add each card here when it moves.

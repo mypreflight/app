@@ -1,7 +1,7 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React from "react";
 import { HiPencil } from "react-icons/hi";
-import { LoadsheetFigureList } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetFigures";
+import { LoadsheetFigureList } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetFigureList";
 import { loadsheetIssuer, type SeatOverflow } from "~/features/flight/model/calculation/loadsheets.calculation";
 import type { Flight, FlightLoadsheet } from "~/features/flight/model/flight.model";
 import { LoadsheetIssuer } from "~/features/flight/model/loadsheets.model";

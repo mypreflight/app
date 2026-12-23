@@ -66,10 +66,8 @@ export default function FlightLoadsheetRoute() {
     <div className="mt-3">
       <RouteBriefingProvider flight={flight} loadsheets={loadsheets}>
         <FuelAndLoadsheetPanel
-          flightId={flight.id}
-          serviceType={flight.serviceType}
-          preliminary={loadsheets.preliminary}
-          final={loadsheets.final}
+          flight={flight}
+          loadsheets={loadsheets}
           fuel={<FlightFuelCard flight={flight} loadsheets={loadsheets} className="lg:col-span-1" />}
           canEditPreliminary={canEditPreliminary}
           onEditPreliminary={() => setEditing(true)}
