@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, within } from "storybook/test";
-import { DebriefFact } from "~/features/debrief/components/Section/DebriefFact";
+import { FlightScene } from "~/features/debrief/components/Instrument/FlightScene";
 import { HeadlineTile } from "~/features/debrief/components/Section/HeadlineTile";
+import { landingDebrief } from "../../fixtures/debrief";
 
 const meta = {
   title: "Current flight/Debrief/Headline figure",
@@ -12,18 +13,19 @@ const meta = {
     value: "321",
     unit: "fpm",
     children: (
-      <>
-        <DebriefFact label="Indicated speed" value="135" unit="kt" />
-        <DebriefFact label="Pitch" value="4.4°" note="Wings level" />
-        <DebriefFact label="Peak G" value="1.29" note="+0.1 s" />
-      </>
+      <FlightScene
+        points={landingDebrief.trace}
+        keyPoint={landingDebrief.key}
+        keyLabel="Touchdown"
+        at={landingDebrief.key.at}
+      />
     ),
   },
   parameters: {
     layout: "padded",
     docs: {
       description: {
-        component: "The one figure the page is opened for, large, beside the ones that explain it.",
+        component: "The one figure the page is opened for, large, over the aircraft at the moment it belongs to.",
       },
     },
   },
@@ -36,8 +38,11 @@ type Story = StoryObj<typeof meta>;
 export const Touchdown: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const size = (text: string) => Number.parseFloat(getComputedStyle(canvas.getByText(text)).fontSize);
-    await expect(size("321")).toBeGreaterThan(size("135"));
+    const size = (element: Element) => Number.parseFloat(getComputedStyle(element).fontSize);
+    await expect(size(canvas.getByText("321"))).toBeGreaterThan(
+      size(canvas.getByRole("heading", { name: "Sink rate at touchdown" })),
+    );
+    await expect(canvas.getByRole("img", { name: /from the side at touchdown/ })).toBeVisible();
   },
 };
 

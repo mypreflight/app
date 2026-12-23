@@ -13,6 +13,15 @@ const meta = {
     points: landingDebrief.trace.filter(({ along }) => along >= landingDebrief.frame.pavementStart),
     keyPoint: landingDebrief.key,
     keyLabel: "Touchdown",
+    spans: [
+      { key: "touchdown", label: "390 m", from: 0, to: landingDebrief.key.along },
+      {
+        key: "rollout",
+        label: "2,000 m rollout",
+        from: landingDebrief.key.along,
+        to: landingDebrief.exit?.along ?? landingDebrief.key.along,
+      },
+    ],
     speedMarks: landingDebrief.speedMarks,
     exit: landingDebrief.exit,
     showsTouchdownZone: true,
@@ -24,7 +33,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The path along the runway, measured from the threshold. The width is drawn larger than the length so an offset of a metre or two can be seen, and the caption says by how much. On a landing the tinted part is the touchdown zone, and the dots mark the speeds the aircraft slowed through.",
+          "The runway from above, close to its real proportions, with the path along it. The distances are drawn under it like dimensions on a plan. On a landing the tinted part is the touchdown zone, and the dots mark the speeds the aircraft slowed through.",
       },
     },
   },
@@ -39,6 +48,7 @@ export const Landing: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Touchdown")).toBeVisible();
     await expect(canvas.getByText("Exit")).toBeVisible();
+    await expect(canvas.getByText("2,000 m rollout")).toBeVisible();
   },
 };
 
@@ -57,6 +67,7 @@ export const Takeoff: Story = {
     points: takeoffDebrief.trace.filter(({ along }) => along <= takeoffDebrief.frame.pavementEnd),
     keyPoint: takeoffDebrief.key,
     keyLabel: "Lift-off",
+    spans: [{ key: "roll", label: "1,840 m roll", from: 0, to: takeoffDebrief.key.along }],
     speedMarks: [],
     exit: null,
     showsTouchdownZone: false,

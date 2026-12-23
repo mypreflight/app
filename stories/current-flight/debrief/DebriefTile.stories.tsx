@@ -5,7 +5,7 @@ import { DebriefTile } from "~/features/debrief/components/Section/DebriefTile";
 const meta = {
   title: "Current flight/Debrief/Tile",
   component: DebriefTile,
-  args: { title: "Approach profile", scale: "NM to the threshold", children: "The chart" },
+  args: { title: "Approach profile", scale: "NM to threshold", children: "The chart" },
   parameters: {
     layout: "padded",
     docs: {
@@ -24,6 +24,6 @@ export const WithAScale: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Approach profile" })).toBeVisible();
-    await expect(canvas.getByText("NM to the threshold")).toBeVisible();
+    await expect(canvas.getByText("NM to threshold")).toBeVisible();
   },
 };

@@ -1,27 +1,30 @@
 import React, { useId } from "react";
 import { twMerge } from "tailwind-merge";
+import { AircraftAbove } from "~/features/debrief/components/Instrument/AircraftAbove";
 import { usePlotGestures } from "~/features/debrief/hooks/usePlotGestures";
 import { nearestPoint } from "~/features/debrief/model/calculation/moment.calculation";
-import { ticksWithin } from "~/features/debrief/model/calculation/plot.calculation";
 import { isWithinDomain, viewedDomain } from "~/features/debrief/model/calculation/zoom.calculation";
-import type { RunwayFrame, SpeedMark, TracePoint } from "~/features/debrief/model/debrief.model";
+import type { RunwayFrame, RunwaySpan, SpeedMark, TracePoint } from "~/features/debrief/model/debrief.model";
 import type { PlotZoom } from "~/features/debrief/model/plot.model";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 
 const TOP = 20;
-const NATURAL_DEPTH = 64;
-const LEAST_DEPTH = 22;
-const GREATEST_DEPTH = 120;
-const VERGE = 7;
-const AXIS_HEIGHT = 12;
+const DEPTH = 18;
+const VERGE = 6;
+const SPANS_HEIGHT = 22;
 const MARGIN = 14;
-const TICK_GAP = 74;
+const HEIGHT = TOP + VERGE * 2 + DEPTH + SPANS_HEIGHT;
+const PAVEMENT_TOP = TOP + VERGE;
+const CENTRE = PAVEMENT_TOP + DEPTH / 2;
+const SPAN_TOP = PAVEMENT_TOP + DEPTH + VERGE + 5;
+const CHARACTER_WIDTH = 7.3;
 const TOUCHDOWN_ZONE_M = 900;
 const AIMING_POINT_M = 311;
 const AIMING_POINT_LENGTH_M = 45;
 const AIMING_POINT_LEAST_M = 1200;
-const THRESHOLD_BARS = 8;
+const THRESHOLD_BARS = 6;
 const THRESHOLD_BAR_M = 36;
+const NUMBER_M = 80;
 const DASH_M = 60;
 const LABEL_WIDTH = 46;
 
@@ -30,16 +33,77 @@ type Props = {
   points: TracePoint[];
   keyPoint: TracePoint;
   keyLabel: string;
+  spans: RunwaySpan[];
   speedMarks?: SpeedMark[];
   exit?: TracePoint | null;
   showsTouchdownZone: boolean;
   at: number;
   zoom: PlotZoom;
-  isFitted?: boolean;
+};
+
+type PlacedSpan = RunwaySpan & {
+  start: number;
+  end: number;
+  middle: number;
+};
+
+type ThresholdProps = {
+  designator: string;
+  start: number;
+  pixelsPerMetre: number;
+  isFar: boolean;
 };
 
 function linePath(points: [number, number][]): string {
   return points.map(([left, top], index) => `${index === 0 ? "M" : "L"}${left.toFixed(1)} ${top.toFixed(1)}`).join("");
+}
+
+function placeSpans(spans: RunwaySpan[], left: (along: number) => number, width: number): PlacedSpan[] {
+  let taken = 0;
+
+  return spans
+    .map((span) => ({
+      ...span,
+      start: Math.max(MARGIN, left(span.from)),
+      end: Math.min(width - MARGIN, left(span.to)),
+    }))
+    .filter(({ start, end }) => end - start > 2)
+    .map((span) => {
+      const half = (span.label.length * CHARACTER_WIDTH) / 2;
+      const middle = Math.min(width - half, Math.max(taken + half, (span.start + span.end) / 2));
+      taken = middle + half + 8;
+
+      return { ...span, middle };
+    });
+}
+
+function ThresholdMarkings({ designator, start, pixelsPerMetre, isFar }: ThresholdProps) {
+  const direction = isFar ? -1 : 1;
+  const barLength = Math.max(4, (THRESHOLD_BAR_M - 6) * pixelsPerMetre);
+  const barsAt = start + direction * Math.max(1.5, 6 * pixelsPerMetre);
+  const numberAt = start + direction * Math.max(barLength + 11, NUMBER_M * pixelsPerMetre);
+
+  return (
+    <g className="fill-white">
+      {Array.from({ length: THRESHOLD_BARS }, (_, index) => index).map((index) => (
+        <rect
+          key={index}
+          x={isFar ? barsAt - barLength : barsAt}
+          y={PAVEMENT_TOP + 2.5 + index * ((DEPTH - 5) / THRESHOLD_BARS) + 0.4}
+          width={barLength}
+          height={1.3}
+        />
+      ))}
+      <text
+        transform={`translate(${numberAt} ${CENTRE}) rotate(${isFar ? -90 : 90})`}
+        dy="0.35em"
+        textAnchor="middle"
+        className="font-sans text-[8px] font-bold"
+      >
+        {designator}
+      </text>
+    </g>
+  );
 }
 
 export function RunwayTrack({
@@ -47,37 +111,31 @@ export function RunwayTrack({
   points,
   keyPoint,
   keyLabel,
+  spans,
   speedMarks = [],
   exit = null,
   showsTouchdownZone,
   at,
   zoom,
-  isFitted = false,
 }: Props) {
-  const { ref, width, height: room } = useElementSize<HTMLDivElement>();
+  const { ref, width } = useElementSize<HTMLDivElement>();
   const clipId = `runway-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const gestures = usePlotGestures({ ref, left: MARGIN, width: Math.max(1, width - 2 * MARGIN), zoom });
-  const { pavementStart, pavementEnd, runway } = frame;
-  const depth = isFitted
-    ? Math.min(GREATEST_DEPTH, Math.max(LEAST_DEPTH, room - TOP - VERGE * 2 - AXIS_HEIGHT))
-    : NATURAL_DEPTH;
+  const { pavementStart, pavementEnd, runway, opposite } = frame;
 
   if (runway === null) {
     return null;
   }
 
-  const length = pavementEnd - pavementStart;
   const [from, to] = viewedDomain([pavementStart, pavementEnd], zoom.view);
-  const left = (along: number) => MARGIN + ((along - from) / (to - from)) * (width - 2 * MARGIN);
+  const pixelsPerMetre = (width - 2 * MARGIN) / (to - from);
+  const left = (along: number) => MARGIN + (along - from) * pixelsPerMetre;
   const isWithin = (along: number) => isWithinDomain([from, to], along);
-  const top = (right: number) => TOP + VERGE + depth / 2 + (right / frame.width) * depth;
-  const pavementTop = top(-frame.width / 2);
-  const height = TOP + VERGE * 2 + depth + AXIS_HEIGHT;
+  const top = (right: number) => CENTRE + (right / frame.width) * DEPTH;
   const current = at < points[0].at || at > points[points.length - 1].at ? null : nearestPoint(points, at);
-  const ticks = ticksWithin([Math.max(0, from), to], Math.max(2, Math.floor(width / TICK_GAP)), (value) =>
-    value.toLocaleString("en-US"),
-  );
-  const dashes = Math.floor(length / (DASH_M * 2));
+  const dashes = Math.floor((pavementEnd - pavementStart) / (DASH_M * 2));
+  const track = linePath(points.map(({ along, right }) => [left(along), top(right)]));
+  const placed = placeSpans(spans, left, width);
   const labels = [
     { key: "key", along: keyPoint.along, text: keyLabel, isStrong: true },
     ...speedMarks.map(({ knots, point }) => ({
@@ -106,7 +164,6 @@ export function RunwayTrack({
       onPointerCancel={gestures.release}
       className={twMerge(
         "touch-pan-y select-none",
-        isFitted && "h-full overflow-hidden",
         zoom.view !== null && "cursor-grab",
         gestures.isDragging && "cursor-grabbing",
       )}
@@ -114,98 +171,109 @@ export function RunwayTrack({
       {width > 0 && (
         <svg
           width={width}
-          height={height}
+          height={HEIGHT}
           role="img"
-          aria-label={`Runway ${runway.designator} from above, with the path over it`}
+          aria-label={`Runway ${runway.designator} from above, with the path over it: ${spans.map(({ label }) => label).join(", ")}`}
           className="block font-mono"
         >
           <defs>
             <clipPath id={clipId}>
-              <rect x={MARGIN} y={TOP} width={Math.max(0, width - 2 * MARGIN)} height={depth + VERGE * 2} />
+              <rect x={MARGIN} y={TOP} width={Math.max(0, width - 2 * MARGIN)} height={DEPTH + VERGE * 2} rx={3} />
             </clipPath>
           </defs>
           <g clipPath={`url(#${clipId})`}>
             <rect
+              x={MARGIN}
+              y={TOP}
+              width={width}
+              height={DEPTH + VERGE * 2}
+              className="fill-emerald-600/25 dark:fill-emerald-700/35"
+            />
+            <rect
               x={left(pavementStart)}
-              y={pavementTop}
+              y={PAVEMENT_TOP}
               width={left(pavementEnd) - left(pavementStart)}
-              height={depth}
+              height={DEPTH}
               className="fill-gray-600 dark:fill-gray-700"
             />
             {showsTouchdownZone && (
               <rect
                 x={left(0)}
-                y={pavementTop}
+                y={PAVEMENT_TOP}
                 width={left(Math.min(TOUCHDOWN_ZONE_M, pavementEnd / 3)) - left(0)}
-                height={depth}
-                className="fill-indigo-400/25 dark:fill-indigo-400/20"
+                height={DEPTH}
+                className="fill-indigo-400/40"
               />
             )}
+            {[PAVEMENT_TOP + 1, PAVEMENT_TOP + DEPTH - 1].map((edge) => (
+              <line
+                key={edge}
+                x1={left(pavementStart)}
+                x2={left(pavementEnd)}
+                y1={edge}
+                y2={edge}
+                strokeWidth={0.75}
+                className="stroke-white/70"
+              />
+            ))}
             {pavementStart < -THRESHOLD_BAR_M && (
               <line
                 x1={left(0)}
                 x2={left(0)}
-                y1={pavementTop}
-                y2={pavementTop + depth}
-                strokeWidth={2}
-                className="stroke-white/80"
+                y1={PAVEMENT_TOP}
+                y2={PAVEMENT_TOP + DEPTH}
+                strokeWidth={1.5}
+                className="stroke-white"
               />
             )}
-            {Array.from({ length: THRESHOLD_BARS }, (_, index) => index).map((index) => (
-              <rect
-                key={index}
-                x={left(6)}
-                y={pavementTop + 5 + (index + 0.25) * ((depth - 10) / THRESHOLD_BARS)}
-                width={Math.max(3, left(THRESHOLD_BAR_M) - left(6))}
-                height={(depth - 10) / THRESHOLD_BARS / 2}
-                className="fill-white/80"
-              />
-            ))}
             {pavementEnd >= AIMING_POINT_LEAST_M &&
               [-1, 1].map((side) => (
                 <rect
                   key={side}
                   x={left(AIMING_POINT_M)}
-                  y={top(0) + side * depth * 0.24 - 4}
-                  width={Math.max(4, left(AIMING_POINT_LENGTH_M) - left(0))}
-                  height={8}
-                  className="fill-white/80"
+                  y={CENTRE + side * DEPTH * 0.25 - 1.25}
+                  width={Math.max(4, AIMING_POINT_LENGTH_M * pixelsPerMetre)}
+                  height={2.5}
+                  className="fill-white"
                 />
               ))}
             {Array.from({ length: dashes }, (_, index) => pavementStart + index * DASH_M * 2 + DASH_M / 2)
-              .filter((along) => along > THRESHOLD_BAR_M * 2)
+              .filter((along) => along > NUMBER_M * 2 && along < pavementEnd - NUMBER_M * 2)
               .map((along) => (
                 <line
                   key={along}
                   x1={left(along)}
                   x2={left(along + DASH_M)}
-                  y1={top(0)}
-                  y2={top(0)}
+                  y1={CENTRE}
+                  y2={CENTRE}
                   strokeWidth={1}
-                  className="stroke-white/60"
+                  className="stroke-white/70"
                 />
               ))}
-            <path
-              d={linePath(points.map(({ along, right }) => [left(along), top(right)]))}
-              fill="none"
-              strokeWidth={5}
-              strokeLinejoin="round"
-              className="stroke-gray-900/40"
+            <ThresholdMarkings
+              designator={runway.designator}
+              start={left(0)}
+              pixelsPerMetre={pixelsPerMetre}
+              isFar={false}
             />
-            <path
-              d={linePath(points.map(({ along, right }) => [left(along), top(right)]))}
-              fill="none"
-              strokeWidth={2.5}
-              strokeLinejoin="round"
-              className="stroke-indigo-300"
-            />
+            {opposite !== null && (
+              <ThresholdMarkings
+                designator={opposite.designator}
+                start={left(pavementEnd)}
+                pixelsPerMetre={pixelsPerMetre}
+                isFar
+              />
+            )}
+            <path d={track} fill="none" strokeWidth={4} strokeLinejoin="round" className="stroke-gray-900/50" />
+            <path d={track} fill="none" strokeWidth={2} strokeLinejoin="round" className="stroke-sky-300" />
             {speedMarks.map(({ knots, point }) => (
               <circle
                 key={knots}
                 cx={left(point.along)}
                 cy={top(point.right)}
-                r={3}
-                className="fill-white stroke-gray-900/40"
+                r={2.75}
+                strokeWidth={1}
+                className="fill-pink-500 stroke-white"
               />
             ))}
           </g>
@@ -215,7 +283,7 @@ export function RunwayTrack({
                 x1={left(along)}
                 x2={left(along)}
                 y1={TOP - 3}
-                y2={pavementTop - 2}
+                y2={TOP + 2}
                 className="stroke-gray-400 dark:stroke-gray-500"
               />
               <text
@@ -236,34 +304,30 @@ export function RunwayTrack({
             <circle
               cx={left(keyPoint.along)}
               cy={top(keyPoint.right)}
-              r={6}
-              strokeWidth={2.5}
+              r={4}
+              strokeWidth={2}
               className="fill-indigo-600 stroke-white"
             />
           )}
-          {current !== null && current !== keyPoint && isWithin(current.along) && (
-            <circle
-              cx={left(current.along)}
-              cy={Math.min(TOP + depth + VERGE * 2, Math.max(TOP, top(current.right)))}
-              r={4}
-              strokeWidth={2}
-              className="fill-white stroke-indigo-500"
-            />
+          {current !== null && isWithin(current.along) && (
+            <g
+              transform={`translate(${left(current.along)} ${Math.min(TOP + DEPTH + VERGE * 2, Math.max(TOP, top(current.right)))})`}
+            >
+              <AircraftAbove />
+            </g>
           )}
-          {ticks.map(({ value, label }) => (
-            <g key={value}>
-              <line
-                x1={left(value)}
-                x2={left(value)}
-                y1={pavementTop + depth}
-                y2={pavementTop + depth + 5}
+          {placed.map(({ key, start, end, middle, label }) => (
+            <g key={key}>
+              <path
+                d={`M${start + 1} ${SPAN_TOP - 3}V${SPAN_TOP + 3}M${start + 1} ${SPAN_TOP}H${end - 1}M${end - 1} ${SPAN_TOP - 3}V${SPAN_TOP + 3}`}
+                fill="none"
                 className="stroke-gray-400 dark:stroke-gray-500"
               />
               <text
-                x={left(value)}
-                y={pavementTop + depth + 16}
+                x={middle}
+                y={SPAN_TOP + 14}
                 textAnchor="middle"
-                className="fill-gray-500 text-xs dark:fill-gray-400"
+                className="fill-gray-900 text-xs font-semibold dark:fill-gray-100"
               >
                 {label}
               </text>

@@ -12,8 +12,14 @@ type Props = {
 
 export function HeadlineTile({ title, value, unit, note, children }: Props) {
   return (
-    <div className={twMerge(TINTED_TILE, "shrink-0 flex-row items-center gap-3 px-2.5 py-1.5")}>
-      <div className="shrink-0">
+    <div
+      className={twMerge(
+        TINTED_TILE,
+        "relative h-44 overflow-hidden p-0 @min-[60rem]:h-auto @min-[60rem]:min-h-0 @min-[60rem]:flex-1",
+      )}
+    >
+      <div className="absolute inset-0">{children}</div>
+      <div className="pointer-events-none relative px-2.5 py-1.5">
         <h3 className="text-xs font-semibold text-gray-900 dark:text-white">{title}</h3>
         <p className={twMerge(TINTED_FIGURE, "text-5xl/none")}>
           {value}
@@ -21,7 +27,6 @@ export function HeadlineTile({ title, value, unit, note, children }: Props) {
         </p>
         {note !== undefined && <p className={TINTED_MUTED}>{note}</p>}
       </div>
-      <dl className="min-w-0 flex-1 divide-y divide-gray-200/80 dark:divide-gray-800">{children}</dl>
     </div>
   );
 }

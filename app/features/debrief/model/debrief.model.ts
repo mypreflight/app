@@ -72,6 +72,13 @@ export type SpeedMark = {
   point: TracePoint;
 };
 
+export type RunwaySpan = {
+  key: string;
+  label: string;
+  from: number;
+  to: number;
+};
+
 export type FlareRow = {
   height: number;
   at: number;

@@ -8,5 +8,4 @@ export const PART_CARD =
 export const PART_COLUMNS =
   "grid min-h-0 flex-1 gap-2 @min-[60rem]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.25fr)]";
 
-export const FIRST_COLUMN =
-  "grid min-h-0 min-w-0 gap-2 @min-[40rem]:grid-cols-[minmax(0,1fr)_18rem] @min-[60rem]:flex @min-[60rem]:flex-col";
+export const FIRST_COLUMN = "flex min-h-0 min-w-0 flex-col gap-2";

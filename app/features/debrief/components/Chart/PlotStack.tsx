@@ -1,5 +1,6 @@
 import React, { type KeyboardEvent, type PointerEvent, type ReactNode, useId } from "react";
 import { twMerge } from "tailwind-merge";
+import { PLOT_TONES } from "~/features/debrief/components/Chart/plotTone";
 import { usePlotGestures } from "~/features/debrief/hooks/usePlotGestures";
 import { nearestPoint } from "~/features/debrief/model/calculation/moment.calculation";
 import {
@@ -228,6 +229,7 @@ export function PlotStack({
       {rows.map((row, index) => {
         const isLast = index === rows.length - 1;
         const bottom = PAD + row.height;
+        const tone = PLOT_TONES[row.tone];
         const top = (value: number) =>
           bottom - ((value - row.domain[0]) / (row.domain[1] - row.domain[0])) * row.height;
         const place = ([across, value]: PlotDomain): [number, number] => [left(across), top(value)];
@@ -251,7 +253,10 @@ export function PlotStack({
           <div key={row.key}>
             <div className={twMerge("flex items-baseline gap-x-3", isFitted && "h-4 overflow-hidden")}>
               <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
-                <span className={FIGURE_LABEL}>{row.label}</span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className={twMerge("h-2 w-2 rounded-xs", tone.swatch)} />
+                  <span className={FIGURE_LABEL}>{row.label}</span>
+                </span>
                 {row.keys?.map((key) => (
                   <PlotKey key={key.label} isBand={key.isBand}>
                     {key.label}
@@ -300,6 +305,20 @@ export function PlotStack({
                       className="fill-gray-500/12 dark:fill-gray-400/12"
                     />
                   )}
+                  {segments.map(
+                    (segment) =>
+                      segment.length > 1 && (
+                        <path
+                          key={segment[0][0]}
+                          d={`${linePath([
+                            [segment[0][0], top(row.fillsFrom)],
+                            ...segment,
+                            [segment[segment.length - 1][0], top(row.fillsFrom)],
+                          ])}Z`}
+                          className={tone.area}
+                        />
+                      ),
+                  )}
                   {row.guides?.map((guide) => (
                     <path
                       key={guide.key}
@@ -330,7 +349,7 @@ export function PlotStack({
                           fill="none"
                           strokeWidth={2}
                           strokeLinejoin="round"
-                          className="stroke-indigo-500 dark:stroke-indigo-400"
+                          className={tone.stroke}
                         />
                       ),
                   )}
@@ -379,7 +398,7 @@ export function PlotStack({
                         cy={top(cursorValue)}
                         r={4}
                         strokeWidth={2}
-                        className="fill-white stroke-indigo-500 dark:fill-gray-900 dark:stroke-indigo-400"
+                        className={twMerge("fill-white dark:fill-gray-900", tone.stroke)}
                       />
                     )}
                   </g>

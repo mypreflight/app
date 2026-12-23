@@ -51,7 +51,7 @@ export const Landing: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole("button", { name: /^Landing/ })).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByRole("heading", { name: "Sink rate at touchdown" })).toBeVisible();
-    await expect(canvas.getByText("10% of the runway")).toBeVisible();
+    await expect(canvas.getByText(/m rollout$/)).toBeVisible();
     await expect(canvas.getByText("77%")).toBeVisible();
     await expect(canvas.getByRole("img", { name: /Runway 31L from above/ })).toBeVisible();
 
@@ -69,7 +69,7 @@ export const Takeoff: Story = {
     await userEvent.click(await canvas.findByRole("button", { name: /^Takeoff/ }));
     await expect(canvas.getByRole("heading", { name: "Speed at lift-off" })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Climb profile" })).toBeVisible();
-    await expect(canvas.getByText("51% of runway")).toBeVisible();
+    await expect(canvas.getByText(/51% of the runway/)).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: "Flare" })).toBeNull();
     await expect(canvas.getByRole("button", { name: "Takeoff" })).toHaveFocus();
   },
@@ -97,7 +97,7 @@ export const RunwayNotFound: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText("Runway not found")).toBeVisible();
-    await expect(canvas.queryByText("At threshold")).toBeNull();
+    await expect(canvas.queryByText(/Crossed the threshold/)).toBeNull();
     await expect(canvas.queryByRole("heading", { name: "On the runway" })).toBeNull();
     await expect(canvas.getByRole("heading", { name: "Approach profile" })).toBeVisible();
   },

@@ -41,6 +41,6 @@ export const Landing: Story = {
 export const NoExitRecorded: Story = {
   args: { landing: { ...landingDebrief, exit: null } },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByText("No exit recorded")).toBeVisible();
+    await expect(within(canvasElement).queryByText(/rollout$/)).toBeNull();
   },
 };

@@ -1,8 +1,10 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { DebriefFact } from "~/features/debrief/components/Section/DebriefFact";
+import { PLOT_TONES } from "~/features/debrief/components/Chart/plotTone";
 import type { FlareRow } from "~/features/debrief/model/debrief.model";
 import { figure, formatAngle } from "~/features/debrief/model/mapper/debriefFigures.mapper";
+import { PlotTone } from "~/features/debrief/model/plot.model";
+import { TINTED_FIGURE } from "~/shared/ui/Layout/tintedCardLayout";
 
 const HEAD = "text-right font-normal text-gray-500 dark:text-gray-400";
 const CELL = "text-right";
@@ -18,6 +20,24 @@ type ChangeProps = {
   to: FlareRow;
 };
 
+type StatProps = {
+  label: string;
+  value: string;
+  swatch: string;
+};
+
+function FlareStat({ label, value, swatch }: StatProps) {
+  return (
+    <div className="min-w-0">
+      <dt className="flex items-center gap-1 text-xs/4 text-gray-600 dark:text-gray-300">
+        <span className={twMerge("size-2 shrink-0 rounded-xs", swatch)} />
+        <span className="truncate">{label}</span>
+      </dt>
+      <dd className={twMerge(TINTED_FIGURE, "text-lg/5")}>{value}</dd>
+    </div>
+  );
+}
+
 function FlareChange({ from, to }: ChangeProps) {
   const sinkTaken = from.sinkRate === null || to.sinkRate === null ? null : from.sinkRate - to.sinkRate;
   const pitchAdded = from.pitch === null || to.pitch === null ? null : to.pitch - from.pitch;
@@ -25,14 +45,16 @@ function FlareChange({ from, to }: ChangeProps) {
   const isSinkComparable = sinkTaken !== null && from.sinkRate !== null && from.sinkRate > 0;
 
   return (
-    <dl className="divide-y divide-gray-200 border-t border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-      <DebriefFact
-        label={sinkTaken !== null && sinkTaken < 0 ? "Sink added" : "Sink taken out"}
+    <dl className="grid grid-cols-2 gap-2 border-t border-gray-200 pt-1 dark:border-gray-800">
+      <FlareStat
+        label={sinkTaken !== null && sinkTaken < 0 ? "Sink added" : "Sink cut"}
         value={isSinkComparable ? `${figure((Math.abs(sinkTaken) / (from.sinkRate ?? 1)) * 100)}%` : "—"}
+        swatch={PLOT_TONES[PlotTone.Vertical].swatch}
       />
-      <DebriefFact
-        label="Pitch added"
+      <FlareStat
+        label="Pitch"
         value={pitchAdded === null ? "—" : `${pitchAdded < 0 ? "−" : "+"}${formatAngle(Math.abs(pitchAdded))}`}
+        swatch={PLOT_TONES[PlotTone.Attitude].swatch}
       />
     </dl>
   );
@@ -41,6 +63,7 @@ function FlareChange({ from, to }: ChangeProps) {
 export function FlareTable({ rows, at, onPick }: Props) {
   const from = rows[0];
   const to = rows[rows.length - 1];
+  const steepest = Math.max(1, ...rows.map(({ sinkRate }) => sinkRate ?? 0));
 
   return (
     <div className="flex h-full flex-col justify-between gap-1">
@@ -81,7 +104,14 @@ export function FlareTable({ rows, at, onPick }: Props) {
                     {row.height} ft
                   </button>
                 </th>
-                <td className={CELL}>{figure(row.sinkRate)}</td>
+                <td className={twMerge(CELL, "relative ps-2")}>
+                  <span
+                    aria-hidden={true}
+                    style={{ width: `${(Math.max(0, row.sinkRate ?? 0) / steepest) * 100}%` }}
+                    className="absolute inset-y-0.5 end-0 rounded-s-xs bg-indigo-500/20 dark:bg-indigo-500/35"
+                  />
+                  <span className="relative">{figure(row.sinkRate)}</span>
+                </td>
                 <td className={CELL}>{formatAngle(row.pitch)}</td>
                 <td className={CELL}>{figure(row.indicatedAirspeed)}</td>
               </tr>

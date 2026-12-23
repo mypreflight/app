@@ -2,8 +2,9 @@ import React from "react";
 import { PlotStack } from "~/features/debrief/components/Chart/PlotStack";
 import { PlotZoomControls } from "~/features/debrief/components/Chart/PlotZoomControls";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
-import { DebriefFact } from "~/features/debrief/components/Section/DebriefFact";
-import { DebriefFigure } from "~/features/debrief/components/Section/DebriefFigure";
+import { FlightScene } from "~/features/debrief/components/Instrument/FlightScene";
+import { PartInstruments } from "~/features/debrief/components/Instrument/PartInstruments";
+import { ClimbGradient } from "~/features/debrief/components/Section/ClimbGradient";
 import { DebriefTile } from "~/features/debrief/components/Section/DebriefTile";
 import { FIRST_COLUMN } from "~/features/debrief/components/Section/debriefLayout";
 import { HeadlineTile } from "~/features/debrief/components/Section/HeadlineTile";
@@ -22,13 +23,7 @@ import {
 import { nearestPoint } from "~/features/debrief/model/calculation/moment.calculation";
 import { shareOf } from "~/features/debrief/model/calculation/zoom.calculation";
 import type { TakeoffDebrief } from "~/features/debrief/model/debrief.model";
-import {
-  describeBank,
-  figure,
-  formatAngle,
-  formatMoment,
-  sideOf,
-} from "~/features/debrief/model/mapper/debriefFigures.mapper";
+import { figure } from "~/features/debrief/model/mapper/debriefFigures.mapper";
 import type { PlotDomain } from "~/features/debrief/model/plot.model";
 
 const LEAST_RUNWAY_M = 300;
@@ -44,7 +39,7 @@ type Props = {
 };
 
 export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false }: Props) {
-  const { frame, key, trace, closeUp, climb, widestOnRoll, peakG, rollLength } = takeoff;
+  const { frame, key, trace, closeUp, climb, widestOnRoll, peakG, rollStart, rollLength } = takeoff;
   const seconds = secondsDomain(closeUp, key.at);
   const distance: PlotDomain = [0, distanceFlown(trace[trace.length - 1])];
   const pavement: PlotDomain = [frame.pavementStart, frame.pavementEnd];
@@ -55,7 +50,7 @@ export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false
 
   return (
     <PartCard title="Takeoff" designator={frame.runway?.designator ?? null} airport={airport}>
-      <div className={frame.runway === null ? "min-w-0" : FIRST_COLUMN}>
+      <div className={FIRST_COLUMN}>
         {frame.runway !== null && overRunway.length > 1 && (
           <RunwayTile
             controls={
@@ -66,17 +61,7 @@ export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false
                 focus={shareOf(pavement, nearestPoint(overRunway, at).along)}
               />
             }
-            figures={
-              <>
-                <DebriefFigure label="Lift-off" value={figure(key.along)} unit="m" note="Past the threshold" />
-                <DebriefFigure
-                  label="Widest off centre"
-                  value={figure(Math.abs(widestOnRoll.right), 1)}
-                  unit="m"
-                  note={`${sideOf(widestOnRoll.right)}, on the roll`}
-                />
-              </>
-            }
+            note={`Within ${figure(Math.abs(widestOnRoll.right), 1)} m of centre`}
           >
             <RunwayTrack
               frame={frame}
@@ -85,27 +70,31 @@ export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false
               keyLabel="Lift-off"
               showsTouchdownZone={false}
               zoom={runwayZoom}
-              isFitted={isFitted}
+              spans={[
+                {
+                  key: "roll",
+                  label: `${figure(rollLength)} m roll, ${figure((rollLength / frame.runway.length) * 100)}% of the runway`,
+                  from: rollStart.along,
+                  to: key.along,
+                },
+              ]}
               at={at}
             />
           </RunwayTile>
         )}
 
         <HeadlineTile title="Speed at lift-off" value={figure(key.moment.indicatedAirspeed)} unit="kt">
-          <DebriefFact label="Ground speed" value={figure(key.moment.groundSpeed)} unit="kt" />
-          <DebriefFact
-            label="Takeoff roll"
-            value={figure(rollLength)}
-            unit="m"
-            note={frame.runway === null ? undefined : `${figure((rollLength / frame.runway.length) * 100)}% of runway`}
-          />
-          <DebriefFact label="Pitch" value={formatAngle(key.moment.pitch)} note={describeBank(key.moment.bank)} />
-          <DebriefFact
-            label="Peak G"
-            value={figure(peakG?.moment.gForce ?? null, 2)}
-            note={peakG === null ? undefined : formatMoment(peakG.at - key.at)}
-          />
+          <FlightScene points={trace} keyPoint={key} keyLabel="Lift-off" at={at} />
         </HeadlineTile>
+        <PartInstruments
+          keyPoint={key}
+          pitch={key.moment.pitch}
+          bank={key.moment.bank}
+          peakG={peakG}
+          frame={frame}
+          offset={key.right}
+          offsetLabel="Offset"
+        />
       </div>
 
       <DebriefTile
@@ -149,12 +138,7 @@ export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false
           />
         }
       >
-        {climb !== null && (
-          <dl className="grid shrink-0 grid-cols-2 gap-x-6 border-b border-gray-200 dark:border-gray-800">
-            <DebriefFact label="Climb rate" value={figure(climb.rate)} unit="fpm" />
-            <DebriefFact label="Gradient" value={figure(climb.gradient)} unit="ft/NM" />
-          </dl>
-        )}
+        {climb !== null && <ClimbGradient climb={climb} />}
         <div className="min-h-0 flex-1">
           <PlotStack
             label="Climb against the distance flown"

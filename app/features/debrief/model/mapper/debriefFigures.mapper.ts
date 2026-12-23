@@ -42,12 +42,12 @@ export function formatAngle(value: number | null): string {
   return value === null ? ABSENT : `${figure(value, 1)}°`;
 }
 
-export function sideOf(right: number): string {
+export function describeSide(right: number): string {
   if (Math.abs(right) < 0.05) {
-    return "On the centreline";
+    return "Centred";
   }
 
-  return right > 0 ? "To the right" : "To the left";
+  return right > 0 ? "Right" : "Left";
 }
 
 export function formatOffset(right: number): string {
@@ -61,9 +61,7 @@ export function describeBank(bank: number | null): string | undefined {
     return undefined;
   }
 
-  return Math.abs(bank) < LEVEL_DEGREES
-    ? "Wings level"
-    : `Banked ${figure(Math.abs(bank), 1)}° ${bank > 0 ? "right" : "left"}`;
+  return Math.abs(bank) < LEVEL_DEGREES ? "Level" : `${figure(Math.abs(bank), 1)}° ${bank > 0 ? "right" : "left"}`;
 }
 
 export function formatMoment(milliseconds: number): string {

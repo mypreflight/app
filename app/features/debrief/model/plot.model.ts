@@ -1,5 +1,13 @@
 import type { TracePoint } from "~/features/debrief/model/debrief.model";
 
+export enum PlotTone {
+  Vertical = "vertical",
+  Speed = "speed",
+  Sideways = "sideways",
+  Attitude = "attitude",
+  Load = "load",
+}
+
 export type PlotDomain = readonly [number, number];
 
 export type PlotTick = {
@@ -26,6 +34,8 @@ export type PlotKeyEntry = {
 export type PlotRow = {
   key: string;
   label: string;
+  tone: PlotTone;
+  fillsFrom: number;
   height: number;
   domain: PlotDomain;
   ticks: PlotTick[];

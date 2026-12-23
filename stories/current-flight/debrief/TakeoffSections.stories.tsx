@@ -34,6 +34,6 @@ export const Takeoff: Story = {
 export const ClimbNotRecorded: Story = {
   args: { takeoff: { ...takeoffDebrief, climb: null } },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).queryByText("Gradient")).toBeNull();
+    await expect(within(canvasElement).queryByText(/ft\/NM/)).toBeNull();
   },
 };

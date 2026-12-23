@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, within } from "storybook/test";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
-import { DebriefFigure } from "~/features/debrief/components/Section/DebriefFigure";
 import { RunwayTile } from "~/features/debrief/components/Section/RunwayTile";
 import { takeoffDebrief } from "../../fixtures/debrief";
 
@@ -13,13 +12,14 @@ const meta = {
   component: RunwayTile,
   args: {
     controls: null,
-    figures: <DebriefFigure label="Lift-off point" value="1,840" unit="m" note="Past the threshold" />,
+    note: "Within 3.5 m of centre",
     children: (
       <RunwayTrack
         frame={frame}
         points={trace.filter(({ along }) => along <= frame.pavementEnd)}
         keyPoint={key}
         keyLabel="Lift-off"
+        spans={[{ key: "roll", label: "1,840 m roll", from: 0, to: key.along }]}
         showsTouchdownZone={false}
         at={key.at}
         zoom={{ view: null, least: 1, change: () => undefined }}
@@ -30,7 +30,7 @@ const meta = {
     layout: "padded",
     docs: {
       description: {
-        component: "The path along the runway from above, over the figures measured from its threshold.",
+        component: "The path along the runway from above, with the distances measured on the drawing.",
       },
     },
   },
@@ -44,6 +44,6 @@ export const Takeoff: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("img", { name: /Runway 07C from above/ })).toBeVisible();
-    await expect(canvas.getByText("Past the threshold")).toBeVisible();
+    await expect(canvas.getByText("Within 3.5 m of centre")).toBeVisible();
   },
 };

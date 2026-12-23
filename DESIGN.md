@@ -526,12 +526,21 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
   dashed outline and "Not assigned", with since when it can no longer change.
 - **Debrief cards** (`app/features/debrief/`): a dense page, read on one screen. From 960px of page width the Takeoff
   card takes the top half of the window and the Landing card the bottom half, each with Tiles on tint in three columns:
-  the runway from above over the headline figure (sink rate at touchdown, indicated speed at lift-off, at 48px, larger
-  than the usual 30px because it is what the page is opened for), then the two profiles in the order they were flown.
-  The charts take the height left over. Narrower, a Takeoff and Landing switch stands above one card and its tiles
-  stack. A tile's header names the chart, what its axis measures and holds its zoom buttons, so no chart carries an axis
-  caption. One line in Signal Indigo Mark per scale, with guides in gray. A chart, or a height in the flare table, can
-  be pointed at or picked to move that card's moment, so these cards hold controls and open nothing.
+  the runway, the aircraft and the dials, then the two profiles in the order they were flown. The charts take the height
+  left over. Narrower, a Takeoff and Landing switch stands above one card and its tiles stack. A chart, or a height in
+  the flare table, can be pointed at or picked to move that card's moment, so these cards hold controls and open
+  nothing.
+- **Debrief colours:** each kind of measurement has one colour, on its line, its swatch, its dial and in the aircraft's
+  view: height and sink rate Indigo 500, speed Pink 600 (dark 500), distance from the centreline Sky 600, pitch Teal
+  500, G Amber 600. The set is checked for contrast and colour blindness on both papers. The area to the row's zero (one
+  G for load) is filled at 12% (dark 20 to 25%). Figures and labels stay in the text colours, and guides stay gray. Only
+  this page uses these colours for data.
+- **Debrief drawings:** flat fills, no gradient or glow, all SVG. The runway is an 18px strip with its markings,
+  numbers and grass, close to its real proportions, and its distances are drawn under it like dimensions on a plan. The
+  headline figure (sink rate at touchdown, indicated speed at lift-off) stands at 48px over the aircraft from the side,
+  which holds the pitch it really had at the picked moment and leaves the ground with the wheels. Below it four dials
+  (pitch and bank, speed, peak G, offset from the centreline), 44px or 36px in a narrow column, each with its label, its
+  figure and one short note. Figures here are never a list of labels and values. The airliner stands for any type.
 - **Nothing to split:** when a loadsheet carries no split by cabin, the tiles give way to a box of the same height (one
   row of tiles, or two from three cabins), its 12px corners drawn in a dashed `gray-300` (dark `gray-700`) over Paper at
   40%, holding the flight's seats side by side at 60% opacity and "No cabin split on this loadsheet." below them, all

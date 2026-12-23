@@ -10,13 +10,14 @@ import {
   formatOffset,
   formatSinkRate,
 } from "~/features/debrief/model/mapper/debriefFigures.mapper";
-import type {
-  PlotBand,
-  PlotDomain,
-  PlotGuide,
-  PlotKeyEntry,
-  PlotRow,
-  PlotTick,
+import {
+  type PlotBand,
+  type PlotDomain,
+  type PlotGuide,
+  type PlotKeyEntry,
+  type PlotRow,
+  type PlotTick,
+  PlotTone,
 } from "~/features/debrief/model/plot.model";
 import { toRadians } from "~/shared/lib/greatCircle";
 
@@ -100,6 +101,8 @@ function heightRow(points: TracePoint[], height: number): PlotRow {
   return {
     key: "height",
     label: "Height",
+    tone: PlotTone.Vertical,
+    fillsFrom: 0,
     height,
     domain,
     ticks: ticksWithin(domain, 4, (value) => value.toLocaleString("en-US")),
@@ -114,6 +117,8 @@ function groundSpeedRow(points: TracePoint[]): PlotRow {
   return {
     key: "ground-speed",
     label: "Ground speed",
+    tone: PlotTone.Speed,
+    fillsFrom: 0,
     height: 44,
     domain,
     ticks: ticksWithin(domain, 3),
@@ -128,6 +133,8 @@ function centrelineRow(points: TracePoint[], read: (point: TracePoint) => number
   return {
     key: "centreline",
     label: "Off the centreline",
+    tone: PlotTone.Sideways,
+    fillsFrom: 0,
     height: 58,
     domain,
     ticks: ticksWithin(domain, 4, (value) => (value === 0 ? "0" : `${Math.abs(value)} ${value < 0 ? "L" : "R"}`)),
@@ -188,6 +195,8 @@ function pitchRow(points: TracePoint[]): PlotRow {
   return {
     key: "pitch",
     label: "Pitch",
+    tone: PlotTone.Attitude,
+    fillsFrom: 0,
     height: 58,
     domain,
     ticks: ticksWithin(domain, 3, (value) => `${value}°`),
@@ -202,6 +211,8 @@ function loadRow(points: TracePoint[]): PlotRow {
   return {
     key: "g",
     label: "G",
+    tone: PlotTone.Load,
+    fillsFrom: 1,
     height: 58,
     domain,
     ticks: ticksWithin(domain, 3, (value) => value.toFixed(1)),
@@ -217,6 +228,8 @@ export function flareRows({ closeUp, key, sinkRate: touchdownSink }: LandingDebr
     {
       key: "sink-rate",
       label: "Sink rate",
+      tone: PlotTone.Vertical,
+      fillsFrom: 0,
       height: 84,
       domain,
       ticks: ticksWithin(domain, 3),

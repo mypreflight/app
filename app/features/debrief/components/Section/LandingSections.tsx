@@ -2,8 +2,8 @@ import React from "react";
 import { PlotStack } from "~/features/debrief/components/Chart/PlotStack";
 import { PlotZoomControls } from "~/features/debrief/components/Chart/PlotZoomControls";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
-import { DebriefFact } from "~/features/debrief/components/Section/DebriefFact";
-import { DebriefFigure } from "~/features/debrief/components/Section/DebriefFigure";
+import { FlightScene } from "~/features/debrief/components/Instrument/FlightScene";
+import { PartInstruments } from "~/features/debrief/components/Instrument/PartInstruments";
 import { DebriefTile } from "~/features/debrief/components/Section/DebriefTile";
 import { FIRST_COLUMN } from "~/features/debrief/components/Section/debriefLayout";
 import { FlareTable } from "~/features/debrief/components/Section/FlareTable";
@@ -24,14 +24,8 @@ import {
 } from "~/features/debrief/model/calculation/debriefPlots.calculation";
 import { nearestPoint } from "~/features/debrief/model/calculation/moment.calculation";
 import { shareOf } from "~/features/debrief/model/calculation/zoom.calculation";
-import type { LandingDebrief } from "~/features/debrief/model/debrief.model";
-import {
-  describeBank,
-  figure,
-  formatAngle,
-  formatMoment,
-  sideOf,
-} from "~/features/debrief/model/mapper/debriefFigures.mapper";
+import type { LandingDebrief, RunwaySpan } from "~/features/debrief/model/debrief.model";
+import { figure, formatFeet } from "~/features/debrief/model/mapper/debriefFigures.mapper";
 import type { PlotDomain } from "~/features/debrief/model/plot.model";
 
 const LEAST_APPROACH_NM = 0.5;
@@ -46,36 +40,20 @@ type Props = {
   isFitted?: boolean;
 };
 
-type LandingRunwayFiguresProps = {
-  landing: LandingDebrief;
-};
-
-function LandingRunwayFigures({ landing }: LandingRunwayFiguresProps) {
-  const { frame, key, exit, thresholdHeight } = landing;
-
-  return (
-    <>
-      <DebriefFigure
-        label="Touchdown"
-        value={figure(key.along)}
-        unit="m"
-        note={frame.isMeasured ? `${figure((key.along / frame.pavementEnd) * 100)}% of the runway` : undefined}
-      />
-      <DebriefFigure label="Off centre" value={figure(Math.abs(key.right), 1)} unit="m" note={sideOf(key.right)} />
-      <DebriefFigure
-        label="At threshold"
-        value={figure(thresholdHeight)}
-        unit={thresholdHeight === null ? undefined : "ft"}
-        note={thresholdHeight === null ? "Not recorded" : undefined}
-      />
-      <DebriefFigure
-        label="Rollout"
-        value={exit === null ? "—" : figure(exit.along - key.along)}
-        unit={exit === null ? undefined : "m"}
-        note={exit === null ? "No exit recorded" : `Clear ${formatMoment(exit.at - key.at)}`}
-      />
-    </>
-  );
+function landingSpans({ key, exit }: LandingDebrief): RunwaySpan[] {
+  return [
+    { key: "touchdown", label: `${figure(key.along)} m`, from: 0, to: key.along },
+    ...(exit === null
+      ? []
+      : [
+          {
+            key: "rollout",
+            label: `${figure(exit.along - key.along)} m rollout`,
+            from: key.along,
+            to: exit.along,
+          },
+        ]),
+  ];
 }
 
 function landingNotes({ bounces, earlierLandings }: LandingDebrief): string[] {
@@ -92,7 +70,7 @@ function landingNotes({ bounces, earlierLandings }: LandingDebrief): string[] {
 }
 
 export function LandingSections({ landing, airport, at, onPick, isFitted = false }: Props) {
-  const { frame, key, trace, closeUp, exit, speedMarks, peakG } = landing;
+  const { frame, key, trace, closeUp, exit, speedMarks, peakG, thresholdHeight } = landing;
   const approach = approachPoints(landing);
   const distance: PlotDomain = [approachReach(landing), Math.min(0, distanceToThreshold(key))];
   const pavement: PlotDomain = [frame.pavementStart, frame.pavementEnd];
@@ -111,10 +89,10 @@ export function LandingSections({ landing, airport, at, onPick, isFitted = false
       airport={airport}
       notes={landingNotes(landing)}
     >
-      <div className={frame.runway === null ? "min-w-0" : FIRST_COLUMN}>
+      <div className={FIRST_COLUMN}>
         {frame.runway !== null && onRunway.length > 1 && (
           <RunwayTile
-            figures={<LandingRunwayFigures landing={landing} />}
+            note={thresholdHeight === null ? undefined : `Crossed the threshold at ${formatFeet(thresholdHeight)}`}
             controls={
               <PlotZoomControls
                 label="Runway zoom"
@@ -133,7 +111,7 @@ export function LandingSections({ landing, airport, at, onPick, isFitted = false
               exit={exit}
               showsTouchdownZone
               zoom={runwayZoom}
-              isFitted={isFitted}
+              spans={landingSpans(landing)}
               at={at}
             />
           </RunwayTile>
@@ -145,20 +123,22 @@ export function LandingSections({ landing, airport, at, onPick, isFitted = false
           unit="fpm"
           note={landing.isSinkFromSimulator ? undefined : "Worked out from the altitude"}
         >
-          <DebriefFact label="Indicated speed" value={figure(key.moment.indicatedAirspeed)} unit="kt" />
-          <DebriefFact label="Ground speed" value={figure(key.moment.groundSpeed)} unit="kt" />
-          <DebriefFact label="Pitch" value={formatAngle(landing.pitch)} note={describeBank(landing.bank)} />
-          <DebriefFact
-            label="Peak G"
-            value={figure(peakG?.moment.gForce ?? null, 2)}
-            note={peakG === null ? undefined : formatMoment(peakG.at - key.at)}
-          />
+          <FlightScene points={trace} keyPoint={key} keyLabel="Touchdown" keyPitch={landing.pitch} at={at} />
         </HeadlineTile>
+        <PartInstruments
+          keyPoint={key}
+          pitch={landing.pitch}
+          bank={landing.bank}
+          peakG={peakG}
+          frame={frame}
+          offset={key.right}
+          offsetLabel="Offset"
+        />
       </div>
 
       <DebriefTile
         title="Approach profile"
-        scale={frame.runway === null ? "NM to touchdown" : "NM to the threshold"}
+        scale={frame.runway === null ? "NM to touchdown" : "NM to threshold"}
         controls={
           <PlotZoomControls
             label="Approach profile zoom"

@@ -35,7 +35,7 @@ export const Takeoff: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Speed at lift-off" })).toBeVisible();
-    await expect(canvas.getByText("Takeoff roll")).toBeVisible();
+    await expect(canvas.getByText(/m roll, \d+% of the runway/)).toBeVisible();
   },
 };
 
