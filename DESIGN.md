@@ -541,10 +541,9 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
   threshold bars, numbers and aiming points, the path flown in Sky 300, a Pink dot at 100, 80, 60 and 40 knots, and the
   distances under it like dimensions on a plan. Each exit is named on its own taxiway; the one taken is `yellow-300`,
   with its name on a yellow sign as beside a real runway. Where every exit is on one side, the runway sits towards the
-  other. In the air the path rises off the ground at three times its true height (less where that would leave the
-  drawing), over its shadow on the ground, with thin posts and a light Sky fill between them; the shadow keeps the true
-  distance from the centreline. The approach profile marks the threshold and draws the runway from it as a gray strip on
-  the ground.
+  other. In the air the path lifts at most 4px off the ground over a faint shadow, a hint of height and never a scale;
+  the shadow keeps the true distance from the centreline. The approach profile marks the threshold and draws the runway
+  from it as a gray strip on the ground.
 - **Debrief dials:** the headline figure (sink rate at touchdown, indicated speed at lift-off) stands at 48px over four
   dials: pitch and bank, speed, peak G and the offset from the centreline. They are drawn like the refueller and the
   containers: a gray case with a two-stop gradient and four screws, a dark face, on a small Plate (`InstrumentCase`),

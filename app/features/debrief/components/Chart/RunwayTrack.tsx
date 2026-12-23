@@ -36,10 +36,9 @@ const THRESHOLD_BAR_M = 36;
 const NUMBER_M = 80;
 const DASH_M = 60;
 const LABEL_WIDTH = 46;
-const HEIGHT_TIMES = 3;
-const LEAST_ROOM_ABOVE = 14;
-const POST_GAP = 14;
-const LEAST_POST = 2;
+const GREATEST_LIFT = 4;
+const LIFT_SETTLES_M = 40;
+const LEAST_SHADOW_LIFT = 1;
 
 type Props = {
   frame: RunwayFrame;
@@ -107,26 +106,10 @@ function runwayPlace(exits: TaxiwayExit[]): number {
   return hasLeft ? ONE_SIDED_PLACE : 1 - ONE_SIDED_PLACE;
 }
 
-function metresUp({ height, moment }: TracePoint): number {
-  return moment.onGround ? 0 : Math.max(0, height) / FEET_PER_METRE;
-}
+function liftOf({ height, moment }: TracePoint): number {
+  const metres = moment.onGround ? 0 : Math.max(0, height) / FEET_PER_METRE;
 
-function postsUnder(
-  points: TracePoint[],
-  left: (along: number) => number,
-  lift: (point: TracePoint) => number,
-): TracePoint[] {
-  const posts: TracePoint[] = [];
-
-  for (const point of points) {
-    const previous = posts[posts.length - 1];
-
-    if (lift(point) >= LEAST_POST && (previous === undefined || left(point.along) - left(previous.along) >= POST_GAP)) {
-      posts.push(point);
-    }
-  }
-
-  return posts;
+  return GREATEST_LIFT * (1 - Math.exp(-metres / LIFT_SETTLES_M));
 }
 
 function ThresholdMarkings({ designator, start, pixelsPerMetre, centre, depth, isFar }: ThresholdProps) {
@@ -202,15 +185,9 @@ export function RunwayTrack({
   };
   const current = at < points[0].at || at > points[points.length - 1].at ? null : nearestPoint(points, at);
   const dashes = Math.floor((pavementEnd - pavementStart) / (DASH_M * 2));
-  const tallest = Math.max(1, ...points.filter(({ along }) => isWithin(along)).map(metresUp));
-  const pixelsPerMetreUp = Math.min(HEIGHT_TIMES * pixelsPerMetre, (pavementTop - TOP - LEAST_ROOM_ABOVE) / tallest);
-  const lifted = (point: TracePoint) => top(point.right) - metresUp(point) * pixelsPerMetreUp;
-  const overGround = points.map((point): [number, number] => [left(point.along), top(point.right)]);
-  const inTheAir = points.map((point): [number, number] => [left(point.along), lifted(point)]);
-  const shadow = linePath(overGround);
-  const track = linePath(inTheAir);
-  const curtain = `${linePath([...inTheAir, ...[...overGround].reverse()])}Z`;
-  const posts = postsUnder(points, left, (point) => top(point.right) - lifted(point));
+  const lifted = (point: TracePoint) => top(point.right) - liftOf(point);
+  const shadow = linePath(points.map((point) => [left(point.along), top(point.right)]));
+  const track = linePath(points.map((point) => [left(point.along), lifted(point)]));
   const placed = placeSpans(spans, left, width);
   const labels = [
     { key: "key", along: keyPoint.along, text: keyLabel, isStrong: true },
@@ -355,21 +332,9 @@ export function RunwayTrack({
                 fill="none"
                 strokeWidth={4}
                 strokeLinejoin="round"
-                className="stroke-gray-900/45 dark:stroke-black/60"
+                className="stroke-gray-900/25 dark:stroke-black/40"
               />
-              <path d={curtain} className="fill-sky-500/20 dark:fill-sky-300/20" />
-              {posts.map((point) => (
-                <line
-                  key={point.at}
-                  x1={left(point.along)}
-                  x2={left(point.along)}
-                  y1={lifted(point)}
-                  y2={top(point.right)}
-                  strokeWidth={0.75}
-                  className="stroke-sky-600/50 dark:stroke-sky-300/40"
-                />
-              ))}
-              <path d={track} fill="none" strokeWidth={3.5} strokeLinejoin="round" className="stroke-sky-800" />
+              <path d={track} fill="none" strokeWidth={3} strokeLinejoin="round" className="stroke-sky-800/70" />
               <path d={track} fill="none" strokeWidth={2} strokeLinejoin="round" className="stroke-sky-300" />
               {speedMarks.map(({ knots, point }) => (
                 <circle
@@ -433,7 +398,7 @@ export function RunwayTrack({
             {current !== null && isWithin(current.along) && (
               <>
                 <g clipPath={`url(#${clipId})`}>
-                  {top(current.right) - lifted(current) >= LEAST_POST && (
+                  {top(current.right) - lifted(current) >= LEAST_SHADOW_LIFT && (
                     <g transform={`translate(${left(current.along)} ${top(current.right)})`}>
                       <AircraftAbove isShadow />
                     </g>

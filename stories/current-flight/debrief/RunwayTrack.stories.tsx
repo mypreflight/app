@@ -37,7 +37,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The runway from above with the taxiways, aprons and buildings beside it, and the path along it. The runway is drawn wider than its true width until the zoom reaches it, and the ground beside it is to scale. On a landing the tinted part is the touchdown zone, the dots mark the speeds the aircraft slowed through, and the exit taken wears its sign. In the air the path rises above the ground it flew over, three times its true height, over its shadow.",
+          "The runway from above with the taxiways, aprons and buildings beside it, and the path along it. The runway is drawn wider than its true width until the zoom reaches it, and the ground beside it is to scale. On a landing the tinted part is the touchdown zone, the dots mark the speeds the aircraft slowed through, and the exit taken wears its sign. In the air the path lifts a few pixels off the ground, over a faint shadow.",
       },
     },
   },
