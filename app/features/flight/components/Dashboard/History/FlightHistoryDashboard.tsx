@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { twMerge } from "tailwind-merge";
 import { useAuth } from "~/app-state/useAuth";
 import { ShellSlot, ShellSlotPortal } from "~/app-state/useShellSlots";
 import { DebriefView } from "~/features/debrief/components/DebriefView";
@@ -78,6 +79,7 @@ export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
   const isSimbriefAvailable = flight?.source === FlightSource.SimBrief;
   const { view, tab } = resolveHistoryLocation(viewSlug, tabSlug, isSimbriefAvailable);
   const isHistoryView = view === HistoryView.History;
+  const isDebriefView = view === HistoryView.Debrief;
   const isDocumentsView = view === HistoryView.Documents;
   const mapCover = useCoveredHeight<HTMLDivElement, HTMLDivElement>(isHistoryView && flight !== null);
   const [isMapMounted, setIsMapMounted] = useState(false);
@@ -133,7 +135,10 @@ export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
             ref={mapCover.coverRef}
             data-history-cards=""
             data-entering={isEntering || undefined}
-            className="mb-4 flex flex-col gap-3"
+            className={twMerge(
+              "mb-4 flex flex-col gap-3",
+              isDebriefView && diversion === null && cancellation === null && "md:hidden",
+            )}
           >
             <FlightHistoryHeader
               flight={flight}
@@ -153,11 +158,13 @@ export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
                 <CancellationBanner cancellation={cancellation} />
               </div>
             )}
-            <FlightRecordCard
-              flight={flight}
-              loadsheets={loadsheets}
-              className={isHistoryView ? "hidden md:flex" : undefined}
-            />
+            {!isDebriefView && (
+              <FlightRecordCard
+                flight={flight}
+                loadsheets={loadsheets}
+                className={isHistoryView ? "hidden md:flex" : undefined}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -173,7 +180,7 @@ export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
 
       {isHistoryView && <FlightRecordCard flight={flight} loadsheets={loadsheets} className="mt-3 md:hidden" />}
 
-      {view === HistoryView.Debrief && <DebriefView flight={flight} diversionAirport={diversion?.airport ?? null} />}
+      {isDebriefView && <DebriefView flight={flight} diversionAirport={diversion?.airport ?? null} />}
 
       {isDocumentsView && (
         <>

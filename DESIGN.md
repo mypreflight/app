@@ -524,14 +524,14 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
   Hairline rule the stand lists its noise window as a Stacked chip with its note, its services, its de-icing and
   terminal notes, and its operators and position; the runway lists its ATIS and wind chips. An empty slot keeps the
   dashed outline and "Not assigned", with since when it can no longer change.
-- **Debrief cards** (`app/features/debrief/`): the Takeoff and Landing switch stands above the cards. "On the runway"
-  comes first, with the path beside the runway's threshold drawing and the figures measured from it. The headline card
-  follows and leads with the sink rate at touchdown or the indicated speed at lift-off at 48px, larger than the usual
-  30px because it is the figure the page is opened for, over three Tiles on tint. Then the profiles in the order they
-  were flown. Charts stand in Tiles on tint of their own, one line in Signal Indigo Mark per scale, with guides in gray,
-  and their zoom buttons at the right of the card's header. A chart, or a height in the flare table, can be pointed at
-  or picked to move the shared moment, so these cards hold controls and open nothing. From 56rem of card width the
-  second tile stands at the right, 24rem wide; below that the tiles stack.
+- **Debrief cards** (`app/features/debrief/`): a dense page, read on one screen. From 960px of page width the Takeoff
+  card takes the top half of the window and the Landing card the bottom half, each with Tiles on tint in three columns:
+  the runway from above over the headline figure (sink rate at touchdown, indicated speed at lift-off, at 48px, larger
+  than the usual 30px because it is what the page is opened for), then the two profiles in the order they were flown.
+  The charts take the height left over. Narrower, a Takeoff and Landing switch stands above one card and its tiles
+  stack. A tile's header names the chart, what its axis measures and holds its zoom buttons, so no chart carries an axis
+  caption. One line in Signal Indigo Mark per scale, with guides in gray. A chart, or a height in the flare table, can
+  be pointed at or picked to move that card's moment, so these cards hold controls and open nothing.
 - **Nothing to split:** when a loadsheet carries no split by cabin, the tiles give way to a box of the same height (one
   row of tiles, or two from three cabins), its 12px corners drawn in a dashed `gray-300` (dark `gray-700`) over Paper at
   40%, holding the flight's seats side by side at 60% opacity and "No cabin split on this loadsheet." below them, all

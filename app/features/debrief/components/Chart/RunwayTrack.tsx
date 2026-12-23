@@ -8,10 +8,12 @@ import type { RunwayFrame, SpeedMark, TracePoint } from "~/features/debrief/mode
 import type { PlotZoom } from "~/features/debrief/model/plot.model";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 
-const TOP = 30;
-const DEPTH = 92;
-const VERGE = 26;
-const AXIS_HEIGHT = 38;
+const TOP = 20;
+const NATURAL_DEPTH = 64;
+const LEAST_DEPTH = 22;
+const GREATEST_DEPTH = 120;
+const VERGE = 7;
+const AXIS_HEIGHT = 12;
 const MARGIN = 14;
 const TICK_GAP = 74;
 const TOUCHDOWN_ZONE_M = 900;
@@ -33,18 +35,11 @@ type Props = {
   showsTouchdownZone: boolean;
   at: number;
   zoom: PlotZoom;
+  isFitted?: boolean;
 };
 
 function linePath(points: [number, number][]): string {
   return points.map(([left, top], index) => `${index === 0 ? "M" : "L"}${left.toFixed(1)} ${top.toFixed(1)}`).join("");
-}
-
-function describeStretch(stretch: number): string {
-  if (stretch >= 1.5) {
-    return `. Width drawn ${Math.round(stretch)}× larger`;
-  }
-
-  return stretch <= 1 / 1.5 ? `. Length drawn ${Math.round(1 / stretch)}× larger` : "";
 }
 
 export function RunwayTrack({
@@ -57,11 +52,15 @@ export function RunwayTrack({
   showsTouchdownZone,
   at,
   zoom,
+  isFitted = false,
 }: Props) {
-  const { ref, width } = useElementSize<HTMLDivElement>();
+  const { ref, width, height: room } = useElementSize<HTMLDivElement>();
   const clipId = `runway-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const gestures = usePlotGestures({ ref, left: MARGIN, width: Math.max(1, width - 2 * MARGIN), zoom });
   const { pavementStart, pavementEnd, runway } = frame;
+  const depth = isFitted
+    ? Math.min(GREATEST_DEPTH, Math.max(LEAST_DEPTH, room - TOP - VERGE * 2 - AXIS_HEIGHT))
+    : NATURAL_DEPTH;
 
   if (runway === null) {
     return null;
@@ -71,10 +70,9 @@ export function RunwayTrack({
   const [from, to] = viewedDomain([pavementStart, pavementEnd], zoom.view);
   const left = (along: number) => MARGIN + ((along - from) / (to - from)) * (width - 2 * MARGIN);
   const isWithin = (along: number) => isWithinDomain([from, to], along);
-  const top = (right: number) => TOP + VERGE + DEPTH / 2 + (right / frame.width) * DEPTH;
+  const top = (right: number) => TOP + VERGE + depth / 2 + (right / frame.width) * depth;
   const pavementTop = top(-frame.width / 2);
-  const height = TOP + VERGE * 2 + DEPTH + AXIS_HEIGHT;
-  const stretch = DEPTH / frame.width / ((width - 2 * MARGIN) / (to - from));
+  const height = TOP + VERGE * 2 + depth + AXIS_HEIGHT;
   const current = at < points[0].at || at > points[points.length - 1].at ? null : nearestPoint(points, at);
   const ticks = ticksWithin([Math.max(0, from), to], Math.max(2, Math.floor(width / TICK_GAP)), (value) =>
     value.toLocaleString("en-US"),
@@ -108,6 +106,7 @@ export function RunwayTrack({
       onPointerCancel={gestures.release}
       className={twMerge(
         "touch-pan-y select-none",
+        isFitted && "h-full overflow-hidden",
         zoom.view !== null && "cursor-grab",
         gestures.isDragging && "cursor-grabbing",
       )}
@@ -122,7 +121,7 @@ export function RunwayTrack({
         >
           <defs>
             <clipPath id={clipId}>
-              <rect x={MARGIN} y={TOP} width={Math.max(0, width - 2 * MARGIN)} height={DEPTH + VERGE * 2} />
+              <rect x={MARGIN} y={TOP} width={Math.max(0, width - 2 * MARGIN)} height={depth + VERGE * 2} />
             </clipPath>
           </defs>
           <g clipPath={`url(#${clipId})`}>
@@ -130,7 +129,7 @@ export function RunwayTrack({
               x={left(pavementStart)}
               y={pavementTop}
               width={left(pavementEnd) - left(pavementStart)}
-              height={DEPTH}
+              height={depth}
               className="fill-gray-600 dark:fill-gray-700"
             />
             {showsTouchdownZone && (
@@ -138,7 +137,7 @@ export function RunwayTrack({
                 x={left(0)}
                 y={pavementTop}
                 width={left(Math.min(TOUCHDOWN_ZONE_M, pavementEnd / 3)) - left(0)}
-                height={DEPTH}
+                height={depth}
                 className="fill-indigo-400/25 dark:fill-indigo-400/20"
               />
             )}
@@ -147,7 +146,7 @@ export function RunwayTrack({
                 x1={left(0)}
                 x2={left(0)}
                 y1={pavementTop}
-                y2={pavementTop + DEPTH}
+                y2={pavementTop + depth}
                 strokeWidth={2}
                 className="stroke-white/80"
               />
@@ -156,9 +155,9 @@ export function RunwayTrack({
               <rect
                 key={index}
                 x={left(6)}
-                y={pavementTop + 6 + (index + 0.25) * ((DEPTH - 12) / THRESHOLD_BARS)}
+                y={pavementTop + 5 + (index + 0.25) * ((depth - 10) / THRESHOLD_BARS)}
                 width={Math.max(3, left(THRESHOLD_BAR_M) - left(6))}
-                height={(DEPTH - 12) / THRESHOLD_BARS / 2}
+                height={(depth - 10) / THRESHOLD_BARS / 2}
                 className="fill-white/80"
               />
             ))}
@@ -167,9 +166,9 @@ export function RunwayTrack({
                 <rect
                   key={side}
                   x={left(AIMING_POINT_M)}
-                  y={top(0) + side * DEPTH * 0.24 - 5}
+                  y={top(0) + side * depth * 0.24 - 4}
                   width={Math.max(4, left(AIMING_POINT_LENGTH_M) - left(0))}
-                  height={10}
+                  height={8}
                   className="fill-white/80"
                 />
               ))}
@@ -215,13 +214,13 @@ export function RunwayTrack({
               <line
                 x1={left(along)}
                 x2={left(along)}
-                y1={TOP - 8}
+                y1={TOP - 3}
                 y2={pavementTop - 2}
                 className="stroke-gray-400 dark:stroke-gray-500"
               />
               <text
                 x={Math.min(width - LABEL_WIDTH / 2, Math.max(LABEL_WIDTH / 2, left(along)))}
-                y={TOP - 14}
+                y={TOP - 8}
                 textAnchor="middle"
                 className={
                   isStrong
@@ -245,7 +244,7 @@ export function RunwayTrack({
           {current !== null && current !== keyPoint && isWithin(current.along) && (
             <circle
               cx={left(current.along)}
-              cy={Math.min(TOP + DEPTH + VERGE * 2, Math.max(TOP, top(current.right)))}
+              cy={Math.min(TOP + depth + VERGE * 2, Math.max(TOP, top(current.right)))}
               r={4}
               strokeWidth={2}
               className="fill-white stroke-indigo-500"
@@ -256,13 +255,13 @@ export function RunwayTrack({
               <line
                 x1={left(value)}
                 x2={left(value)}
-                y1={pavementTop + DEPTH}
-                y2={pavementTop + DEPTH + 5}
+                y1={pavementTop + depth}
+                y2={pavementTop + depth + 5}
                 className="stroke-gray-400 dark:stroke-gray-500"
               />
               <text
                 x={left(value)}
-                y={pavementTop + DEPTH + 18}
+                y={pavementTop + depth + 16}
                 textAnchor="middle"
                 className="fill-gray-500 text-xs dark:fill-gray-400"
               >
@@ -270,14 +269,6 @@ export function RunwayTrack({
               </text>
             </g>
           ))}
-          <text
-            x={width / 2}
-            y={height - 6}
-            textAnchor="middle"
-            className="fill-gray-500 font-sans text-xs dark:fill-gray-400"
-          >
-            Metres from the threshold{describeStretch(stretch)}
-          </text>
         </svg>
       )}
     </div>

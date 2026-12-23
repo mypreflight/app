@@ -13,7 +13,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "One reading: its label, the figure with its unit, and one line that puts it in context. It stands alone inside a tile, or is a tile of its own.",
+          "One reading: its label, the figure with its unit, and one line that puts it in context. The runway card lays four of them side by side.",
       },
     },
   },
@@ -31,8 +31,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const AsATile: Story = {
-  args: { isTile: true },
+export const Recorded: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("135")).toBeVisible();

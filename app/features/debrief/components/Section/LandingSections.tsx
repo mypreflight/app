@@ -1,12 +1,15 @@
 import React from "react";
-import { twMerge } from "tailwind-merge";
 import { PlotStack } from "~/features/debrief/components/Chart/PlotStack";
 import { PlotZoomControls } from "~/features/debrief/components/Chart/PlotZoomControls";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
+import { DebriefFact } from "~/features/debrief/components/Section/DebriefFact";
 import { DebriefFigure } from "~/features/debrief/components/Section/DebriefFigure";
+import { DebriefTile } from "~/features/debrief/components/Section/DebriefTile";
+import { FIRST_COLUMN } from "~/features/debrief/components/Section/debriefLayout";
 import { FlareTable } from "~/features/debrief/components/Section/FlareTable";
-import { HeadlineCard } from "~/features/debrief/components/Section/HeadlineCard";
-import { RunwayCard } from "~/features/debrief/components/Section/RunwayCard";
+import { HeadlineTile } from "~/features/debrief/components/Section/HeadlineTile";
+import { PartCard } from "~/features/debrief/components/Section/PartCard";
+import { RunwayTile } from "~/features/debrief/components/Section/RunwayTile";
 import { usePlotZoom } from "~/features/debrief/hooks/usePlotZoom";
 import {
   approachPoints,
@@ -26,15 +29,11 @@ import {
   describeBank,
   figure,
   formatAngle,
-  formatKnots,
   formatMoment,
   sideOf,
 } from "~/features/debrief/model/mapper/debriefFigures.mapper";
 import type { PlotDomain } from "~/features/debrief/model/plot.model";
-import { TintedCard } from "~/shared/ui/Layout/TintedCard";
-import { TINTED_TILE } from "~/shared/ui/Layout/tintedCardLayout";
 
-const CHART_TILE = "p-3";
 const LEAST_APPROACH_NM = 0.5;
 const LEAST_FLARE_S = 3;
 const LEAST_RUNWAY_M = 300;
@@ -44,6 +43,7 @@ type Props = {
   airport: string;
   at: number;
   onPick: (at: number) => void;
+  isFitted?: boolean;
 };
 
 type LandingRunwayFiguresProps = {
@@ -56,19 +56,14 @@ function LandingRunwayFigures({ landing }: LandingRunwayFiguresProps) {
   return (
     <>
       <DebriefFigure
-        label="Touchdown point"
+        label="Touchdown"
         value={figure(key.along)}
         unit="m"
         note={frame.isMeasured ? `${figure((key.along / frame.pavementEnd) * 100)}% of the runway` : undefined}
       />
+      <DebriefFigure label="Off centre" value={figure(Math.abs(key.right), 1)} unit="m" note={sideOf(key.right)} />
       <DebriefFigure
-        label="Off the centreline"
-        value={figure(Math.abs(key.right), 1)}
-        unit="m"
-        note={sideOf(key.right)}
-      />
-      <DebriefFigure
-        label="Over the threshold"
+        label="At threshold"
         value={figure(thresholdHeight)}
         unit={thresholdHeight === null ? undefined : "ft"}
         note={thresholdHeight === null ? "Not recorded" : undefined}
@@ -96,7 +91,7 @@ function landingNotes({ bounces, earlierLandings }: LandingDebrief): string[] {
   ];
 }
 
-export function LandingSections({ landing, airport, at, onPick }: Props) {
+export function LandingSections({ landing, airport, at, onPick, isFitted = false }: Props) {
   const { frame, key, trace, closeUp, exit, speedMarks, peakG } = landing;
   const approach = approachPoints(landing);
   const distance: PlotDomain = [approachReach(landing), Math.min(0, distanceToThreshold(key))];
@@ -110,65 +105,61 @@ export function LandingSections({ landing, airport, at, onPick }: Props) {
   const runwayZoom = usePlotZoom(pavement, LEAST_RUNWAY_M);
 
   return (
-    <>
-      {frame.runway !== null && onRunway.length > 1 && (
-        <RunwayCard
-          runway={frame.runway}
-          airport={airport}
-          figures={<LandingRunwayFigures landing={landing} />}
-          aside={
-            <PlotZoomControls
-              label="Runway zoom"
-              wholeLabel="Show the whole runway"
+    <PartCard
+      title="Landing"
+      designator={frame.runway?.designator ?? null}
+      airport={airport}
+      notes={landingNotes(landing)}
+    >
+      <div className={frame.runway === null ? "min-w-0" : FIRST_COLUMN}>
+        {frame.runway !== null && onRunway.length > 1 && (
+          <RunwayTile
+            figures={<LandingRunwayFigures landing={landing} />}
+            controls={
+              <PlotZoomControls
+                label="Runway zoom"
+                wholeLabel="Show the whole runway"
+                zoom={runwayZoom}
+                focus={shareOf(pavement, nearestPoint(onRunway, at).along)}
+              />
+            }
+          >
+            <RunwayTrack
+              frame={frame}
+              points={onRunway}
+              keyPoint={key}
+              keyLabel="Touchdown"
+              speedMarks={speedMarks}
+              exit={exit}
+              showsTouchdownZone
               zoom={runwayZoom}
-              focus={shareOf(pavement, nearestPoint(onRunway, at).along)}
+              isFitted={isFitted}
+              at={at}
             />
-          }
+          </RunwayTile>
+        )}
+
+        <HeadlineTile
+          title="Sink rate at touchdown"
+          value={figure(landing.sinkRate)}
+          unit="fpm"
+          note={landing.isSinkFromSimulator ? undefined : "Worked out from the altitude"}
         >
-          <RunwayTrack
-            frame={frame}
-            points={onRunway}
-            keyPoint={key}
-            keyLabel="Touchdown"
-            speedMarks={speedMarks}
-            exit={exit}
-            showsTouchdownZone
-            zoom={runwayZoom}
-            at={at}
+          <DebriefFact label="Indicated speed" value={figure(key.moment.indicatedAirspeed)} unit="kt" />
+          <DebriefFact label="Ground speed" value={figure(key.moment.groundSpeed)} unit="kt" />
+          <DebriefFact label="Pitch" value={formatAngle(landing.pitch)} note={describeBank(landing.bank)} />
+          <DebriefFact
+            label="Peak G"
+            value={figure(peakG?.moment.gForce ?? null, 2)}
+            note={peakG === null ? undefined : formatMoment(peakG.at - key.at)}
           />
-        </RunwayCard>
-      )}
+        </HeadlineTile>
+      </div>
 
-      <HeadlineCard
-        title="Touchdown"
-        value={figure(landing.sinkRate)}
-        unit="fpm"
-        caption={
-          landing.isSinkFromSimulator
-            ? "Sink rate at touchdown, the simulator's own value"
-            : "Sink rate at touchdown, worked out from the altitude"
-        }
-        notes={landingNotes(landing)}
-      >
-        <DebriefFigure
-          isTile
-          label="Indicated speed"
-          value={figure(key.moment.indicatedAirspeed)}
-          unit="kt"
-          note={`${formatKnots(key.moment.groundSpeed)} over the ground`}
-        />
-        <DebriefFigure isTile label="Pitch" value={formatAngle(landing.pitch)} note={describeBank(landing.bank)} />
-        <DebriefFigure
-          isTile
-          label="Peak G"
-          value={figure(peakG?.moment.gForce ?? null, 2)}
-          note={peakG === null ? undefined : `${formatMoment(peakG.at - key.at)} from touchdown`}
-        />
-      </HeadlineCard>
-
-      <TintedCard
+      <DebriefTile
         title="Approach profile"
-        aside={
+        scale={frame.runway === null ? "NM to touchdown" : "NM to the threshold"}
+        controls={
           <PlotZoomControls
             label="Approach profile zoom"
             wholeLabel="Show the whole approach"
@@ -177,27 +168,27 @@ export function LandingSections({ landing, airport, at, onPick }: Props) {
           />
         }
       >
-        <div className={twMerge(TINTED_TILE, CHART_TILE)}>
+        <div className="min-h-0 flex-1">
           <PlotStack
             label="Approach against the distance to the runway"
             points={approach}
             x={distanceToThreshold}
             domain={distance}
             ticks={nauticalTicks}
-            axis={frame.runway === null ? "NM to touchdown" : "NM to the threshold"}
             rows={(visible) => approachRows(landing, visible)}
             zoom={approachZoom}
+            isFitted={isFitted}
             configuration={landing.configuration}
             at={at}
             onPick={onPick}
           />
         </div>
-      </TintedCard>
+      </DebriefTile>
 
-      <TintedCard
+      <DebriefTile
         title="Flare"
-        className="@container"
-        aside={
+        scale="Seconds from touchdown"
+        controls={
           <PlotZoomControls
             label="Flare zoom"
             wholeLabel="Show the whole flare"
@@ -206,27 +197,27 @@ export function LandingSections({ landing, airport, at, onPick }: Props) {
           />
         }
       >
-        <div className="grid gap-3 @4xl:grid-cols-[minmax(0,1fr)_24rem]">
-          <div className={twMerge(TINTED_TILE, CHART_TILE)}>
+        <div className="grid min-h-0 flex-1 gap-3 @min-[40rem]:grid-cols-[minmax(0,1fr)_9.5rem]">
+          <div className="min-h-0 min-w-0">
             <PlotStack
               label="Sink rate, pitch and G around touchdown"
               points={closeUp}
               x={secondsFrom(key.at)}
               domain={seconds}
               ticks={secondsTicks}
-              axis="Seconds from touchdown"
               rows={(visible) => flareRows(landing, visible)}
               zoom={flareZoom}
+              isFitted={isFitted}
               marks={[{ at: 0, label: "Touchdown" }]}
               at={at}
               onPick={onPick}
             />
           </div>
-          <div className={twMerge(TINTED_TILE, CHART_TILE)}>
+          <div className="border-gray-200 @min-[40rem]:border-s @min-[40rem]:ps-3 dark:border-gray-800">
             <FlareTable rows={landing.flare} at={at} onPick={onPick} />
           </div>
         </div>
-      </TintedCard>
-    </>
+      </DebriefTile>
+    </PartCard>
   );
 }

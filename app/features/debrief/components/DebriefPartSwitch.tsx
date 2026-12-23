@@ -37,7 +37,7 @@ export function DebriefPartSwitch({ options, active, onChange }: Props) {
             disabled={!isRecorded}
             onClick={() => onChange(part)}
             className={twMerge(
-              "cursor-pointer rounded-md px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:text-gray-400 pointer-coarse:min-h-11 dark:disabled:text-gray-600",
+              "cursor-pointer rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:text-gray-400 pointer-coarse:min-h-11 dark:disabled:text-gray-600",
               part === active
                 ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
                 : "text-gray-600 enabled:hover:text-gray-900 dark:text-gray-400 dark:enabled:hover:text-gray-200",

@@ -1,14 +1,12 @@
 import { Button } from "flowbite-react";
-import React, { useState } from "react";
+import React from "react";
 import type { IconType } from "react-icons";
 import { LuLock, LuPlaneTakeoff, LuRadioTower, LuTriangleAlert } from "react-icons/lu";
 import { useAuth } from "~/app-state/useAuth";
 import type { Airport } from "~/features/airport/model/airport.model";
 import { DebriefLoader } from "~/features/debrief/components/DebriefLoader";
-import { DebriefPartSwitch } from "~/features/debrief/components/DebriefPartSwitch";
-import { DebriefPartView } from "~/features/debrief/components/DebriefPartView";
+import { DebriefParts } from "~/features/debrief/components/DebriefParts";
 import { useFlightDebrief } from "~/features/debrief/hooks/useFlightDebrief";
-import { DebriefPart } from "~/features/debrief/model/debrief.model";
 import { canOpenDebrief, mayReadDebrief } from "~/features/debrief/model/policy/debrief.policy";
 import { hasFlightEnded } from "~/features/flight/model/calculation/flight.calculation";
 import type { Flight } from "~/features/flight/model/flight.model";
@@ -61,7 +59,6 @@ type Props = {
 
 export function DebriefView({ flight, diversionAirport }: Props) {
   const { user } = useAuth();
-  const [chosen, setChosen] = useState<DebriefPart | null>(null);
   const departure = flight.departureAirport;
   const arrival = diversionAirport ?? flight.destinationAirport;
   const mayRead = mayReadDebrief(flight.pilot?.id ?? null, user);
@@ -104,9 +101,8 @@ export function DebriefView({ flight, diversionAirport }: Props) {
 
   const { takeoff, landing } = debrief;
   const hasLanded = (flight.timesheet.actual?.arrivalTime ?? null) !== null;
-  const part = (chosen === DebriefPart.Takeoff ? takeoff : landing) ?? takeoff ?? landing;
 
-  if (part === null) {
+  if (takeoff === null && landing === null) {
     return (
       <DebriefMessage
         icon={LuRadioTower}
@@ -117,20 +113,12 @@ export function DebriefView({ flight, diversionAirport }: Props) {
   }
 
   return (
-    <div data-wide-page className="flex flex-col gap-4">
-      <DebriefPartSwitch
-        options={[
-          { part: DebriefPart.Takeoff, isRecorded: takeoff !== null, absence: "not recorded" },
-          {
-            part: DebriefPart.Landing,
-            isRecorded: landing !== null,
-            absence: hasLanded ? "not recorded" : "not flown yet",
-          },
-        ]}
-        active={part.part}
-        onChange={setChosen}
-      />
-      <DebriefPartView key={part.part} airport={part.part === DebriefPart.Takeoff ? departure : arrival} part={part} />
-    </div>
+    <DebriefParts
+      takeoff={takeoff}
+      landing={landing}
+      departure={departure}
+      arrival={arrival}
+      landingAbsence={hasLanded ? "not recorded" : "not flown yet"}
+    />
   );
 }

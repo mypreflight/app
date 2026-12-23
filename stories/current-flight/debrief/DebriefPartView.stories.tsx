@@ -6,7 +6,7 @@ import { landingDebrief, takeoffDebrief } from "../../fixtures/debrief";
 const meta = {
   title: "Current flight/Debrief/Takeoff or landing",
   component: DebriefPartView,
-  args: { airport: { iataCode: "JFK" }, part: landingDebrief },
+  args: { airport: { iataCode: "JFK" }, part: landingDebrief, isFitted: false },
   parameters: {
     layout: "padded",
     docs: {
@@ -25,8 +25,8 @@ type Story = StoryObj<typeof meta>;
 export const Landing: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { name: "Touchdown" })).toBeVisible();
-    await expect(canvas.getByText(/^Sink rate at touchdown/)).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Sink rate at touchdown" })).toBeVisible();
+    await expect(canvas.getByRole("region", { name: "Landing" })).toBeVisible();
   },
 };
 
@@ -34,7 +34,7 @@ export const Takeoff: Story = {
   args: { airport: { iataCode: "FRA" }, part: takeoffDebrief },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { name: "Lift-off" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Speed at lift-off" })).toBeVisible();
     await expect(canvas.getByText("Takeoff roll")).toBeVisible();
   },
 };

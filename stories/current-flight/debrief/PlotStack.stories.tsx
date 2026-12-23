@@ -28,7 +28,6 @@ function Approach() {
       x={distanceToThreshold}
       domain={domain}
       ticks={nauticalTicks}
-      axis="NM to the threshold"
       rows={(visible) => approachRows(landingDebrief, visible)}
       zoom={zoom}
       configuration={landingDebrief.configuration}
@@ -51,7 +50,6 @@ function Climb() {
       x={distanceFlown}
       domain={domain}
       ticks={nauticalTicks}
-      axis="NM flown from the start of the roll"
       rows={(visible) => climbRows(takeoffDebrief, visible)}
       zoom={zoom}
       marks={[{ at: distanceFlown(key), label: "Lift-off" }]}
@@ -85,7 +83,7 @@ export const ApproachProfile: Story = {
   play: async ({ canvasElement }) => {
     const chart = within(canvasElement).getByRole("slider");
     await expect(within(canvasElement).getByText("Gear down")).toBeVisible();
-    await expect(chart).toHaveAttribute("aria-valuetext", expect.stringContaining("Height above the runway 0 ft"));
+    await expect(chart).toHaveAttribute("aria-valuetext", expect.stringContaining("Height 0 ft"));
 
     chart.focus();
     await userEvent.keyboard("{Home}");
@@ -105,7 +103,7 @@ export const ZoomedIn: Story = {
     await userEvent.keyboard("{+>12/}");
     await expect(canvas.queryByText("2,000")).toBeNull();
     await expect(canvas.queryByText("Gear down")).toBeNull();
-    await expect(chart).toHaveAttribute("aria-valuetext", expect.stringContaining("Height above the runway 0 ft"));
+    await expect(chart).toHaveAttribute("aria-valuetext", expect.stringContaining("Height 0 ft"));
 
     await fireEvent.wheel(chart, { deltaY: -200 });
     await userEvent.keyboard("0");

@@ -3,19 +3,16 @@ import React from "react";
 import { expect, within } from "storybook/test";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
 import { DebriefFigure } from "~/features/debrief/components/Section/DebriefFigure";
-import { RunwayCard } from "~/features/debrief/components/Section/RunwayCard";
-import type { Runway } from "~/features/runway";
+import { RunwayTile } from "~/features/debrief/components/Section/RunwayTile";
 import { takeoffDebrief } from "../../fixtures/debrief";
 
 const { frame, trace, key } = takeoffDebrief;
 
 const meta = {
-  title: "Current flight/Debrief/Runway card",
-  component: RunwayCard,
+  title: "Current flight/Debrief/On the runway",
+  component: RunwayTile,
   args: {
-    runway: frame.runway as Runway,
-    airport: "FRA",
-    aside: null,
+    controls: null,
     figures: <DebriefFigure label="Lift-off point" value="1,840" unit="m" note="Past the threshold" />,
     children: (
       <RunwayTrack
@@ -33,12 +30,11 @@ const meta = {
     layout: "padded",
     docs: {
       description: {
-        component:
-          "The path along the runway beside the runway's own threshold, drawn as on the Airport card, and the figures measured against it.",
+        component: "The path along the runway from above, over the figures measured from its threshold.",
       },
     },
   },
-} satisfies Meta<typeof RunwayCard>;
+} satisfies Meta<typeof RunwayTile>;
 
 export default meta;
 

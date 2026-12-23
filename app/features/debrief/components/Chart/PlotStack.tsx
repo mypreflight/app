@@ -17,10 +17,14 @@ import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 
 const LEFT = 48;
 const RIGHT = 10;
-const PAD = 6;
-const AXIS_HEIGHT = 34;
-const LANE_PADDING = 6;
-const LANE_ROW = 14;
+const PAD = 5;
+const AXIS_HEIGHT = 14;
+const ROW_LABEL_HEIGHT = 16;
+const ROW_GAP = 4;
+const LEAST_ROW_HEIGHT = 14;
+const LEAST_TICK_GAP = 13;
+const LANE_PADDING = 3;
+const LANE_ROW = 13;
 const LANE_LABEL_WIDTH = 66;
 const PAGE_STEP = 10;
 const KEY_FACTOR = 1.5;
@@ -31,12 +35,12 @@ type Props = {
   x: (point: TracePoint) => number;
   domain: PlotDomain;
   ticks: (visible: PlotDomain) => PlotTick[];
-  axis: string;
   rows: (visible: TracePoint[]) => PlotRow[];
   zoom: PlotZoom;
   marks?: PlotMark[];
   configuration?: ConfigurationChange[];
   at: number;
+  isFitted?: boolean;
   onPick: (at: number) => void;
 };
 
@@ -64,21 +68,40 @@ function laneEntries(changes: ConfigurationChange[], leftOf: (change: Configurat
     });
 }
 
+function fitRows(rows: PlotRow[], room: number): PlotRow[] {
+  const taken = rows.length * (ROW_LABEL_HEIGHT + 2 * PAD) + (rows.length - 1) * ROW_GAP;
+  const wanted = rows.reduce((sum, { height }) => sum + height, 0);
+  const scale = (room - taken) / wanted;
+
+  return rows.map((row) => ({ ...row, height: Math.max(LEAST_ROW_HEIGHT, Math.floor(row.height * scale)) }));
+}
+
+function readableTicks({ ticks, domain, height }: PlotRow): PlotTick[] {
+  if (ticks.length < 2) {
+    return ticks;
+  }
+
+  const step = Math.abs(ticks[1].value - ticks[0].value);
+  const every = Math.ceil(LEAST_TICK_GAP / ((step / Math.abs(domain[1] - domain[0])) * height));
+
+  return ticks.filter(({ value }) => Math.round(value / step) % every === 0);
+}
+
 export function PlotStack({
   label,
   points,
   x,
   domain: whole,
   ticks,
-  axis,
   rows: rowsFor,
   zoom,
   marks = [],
   configuration = [],
   at,
+  isFitted = false,
   onPick,
 }: Props) {
-  const { ref, width } = useElementSize<HTMLDivElement>();
+  const { ref, width, height: room } = useElementSize<HTMLDivElement>();
   const clipId = `plot-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const right = Math.max(LEFT + 1, width - RIGHT);
   const domain = viewedDomain(whole, zoom.view);
@@ -91,7 +114,6 @@ export function PlotStack({
       (index > 0 && isWithin(x(points[index - 1]))) ||
       (index < points.length - 1 && isWithin(x(points[index + 1]))),
   );
-  const rows = rowsFor(shown);
   const first = points[0];
   const last = points[points.length - 1];
   const current = at < first.at || at > last.at ? null : nearestPoint(points, at);
@@ -101,11 +123,15 @@ export function PlotStack({
     (change) => left(x(nearestPoint(points, change.at))),
   );
 
-  const laneRows = laneEntries(
-    configuration,
-    (change) => LEFT + shareOf(whole, x(nearestPoint(points, change.at))) * (right - LEFT),
-  ).reduce((most, { row }) => Math.max(most, row + 1), 0);
+  const reserved = isFitted
+    ? lane
+    : laneEntries(
+        configuration,
+        (change) => LEFT + shareOf(whole, x(nearestPoint(points, change.at))) * (right - LEFT),
+      );
+  const laneRows = reserved.reduce((most, { row }) => Math.max(most, row + 1), 0);
   const laneHeight = laneRows === 0 ? 0 : LANE_PADDING + LANE_ROW * laneRows;
+  const rows = isFitted ? fitRows(rowsFor(shown), room - AXIS_HEIGHT - laneHeight) : rowsFor(shown);
   const shownMarks = marks.filter((mark) => isWithin(mark.at));
 
   const pick = (event: PointerEvent<HTMLDivElement>) => {
@@ -194,7 +220,8 @@ export function PlotStack({
       onPointerCancel={gestures.release}
       onKeyDown={step}
       className={twMerge(
-        "flex cursor-crosshair touch-pan-y select-none flex-col gap-3 rounded-lg outline-offset-4 outline-indigo-500 focus-visible:outline-2 dark:outline-indigo-400",
+        "flex cursor-crosshair touch-pan-y select-none flex-col gap-1 rounded-lg outline-offset-4 outline-indigo-500 focus-visible:outline-2 dark:outline-indigo-400",
+        isFitted && "h-full min-h-0 overflow-hidden",
         gestures.isDragging && "cursor-grabbing",
       )}
     >
@@ -222,8 +249,8 @@ export function PlotStack({
 
         return (
           <div key={row.key}>
-            <div className="flex items-baseline gap-x-4">
-              <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4">
+            <div className={twMerge("flex items-baseline gap-x-3", isFitted && "h-4 overflow-hidden")}>
+              <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
                 <span className={FIGURE_LABEL}>{row.label}</span>
                 {row.keys?.map((key) => (
                   <PlotKey key={key.label} isBand={key.isBand}>
@@ -242,7 +269,7 @@ export function PlotStack({
                     <rect x={LEFT} y={0} width={right - LEFT} height={bottom + PAD} />
                   </clipPath>
                 </defs>
-                {row.ticks.map((tick) => (
+                {readableTicks(row).map((tick) => (
                   <g key={tick.value}>
                     <line
                       x1={LEFT}
@@ -327,7 +354,7 @@ export function PlotStack({
                       <text
                         key={`${entry.at}-${entry.kind}`}
                         x={entry.left + (isNearRight ? -4 : 4)}
-                        y={bottom + 14 + entry.row * LANE_ROW}
+                        y={bottom + 13 + entry.row * LANE_ROW}
                         textAnchor={isNearRight ? "end" : "start"}
                         strokeWidth={4}
                         className="fill-gray-600 stroke-white font-sans text-xs [paint-order:stroke] dark:fill-gray-300 dark:stroke-gray-900"
@@ -379,23 +406,13 @@ export function PlotStack({
                     <text
                       key={tick.value}
                       x={left(tick.value)}
-                      y={bottom + PAD + 13}
+                      y={bottom + PAD + 11}
                       textAnchor="middle"
                       className="fill-gray-500 text-xs dark:fill-gray-400"
                     >
                       {tick.label}
                     </text>
                   ))}
-                {isLast && (
-                  <text
-                    x={(LEFT + right) / 2}
-                    y={bottom + PAD + 29}
-                    textAnchor="middle"
-                    className="fill-gray-500 font-sans text-xs dark:fill-gray-400"
-                  >
-                    {axis}
-                  </text>
-                )}
               </svg>
             )}
           </div>

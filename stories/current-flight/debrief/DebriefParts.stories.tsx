@@ -1,0 +1,83 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import React from "react";
+import { expect, userEvent, within } from "storybook/test";
+import { DebriefParts } from "~/features/debrief/components/DebriefParts";
+import { landingDebrief, takeoffDebrief } from "../../fixtures/debrief";
+import { atWidth } from "../../support/frames";
+
+const WINDOW_HEIGHT = 860;
+
+const meta = {
+  title: "Current flight/Debrief/Takeoff and landing",
+  component: DebriefParts,
+  args: {
+    takeoff: takeoffDebrief,
+    landing: landingDebrief,
+    departure: { iataCode: "FRA" },
+    arrival: { iataCode: "JFK" },
+    landingAbsence: "not flown yet",
+  },
+  parameters: {
+    layout: "fullscreen",
+    docs: {
+      description: {
+        component:
+          "From 960px of width the takeoff takes the top half of the window and the landing the bottom half, and the charts take the height that is left. Narrower, a switch shows one of them at a time.",
+      },
+    },
+  },
+} satisfies Meta<typeof DebriefParts>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const OnADesktop: Story = {
+  decorators: [
+    (Story) => (
+      <div
+        data-window={true}
+        className="overflow-auto p-4 [container-type:size]"
+        style={{ width: 1400, height: WINDOW_HEIGHT }}
+      >
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const takeoff = await canvas.findByRole("region", { name: "Takeoff" });
+    const landing = canvas.getByRole("region", { name: "Landing" });
+    await expect(takeoff.offsetHeight).toBeLessThanOrEqual(WINDOW_HEIGHT / 2);
+    await expect(landing.offsetHeight).toBeLessThanOrEqual(WINDOW_HEIGHT / 2);
+    await expect(canvasElement.querySelector("[data-window]")?.scrollHeight).toBe(WINDOW_HEIGHT);
+    await expect(canvas.queryByRole("group", { name: "Part of the flight" })).toBeNull();
+
+    const climb = within(takeoff).getByRole("slider", { name: "Climb against the distance flown" });
+    const before = climb.getAttribute("aria-valuenow");
+    await userEvent.click(within(landing).getByRole("button", { name: "50 ft" }));
+    await expect(climb).toHaveAttribute("aria-valuenow", before);
+  },
+};
+
+export const LandingNotFlownYet: Story = {
+  ...OnADesktop,
+  args: { landing: null },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("region", { name: "Takeoff" })).toBeVisible();
+    await expect(canvas.getByText("Landing not flown yet")).toBeVisible();
+  },
+};
+
+export const Narrow: Story = {
+  decorators: [atWidth(700)],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("region", { name: "Landing" })).toBeVisible();
+    await expect(canvas.queryByRole("region", { name: "Takeoff" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "Takeoff" }));
+    await expect(canvas.getByRole("region", { name: "Takeoff" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Takeoff" })).toHaveFocus();
+  },
+};

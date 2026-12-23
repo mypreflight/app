@@ -18,6 +18,7 @@ export function PlotZoomControls({ label, wholeLabel, zoom, focus }: Props) {
 
   return (
     <ZoomControls
+      size="sm"
       label={label}
       wholeLabel={wholeLabel}
       isZoomed={view !== null}

@@ -32,10 +32,10 @@ const WHOLE_APPROACH_NM = 15;
 const LEAST_APPROACH_NM = 2;
 
 const APPROACH_KEYS: PlotKeyEntry[] = [
-  { label: "3° path to 50 ft over the threshold", isBand: false },
-  { label: "One dot either side", isBand: true },
+  { label: "3° path", isBand: false },
+  { label: "One dot", isBand: true },
 ];
-const LOCALISER_KEYS: PlotKeyEntry[] = [{ label: "Localiser, full scale", isBand: false }];
+const LOCALISER_KEYS: PlotKeyEntry[] = [{ label: "Localiser", isBand: false }];
 
 export function distanceToThreshold({ along }: TracePoint): number {
   return -along / METRES_PER_NM;
@@ -94,12 +94,12 @@ function localiserGuides(reach: number): PlotGuide[] {
   }));
 }
 
-function heightRow(points: TracePoint[], label: string, height: number): PlotRow {
+function heightRow(points: TracePoint[], height: number): PlotRow {
   const domain = domainOf(points, (point) => point.height, [0, 100]);
 
   return {
     key: "height",
-    label,
+    label: "Height",
     height,
     domain,
     ticks: ticksWithin(domain, 4, (value) => value.toLocaleString("en-US")),
@@ -114,7 +114,7 @@ function groundSpeedRow(points: TracePoint[]): PlotRow {
   return {
     key: "ground-speed",
     label: "Ground speed",
-    height: 64,
+    height: 44,
     domain,
     ticks: ticksWithin(domain, 3),
     read: ({ moment }) => moment.groundSpeed,
@@ -128,7 +128,7 @@ function centrelineRow(points: TracePoint[], read: (point: TracePoint) => number
   return {
     key: "centreline",
     label: "Off the centreline",
-    height: 84,
+    height: 58,
     domain,
     ticks: ticksWithin(domain, 4, (value) => (value === 0 ? "0" : `${Math.abs(value)} ${value < 0 ? "L" : "R"}`)),
     read,
@@ -147,7 +147,7 @@ export function approachRows(landing: LandingDebrief, points: TracePoint[]): Plo
 
   return [
     {
-      ...heightRow(points, "Height above the runway", 168),
+      ...heightRow(points, 124),
       guides: hasRunway ? [approachPath(reach)] : [],
       band: hasRunway ? oneDotBand(reach) : undefined,
       keys: hasRunway ? APPROACH_KEYS : [],
@@ -172,7 +172,7 @@ export function climbRows({ trace, frame }: TakeoffDebrief, points: TracePoint[]
   const turnedAt = firstTurnAway(trace, frame);
 
   return [
-    heightRow(points, "Height above the runway", 168),
+    heightRow(points, 124),
     ...(hasSpeed(trace) ? [groundSpeedRow(points)] : []),
     ...(frame.runway === null ? [] : [centrelineRow(points, ({ at, right }) => (at < turnedAt ? right : null), [])]),
   ];
@@ -188,7 +188,7 @@ function pitchRow(points: TracePoint[]): PlotRow {
   return {
     key: "pitch",
     label: "Pitch",
-    height: 76,
+    height: 58,
     domain,
     ticks: ticksWithin(domain, 3, (value) => `${value}°`),
     read: ({ moment }) => moment.pitch,
@@ -202,7 +202,7 @@ function loadRow(points: TracePoint[]): PlotRow {
   return {
     key: "g",
     label: "G",
-    height: 76,
+    height: 58,
     domain,
     ticks: ticksWithin(domain, 3, (value) => value.toFixed(1)),
     read: ({ moment }) => moment.gForce,
@@ -217,7 +217,7 @@ export function flareRows({ closeUp, key, sinkRate: touchdownSink }: LandingDebr
     {
       key: "sink-rate",
       label: "Sink rate",
-      height: 96,
+      height: 84,
       domain,
       ticks: ticksWithin(domain, 3),
       read: ({ sinkRate }) => sinkRate,
@@ -235,7 +235,7 @@ export function flareRows({ closeUp, key, sinkRate: touchdownSink }: LandingDebr
 }
 
 export function rotationRows({ closeUp }: TakeoffDebrief, points: TracePoint[]): PlotRow[] {
-  return recordedRows(closeUp, [heightRow(points, "Height above the runway", 96), pitchRow(points), loadRow(points)]);
+  return recordedRows(closeUp, [heightRow(points, 84), pitchRow(points), loadRow(points)]);
 }
 
 export function secondsFrom(at: number): (point: TracePoint) => number {

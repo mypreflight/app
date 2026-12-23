@@ -27,13 +27,13 @@ export const Takeoff: Story = {
     const titles = within(canvasElement)
       .getAllByRole("heading")
       .map((heading) => heading.textContent);
-    await expect(titles).toEqual(["On the runway", "Lift-off", "Rotation", "Climb profile"]);
+    await expect(titles).toEqual(["Takeoff", "On the runway", "Speed at lift-off", "Rotation", "Climb profile"]);
   },
 };
 
 export const ClimbNotRecorded: Story = {
   args: { takeoff: { ...takeoffDebrief, climb: null } },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).queryByText("Climb gradient")).toBeNull();
+    await expect(within(canvasElement).queryByText("Gradient")).toBeNull();
   },
 };

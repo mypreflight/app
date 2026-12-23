@@ -10,9 +10,10 @@ import { NoticePanel } from "~/features/flight/components/Dashboard/Tracking/Pro
 type Props = {
   airport: Pick<Airport, "iataCode">;
   part: TakeoffDebrief | LandingDebrief;
+  isFitted: boolean;
 };
 
-export function DebriefPartView({ airport, part }: Props) {
+export function DebriefPartView({ airport, part, isFitted }: Props) {
   const { key, caveat, frame } = part;
   const [at, setAt] = useState(key.at);
 
@@ -35,9 +36,9 @@ export function DebriefPartView({ airport, part }: Props) {
         />
       )}
       {part.part === DebriefPart.Landing ? (
-        <LandingSections landing={part} airport={airport.iataCode} at={at} onPick={setAt} />
+        <LandingSections landing={part} airport={airport.iataCode} at={at} onPick={setAt} isFitted={isFitted} />
       ) : (
-        <TakeoffSections takeoff={part} airport={airport.iataCode} at={at} onPick={setAt} />
+        <TakeoffSections takeoff={part} airport={airport.iataCode} at={at} onPick={setAt} isFitted={isFitted} />
       )}
     </>
   );

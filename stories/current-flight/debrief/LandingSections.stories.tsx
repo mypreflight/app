@@ -26,7 +26,7 @@ export const Landing: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const titles = canvas.getAllByRole("heading").map((heading) => heading.textContent);
-    await expect(titles).toEqual(["On the runway", "Touchdown", "Approach profile", "Flare"]);
+    await expect(titles).toEqual(["Landing", "On the runway", "Sink rate at touchdown", "Approach profile", "Flare"]);
     await userEvent.click(canvas.getByRole("button", { name: "30 ft" }));
     await expect(args.onPick).toHaveBeenCalled();
 
