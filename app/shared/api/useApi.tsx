@@ -14,6 +14,7 @@ import { DiversionService } from "~/features/diversion/service";
 import { EmergencyService } from "~/features/emergency/service";
 import { FlightService } from "~/features/flight/service";
 import { GateService } from "~/features/gate/service";
+import { GroundDetailService } from "~/features/ground-detail/service";
 import { NotocService } from "~/features/notoc/service";
 import { OperatorService } from "~/features/operator/service";
 import { ParkingPositionService } from "~/features/parking-position/service";
@@ -44,6 +45,7 @@ export type ApiServices = {
   postcardService: PostcardService;
   myPostcardService: MyPostcardService;
   gateService: GateService;
+  groundDetailService: GroundDetailService;
   flightService: FlightService;
   rotationService: RotationService;
   emergencyService: EmergencyService;
@@ -82,6 +84,7 @@ export function ApiProvider({ children }: ApiProviderProps) {
       postcardService: new PostcardService(),
       myPostcardService: new MyPostcardService(),
       gateService: new GateService(),
+      groundDetailService: new GroundDetailService(),
       flightService: new FlightService(),
       rotationService: new RotationService(),
       emergencyService: new EmergencyService(),

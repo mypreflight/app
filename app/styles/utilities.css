@@ -281,6 +281,121 @@ input:-webkit-autofill:focus {
   }
 }
 
+.ground-line {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ground-line--context {
+  stroke: #94a3b8;
+  stroke-opacity: 0.55;
+  stroke-width: 1.5;
+}
+.ground-line--active {
+  stroke: #334155;
+  stroke-width: 3;
+}
+.ground-line--origin {
+  stroke: #64748b;
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+.ground-line--selected {
+  stroke: #5850ec;
+  stroke-width: 5;
+}
+.ground-point {
+  stroke-linecap: round;
+}
+.ground-point--active {
+  stroke: #334155;
+  stroke-width: 8;
+}
+.ground-point--origin {
+  stroke: #64748b;
+  stroke-opacity: 0.7;
+  stroke-width: 8;
+}
+.ground-point--selected {
+  stroke: #5850ec;
+  stroke-width: 12;
+}
+.ground-area {
+  stroke-linejoin: round;
+}
+.ground-area--context {
+  fill: #cbd5e1;
+  fill-opacity: 0.35;
+  stroke: #94a3b8;
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+}
+.ground-area--active {
+  fill: #94a3b8;
+  fill-opacity: 0.45;
+  stroke: #334155;
+  stroke-width: 1.5;
+}
+.ground-area--origin {
+  fill: none;
+  stroke: #64748b;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+.ground-area--selected {
+  fill: #5850ec;
+  fill-opacity: 0.18;
+  stroke: #5850ec;
+  stroke-width: 2.5;
+}
+.dark {
+  .ground-line--context {
+    stroke: #64748b;
+  }
+  .ground-line--active,
+  .ground-point--active {
+    stroke: #cbd5e1;
+  }
+  .ground-line--origin,
+  .ground-point--origin,
+  .ground-area--origin {
+    stroke: #94a3b8;
+  }
+  .ground-line--selected,
+  .ground-point--selected {
+    stroke: #8da2fb;
+  }
+  .ground-area--context {
+    fill: #334155;
+    stroke: #64748b;
+  }
+  .ground-area--active {
+    fill: #64748b;
+    stroke: #cbd5e1;
+  }
+  .ground-area--selected {
+    fill: #8da2fb;
+    stroke: #8da2fb;
+  }
+}
+
+.ground-handle {
+  @apply flex size-7 items-center justify-center rounded-full border border-indigo-600 bg-white text-indigo-600 dark:border-indigo-400 dark:bg-gray-900 dark:text-indigo-300;
+  margin: 4px;
+}
+.leaflet-marker-draggable:has(.ground-handle) {
+  @apply rounded-full;
+  cursor: move;
+}
+.leaflet-marker-draggable:has(.ground-handle):focus-visible {
+  @apply outline-2 outline-offset-0 outline-indigo-500;
+}
+.leaflet-tooltip.ground-label {
+  @apply rounded-md border border-gray-200 bg-white px-2 py-1 font-sans text-xs font-semibold text-gray-900 shadow-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100;
+}
+.leaflet-tooltip.ground-label::before {
+  display: none;
+}
+
 .map-gate-chip {
   position: absolute;
   left: 0;

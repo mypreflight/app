@@ -1,7 +1,7 @@
 import {
-  type AirportOsmPullState,
   type AirportOsmUpdateFailure,
   OsmPullFailureReason,
+  type OsmPullProgress,
 } from "~/features/airport/model/airport.model";
 import type { ErrorResponse } from "~/shared/api/api.service";
 
@@ -13,7 +13,7 @@ function asResponse(error: unknown): ErrorResponse<unknown> | undefined {
  * Words a background read that ended without a pull to review. An idle read with nothing held was lost on the
  * way, which happens when the API restarts mid-read.
  */
-export function describeOsmPullFailure(state: AirportOsmPullState, icaoCode: string): string {
+export function describeOsmPullFailure(state: OsmPullProgress, icaoCode: string): string {
   switch (state.failure?.reason) {
     case OsmPullFailureReason.AerodromeNotFound:
       return `OpenStreetMap holds no aerodrome under ${icaoCode}.`;

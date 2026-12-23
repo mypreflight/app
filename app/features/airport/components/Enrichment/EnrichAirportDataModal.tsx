@@ -1,5 +1,5 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { HiCloudDownload } from "react-icons/hi";
 import { useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
@@ -87,7 +87,8 @@ export function EnrichAirportDataModal({ airport, close, onApplied }: Props) {
     }
   };
 
-  const osmPull = useOsmPull(airport.id, settle);
+  const fetchPull = useCallback(() => airportService.fetchOpenStreetMapPull(airport.id), [airportService, airport.id]);
+  const osmPull = useOsmPull(fetchPull, settle);
   const pullRun = osmPull.run;
   const isPulling = pullRun !== null || isStarting;
 
