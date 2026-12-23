@@ -2,6 +2,7 @@ import L from "leaflet";
 import { useMemo, useState } from "react";
 import { Marker, useMap, useMapEvents } from "react-leaflet";
 import { TAXIWAY_NAMES_PANE, TAXIWAY_PAINT_PANE, TAXIWAYS_PANE } from "~/features/airport-map/components/chartPanes";
+import { CENTERLINES_ZOOM_THRESHOLD } from "~/features/airport-map/components/chartZooms";
 import { PrecisePolygon, PrecisePolyline } from "~/features/airport-map/components/PrecisePolyline";
 import { useViewBounds } from "~/features/airport-map/hooks/useViewBounds";
 import {
@@ -39,7 +40,6 @@ type Props = {
 const MIN_WIDTH_PX = 1.5;
 const NAMES_ZOOM_THRESHOLD = 14;
 const EVERY_NAME_ZOOM_THRESHOLD = 15;
-const CENTERLINE_ZOOM_THRESHOLD = 14;
 const CENTERLINE_WIDTH_M = 0.9;
 const MAJOR_TAXIWAY_M = 400;
 const STOP_NAME_ZOOM_THRESHOLD = 16;
@@ -124,7 +124,7 @@ export function TaxiwayLines({ taxiways, pavement, holdingPoints, runways, reser
         />
       </AirportPaneLayer>
       <AirportPaneLayer pane={TAXIWAY_PAINT_PANE}>
-        {zoom >= CENTERLINE_ZOOM_THRESHOLD &&
+        {zoom >= CENTERLINES_ZOOM_THRESHOLD &&
           centerlines.map(({ color, paths }) => (
             <PrecisePolyline
               key={color}

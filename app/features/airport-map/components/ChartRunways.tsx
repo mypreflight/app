@@ -1,10 +1,10 @@
 import { Fragment, useMemo, useState } from "react";
 import { Polygon, Polyline, useMap, useMapEvents } from "react-leaflet";
+import { CENTERLINES_ZOOM_THRESHOLD } from "~/features/airport-map/components/chartZooms";
 import { PrecisePolyline } from "~/features/airport-map/components/PrecisePolyline";
 import { chartRunways } from "~/features/airport-map/model/calculation/chartRunway.calculation";
 import { NUMBER_HEIGHT_M, NUMBER_STROKE_M } from "~/features/airport-map/model/calculation/runwayNumbers.calculation";
 import { RunwayPaint } from "~/features/flight/components/Map/Element/RunwayPaint";
-import { RUNWAY_MARKINGS_ZOOM_THRESHOLD } from "~/features/flight/components/Map/Element/zoomThresholds";
 import type { Runway } from "~/features/runway";
 import { runwaySurfaceClass } from "~/features/runway/model/mapper/runwaySurfaceClass.mapper";
 import { metersPerPixel, metersToDashArray } from "~/shared/lib/mapScale";
@@ -70,7 +70,7 @@ export function ChartRunways({ runways, closedRunwayIds, confirmedRunwayIds, fli
 
         return (
           <Fragment key={ribbon.key}>
-            {zoom >= RUNWAY_MARKINGS_ZOOM_THRESHOLD && centerlines.length > 0 && (
+            {zoom >= CENTERLINES_ZOOM_THRESHOLD && centerlines.length > 0 && (
               <Polyline
                 positions={centerlines}
                 className="rw-centerline"
