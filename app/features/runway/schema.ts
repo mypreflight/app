@@ -8,7 +8,7 @@ export const createRunwaySchema: ObjectSchema<CreateRunwayFormData> = object().s
     .required("Designator is required")
     .matches(/^(0[1-9]|[12]\d|3[0-6])[LCR]?$/, "Designator must be 01–36 with optional L/C/R suffix"),
   length: requiredIntegerString("Length is required", 1),
-  width: requiredIntegerString("Width is required", 1),
+  width: optionalIntegerString(1),
   displace: optionalIntegerString(0),
   trueHeading: optionalIntegerString(0, 359),
   magneticHeading: requiredIntegerString("Magnetic heading is required", 0, 359),

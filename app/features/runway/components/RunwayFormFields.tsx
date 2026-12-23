@@ -33,6 +33,7 @@ export function RunwayFormFields({ airportLocation }: Props) {
               label="Width"
               unit="m"
               type="number"
+              required={false}
             />
             <ManagedFloatingInputBlock
               className="col-span-12 sm:col-span-4"

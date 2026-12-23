@@ -87,7 +87,8 @@ function RunwaySpec({ runway, className }: RunwaySpecProps) {
       className={twMerge("flex flex-wrap items-baseline gap-x-1.5 text-xs text-gray-500 dark:text-gray-400", className)}
     >
       <span className="font-mono">
-        {runway.length} × {runway.width}m
+        {runway.length}
+        {runway.width !== null && ` × ${runway.width}`}m
       </span>
       <span aria-hidden>·</span>
       <span>{surfaceLabel(runway.surfaceType)}</span>

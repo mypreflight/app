@@ -76,7 +76,8 @@ export function RunwayPopupCard({ runway, closed, hasAtis, runwaysInUse, actions
       <header className="flex items-center gap-2 ps-3 pe-1 pt-1.5">
         <h3 className="font-mono text-base leading-6 font-bold text-gray-900 dark:text-white">{runway.designator}</h3>
         <p className="min-w-0 flex-1 truncate text-xs text-gray-500 dark:text-gray-400">
-          {runwayCourse(runway)} · {runway.length} × {runway.width} m
+          {runwayCourse(runway)} · {runway.length}
+          {runway.width !== null && ` × ${runway.width}`} m
         </p>
         <button
           type="button"

@@ -248,9 +248,11 @@ function RunwayDetails({ runway, chips }: RunwayDetailsProps) {
             >
               <Figure value={runway.length.toLocaleString()} unit="m" />
             </Stat>
-            <Stat label="Width">
-              <Figure value={runway.width} unit="m" />
-            </Stat>
+            {runway.width !== null && (
+              <Stat label="Width">
+                <Figure value={runway.width} unit="m" />
+              </Stat>
+            )}
             {runway.elevation !== null && (
               <Stat label="Elevation">
                 <Figure value={altitudeParts(metresToFeet(runway.elevation), "feet").value} unit="ft" />

@@ -54,6 +54,18 @@ export const InUse: Story = {
   },
 };
 
+export const WithoutAWidth: Story = {
+  args: { runway: { ...runway, width: null } },
+  parameters: {
+    docs: { description: { story: "OpenStreetMap has no width for this runway, so only its length is given." } },
+  },
+  play: async ({ canvasElement }) => {
+    const card = within(canvasElement).getByRole("region", { name: `Runway ${runway.designator}` });
+    await expect(card).toHaveTextContent(`${runway.length} m`);
+    await expect(card).not.toHaveTextContent("×");
+  },
+};
+
 export const Closed: Story = {
   args: { closed: true },
   play: async ({ canvasElement }) => {

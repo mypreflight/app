@@ -3,6 +3,7 @@ import type { Airport } from "~/features/airport/model/airport.model";
 import type { Crumb } from "~/shared/ui/Section/Breadcrumbs";
 
 export type AirportSectionKey =
+  | "history"
   | "weather"
   | "atis"
   | "runways"
@@ -20,18 +21,31 @@ export type AirportSection = {
   filterPlaceholder: string;
   layers: AirportMapLayer[];
   mapTitle?: string;
-  hasOwnMap?: boolean;
+  isFullWidth?: boolean;
+};
+
+const historySection: AirportSection = {
+  key: "history",
+  path: "history",
+  title: "History",
+  filterPlaceholder: "",
+  layers: [],
+  isFullWidth: true,
+};
+
+/** Where an airport opens, though the history is listed before it. */
+export const landingSection: AirportSection = {
+  key: "runways",
+  path: "runways",
+  title: "Runways",
+  addLabel: "Add runway",
+  filterPlaceholder: "Filter by designator",
+  layers: ["shape", "runways"],
 };
 
 export const airportSections: AirportSection[] = [
-  {
-    key: "runways",
-    path: "runways",
-    title: "Runways",
-    addLabel: "Add runway",
-    filterPlaceholder: "Filter by designator",
-    layers: ["shape", "runways"],
-  },
+  historySection,
+  landingSection,
   {
     key: "terminals",
     path: "terminals",
@@ -62,7 +76,7 @@ export const airportSections: AirportSection[] = [
     title: "Ground detail",
     filterPlaceholder: "Filter by name",
     layers: ["shape", "runways", "terminals"],
-    hasOwnMap: true,
+    isFullWidth: true,
   },
   {
     key: "notams",
@@ -96,7 +110,10 @@ export const librarySections: AirportSection[] = [
 
 export function resolveActiveSection(pathname: string, sections: AirportSection[] = airportSections): AirportSection {
   const segments = pathname.split("/").filter(Boolean);
-  return sections.find((section) => segments.includes(section.path)) ?? sections[0];
+  return (
+    sections.find((section) => segments.includes(section.path)) ??
+    (sections === airportSections ? landingSection : sections[0])
+  );
 }
 
 export const AIRPORT_MANAGEMENT_BASE = "/airports";

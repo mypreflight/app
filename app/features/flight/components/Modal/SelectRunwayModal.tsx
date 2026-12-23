@@ -264,7 +264,8 @@ function RunwayOption({ runway, report, letter, wind, checked, onSelect }: Runwa
         </span>
         <span className="flex min-w-32 flex-1 flex-col">
           <span className="font-mono text-sm text-gray-700 dark:text-gray-200">
-            {runway.length.toLocaleString()} × {runway.width}
+            {runway.length.toLocaleString()}
+            {runway.width !== null && ` × ${runway.width}`}
             <span className="ms-0.5 font-sans text-xs text-gray-500 dark:text-gray-400">m</span>
           </span>
           <span className="text-xs text-gray-500 dark:text-gray-400">

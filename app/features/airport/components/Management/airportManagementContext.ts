@@ -24,6 +24,7 @@ export type AirportManagementContext = AirportManagementData & {
 
 export function sectionItemCount(section: AirportSection, data: AirportManagementData): number {
   switch (section.key) {
+    case "history":
     case "weather":
     case "atis":
     case "groundDetail":

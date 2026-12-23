@@ -14,7 +14,7 @@ export function runwayFormDataToRequest(input: CreateRunwayFormData): CreateRunw
   return {
     designator: input.designator.trim().toUpperCase(),
     length: Number(input.length),
-    width: Number(input.width),
+    width: toNullableInt(input.width),
     displace: toNullableInt(input.displace),
     trueHeading: toNullableInt(input.trueHeading),
     magneticHeading: Number(input.magneticHeading),
@@ -32,7 +32,7 @@ export function runwayToFormData(input: GetRunwayResponse): CreateRunwayFormData
   return {
     designator: input.designator,
     length: String(input.length),
-    width: String(input.width),
+    width: fromNullableInt(input.width),
     displace: fromNullableInt(input.displace),
     trueHeading: fromNullableInt(input.trueHeading),
     magneticHeading: String(input.magneticHeading),
