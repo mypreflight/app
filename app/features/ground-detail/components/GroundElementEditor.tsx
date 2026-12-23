@@ -33,7 +33,7 @@ export function GroundElementEditor({ item, move }: Props) {
   return (
     <section
       aria-label={label}
-      className="@container flex min-h-64 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
+      className="@container overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
     >
       <header className="flex items-center gap-2 border-b border-gray-200 bg-gray-50 px-3 py-1.5 dark:border-gray-800 dark:bg-gray-950">
         <h3 className="min-w-0 flex-1 truncate text-sm font-bold text-gray-900 dark:text-white">{label}</h3>
@@ -67,7 +67,7 @@ export function GroundElementEditor({ item, move }: Props) {
         </FactRow>
       </dl>
 
-      <div className="flex flex-1 flex-col justify-between gap-3 border-t border-gray-200 px-3 py-3 dark:border-gray-800">
+      <div className="flex flex-col gap-3 border-t border-gray-200 px-3 py-3 dark:border-gray-800">
         <p className="text-xs text-gray-500 dark:text-gray-400">{standing(item)}</p>
         <div className="flex flex-wrap gap-2">
           {imported === null ? (

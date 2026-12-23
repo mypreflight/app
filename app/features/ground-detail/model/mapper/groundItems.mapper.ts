@@ -69,7 +69,7 @@ function drawnElements(detail: GroundDetail, section: GroundSection): Drawn[] {
       return detail.holdingPoints.map(({ id, name, taxiway, type, position }) => ({
         id,
         shape,
-        label: name ?? (taxiway === null ? "Unnamed holding point" : `On taxiway ${taxiway}`),
+        label: name ?? (taxiway === null ? "Unnamed holding point" : `Holding point on ${taxiway}`),
         detail: translateHoldingPointType(type),
         imported: [[position]],
       }));

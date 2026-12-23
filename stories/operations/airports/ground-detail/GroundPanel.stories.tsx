@@ -46,7 +46,9 @@ export const MovingATaxiway: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
+    await expect(await canvas.findByText("Pick an element on the map or in the list to move it.")).toBeVisible();
     await userEvent.click((await canvas.findAllByRole("button", { name: /Taxiway A8/ }))[0]);
+    await expect(canvas.queryByText(/Pick an element/)).toBeNull();
     canvas.getByRole("button", { name: "Move Taxiway A8" }).focus();
     await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
     await expect(canvas.getByText("10.0 m east of OpenStreetMap's")).toBeVisible();

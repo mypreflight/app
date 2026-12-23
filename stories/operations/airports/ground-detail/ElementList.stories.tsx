@@ -45,7 +45,7 @@ export const MovedByHand: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByRole("button", { name: /Windsock/ })).toHaveTextContent("Moved");
-    await expect(canvas.getByRole("button", { name: /On taxiway C1/ })).toHaveTextContent("Moved, redrawn since");
+    await expect(canvas.getByRole("button", { name: /Holding point on C1/ })).toHaveTextContent("Moved, redrawn since");
     await expect(canvas.getByRole("button", { name: /node\/6213410500/ })).toHaveTextContent("No longer mapped");
   },
 };
@@ -59,6 +59,6 @@ export const Locked: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByRole("button", { name: /Windsock/ })).toBeEnabled();
-    await expect(canvas.getByRole("button", { name: /On taxiway C1/ })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: /Holding point on C1/ })).toBeDisabled();
   },
 };

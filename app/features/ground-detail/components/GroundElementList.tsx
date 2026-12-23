@@ -18,7 +18,7 @@ const STATUS_NOTES: Record<GroundCorrectionStatus, string> = {
 
 export const GroundElementList = memo(function GroundElementList({ items, selectedKey, isLocked, onSelect }: Props) {
   return (
-    <ul className="max-h-96 overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white lg:max-h-[24rem] dark:border-gray-800 dark:bg-gray-900">
+    <ul className="max-h-68 overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
       {items.map(({ key, label, detail, correction }) => {
         const isSelected = key === selectedKey;
 

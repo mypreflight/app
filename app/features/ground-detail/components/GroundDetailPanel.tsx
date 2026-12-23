@@ -109,7 +109,7 @@ export function GroundDetailPanel({ airport, runways, terminals }: Props) {
         />
       </div>
 
-      <div className="min-w-0 space-y-4">
+      <div className="flex min-w-0 flex-col gap-4">
         <GroundReadStatus
           pulledAt={detail.pulledAt}
           run={source.run}
@@ -117,14 +117,6 @@ export function GroundDetailPanel({ airport, runways, terminals }: Props) {
           error={source.readError}
           onRead={source.read}
         />
-
-        {selected === null ? (
-          <p className="flex min-h-64 items-center justify-center rounded-xl bg-gray-50 px-6 text-center text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-            Pick an element on the map or in the list to move it.
-          </p>
-        ) : (
-          <GroundElementEditor item={selected} move={move} />
-        )}
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>
@@ -166,6 +158,16 @@ export function GroundDetailPanel({ airport, runways, terminals }: Props) {
               ? "Nothing at this airport has been moved by hand."
               : "OpenStreetMap maps none at this airport."}
           </p>
+        )}
+
+        {selected === null ? (
+          <p className="text-xs text-gray-500 max-lg:order-first dark:text-gray-400">
+            Pick an element on the map or in the list to move it.
+          </p>
+        ) : (
+          <div className="max-lg:order-first">
+            <GroundElementEditor item={selected} move={move} />
+          </div>
         )}
       </div>
     </div>
