@@ -34,7 +34,7 @@ export function AssignedRunwayPanel({ runway }: Props) {
       </div>
       <dl className="grid grid-cols-1 gap-x-4 gap-y-1 px-3 py-2.5 text-xs lg:grid-cols-2">
         <Row label="Length" value={`${runway.length.toLocaleString()} m`} mono />
-        <Row label="Width" value={`${runway.width} m`} mono />
+        {runway.width !== null && <Row label="Width" value={`${runway.width} m`} mono />}
         <Row label="Surface" value={labelOf(surfaceTypeOptions, runway.surfaceType)} />
         <Row label="Lighting" value={shortLighting(runway.lightingType)} mono />
         {magnetic && <Row label="Heading" value={`${magnetic} M${trueHdg ? ` / ${trueHdg} T` : ""}`} mono />}

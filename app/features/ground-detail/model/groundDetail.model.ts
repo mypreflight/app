@@ -48,7 +48,7 @@ export type GroundJetBridge = GroundLine & { isMovable: boolean };
 export type GroundControlTower = GroundPoint & { name: string | null };
 export type GroundApproachLight = GroundPoint & { color: "white" | "red" };
 export type GroundPapi = GroundPoint & { runway: string };
-export type GroundStopway = GroundLine & { runway: string | null; width: number };
+export type GroundStopway = GroundLine & { runway: string | null; width: number | null };
 export type GroundNavaid = GroundPoint & {
   type: NavaidType;
   name: string | null;

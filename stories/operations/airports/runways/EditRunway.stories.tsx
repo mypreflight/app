@@ -80,6 +80,30 @@ export const Saving: Story = {
   },
 };
 
+export const WithoutAWidth: Story = {
+  args: { runway: { ...frankfurtRunway, width: null } },
+  parameters: {
+    docs: {
+      description: {
+        story: "OpenStreetMap had no width for this runway. The field is empty, and the form saves without one.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Edit runway 07C");
+    await expect(dialog.getByRole("spinbutton", { name: /Width/ })).toHaveValue(null);
+    await userEvent.click(dialog.getByRole("button", { name: /Save changes/ }));
+
+    await waitFor(() =>
+      expect(saved).toHaveBeenCalledWith(
+        frankfurt.id,
+        frankfurtRunway.id,
+        expect.objectContaining({ designator: "07C", width: null }),
+      ),
+    );
+  },
+};
+
 export const SavingWithTheKeyboard: Story = {
   parameters: {
     docs: { description: { story: "A routine save also takes ⌘↵ (Ctrl↵ off Apple devices) from any field." } },
