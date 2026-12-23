@@ -1,5 +1,5 @@
 import L from "leaflet";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { LuArrowUp, LuMaximize2, LuMinimize2, LuMinus, LuPlus } from "react-icons/lu";
 import { MapContainer, Popup, useMap, useMapEvents } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
@@ -99,29 +99,34 @@ function fitBounds(airport: Airport, runways: Runway[], terminals: Terminal[]): 
     : L.latLngBounds(points);
 }
 
-type FitWhenSizedProps = {
+type FitOnceSizedProps = {
   bounds: L.LatLngBounds;
   padding: L.FitBoundsOptions;
 };
 
-function FitWhenSized({ bounds, padding }: FitWhenSizedProps) {
+function fitExactly(map: L.Map, bounds: L.LatLngBounds, padding: L.FitBoundsOptions): void {
+  const { zoomSnap } = map.options;
+  map.options.zoomSnap = 0;
+  map.invalidateSize();
+  map.fitBounds(bounds, { ...padding, animate: false });
+  map.options.zoomSnap = zoomSnap;
+}
+
+function FitOnceSized({ bounds, padding }: FitOnceSizedProps) {
   const map = useMap();
+  const isFitted = useRef(false);
 
   useEffect(() => {
     const container = map.getContainer();
-    const sized = () => container.clientWidth > 0 && container.clientHeight > 0;
-
-    if (sized()) {
-      return;
-    }
-
-    const observer = new ResizeObserver(() => {
-      if (sized()) {
-        observer.disconnect();
-        map.invalidateSize();
-        map.fitBounds(bounds, { ...padding, animate: false });
+    const fitOnce = () => {
+      if (isFitted.current || container.clientWidth === 0 || container.clientHeight === 0) {
+        return;
       }
-    });
+      isFitted.current = true;
+      fitExactly(map, bounds, padding);
+    };
+    fitOnce();
+    const observer = new ResizeObserver(fitOnce);
     observer.observe(container);
 
     return () => observer.disconnect();
@@ -370,7 +375,7 @@ export function AirportBriefingMap({
         <MapWorldConstraint />
         {groundMap !== null && <ChartMovement />}
         {groundMap === null ? layersOnMap : <ChartSheets>{layersOnMap}</ChartSheets>}
-        <FitWhenSized bounds={bounds} padding={padding} />
+        <FitOnceSized bounds={bounds} padding={padding} />
         <MapResizeHandler />
       </MapContainer>
 
