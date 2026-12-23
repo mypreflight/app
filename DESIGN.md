@@ -460,7 +460,8 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press â€
   Operations has yet to decide. `TilePlaceholder` remains for when the location is unknown.
 
 ### Tinted Cards (rolling out)
-A card takes this form when it summarises something with a fuller view behind it, above all a group of people. The Crew
+Every new card takes this form, its empty, failed and loading states included. The flat card, a bare `Container` with a
+`CardHeader` band, is deprecated: it stays only on cards not yet reworked and is never used in a new component. The Crew
 card (`CrewCard` in `app/features/flight/components/Crew/`) is the reference implementation; build new ones from it and
 from the shared classes in `app/shared/ui/Layout/tintedCardLayout.ts`, so every tinted card reads alike. A card whose
 header is only a title, with an optional aside, starts from the `TintedCard` shell beside them, which sets the surface,
@@ -523,6 +524,13 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
   Hairline rule the stand lists its noise window as a Stacked chip with its note, its services, its de-icing and
   terminal notes, and its operators and position; the runway lists its ATIS and wind chips. An empty slot keeps the
   dashed outline and "Not assigned", with since when it can no longer change.
+- **Debrief cards** (`app/features/debrief/`): the headline card leads with the sink rate at touchdown or the indicated
+  speed at lift-off at 30px, over three Tiles on tint, with the Takeoff and Landing switch at the right of its header.
+  Below it one card per stage, in the order it was flown. Charts stand in Tiles on tint of their own, one line in Signal
+  Indigo Mark per scale, with guides in gray. A chart, or a height in the flare table, can be pointed at or picked to
+  move the shared moment, so these cards hold controls and open nothing. "On the runway" puts the path beside the
+  runway's threshold drawing and the figures measured from it. From 56rem of card width the second tile stands at the
+  right, 24rem wide; below that the tiles stack.
 - **Nothing to split:** when a loadsheet carries no split by cabin, the tiles give way to a box of the same height (one
   row of tiles, or two from three cabins), its 12px corners drawn in a dashed `gray-300` (dark `gray-700`) over Paper at
   40%, holding the flight's seats side by side at 60% opacity and "No cabin split on this loadsheet." below them, all
@@ -938,8 +946,8 @@ Passengers card, on the Preflight briefing; the Fuel card, on the Preflight brie
 flight history, where the fuel plan moved from the card into its side panel; the Loadsheet card, in the same three
 places; the Airport card, Departure on the
 Preflight briefing and Arrival on the Arrival briefing; the active rotation card, the rotation page's header, Legs,
-Route and Cancellation cards, and the Completed card, on Rotations. Every other card moves as it is reworked and stays
-flat until then. Add each card here when it moves.
+Route and Cancellation cards, and the Completed card, on Rotations; every card on the Debrief page. Every other card
+moves as it is reworked and stays flat until then. Add each card here when it moves.
 
 ### Inputs / Fields
 - **Style:** Flowbite floating-label inputs on a Paper Band fill with a `gray-300` stroke, 8px corners, 16px text on

@@ -3,8 +3,8 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { DebriefPartSwitch } from "~/features/debrief/components/DebriefPartSwitch";
 import { DebriefPart } from "~/features/debrief/model/debrief.model";
 
-const takeoff = { part: DebriefPart.Takeoff, airport: "FRA", runway: "07C", isRecorded: true, absence: "Not recorded" };
-const landing = { part: DebriefPart.Landing, airport: "JFK", runway: "31L", isRecorded: true, absence: "Not recorded" };
+const takeoff = { part: DebriefPart.Takeoff, isRecorded: true, absence: "not recorded" };
+const landing = { part: DebriefPart.Landing, isRecorded: true, absence: "not recorded" };
 
 const meta = {
   title: "Current flight/Debrief/Part switch",
@@ -14,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Chooses which half of the flight the debrief shows, each with its airport and the runway the recording matched. A part that wasn't recorded can't be chosen.",
+          "Chooses which half of the flight the debrief shows, at the right of the first card's header. A part that wasn't recorded can't be chosen, and the line beside the switch says why.",
       },
     },
   },
@@ -33,12 +33,12 @@ export const BothRecorded: Story = {
 
 export const LandingNotFlownYet: Story = {
   args: {
-    options: [takeoff, { ...landing, runway: null, isRecorded: false, absence: "Not flown yet" }],
+    options: [takeoff, { ...landing, isRecorded: false, absence: "not flown yet" }],
     active: DebriefPart.Takeoff,
   },
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole("button", { name: /^Landing/ });
     await expect(button).toBeDisabled();
-    await expect(button).toHaveTextContent("Not flown yet");
+    await expect(within(canvasElement).getByText("Landing not flown yet")).toBeVisible();
   },
 };

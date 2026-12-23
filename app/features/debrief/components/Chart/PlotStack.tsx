@@ -1,6 +1,5 @@
-import React, { type KeyboardEvent, type PointerEvent, useId } from "react";
-import { PlotKey } from "~/features/debrief/components/Chart/PlotKey";
-import { nearestPoint } from "~/features/debrief/model/calculation/replay.calculation";
+import React, { type KeyboardEvent, type PointerEvent, type ReactNode, useId } from "react";
+import { nearestPoint } from "~/features/debrief/model/calculation/moment.calculation";
 import type { ConfigurationChange, TracePoint } from "~/features/debrief/model/debrief.model";
 import type { PlotDomain, PlotMark, PlotRow, PlotTick } from "~/features/debrief/model/plot.model";
 import { useElementSize } from "~/shared/hooks/useElementSize";
@@ -135,7 +134,7 @@ export function PlotStack({
       onPointerDown={pick}
       onPointerMove={(event) => (event.pointerType === "mouse" || event.buttons > 0) && pick(event)}
       onKeyDown={step}
-      className="flex cursor-crosshair touch-pan-y select-none flex-col gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-4 dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-gray-900"
+      className="flex cursor-crosshair touch-pan-y select-none flex-col gap-3 rounded-lg outline-offset-4 outline-indigo-500 focus-visible:outline-2 dark:outline-indigo-400"
     >
       {rows.map((row, index) => {
         const isLast = index === rows.length - 1;
@@ -248,22 +247,6 @@ export function PlotStack({
                   )}
                 </g>
                 {index === 0 &&
-                  marks.map((mark) => {
-                    const isNearRight = left(mark.at) > right - 80;
-
-                    return (
-                      <text
-                        key={mark.label}
-                        x={left(mark.at) + (isNearRight ? -5 : 5)}
-                        y={12}
-                        textAnchor={isNearRight ? "end" : "start"}
-                        className="fill-gray-600 font-sans text-xs dark:fill-gray-300"
-                      >
-                        {mark.label}
-                      </text>
-                    );
-                  })}
-                {index === 0 &&
                   lane.map((entry) => (
                     <line
                       key={`${entry.at}-${entry.kind}`}
@@ -312,6 +295,23 @@ export function PlotStack({
                     )}
                   </g>
                 )}
+                {index === 0 &&
+                  marks.map((mark) => {
+                    const isNearRight = left(mark.at) > right - 80;
+
+                    return (
+                      <text
+                        key={mark.label}
+                        x={left(mark.at) + (isNearRight ? -5 : 5)}
+                        y={12}
+                        textAnchor={isNearRight ? "end" : "start"}
+                        strokeWidth={4}
+                        className="fill-gray-600 stroke-white font-sans text-xs [paint-order:stroke] dark:fill-gray-300 dark:stroke-gray-900"
+                      >
+                        {mark.label}
+                      </text>
+                    );
+                  })}
                 {isLast &&
                   ticks.map((tick) => (
                     <text
@@ -340,5 +340,25 @@ export function PlotStack({
         );
       })}
     </div>
+  );
+}
+
+type PlotKeyProps = {
+  children: ReactNode;
+  isBand: boolean;
+};
+
+function PlotKey({ children, isBand }: PlotKeyProps) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
+      <svg width={18} height={10} aria-hidden={true}>
+        {isBand ? (
+          <rect width={18} height={10} className="fill-gray-500/25 dark:fill-gray-400/25" />
+        ) : (
+          <path d="M0 5H18" strokeWidth={1.5} strokeDasharray="5 4" className="stroke-gray-400 dark:stroke-gray-500" />
+        )}
+      </svg>
+      {children}
+    </span>
   );
 }

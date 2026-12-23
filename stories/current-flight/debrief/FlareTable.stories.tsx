@@ -13,7 +13,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The last 50 feet in numbers, and how much of the sink the flare took out. Choosing a height moves the replay and the charts to it.",
+          "The last 50 feet in numbers, and how much of the sink the flare took out. Choosing a height moves the line on the charts to it.",
       },
     },
   },

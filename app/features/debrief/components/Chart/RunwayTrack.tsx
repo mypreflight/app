@@ -1,6 +1,6 @@
 import React, { useId } from "react";
+import { nearestPoint } from "~/features/debrief/model/calculation/moment.calculation";
 import { ticksWithin } from "~/features/debrief/model/calculation/plot.calculation";
-import { nearestPoint } from "~/features/debrief/model/calculation/replay.calculation";
 import type { RunwayFrame, SpeedMark, TracePoint } from "~/features/debrief/model/debrief.model";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 

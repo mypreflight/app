@@ -28,10 +28,10 @@ const meta = {
 How the captain flew the takeoff and the landing, from what the Transponder recorded. It is a view of the flight, at
 \`/track/:id/debrief\` while the flight is on and at \`/flight-history/:id/debrief\` once it has ended.
 
-1. **Takeoff or landing.** The whole page follows the chosen part. It opens on the landing once there is one.
-2. **Replay.** The aircraft over the runway in 3D, with the readings at that moment.
-3. **Figures, then the profiles in the order they were flown.** The replay and every chart share one moment, so pointing
-   at a chart moves the aircraft, and the replay moves the line on every chart.
+1. **The headline.** Sink rate on a landing, indicated speed on a takeoff. The switch in its header chooses the part,
+   and the page opens on the landing once there is one.
+2. **The profiles, in the order they were flown.** Every chart, the flare table and the runway share one moment, so
+   pointing at one moves the line on all of them.
 
 It states what was flown and never grades it. The recording is private to the captain.`,
       },
@@ -49,15 +49,14 @@ export const Landing: Story = {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole("button", { name: /^Landing/ })).toHaveAttribute("aria-pressed", "true");
     await expect(canvas.getByRole("heading", { name: "Touchdown" })).toBeVisible();
-    await expect(canvas.getByText("Past the threshold, 10% of the runway")).toBeVisible();
+    await expect(canvas.getByText("10% of the runway")).toBeVisible();
     await expect(canvas.getByText("77% taken out")).toBeVisible();
     await expect(canvas.getByRole("img", { name: /Runway 31L from above/ })).toBeVisible();
 
+    const flare = canvas.getByRole("slider", { name: "Sink rate, pitch and G around touchdown" });
+    const atTouchdown = flare.getAttribute("aria-valuenow");
     await userEvent.click(canvas.getByRole("button", { name: "50 ft" }));
-    await expect(canvas.getByRole("slider", { name: "Seconds from touchdown" })).not.toHaveAttribute(
-      "aria-valuetext",
-      "0.0 s",
-    );
+    await expect(flare).not.toHaveAttribute("aria-valuenow", atTouchdown);
   },
 };
 
@@ -70,6 +69,7 @@ export const Takeoff: Story = {
     await expect(canvas.getByRole("heading", { name: "Climb" })).toBeVisible();
     await expect(canvas.getByText("51% of the runway's length")).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: "Flare" })).toBeNull();
+    await expect(canvas.getByRole("button", { name: "Takeoff" })).toHaveFocus();
   },
 };
 
@@ -82,7 +82,8 @@ export const StillInTheAir: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole("button", { name: /^Takeoff/ })).toHaveAttribute("aria-pressed", "true");
-    await expect(canvas.getByRole("button", { name: "Landing Not flown yet" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "Landing" })).toBeDisabled();
+    await expect(canvas.getByText("Landing not flown yet")).toBeVisible();
   },
 };
 

@@ -1,8 +1,8 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
+import { DebriefFigure } from "~/features/debrief/components/Section/DebriefFigure";
 import type { FlareRow } from "~/features/debrief/model/debrief.model";
 import { figure, formatAngle } from "~/features/debrief/model/mapper/debriefFigures.mapper";
-import { StatBlock } from "~/shared/ui/Display/StatBlock";
 
 const HEAD = "pb-2 text-xs font-normal text-gray-500 dark:text-gray-400";
 const CELL = "py-2 text-right";
@@ -23,22 +23,22 @@ function FlareChange({ from, to }: ChangeProps) {
   const pitchAdded = from.pitch === null || to.pitch === null ? null : to.pitch - from.pitch;
 
   return (
-    <div className="grid grid-cols-2 gap-x-6">
-      <StatBlock
+    <dl className="grid grid-cols-2 gap-x-4">
+      <DebriefFigure
         label={`Sink from ${from.height} ft`}
         value={sinkTaken === null ? "—" : `${sinkTaken < 0 ? "+" : "−"}${figure(Math.abs(sinkTaken))}`}
         unit={sinkTaken === null ? undefined : "fpm"}
-        meta={
+        note={
           sinkTaken === null || from.sinkRate === null || from.sinkRate <= 0 || sinkTaken < 0
             ? undefined
             : `${figure((sinkTaken / from.sinkRate) * 100)}% taken out`
         }
       />
-      <StatBlock
+      <DebriefFigure
         label={`Pitch from ${from.height} ft`}
         value={pitchAdded === null ? "—" : `${pitchAdded < 0 ? "−" : "+"}${formatAngle(Math.abs(pitchAdded))}`}
       />
-    </div>
+    </dl>
   );
 }
 
@@ -47,7 +47,7 @@ export function FlareTable({ rows, at, onPick }: Props) {
   const to = rows[rows.length - 1];
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {from !== to && <FlareChange from={from} to={to} />}
       <table className="w-full font-mono text-sm tabular-nums text-gray-900 dark:text-gray-100">
         <caption className="sr-only">The last {from.height} feet</caption>

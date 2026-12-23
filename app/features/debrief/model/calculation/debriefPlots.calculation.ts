@@ -11,7 +11,14 @@ import {
   formatOffset,
   formatSinkRate,
 } from "~/features/debrief/model/mapper/debriefFigures.mapper";
-import type { PlotBand, PlotDomain, PlotGuide, PlotKeyEntry, PlotRow } from "~/features/debrief/model/plot.model";
+import type {
+  PlotBand,
+  PlotDomain,
+  PlotGuide,
+  PlotKeyEntry,
+  PlotRow,
+  PlotTick,
+} from "~/features/debrief/model/plot.model";
 import { toRadians } from "~/shared/lib/greatCircle";
 
 const PATH_DEGREES = 3;
@@ -247,4 +254,8 @@ export function secondsDomain(points: TracePoint[], at: number): PlotDomain {
 
 export function rolloutLength({ key, exit }: LandingDebrief): string {
   return exit === null ? "—" : formatMetres(exit.along - key.along);
+}
+
+export function secondsTicks(domain: PlotDomain): PlotTick[] {
+  return ticksWithin(domain, 6, (value) => (value > 0 ? `+${value}` : String(value).replace("-", "−")));
 }

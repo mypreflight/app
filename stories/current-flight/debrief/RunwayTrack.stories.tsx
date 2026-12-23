@@ -52,4 +52,9 @@ export const Takeoff: Story = {
     showsTouchdownZone: false,
     at: takeoffDebrief.key.at,
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Lift-off")).toBeVisible();
+    await expect(canvas.queryByText("Exit")).toBeNull();
+  },
 };

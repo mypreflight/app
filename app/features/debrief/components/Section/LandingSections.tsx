@@ -1,9 +1,10 @@
 import React from "react";
+import { twMerge } from "tailwind-merge";
 import { PlotStack } from "~/features/debrief/components/Chart/PlotStack";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
-import { DebriefCard } from "~/features/debrief/components/Section/DebriefCard";
+import { DebriefFigure } from "~/features/debrief/components/Section/DebriefFigure";
 import { FlareTable } from "~/features/debrief/components/Section/FlareTable";
-import type { Replay } from "~/features/debrief/hooks/useReplay";
+import { RunwayCard } from "~/features/debrief/components/Section/RunwayCard";
 import {
   approachPoints,
   approachReach,
@@ -12,120 +13,111 @@ import {
   flareRows,
   secondsDomain,
   secondsFrom,
+  secondsTicks,
 } from "~/features/debrief/model/calculation/debriefPlots.calculation";
 import { ticksWithin } from "~/features/debrief/model/calculation/plot.calculation";
 import type { LandingDebrief } from "~/features/debrief/model/debrief.model";
-import {
-  describeBank,
-  figure,
-  formatAngle,
-  formatKnots,
-  formatMoment,
-  sideOf,
-} from "~/features/debrief/model/mapper/debriefFigures.mapper";
-import { StatBlock } from "~/shared/ui/Display/StatBlock";
+import { figure, formatMoment, sideOf } from "~/features/debrief/model/mapper/debriefFigures.mapper";
+import { TintedCard } from "~/shared/ui/Layout/TintedCard";
+import { TINTED_TILE } from "~/shared/ui/Layout/tintedCardLayout";
+
+const CHART_TILE = "p-3";
 
 type Props = {
   landing: LandingDebrief;
-  replay: Replay;
+  airport: string;
+  at: number;
+  onPick: (at: number) => void;
 };
 
-function runwayShare({ frame, key }: LandingDebrief): string {
-  return frame.isMeasured
-    ? `Past the threshold, ${figure((key.along / frame.pavementEnd) * 100)}% of the runway`
-    : "Past the threshold";
+type LandingRunwayFiguresProps = {
+  landing: LandingDebrief;
+};
+
+function LandingRunwayFigures({ landing }: LandingRunwayFiguresProps) {
+  const { frame, key, exit, thresholdHeight } = landing;
+
+  return (
+    <>
+      <DebriefFigure
+        label="Touchdown point"
+        value={figure(key.along)}
+        unit="m"
+        note={frame.isMeasured ? `${figure((key.along / frame.pavementEnd) * 100)}% of the runway` : undefined}
+      />
+      <DebriefFigure
+        label="Off the centreline"
+        value={figure(Math.abs(key.right), 1)}
+        unit="m"
+        note={sideOf(key.right)}
+      />
+      <DebriefFigure
+        label="Over the threshold"
+        value={figure(thresholdHeight)}
+        unit={thresholdHeight === null ? undefined : "ft"}
+        note={thresholdHeight === null ? "Not recorded" : undefined}
+      />
+      <DebriefFigure
+        label="Rollout"
+        value={exit === null ? "—" : figure(exit.along - key.along)}
+        unit={exit === null ? undefined : "m"}
+        note={exit === null ? "No exit recorded" : `Clear ${formatMoment(exit.at - key.at)}`}
+      />
+    </>
+  );
 }
 
-export function LandingSections({ landing, replay }: Props) {
-  const { frame, key, trace, closeUp, peakG, exit, thresholdHeight, speedMarks, sinkRate } = landing;
+export function LandingSections({ landing, airport, at, onPick }: Props) {
+  const { frame, key, trace, closeUp, exit, speedMarks } = landing;
   const reach = approachReach(landing);
-  const hasRunway = frame.runway !== null;
-  const onRunway = trace.filter(({ at, along }) => along >= frame.pavementStart && (exit === null || at <= exit.at));
+  const onRunway = trace.filter(
+    (point) => point.along >= frame.pavementStart && (exit === null || point.at <= exit.at),
+  );
   const seconds = secondsDomain(closeUp, key.at);
 
   return (
     <>
-      <DebriefCard title="Touchdown">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-5 @xl:grid-cols-4">
-          <StatBlock
-            label="Sink rate"
-            value={figure(sinkRate)}
-            unit="fpm"
-            meta={landing.isSinkFromSimulator ? "The simulator's own value" : "Worked out from the altitude"}
-          />
-          <StatBlock
-            label="Peak G"
-            value={figure(peakG?.moment.gForce ?? null, 2)}
-            meta={peakG === null ? undefined : `${formatMoment(peakG.at - key.at)} from touchdown`}
-          />
-          <StatBlock label="Pitch" value={formatAngle(landing.pitch)} meta={describeBank(landing.bank)} />
-          <StatBlock
-            label="Indicated speed"
-            value={figure(key.moment.indicatedAirspeed)}
-            unit="kt"
-            meta={`${formatKnots(key.moment.groundSpeed)} over the ground`}
-          />
-          {hasRunway && (
-            <>
-              <StatBlock label="Touchdown point" value={figure(key.along)} unit="m" meta={runwayShare(landing)} />
-              <StatBlock
-                label="Off the centreline"
-                value={figure(Math.abs(key.right), 1)}
-                unit="m"
-                meta={sideOf(key.right)}
-              />
-              <StatBlock
-                label="Over the threshold"
-                value={figure(thresholdHeight)}
-                unit={thresholdHeight === null ? undefined : "ft"}
-                meta={thresholdHeight === null ? "Not recorded" : "Above the touchdown point"}
-              />
-              <StatBlock
-                label="Rollout"
-                value={exit === null ? "—" : figure(exit.along - key.along)}
-                unit={exit === null ? undefined : "m"}
-                meta={exit === null ? "No runway exit recorded" : `Off the runway ${formatMoment(exit.at - key.at)}`}
-              />
-            </>
-          )}
-        </div>
-      </DebriefCard>
-
-      <DebriefCard title="Approach">
-        <PlotStack
-          label="Approach against the distance to the runway"
-          points={approachPoints(landing)}
-          x={distanceToThreshold}
-          domain={[reach, Math.min(0, distanceToThreshold(key))]}
-          ticks={ticksWithin([0, reach], 6)}
-          axis={hasRunway ? "NM to the threshold" : "NM to touchdown"}
-          rows={approachRows(landing)}
-          configuration={landing.configuration}
-          at={replay.at}
-          onPick={replay.moveTo}
-        />
-      </DebriefCard>
-
-      <DebriefCard title="Flare">
-        <div className="grid gap-x-8 gap-y-5 @3xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <TintedCard title="Approach">
+        <div className={twMerge(TINTED_TILE, CHART_TILE)}>
           <PlotStack
-            label="Sink rate, pitch and G around touchdown"
-            points={closeUp}
-            x={secondsFrom(key.at)}
-            domain={seconds}
-            ticks={ticksWithin(seconds, 6, (value) => (value > 0 ? `+${value}` : String(value).replace("-", "−")))}
-            axis="Seconds from touchdown"
-            rows={flareRows(landing)}
-            marks={[{ at: 0, label: "Touchdown" }]}
-            at={replay.at}
-            onPick={replay.moveTo}
+            label="Approach against the distance to the runway"
+            points={approachPoints(landing)}
+            x={distanceToThreshold}
+            domain={[reach, Math.min(0, distanceToThreshold(key))]}
+            ticks={ticksWithin([0, reach], 6)}
+            axis={frame.runway === null ? "NM to touchdown" : "NM to the threshold"}
+            rows={approachRows(landing)}
+            configuration={landing.configuration}
+            at={at}
+            onPick={onPick}
           />
-          <FlareTable rows={landing.flare} at={replay.at} onPick={replay.moveTo} />
         </div>
-      </DebriefCard>
+      </TintedCard>
 
-      {hasRunway && onRunway.length > 1 && (
-        <DebriefCard title="On the runway">
+      <TintedCard title="Flare" className="@container">
+        <div className="grid gap-3 @4xl:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className={twMerge(TINTED_TILE, CHART_TILE)}>
+            <PlotStack
+              label="Sink rate, pitch and G around touchdown"
+              points={closeUp}
+              x={secondsFrom(key.at)}
+              domain={seconds}
+              ticks={secondsTicks(seconds)}
+              axis="Seconds from touchdown"
+              rows={flareRows(landing)}
+              marks={[{ at: 0, label: "Touchdown" }]}
+              at={at}
+              onPick={onPick}
+            />
+          </div>
+          <div className={twMerge(TINTED_TILE, CHART_TILE)}>
+            <FlareTable rows={landing.flare} at={at} onPick={onPick} />
+          </div>
+        </div>
+      </TintedCard>
+
+      {frame.runway !== null && onRunway.length > 1 && (
+        <RunwayCard runway={frame.runway} airport={airport} figures={<LandingRunwayFigures landing={landing} />}>
           <RunwayTrack
             frame={frame}
             points={onRunway}
@@ -134,9 +126,9 @@ export function LandingSections({ landing, replay }: Props) {
             speedMarks={speedMarks}
             exit={exit}
             showsTouchdownZone
-            at={replay.at}
+            at={at}
           />
-        </DebriefCard>
+        </RunwayCard>
       )}
     </>
   );
