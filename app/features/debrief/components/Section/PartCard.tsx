@@ -18,7 +18,7 @@ export function PartCard({ title, designator, airport, notes = [], children }: P
         title={title}
         className={PART_CARD}
         aside={
-          <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-end gap-x-4 px-1">
+          <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-end gap-x-4">
             {notes.map((note) => (
               <span key={note} className={TINTED_MUTED}>
                 {note}

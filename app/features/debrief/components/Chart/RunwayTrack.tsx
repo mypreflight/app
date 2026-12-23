@@ -18,12 +18,16 @@ import type {
 import type { PlotDomain, PlotZoom } from "~/features/debrief/model/plot.model";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 
-const TOP = 20;
+const LABELS_HEIGHT = 24;
+const SHORT_LABELS_HEIGHT = 20;
 const LEAST_DEPTH = 18;
+const SHORT_LEAST_DEPTH = 14;
+const SHORT_ROOM = 130;
 const GREATEST_DEPTH_SHARE = 0.4;
 const NATURAL_GROUND = 150;
-const LEAST_GROUND = 60;
-const SPANS_HEIGHT = 22;
+const LEAST_GROUND = 44;
+const SPANS_HEIGHT = 28;
+const SHORT_SPANS_HEIGHT = 22;
 const ONE_SIDED_PLACE = 0.78;
 const MARGIN = 2;
 const CHARACTER_WIDTH = 7.3;
@@ -35,7 +39,7 @@ const THRESHOLD_BARS = 6;
 const THRESHOLD_BAR_M = 36;
 const NUMBER_M = 80;
 const DASH_M = 60;
-const LABEL_WIDTH = 46;
+const LABEL_WIDTH = 54;
 const GREATEST_LIFT = 4;
 const LIFT_SETTLES_M = 40;
 const LEAST_SHADOW_LIFT = 1;
@@ -170,12 +174,18 @@ export function RunwayTrack({
   const pixelsPerMetre = (width - 2 * MARGIN) / (to - from);
   const left = (along: number) => MARGIN + (along - from) * pixelsPerMetre;
   const isWithin = (along: number) => isWithinDomain([from, to], along);
-  const groundHeight = isFitted ? Math.max(LEAST_GROUND, room - TOP - SPANS_HEIGHT) : NATURAL_GROUND;
-  const depth = Math.max(LEAST_DEPTH, Math.min(groundHeight * GREATEST_DEPTH_SHARE, frame.width * pixelsPerMetre));
-  const centre = TOP + groundHeight * runwayPlace(ground.exits);
+  const isShort = isFitted && room < SHORT_ROOM;
+  const topOfGround = isShort ? SHORT_LABELS_HEIGHT : LABELS_HEIGHT;
+  const spansHeight = isShort ? SHORT_SPANS_HEIGHT : SPANS_HEIGHT;
+  const groundHeight = isFitted ? Math.max(LEAST_GROUND, room - topOfGround - spansHeight) : NATURAL_GROUND;
+  const depth = Math.max(
+    isShort ? SHORT_LEAST_DEPTH : LEAST_DEPTH,
+    Math.min(groundHeight * GREATEST_DEPTH_SHARE, frame.width * pixelsPerMetre),
+  );
+  const centre = topOfGround + groundHeight * runwayPlace(ground.exits);
   const pavementTop = centre - depth / 2;
-  const spanTop = TOP + groundHeight + 5;
-  const height = TOP + groundHeight + SPANS_HEIGHT;
+  const spanTop = topOfGround + groundHeight + (isShort ? 4 : 7);
+  const height = topOfGround + groundHeight + spansHeight;
   const top = (right: number) => {
     const beyond = Math.abs(right) - frame.width / 2;
 
@@ -234,11 +244,11 @@ export function RunwayTrack({
         >
           <defs>
             <clipPath id={clipId}>
-              <rect x={MARGIN} y={TOP} width={Math.max(0, width - 2 * MARGIN)} height={groundHeight} rx={8} />
+              <rect x={MARGIN} y={topOfGround} width={Math.max(0, width - 2 * MARGIN)} height={groundHeight} rx={8} />
             </clipPath>
           </defs>
           <g clipPath={`url(#${clipId})`}>
-            <rect x={MARGIN} y={TOP} width={width} height={groundHeight} className="fill-(--chart-ground)" />
+            <rect x={MARGIN} y={topOfGround} width={width} height={groundHeight} className="fill-(--chart-ground)" />
             <RunwaySurroundings
               ground={ground}
               used={exitTaxiway}
@@ -326,7 +336,13 @@ export function RunwayTrack({
               />
             )}
             <g className="debrief-sweep">
-              <rect x={MARGIN} y={TOP} width={Math.max(0, width - 2 * MARGIN)} height={groundHeight} fill="none" />
+              <rect
+                x={MARGIN}
+                y={topOfGround}
+                width={Math.max(0, width - 2 * MARGIN)}
+                height={groundHeight}
+                fill="none"
+              />
               <path
                 d={shadow}
                 fill="none"
@@ -356,6 +372,8 @@ export function RunwayTrack({
                 top={top}
                 pixelsPerMetre={pixelsPerMetre}
                 width={width}
+                upper={topOfGround}
+                lower={topOfGround + groundHeight}
               />
             </g>
           </g>
@@ -365,7 +383,7 @@ export function RunwayTrack({
                 <line
                   x1={left(along)}
                   x2={left(along)}
-                  y1={TOP - 3}
+                  y1={topOfGround - 5}
                   y2={pavementTop}
                   strokeWidth={isStrong ? 1.5 : 1}
                   className={
@@ -374,7 +392,7 @@ export function RunwayTrack({
                 />
                 <text
                   x={Math.min(width - LABEL_WIDTH / 2, Math.max(LABEL_WIDTH / 2, left(along)))}
-                  y={TOP - 8}
+                  y={topOfGround - 10}
                   textAnchor="middle"
                   className={
                     isStrong
@@ -405,7 +423,7 @@ export function RunwayTrack({
                   )}
                 </g>
                 <g
-                  transform={`translate(${left(current.along)} ${Math.min(TOP + groundHeight, Math.max(TOP, lifted(current)))})`}
+                  transform={`translate(${left(current.along)} ${Math.min(topOfGround + groundHeight, Math.max(topOfGround, lifted(current)))})`}
                 >
                   <AircraftAbove />
                 </g>
@@ -425,7 +443,7 @@ export function RunwayTrack({
                 />
                 <text
                   x={middle}
-                  y={spanTop + 14}
+                  y={spanTop + (isShort ? 15 : 17)}
                   textAnchor="middle"
                   className="fill-gray-900 text-xs font-semibold dark:fill-gray-100"
                 >

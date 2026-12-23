@@ -139,7 +139,7 @@ function centrelineRow(points: TracePoint[], read: (point: TracePoint) => number
 
   return {
     key: "centreline",
-    label: "Off the centreline",
+    label: "Centreline",
     tone: PlotTone.Sideways,
     fillsFrom: 0,
     height: 58,

@@ -1,5 +1,5 @@
 export const INSTRUMENT_CLAY = [
-  "size-11 shrink-0 overflow-visible @min-[20rem]/dials:size-10 @min-[26rem]/dials:size-13",
+  "size-11 shrink-0 overflow-visible @min-[20rem]/dials:size-9 @min-[24rem]/dials:size-10 @min-[28rem]/dials:size-13",
   "[--box-hi:var(--color-gray-300)] [--box-low:var(--color-gray-400)]",
   "[--face:var(--color-gray-700)] [--track:var(--color-gray-500)] [--shade:var(--color-gray-500)]",
   "[--shade-deep:var(--color-gray-600)] [--ink:var(--color-gray-700)] [--lamp:var(--color-gray-100)]",

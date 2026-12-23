@@ -84,7 +84,7 @@ type Story = StoryObj<typeof meta>;
 export const ApproachProfile: Story = {
   play: async ({ canvasElement }) => {
     const chart = within(canvasElement).getByRole("slider");
-    await waitFor(() => expect(within(canvasElement).getByText("Gear down")).toBeVisible());
+    await waitFor(() => expect(within(canvasElement).getByText(/Gear down/)).toBeVisible());
     await expect(chart).toHaveAttribute("aria-valuetext", expect.stringContaining("Height 0 ft"));
 
     chart.focus();
@@ -106,7 +106,7 @@ export const ZoomedIn: Story = {
     await userEvent.keyboard("{+>12/}");
     await expect(canvasElement.querySelector(".debrief-sweep")).toBe(drawn);
     await expect(canvas.queryByText("2,000")).toBeNull();
-    await expect(canvas.queryByText("Gear down")).toBeNull();
+    await expect(canvas.queryByText(/Gear down/)).toBeNull();
     await expect(chart).toHaveAttribute("aria-valuetext", expect.stringContaining("Height 0 ft"));
 
     await fireEvent.wheel(chart, { deltaY: -200 });
@@ -118,7 +118,7 @@ export const ZoomedIn: Story = {
 export const ClimbProfile: Story = {
   render: () => <Climb />,
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(within(canvasElement).getByText("Gear up")).toBeVisible());
+    await waitFor(() => expect(within(canvasElement).getByText(/Gear up/)).toBeVisible());
     await waitFor(() => expect(within(canvasElement).getByText("Lift-off")).toBeVisible());
   },
 };

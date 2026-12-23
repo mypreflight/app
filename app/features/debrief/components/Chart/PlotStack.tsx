@@ -18,15 +18,18 @@ import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 
 const LEFT = 48;
 const RIGHT = 10;
+const PAD_TOP = 9;
 const PAD = 5;
-const AXIS_HEIGHT = 14;
+const AXIS_HEIGHT = 18;
 const ROW_LABEL_HEIGHT = 16;
-const ROW_GAP = 4;
+const ROW_GAP = 12;
+const SHORT_ROW_GAP = 4;
+const SHORT_ROOM = 250;
 const LEAST_ROW_HEIGHT = 14;
-const LEAST_TICK_GAP = 13;
-const LANE_PADDING = 3;
-const LANE_ROW = 13;
-const LANE_LABEL_WIDTH = 66;
+const LEAST_TICK_GAP = 15;
+const LANE_HEIGHT = 18;
+const LANE_CHARACTER = 6.4;
+const LANE_GAP = 10;
 const PAVEMENT_HEIGHT = 4;
 const PAGE_STEP = 10;
 const KEY_FACTOR = 1.5;
@@ -47,32 +50,48 @@ type Props = {
   onPick: (at: number) => void;
 };
 
-type LaneEntry = ConfigurationChange & {
-  left: number;
-  row: number;
+type LaneGroup = {
+  labels: string[];
+  lefts: number[];
 };
 
 function linePath(points: [number, number][]): string {
   return points.map(([left, top], index) => `${index === 0 ? "M" : "L"}${left.toFixed(1)} ${top.toFixed(1)}`).join("");
 }
 
-function laneEntries(changes: ConfigurationChange[], leftOf: (change: ConfigurationChange) => number): LaneEntry[] {
-  const ends: number[] = [];
+function laneLabel({ labels }: LaneGroup): string {
+  return labels
+    .map((label, index) => {
+      const [kind, ...rest] = label.split(" ");
 
-  return changes
-    .map((change) => ({ ...change, left: leftOf(change) }))
-    .sort((a, b) => a.left - b.left)
-    .map((change) => {
-      const free = ends.findIndex((end) => change.left > end);
-      const row = free === -1 ? ends.length : free;
-      ends[row] = change.left + LANE_LABEL_WIDTH;
-
-      return { ...change, row };
-    });
+      return index > 0 && kind === "Flaps" && /^\d/.test(rest[0]) && labels[index - 1].startsWith("Flaps ")
+        ? rest.join(" ")
+        : label;
+    })
+    .join(", ");
 }
 
-function fitRows(rows: PlotRow[], room: number): PlotRow[] {
-  const taken = rows.length * (ROW_LABEL_HEIGHT + 2 * PAD) + (rows.length - 1) * ROW_GAP;
+function laneGroups(changes: ConfigurationChange[], leftOf: (change: ConfigurationChange) => number): LaneGroup[] {
+  const groups: LaneGroup[] = [];
+
+  for (const { label, left } of changes
+    .map((change) => ({ label: change.label, left: leftOf(change) }))
+    .sort((a, b) => a.left - b.left)) {
+    const last = groups[groups.length - 1];
+
+    if (last !== undefined && left < last.lefts[0] + laneLabel(last).length * LANE_CHARACTER + LANE_GAP) {
+      last.labels.push(label);
+      last.lefts.push(left);
+    } else {
+      groups.push({ labels: [label], lefts: [left] });
+    }
+  }
+
+  return groups;
+}
+
+function fitRows(rows: PlotRow[], room: number, gap: number): PlotRow[] {
+  const taken = rows.length * (ROW_LABEL_HEIGHT + PAD_TOP + PAD) + (rows.length - 1) * gap;
   const wanted = rows.reduce((sum, { height }) => sum + height, 0);
   const scale = (room - taken) / wanted;
 
@@ -122,20 +141,13 @@ export function PlotStack({
   const last = points[points.length - 1];
   const current = at < first.at || at > last.at ? null : nearestPoint(points, at);
   const cursor = current !== null && isWithin(x(current)) ? current : null;
-  const lane = laneEntries(
+  const lane = laneGroups(
     configuration.filter((change) => isWithin(x(nearestPoint(points, change.at)))),
     (change) => left(x(nearestPoint(points, change.at))),
   );
-
-  const reserved = isFitted
-    ? lane
-    : laneEntries(
-        configuration,
-        (change) => LEFT + shareOf(whole, x(nearestPoint(points, change.at))) * (right - LEFT),
-      );
-  const laneRows = reserved.reduce((most, { row }) => Math.max(most, row + 1), 0);
-  const laneHeight = laneRows === 0 ? 0 : LANE_PADDING + LANE_ROW * laneRows;
-  const rows = isFitted ? fitRows(rowsFor(shown), room - AXIS_HEIGHT - laneHeight) : rowsFor(shown);
+  const laneHeight = configuration.length === 0 ? 0 : LANE_HEIGHT;
+  const gap = isFitted && room < SHORT_ROOM ? SHORT_ROW_GAP : ROW_GAP;
+  const rows = isFitted ? fitRows(rowsFor(shown), room - AXIS_HEIGHT - laneHeight, gap) : rowsFor(shown);
   const shownMarks = marks.filter((mark) => isWithin(mark.at));
 
   const pick = (event: PointerEvent<HTMLDivElement>) => {
@@ -223,15 +235,16 @@ export function PlotStack({
       onPointerUp={gestures.release}
       onPointerCancel={gestures.release}
       onKeyDown={step}
+      style={{ gap }}
       className={twMerge(
-        "flex cursor-crosshair touch-pan-y select-none flex-col gap-1 rounded-lg outline-offset-4 outline-indigo-500 focus-visible:outline-2 dark:outline-indigo-400",
+        "flex cursor-crosshair touch-pan-y select-none flex-col rounded-lg outline-offset-4 outline-indigo-500 focus-visible:outline-2 dark:outline-indigo-400",
         isFitted && "h-full min-h-0 overflow-hidden",
         gestures.isDragging && "cursor-grabbing",
       )}
     >
       {rows.map((row, index) => {
         const isLast = index === rows.length - 1;
-        const bottom = PAD + row.height;
+        const bottom = PAD_TOP + row.height;
         const tone = PLOT_TONES[row.tone];
         const top = (value: number) =>
           bottom - ((value - row.domain[0]) / (row.domain[1] - row.domain[0])) * row.height;
@@ -348,7 +361,7 @@ export function PlotStack({
                         key={mark.label}
                         x1={left(mark.at)}
                         x2={left(mark.at)}
-                        y1={PAD}
+                        y1={PAD_TOP}
                         y2={bottom}
                         strokeDasharray="2 3"
                         className="stroke-gray-400 dark:stroke-gray-500"
@@ -371,31 +384,23 @@ export function PlotStack({
                 </g>
                 <g className="debrief-settle">
                   {index === 0 &&
-                    lane.map((entry) => (
-                      <line
-                        key={`${entry.at}-${entry.kind}`}
-                        x1={entry.left}
-                        x2={entry.left}
-                        y1={bottom}
-                        y2={bottom + 8 + entry.row * LANE_ROW}
-                        className="stroke-gray-400 dark:stroke-gray-500"
-                      />
-                    ))}
-                  {index === 0 &&
-                    lane.map((entry) => {
-                      const isNearRight = entry.left > right - LANE_LABEL_WIDTH;
+                    lane.map((group) => {
+                      const text = laneLabel(group);
 
                       return (
-                        <text
-                          key={`${entry.at}-${entry.kind}`}
-                          x={entry.left + (isNearRight ? -4 : 4)}
-                          y={bottom + 13 + entry.row * LANE_ROW}
-                          textAnchor={isNearRight ? "end" : "start"}
-                          strokeWidth={4}
-                          className="fill-gray-600 stroke-white font-sans text-xs [paint-order:stroke] dark:fill-gray-300 dark:stroke-gray-900"
-                        >
-                          {entry.label}
-                        </text>
+                        <g key={text}>
+                          <path
+                            d={group.lefts.map((at) => `M${at.toFixed(1)} ${bottom}v6`).join("")}
+                            className="stroke-gray-500 dark:stroke-gray-400"
+                          />
+                          <text
+                            x={Math.max(LEFT, Math.min(group.lefts[0], right - text.length * LANE_CHARACTER))}
+                            y={bottom + 18}
+                            className="fill-gray-600 font-sans text-xs dark:fill-gray-300"
+                          >
+                            {text}
+                          </text>
+                        </g>
                       );
                     })}
                   {cursor !== null && (
@@ -403,7 +408,7 @@ export function PlotStack({
                       <line
                         x1={left(x(cursor))}
                         x2={left(x(cursor))}
-                        y1={PAD}
+                        y1={PAD_TOP}
                         y2={bottom}
                         strokeWidth={1.5}
                         className="stroke-gray-900 dark:stroke-white"
@@ -442,7 +447,7 @@ export function PlotStack({
                     <text
                       key={tick.value}
                       x={left(tick.value)}
-                      y={bottom + PAD + 11}
+                      y={bottom + PAD + 13}
                       textAnchor="middle"
                       className="fill-gray-500 text-xs dark:fill-gray-400"
                     >

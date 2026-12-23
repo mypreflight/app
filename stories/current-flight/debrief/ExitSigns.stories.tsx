@@ -17,6 +17,8 @@ const meta = {
     left: (along) => 20 + along * 0.16,
     top: (right) => 120 + right * 0.16,
     width: 700,
+    upper: 0,
+    lower: 240,
   },
   render: (args) => (
     <svg viewBox="0 0 700 240" className="runway-ground w-full font-mono" aria-hidden={true}>

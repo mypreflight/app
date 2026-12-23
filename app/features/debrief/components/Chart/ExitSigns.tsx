@@ -4,9 +4,10 @@ import type { RunwayFrame, RunwayGround, TaxiwayExit } from "~/features/debrief/
 
 const CHARACTER_WIDTH = 7.3;
 const SIGN_HEIGHT = 15;
-const FROM_RUNWAY = 13;
+const FROM_RUNWAY = 11;
 const USED_FROM_RUNWAY = 17;
-const LEAST_GAP = 5;
+const LEAST_GAP = 9;
+const SIGN_MARGIN = 1.5;
 
 type Props = {
   ground: RunwayGround;
@@ -16,6 +17,8 @@ type Props = {
   top: (right: number) => number;
   pixelsPerMetre: number;
   width: number;
+  upper: number;
+  lower: number;
 };
 
 type PlacedSign = TaxiwayExit & {
@@ -24,9 +27,10 @@ type PlacedSign = TaxiwayExit & {
   half: number;
 };
 
-export function ExitSigns({ ground, frame, used, left, top, pixelsPerMetre, width }: Props) {
+export function ExitSigns({ ground, frame, used, left, top, pixelsPerMetre, width, upper, lower }: Props) {
   const ordered = used === null ? ground.exits : [used, ...ground.exits.filter(({ key }) => key !== used.key)];
   const signs: PlacedSign[] = [];
+  const within = SIGN_HEIGHT / 2 + SIGN_MARGIN;
 
   for (const exit of ordered) {
     const isUsed = exit.key === used?.key;
@@ -38,7 +42,12 @@ export function ExitSigns({ ground, frame, used, left, top, pixelsPerMetre, widt
     );
 
     if (isFree && middle > half && middle < width - half) {
-      signs.push({ ...exit, middle, level: top(place.right), half });
+      signs.push({
+        ...exit,
+        middle,
+        level: Math.min(lower - within, Math.max(upper + within, top(place.right))),
+        half,
+      });
     }
   }
 

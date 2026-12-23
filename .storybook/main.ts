@@ -82,7 +82,6 @@ const config: StorybookConfig = {
             "Pitch dial",
             "Round dial",
             "Centreline dial",
-            "Climb gradient",
             "Profile chart",
             "Chart zoom",
           ],

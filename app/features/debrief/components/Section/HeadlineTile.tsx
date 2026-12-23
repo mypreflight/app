@@ -1,6 +1,7 @@
 import React, { type ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
-import { TINTED_FIGURE, TINTED_MUTED, TINTED_TILE } from "~/shared/ui/Layout/tintedCardLayout";
+import { DebriefTile } from "~/features/debrief/components/Section/DebriefTile";
+import { TINTED_FIGURE } from "~/shared/ui/Layout/tintedCardLayout";
 
 type Props = {
   title: string;
@@ -12,18 +13,19 @@ type Props = {
 
 export function HeadlineTile({ title, value, unit, note, children }: Props) {
   return (
-    <div className={twMerge(TINTED_TILE, "shrink-0 gap-2 px-2.5 py-2")}>
-      <div className="flex items-end gap-3">
-        <p className={twMerge(TINTED_FIGURE, "text-5xl/10")}>
+    <DebriefTile title={title} scale={note} className="@container/headline shrink-0">
+      <div className="flex flex-col gap-4 [@container(min-height:46rem)]:pt-1 @min-[27rem]/headline:flex-row @min-[27rem]/headline:items-center @min-[38rem]/headline:gap-6">
+        <p
+          className={twMerge(
+            TINTED_FIGURE,
+            "shrink-0 text-5xl/10 @min-[27rem]/headline:text-4xl/9 @min-[38rem]/headline:text-5xl/10",
+          )}
+        >
           {value}
           <span className="ms-0.5 text-base font-normal text-gray-500 dark:text-gray-400">{unit}</span>
         </p>
-        <div className="min-w-0">
-          <h3 className="text-xs font-semibold text-gray-900 dark:text-white">{title}</h3>
-          {note !== undefined && <p className={twMerge(TINTED_MUTED, "truncate")}>{note}</p>}
-        </div>
+        <div className="min-w-0 flex-1">{children}</div>
       </div>
-      {children}
-    </div>
+    </DebriefTile>
   );
 }

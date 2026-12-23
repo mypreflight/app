@@ -146,7 +146,7 @@ export function LandingSections({ landing, airport, at, onPick, isFitted = false
 
       <DebriefTile
         title="Approach profile"
-        scale={frame.runway === null ? "NM to touchdown" : "NM to threshold"}
+        scale={frame.runway === null ? "NM to touchdown" : "NM to runway"}
         controls={
           <PlotZoomControls
             label="Approach profile zoom"

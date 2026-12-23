@@ -34,7 +34,7 @@ export function PartInstruments({ keyPoint, pitch, bank, peakG, frame, offset, o
 
   return (
     <div className="@container/dials">
-      <div className="grid grid-cols-2 gap-x-1.5 gap-y-1.5 @min-[20rem]/dials:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-2 gap-y-3 @min-[20rem]/dials:grid-cols-[repeat(4,auto)] @min-[20rem]/dials:justify-between">
         <Instrument label="Pitch" value={formatAngle(pitch)} note={describeBank(bank)}>
           <AttitudeDial pitch={pitch} bank={bank} />
         </Instrument>

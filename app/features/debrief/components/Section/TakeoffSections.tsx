@@ -3,7 +3,6 @@ import { PlotStack } from "~/features/debrief/components/Chart/PlotStack";
 import { PlotZoomControls } from "~/features/debrief/components/Chart/PlotZoomControls";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
 import { PartInstruments } from "~/features/debrief/components/Instrument/PartInstruments";
-import { ClimbGradient } from "~/features/debrief/components/Section/ClimbGradient";
 import { DebriefTile } from "~/features/debrief/components/Section/DebriefTile";
 import { FIRST_COLUMN } from "~/features/debrief/components/Section/debriefLayout";
 import { HeadlineTile } from "~/features/debrief/components/Section/HeadlineTile";
@@ -87,7 +86,12 @@ export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false
           </RunwayTile>
         )}
 
-        <HeadlineTile title="Speed at lift-off" value={figure(key.moment.indicatedAirspeed)} unit="kt">
+        <HeadlineTile
+          title="Speed at lift-off"
+          value={figure(key.moment.indicatedAirspeed)}
+          unit="kt"
+          note={climb === null ? undefined : `Climbed at ${figure(climb.rate)} fpm, ${figure(climb.gradient)} ft/NM`}
+        >
           <PartInstruments
             keyPoint={key}
             pitch={key.moment.pitch}
@@ -131,7 +135,7 @@ export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false
 
       <DebriefTile
         title="Climb profile"
-        scale="NM flown from the start of the roll"
+        scale="NM flown"
         controls={
           <PlotZoomControls
             label="Climb profile zoom"
@@ -141,7 +145,6 @@ export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false
           />
         }
       >
-        {climb !== null && <ClimbGradient climb={climb} />}
         <div className="min-h-0 flex-1">
           <PlotStack
             label="Climb against the distance flown"
