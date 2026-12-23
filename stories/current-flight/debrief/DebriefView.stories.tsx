@@ -28,12 +28,14 @@ const meta = {
 How the captain flew the takeoff and the landing, from what the Transponder recorded. It is a view of the flight, at
 \`/track/:id/debrief\` while the flight is on and at \`/flight-history/:id/debrief\` once it has ended.
 
+A sky band names the route and gives the times flown. Below it, for the takeoff and the landing:
+
 1. **On the runway.** The path from above and the figures measured from the threshold.
 2. **The headline.** Sink rate on a landing, indicated speed on a takeoff.
 3. **The profiles, in the order they were flown.** Every chart and the runway share one moment, so
    pointing at one moves the line on all of them. Each chart zooms on its own.
 
-On a desktop the takeoff fills the top half of the window and the landing the bottom half. Where the page is narrower than
+On a desktop the takeoff and the landing share the height below the band, half each. Where the page is narrower than
 960px, a switch shows one at a time and the page opens on the landing once there is one.
 It states what was flown and never grades it. The recording is private to the captain.`,
       },
@@ -50,6 +52,7 @@ export const Landing: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByRole("button", { name: /^Landing/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("heading", { name: / to / })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: "Sink rate at touchdown" })).toBeVisible();
     await waitFor(() => expect(canvas.getByText(/m rollout$/)).toBeVisible());
     await expect(canvas.getByRole("img", { name: /Runway 31L from above/ })).toBeVisible();

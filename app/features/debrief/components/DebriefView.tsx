@@ -4,8 +4,10 @@ import type { IconType } from "react-icons";
 import { LuLock, LuPlaneTakeoff, LuRadioTower, LuTriangleAlert } from "react-icons/lu";
 import { useAuth } from "~/app-state/useAuth";
 import type { Airport } from "~/features/airport/model/airport.model";
+import { DebriefHeader } from "~/features/debrief/components/DebriefHeader";
 import { DebriefLoader } from "~/features/debrief/components/DebriefLoader";
 import { DebriefParts } from "~/features/debrief/components/DebriefParts";
+import { HEADED_DEBRIEF } from "~/features/debrief/components/Section/debriefLayout";
 import { useFlightDebrief } from "~/features/debrief/hooks/useFlightDebrief";
 import { canOpenDebrief, mayReadDebrief } from "~/features/debrief/model/policy/debrief.policy";
 import { hasFlightEnded } from "~/features/flight/model/calculation/flight.calculation";
@@ -95,12 +97,20 @@ export function DebriefView({ flight, diversionAirport }: Props) {
     return <DebriefLoadFailed onRetry={retry} />;
   }
 
+  const flown = flight.timesheet.actual;
+  const header = flown !== undefined && <DebriefHeader departure={departure} arrival={arrival} flown={flown} />;
+
   if (debrief === null) {
-    return <DebriefLoader />;
+    return (
+      <div className={HEADED_DEBRIEF}>
+        {header}
+        <DebriefLoader />
+      </div>
+    );
   }
 
   const { takeoff, landing } = debrief;
-  const hasLanded = (flight.timesheet.actual?.arrivalTime ?? null) !== null;
+  const hasLanded = (flown?.arrivalTime ?? null) !== null;
 
   if (takeoff === null && landing === null) {
     return (
@@ -113,12 +123,15 @@ export function DebriefView({ flight, diversionAirport }: Props) {
   }
 
   return (
-    <DebriefParts
-      takeoff={takeoff}
-      landing={landing}
-      departure={departure}
-      arrival={arrival}
-      landingAbsence={hasLanded ? "not recorded" : "not flown yet"}
-    />
+    <div className={HEADED_DEBRIEF}>
+      {header}
+      <DebriefParts
+        takeoff={takeoff}
+        landing={landing}
+        departure={departure}
+        arrival={arrival}
+        landingAbsence={hasLanded ? "not recorded" : "not flown yet"}
+      />
+    </div>
   );
 }

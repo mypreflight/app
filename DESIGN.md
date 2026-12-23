@@ -524,15 +524,22 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
   Hairline rule the stand lists its noise window as a Stacked chip with its note, its services, its de-icing and
   terminal notes, and its operators and position; the runway lists its ATIS and wind chips. An empty slot keeps the
   dashed outline and "Not assigned", with since when it can no longer change.
+- **Debrief header** (`DebriefHeader`): a sky band over the two cards, with the sky of the departure airport at takeoff.
+  On the left the route by city ("Frankfurt to New York", bold 24px) over the day and the time of day ("Thursday 1
+  January, took off at dusk"); on the right takeoff, landing, time in the air and block time in Data type at 24px over
+  captions, parted by 1px rules, each shown once its times are known. Clouds drift past a still aircraft in the space
+  between. The band is 80px tall, or 56px with 20px type in a window whose page is under 832px tall. Under 640px of
+  width the figures stand in one row below the title at 18px, without clouds. It shows above the loading cards too, so
+  nothing moves when they fill.
 - **Debrief cards** (`app/features/debrief/`): a dense page, read on one screen. From 960px of page width the Takeoff
-  card takes the top half of the window and the Landing card the bottom half, each with Tiles on tint in three columns:
-  the runway over the headline figure and its dials, then the two profiles in the order they were flown. The charts take
-  the height left over. Narrower, a Takeoff and Landing switch stands above one card and its tiles stack. A chart can be
-  pointed at or picked to move that card's moment, so these cards hold controls and open nothing. The density comes from
-  what the page leaves out, never from its spacing: 16px of card padding, 12px between tiles and inside them, and 12px
-  between chart rows. In a window whose page is under 736px tall the card padding drops to 12px, a tile's top and bottom
-  to 8px and the chart rows to 4px apart. Gear and flap changes share one line under the height ("Gear down, Flaps 1, 2,
-  4"), each with its own tick, and an axis leaves out figures closer than 15px.
+  and Landing cards share the height under the header, half each and never under 300px, each with Tiles on tint in three
+  columns: the runway over the headline figure and its dials, then the two profiles in the order they were flown. The
+  charts take the height left over. Narrower, a Takeoff and Landing switch stands above one card and its tiles stack. A
+  chart can be pointed at or picked to move that card's moment, so these cards hold controls and open nothing. The
+  density comes from what the page leaves out, never from its spacing: 16px of card padding, 12px between tiles and
+  inside them, and 12px between chart rows. In a window whose page is under 736px tall the card padding drops to 12px, a
+  tile's top and bottom to 8px and the chart rows to 4px apart. Gear and flap changes share one line under the height
+  ("Gear down, Flaps 1, 2, 4"), each with its own tick, and an axis leaves out figures closer than 15px.
 - **Debrief colours:** each kind of measurement has one colour, on its line, its swatch and its
   dial: height and sink rate Indigo 500, speed Pink 600 (dark 500), distance from the centreline Sky 600, pitch Teal
   500, G Amber 600. The set is checked for contrast and colour blindness on both papers. The area to the row's zero (one

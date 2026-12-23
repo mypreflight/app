@@ -1,7 +1,7 @@
 import type { FramePosition, RecordedMoment, RunwayFrame } from "~/features/debrief/model/debrief.model";
 import type { PlotDomain } from "~/features/debrief/model/plot.model";
 import { reciprocalDesignator, runwayBearing } from "~/features/runway/model/calculation/runwayPairs.calculation";
-import type { Runway } from "~/features/runway/model/runway.model";
+import { DEFAULT_RUNWAY_WIDTH_M, type Runway } from "~/features/runway/model/runway.model";
 import {
   distanceInMetres,
   EARTH_RADIUS_METRES,
@@ -18,7 +18,6 @@ const MATCH_HEADING_DEGREES = 30;
 const MATCH_WIDTH_M = 60;
 const MATCH_BEFORE_M = 600;
 const MATCH_BEYOND_M = 300;
-const UNMATCHED_WIDTH_M = 45;
 
 export function headingDifference(from: number, to: number): number {
   return ((((to - from) % 360) + 540) % 360) - 180;
@@ -66,7 +65,7 @@ export function runwayFrame(runway: Runway, runways: Runway[]): RunwayFrame {
     opposite: opposite ?? null,
     origin: { latitude: originLatitude, longitude: originLongitude },
     bearing,
-    width: runway.width,
+    width: runway.width ?? DEFAULT_RUNWAY_WIDTH_M,
     pavementStart: -displaced,
     pavementEnd: thresholdToThreshold + oppositeDisplaced,
     isMeasured: Math.abs(runway.length - thresholdToThreshold - displaced - oppositeDisplaced) <= MEASURED_TOLERANCE_M,
@@ -96,7 +95,7 @@ export function matchRunwayFrame(runways: Runway[], moment: RecordedMoment): Run
       opposite: null,
       origin: { latitude: moment.latitude, longitude: moment.longitude },
       bearing: moment.heading ?? 0,
-      width: UNMATCHED_WIDTH_M,
+      width: DEFAULT_RUNWAY_WIDTH_M,
       pavementStart: 0,
       pavementEnd: 0,
       isMeasured: false,

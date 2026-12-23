@@ -62,6 +62,7 @@ const config: StorybookConfig = {
           "Debrief",
           [
             "Page",
+            "Header",
             "Loading",
             "Part switch",
             "Takeoff and landing",
