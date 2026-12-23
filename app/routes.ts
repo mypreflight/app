@@ -113,6 +113,7 @@ export default [
           route("new", "routes/operations/airports/runways/CreateRunwayRoute.tsx"),
           route(":runwayId/edit", "routes/operations/airports/runways/EditRunwayRoute.tsx"),
         ]),
+        route("airports/:id/ground-detail", "routes/operations/airports/AirportGroundDetailRoute.tsx"),
         route("airports/:id/notams", "routes/operations/airports/AirportNotamsRoute.tsx"),
       ]),
     ]),

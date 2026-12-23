@@ -1,26 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { type AirportOsmPullState, type OsmPullRun, OsmPullStatus } from "~/features/airport/model/airport.model";
-import { useApi } from "~/shared/api/useApi";
+import { type OsmPullProgress, type OsmPullRun, OsmPullStatus } from "~/features/airport/model/airport.model";
 
 const POLL_INTERVAL_MS = 3000;
 
-export type OsmPull = {
+export type OsmPull<State extends OsmPullProgress> = {
   run: OsmPullRun | null;
-  follow: (state: AirportOsmPullState) => void;
+  follow: (state: State) => void;
 };
 
 /**
  * Follows a background read of OpenStreetMap for one airport. Hand it a state the API answered: while that state
- * is pulling, the hook asks again every few seconds, and the first state that isn't goes to `onSettled`. A status
+ * is pulling, the hook asks `fetchState` again every few seconds, and the first state that isn't goes to `onSettled`. A status
  * request that fails is asked again on the next tick, since the API may be restarting.
  */
-export function useOsmPull(airportId: string, onSettled: (state: AirportOsmPullState) => void): OsmPull {
-  const { airportService } = useApi();
+export function useOsmPull<State extends OsmPullProgress>(
+  fetchState: () => Promise<State>,
+  onSettled: (state: State) => void,
+): OsmPull<State> {
   const [run, setRun] = useState<OsmPullRun | null>(null);
   const latestOnSettled = useRef(onSettled);
   latestOnSettled.current = onSettled;
 
-  const follow = useCallback((state: AirportOsmPullState) => {
+  const follow = useCallback((state: State) => {
     if (state.status !== OsmPullStatus.Pulling) {
       setRun(null);
       latestOnSettled.current(state);
@@ -41,7 +42,7 @@ export function useOsmPull(airportId: string, onSettled: (state: AirportOsmPullS
     let active = true;
     const timer = setTimeout(async () => {
       try {
-        const state = await airportService.fetchOpenStreetMapPull(airportId);
+        const state = await fetchState();
         if (active) {
           follow(state);
         }
@@ -56,7 +57,7 @@ export function useOsmPull(airportId: string, onSettled: (state: AirportOsmPullS
       active = false;
       clearTimeout(timer);
     };
-  }, [run, airportId, airportService, follow]);
+  }, [run, fetchState, follow]);
 
   return { run, follow };
 }

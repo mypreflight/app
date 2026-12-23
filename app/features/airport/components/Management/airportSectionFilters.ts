@@ -46,6 +46,8 @@ export function filterAirportSection(
           return matchesFilter(query, gate.name, terminal?.shortName, terminal?.fullName);
         }),
       };
+    case "groundDetail":
+      return data;
     case "notams":
       return {
         ...data,

@@ -77,7 +77,7 @@ export default function AirportLayout() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className={section.hasOwnMap ? "grid grid-cols-1" : "grid grid-cols-1 gap-4 lg:grid-cols-2"}>
         <div className="min-w-0 space-y-4">
           <AirportSectionTabs
             basePath={AIRPORT_MANAGEMENT_BASE}
@@ -97,17 +97,19 @@ export default function AirportLayout() {
           <Outlet context={context} />
         </div>
 
-        <div className="h-80 lg:sticky lg:top-0 lg:h-[36rem]">
-          <AirportLocationMap
-            airport={visible.airport}
-            runways={visible.runways}
-            terminals={visible.terminals}
-            parkingPositions={visible.parkingPositions}
-            gates={visible.gates}
-            visibleLayers={section.layers}
-            title={sectionMapTitle(section)}
-          />
-        </div>
+        {!section.hasOwnMap && (
+          <div className="h-80 lg:sticky lg:top-0 lg:h-[36rem]">
+            <AirportLocationMap
+              airport={visible.airport}
+              runways={visible.runways}
+              terminals={visible.terminals}
+              parkingPositions={visible.parkingPositions}
+              gates={visible.gates}
+              visibleLayers={section.layers}
+              title={sectionMapTitle(section)}
+            />
+          </div>
+        )}
       </div>
 
       {isAirportEditRequested(searchParams) && (

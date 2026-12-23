@@ -22,7 +22,7 @@ export type AirportManagementContext = AirportManagementData & {
 };
 
 export function sectionItemCount(section: AirportSection, data: AirportManagementData): number {
-  return data[section.key]?.length ?? 0;
+  return section.key === "groundDetail" ? 0 : (data[section.key]?.length ?? 0);
 }
 
 export function useAirportManagement(): AirportManagementContext {

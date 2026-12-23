@@ -154,13 +154,16 @@ export type ManagedAirport = Airport & {
   osmUpdateFailure: AirportOsmUpdateFailure | null;
 };
 
-export type AirportOsmPullState = {
+export type OsmPullProgress = {
   airportId: string;
   status: OsmPullStatus;
-  held: boolean;
   elapsedSeconds: number | null;
   attempt: number | null;
   failure: AirportOsmPullFailure | null;
+};
+
+export type AirportOsmPullState = OsmPullProgress & {
+  held: boolean;
 };
 
 /** A background read of OpenStreetMap as the dialog follows it, timed by this browser's clock. */

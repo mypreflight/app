@@ -240,6 +240,17 @@ const config: StorybookConfig = {
             ["Add gate", "Edit gate", "Remove gate"],
             "Runways",
             ["Add runway", "Edit runway", "Remove runway"],
+            "Ground detail",
+            [
+              "Ground panel",
+              "No ground detail",
+              "Read status",
+              "Element editor",
+              "Element list",
+              "Ground map",
+              "Element layer",
+              "Move handle",
+            ],
           ],
           "Operators",
           [

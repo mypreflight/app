@@ -2,7 +2,7 @@ import type { AirportMapLayer } from "~/features/airport/components/Overview/Air
 import type { Airport } from "~/features/airport/model/airport.model";
 import type { Crumb } from "~/shared/ui/Section/Breadcrumbs";
 
-export type AirportSectionKey = "runways" | "terminals" | "parkingPositions" | "gates" | "notams";
+export type AirportSectionKey = "runways" | "terminals" | "parkingPositions" | "gates" | "groundDetail" | "notams";
 
 export type AirportSection = {
   key: AirportSectionKey;
@@ -12,6 +12,7 @@ export type AirportSection = {
   filterPlaceholder: string;
   layers: AirportMapLayer[];
   mapTitle?: string;
+  hasOwnMap?: boolean;
 };
 
 export const airportSections: AirportSection[] = [
@@ -48,6 +49,14 @@ export const airportSections: AirportSection[] = [
     layers: ["shape", "gates"],
   },
   {
+    key: "groundDetail",
+    path: "ground-detail",
+    title: "Ground detail",
+    filterPlaceholder: "Filter by name",
+    layers: ["shape", "runways", "terminals"],
+    hasOwnMap: true,
+  },
+  {
     key: "notams",
     path: "notams",
     title: "NOTAMs",
@@ -57,7 +66,11 @@ export const airportSections: AirportSection[] = [
   },
 ];
 
-export const librarySections: AirportSection[] = airportSections.filter((section) => section.key !== "notams");
+const OPERATIONS_SECTIONS: AirportSectionKey[] = ["groundDetail", "notams"];
+
+export const librarySections: AirportSection[] = airportSections.filter(
+  (section) => !OPERATIONS_SECTIONS.includes(section.key),
+);
 
 export function resolveActiveSection(pathname: string): AirportSection {
   const segments = pathname.split("/").filter(Boolean);
