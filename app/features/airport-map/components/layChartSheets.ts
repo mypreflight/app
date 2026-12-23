@@ -34,14 +34,18 @@ type SheetPath = L.Path & {
   addInteractiveTarget: (target: SVGPathElement) => void;
 };
 
+type SheetOptions = L.RendererOptions & {
+  layers: string[];
+};
+
 type SheetRenderer = L.SVG & {
-  options: L.RendererOptions & { layers: string[] };
+  options: SheetOptions;
   _rootGroup?: SVGGElement;
   _groups: Map<string, SVGGElement>;
   _initContainer: () => void;
 };
 
-type SheetRendererConstructor = new (options: L.RendererOptions & { layers: string[] }) => L.SVG;
+type SheetRendererConstructor = new (options: SheetOptions) => L.SVG;
 
 const BASE_PATHS = "overlayPane";
 

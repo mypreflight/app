@@ -3,25 +3,28 @@ import { loadAirportMap } from "~/features/airport-map/infra/loadAirportMap";
 import type { AirportMap, AirportRecords } from "~/features/airport-map/model/airportMap.model";
 
 type Loaded = {
-  records: AirportRecords;
+  airportId: string;
   map: AirportMap | null;
 };
 
-export function useAirportMap(airportId: string, records: AirportRecords): AirportMap | null {
+export function useAirportMap(
+  airportId: string,
+  { runways, terminals, parkingPositions, gates }: AirportRecords,
+): AirportMap | null {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
-    loadAirportMap(airportId, Promise.resolve(records)).then(
+    loadAirportMap(airportId, Promise.resolve({ runways, terminals, parkingPositions, gates })).then(
       (map) => {
-        if (isCurrent) setLoaded({ records, map });
+        if (isCurrent) setLoaded({ airportId, map });
       },
       (error: unknown) => console.error("Cannot draw the airport map", error),
     );
     return () => {
       isCurrent = false;
     };
-  }, [airportId, records]);
+  }, [airportId, runways, terminals, parkingPositions, gates]);
 
-  return loaded?.records === records ? loaded.map : null;
+  return loaded?.airportId === airportId ? loaded.map : null;
 }
