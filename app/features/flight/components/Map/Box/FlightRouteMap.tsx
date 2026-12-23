@@ -1,6 +1,8 @@
 import L, { type LatLngTuple } from "leaflet";
+import { useState } from "react";
 import { MapContainer } from "react-leaflet";
 import { useMapSettings } from "~/app-state/useMapSettings";
+import type { Airport } from "~/features/airport";
 import type { Diversion } from "~/features/diversion";
 import { DimmablePane } from "~/features/flight/components/Map/Element/DimmablePane";
 import { DiversionRoute } from "~/features/flight/components/Map/Element/DiversionRoute";
@@ -14,6 +16,9 @@ import { MapResizeHandler } from "~/features/flight/components/Map/Element/MapRe
 import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLayer";
 import { MapViewMemory } from "~/features/flight/components/Map/Element/MapViewMemory";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
+import { TrackingAirportChart } from "~/features/flight/components/Map/Element/TrackingAirportChart";
+import { useAirportInView } from "~/features/flight/hooks/useAirportInView";
+import type { MapType } from "~/features/flight/hooks/useMapType";
 import { flightMapPositions } from "~/features/flight/model/calculation/flightMapBounds.calculation";
 import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
 import { PlannedEtopsRingsLayer, PlannedRouteLayer } from "~/features/route/components/Chart/RouteOverlay";
@@ -35,7 +40,31 @@ type Props = {
   onViewChange: (view: MapCameraView) => void;
   onFixClick: (ordinal: number) => void;
   focus: MapFocus | null;
+  mapType?: MapType;
 };
+
+type FlightAirportsProps = {
+  flight: Flight;
+  diversion: Diversion | null;
+  drawsCharts: boolean;
+};
+
+function FlightAirports({ flight, diversion, drawsCharts }: FlightAirportsProps) {
+  const { departureAirport, destinationAirport } = flight;
+  const airports: Airport[] = [departureAirport, destinationAirport, ...(diversion ? [diversion.airport] : [])];
+  const inView = useAirportInView(airports, drawsCharts);
+  const [drawnId, setDrawnId] = useState<string | null>(null);
+
+  return (
+    <>
+      {drawnId !== departureAirport.id && <MapAirportLabel airport={departureAirport} />}
+      {drawnId !== destinationAirport.id && <MapAirportLabel airport={destinationAirport} />}
+      {inView !== null && (
+        <TrackingAirportChart key={inView.id} airport={inView} flight={flight} onDrawn={setDrawnId} />
+      )}
+    </>
+  );
+}
 
 export function FlightRouteMap({
   flight,
@@ -47,6 +76,7 @@ export function FlightRouteMap({
   onViewChange,
   onFixClick,
   focus,
+  mapType = "basic",
 }: Props) {
   const topInset = insets.top;
   const plannedRoute = usePlannedRoute();
@@ -106,8 +136,7 @@ export function FlightRouteMap({
       <DiversionRoute origin={flight.departureAirport} diversion={diversion} />
       <FlightPath path={flightPath} />
 
-      <MapAirportLabel airport={flight.departureAirport} />
-      <MapAirportLabel airport={flight.destinationAirport} />
+      <FlightAirports flight={flight} diversion={diversion} drawsCharts={mapType === "professional"} />
 
       {aircraftPath.length > 0 && <MapAircraftMarker path={aircraftPath} />}
 
@@ -121,6 +150,7 @@ export function FlightRouteMap({
         aircraftPosition={lastPathPoint}
         departurePosition={departurePosition}
         destinationPosition={destinationPosition}
+        redraw={mapType === "professional" ? "on-rest" : "every-frame"}
       />
 
       <MapFocusHandler focus={focus} />

@@ -21,8 +21,10 @@ import {
   useMapSettings,
 } from "~/app-state/useMapSettings";
 import { MapProjectionSwitch } from "~/features/flight/components/Map/Element/MapProjectionSwitch";
+import { MapTypeSwitch } from "~/features/flight/components/Map/Element/MapTypeSwitch";
 import { SegmentedControl } from "~/features/flight/components/Map/Element/SegmentedControl";
 import type { MapProjection } from "~/features/flight/hooks/useMapProjection";
+import type { MapType } from "~/features/flight/hooks/useMapType";
 import { OceanicTrackKey } from "~/features/oceanic-track/components/OceanicTrackKey";
 import { useFloatingPanel } from "~/shared/hooks/useFloatingPanel";
 import { VATSPY_DATA_PROJECT } from "~/shared/ui/Map/MapAttribution";
@@ -33,6 +35,8 @@ type Props = {
   placement?: "above" | "below";
   projection?: MapProjection;
   onProjectionChange?: (projection: MapProjection) => void;
+  mapType?: MapType;
+  onMapTypeChange?: (type: MapType) => void;
   hasFiledRoute?: boolean;
   hasEtopsRings?: boolean;
 };
@@ -178,6 +182,8 @@ export function MapOptionsControl({
   placement = "above",
   projection,
   onProjectionChange,
+  mapType,
+  onMapTypeChange,
   hasFiledRoute = false,
   hasEtopsRings = false,
 }: Props) {
@@ -325,6 +331,13 @@ export function MapOptionsControl({
               stretch={true}
             />
           </Field>
+        )}
+        {mapType !== undefined && onMapTypeChange !== undefined && (
+          <div className="col-span-full">
+            <Field label="Type">
+              <MapTypeSwitch value={mapType} onChange={onMapTypeChange} />
+            </Field>
+          </div>
         )}
       </div>
       {followsIntent && (

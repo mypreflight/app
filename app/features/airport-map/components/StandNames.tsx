@@ -21,6 +21,7 @@ type Props = {
   gates: StandName[];
   aprons: ReservedName[];
   terminals: TerminalName[];
+  fromZoom?: number;
 };
 
 const ZOOM_THRESHOLD = 16;
@@ -34,13 +35,13 @@ function nameIcon(name: string) {
   });
 }
 
-export function StandNames({ names, gates, aprons, terminals, onSelect }: Props) {
+export function StandNames({ names, gates, aprons, terminals, onSelect, fromZoom = ZOOM_THRESHOLD }: Props) {
   const map = useMap();
   const view = useViewBounds();
   const [zoom, setZoom] = useState(map.getZoom());
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
   const shown = useMemo(() => {
-    if (zoom < ZOOM_THRESHOLD || names.length === 0) return [];
+    if (zoom < fromZoom || names.length === 0) return [];
     const scale = metersPerPixel(names[0].position[0], zoom);
     const terminalPlaces = terminalNamesWithRoom(terminals, gatesWithRoom(gates, scale), names, scale).map(
       (terminal) => ({ ...terminal, alternatives: [] }),
@@ -49,7 +50,7 @@ export function StandNames({ names, gates, aprons, terminals, onSelect }: Props)
       ...stand,
       icon: nameIcon(stand.name),
     }));
-  }, [names, gates, aprons, terminals, zoom]);
+  }, [names, gates, aprons, terminals, zoom, fromZoom]);
 
   return (
     <>

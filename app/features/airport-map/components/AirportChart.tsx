@@ -7,7 +7,6 @@ import { AirportGround } from "~/features/airport-map/components/AirportGround";
 import { AirportZoomStages } from "~/features/airport-map/components/AirportZoomStages";
 import { ApproachLights } from "~/features/airport-map/components/ApproachLights";
 import { AreaNames } from "~/features/airport-map/components/AreaNames";
-import { ChartMovement } from "~/features/airport-map/components/ChartMovement";
 import { ConstructionSites } from "~/features/airport-map/components/ConstructionSites";
 import { APRON_NAMES_PANE, STAND_NAMES_PANE } from "~/features/airport-map/components/chartPanes";
 import { DeicingPads } from "~/features/airport-map/components/DeicingPads";
@@ -44,6 +43,7 @@ type Props = {
   showsStands: boolean;
   showsGates: boolean;
   onSelectStand: (standId: string) => void;
+  standsFromZoom?: number;
 };
 
 const NO_STANDS: StandName[] = [];
@@ -62,6 +62,7 @@ export function AirportChart({
   showsStands,
   showsGates,
   onSelectStand,
+  standsFromZoom,
 }: Props) {
   const [selectedTaxiway, setSelectedTaxiway] = useState<string | null>(null);
   const outline = useMemo(
@@ -95,21 +96,22 @@ export function AirportChart({
 
   return (
     <>
-      <ChartMovement />
       <AirportZoomStages bounds={bounds} />
       <AirportGround outline={outline} pavement={map.pavement} runways={runways} aprons={map.aprons} />
       <ConstructionSites sites={map.construction} />
       <DisusedTaxiways paths={map.disusedPaths} />
       {showsRunways && <Stopways stopways={map.stopways} />}
-      <TaxiwayLines
-        taxiways={map.taxiways}
-        pavement={map.pavement}
-        holdingPoints={map.holdingPoints}
-        runways={map.runwayStrips}
-        reserved={reserved}
-        selectedRef={selectedTaxiway}
-        onSelect={(ref) => setSelectedTaxiway((current) => (current === ref ? null : ref))}
-      />
+      {map.taxiways.length > 0 && (
+        <TaxiwayLines
+          taxiways={map.taxiways}
+          pavement={map.pavement}
+          holdingPoints={map.holdingPoints}
+          runways={map.runwayStrips}
+          reserved={reserved}
+          selectedRef={selectedTaxiway}
+          onSelect={(ref) => setSelectedTaxiway((current) => (current === ref ? null : ref))}
+        />
+      )}
       <DeicingPads pads={map.deicingPads} />
       <AirportBuildings buildings={map.buildings} towers={map.controlTowers} />
       {showsStands && <StandLines lines={map.standLines} />}
@@ -118,7 +120,14 @@ export function AirportChart({
         <AreaNames names={map.apronNames} className="chart-apron-name" fromZoom={APRON_NAMES_FROM_ZOOM} />
       </AirportPaneLayer>
       <AirportPaneLayer pane={STAND_NAMES_PANE}>
-        <StandNames names={stands} gates={gates} aprons={apronPlaces} terminals={terminals} onSelect={onSelectStand} />
+        <StandNames
+          names={stands}
+          gates={gates}
+          aprons={apronPlaces}
+          terminals={terminals}
+          onSelect={onSelectStand}
+          fromZoom={standsFromZoom}
+        />
         <GateNames names={gates} />
       </AirportPaneLayer>
       <TerminalNames names={terminals} gates={gates} stands={stands} />

@@ -10,12 +10,13 @@ type Loaded = {
 export function useAirportMap(
   airportId: string,
   { runways, terminals, parkingPositions, gates }: AirportRecords,
+  needsTaxiways = true,
 ): AirportMap | null {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
-    loadAirportMap(airportId, Promise.resolve({ runways, terminals, parkingPositions, gates })).then(
+    loadAirportMap(airportId, Promise.resolve({ runways, terminals, parkingPositions, gates }), needsTaxiways).then(
       (map) => {
         if (isCurrent) setLoaded({ airportId, map });
       },
@@ -24,7 +25,7 @@ export function useAirportMap(
     return () => {
       isCurrent = false;
     };
-  }, [airportId, runways, terminals, parkingPositions, gates]);
+  }, [airportId, runways, terminals, parkingPositions, gates, needsTaxiways]);
 
   return loaded?.airportId === airportId ? loaded.map : null;
 }

@@ -9,6 +9,7 @@ import {
   ILS_PANE,
   JET_BRIDGES_PANE,
   ONEWAY_PANE,
+  OUTLINE_EDGE_PANE,
   OUTLINE_PANE,
   SHOULDER_PANE,
   STAND_LINES_PANE,
@@ -62,6 +63,7 @@ const GROUND_SHEET: ChartSheet = {
     DEICING_PANE.name,
     BUILDINGS_PANE.name,
     BASE_PATHS,
+    OUTLINE_EDGE_PANE.name,
     STAND_LINES_PANE.name,
     JET_BRIDGES_PANE.name,
     TERMINALS_PANE.name,
@@ -105,7 +107,7 @@ const SheetSvg = L.SVG.extend({
   },
 }) as unknown as SheetRendererConstructor;
 
-export function layChartSheets(map: L.Map): () => void {
+export function layChartSheets(map: L.Map, takesBasePaths: boolean): () => void {
   const { getRenderer } = map;
   const sheets = [GROUND_SHEET, RUNWAY_SHEET, STOP_BAR_SHEET].map(({ pane, layers }) => {
     const element = map.getPane(pane.name) ?? map.createPane(pane.name);
@@ -113,8 +115,12 @@ export function layChartSheets(map: L.Map): () => void {
     return { layers, svg: new SheetSvg({ pane: pane.name, layers }).addTo(map) };
   });
 
-  map.getRenderer = (path) =>
-    sheets.find(({ layers }) => layers.includes(path.options.pane ?? BASE_PATHS))?.svg ?? getRenderer.call(map, path);
+  map.getRenderer = (path) => {
+    const pane = path.options.pane ?? BASE_PATHS;
+    const sheet =
+      pane === BASE_PATHS && !takesBasePaths ? undefined : sheets.find(({ layers }) => layers.includes(pane));
+    return sheet?.svg ?? getRenderer.call(map, path);
+  };
 
   return () => {
     map.getRenderer = getRenderer;

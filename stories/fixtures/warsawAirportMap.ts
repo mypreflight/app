@@ -13,13 +13,13 @@ export const warsawRecords = {
   gates: layout.gates,
 } as unknown as AirportRecords;
 
-const ground = layout.ground as unknown as GroundDetail;
+export const warsawGround = layout.ground as unknown as GroundDetail;
 
-export const warsawMap = toAirportMap(ground, warsawRecords);
+export const warsawMap = toAirportMap(warsawGround, warsawRecords);
 
 export const warsawTaxiwaysOnlyMap = toAirportMap(
   {
-    taxiways: ground.taxiways,
+    taxiways: warsawGround.taxiways,
     holdingPoints: [],
     standLines: [],
     aprons: [],

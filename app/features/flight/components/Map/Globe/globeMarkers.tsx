@@ -103,12 +103,11 @@ function ringCentre(ring: LatLngTuple[]): LatLngTuple {
 
 type AirportLayoutMarkerOptions = {
   onRunwayPick?: (runwayId: string) => void;
-  onParkingPositionPick?: (parkingPositionId: string) => void;
 };
 
 export function airportLayoutGlobeMarkers(
   scenes: GlobeAirportScene[],
-  { onRunwayPick, onParkingPositionPick }: AirportLayoutMarkerOptions = {},
+  { onRunwayPick }: AirportLayoutMarkerOptions = {},
 ): GlobeMarker[] {
   const markers: GlobeMarker[] = [];
   const runways = runwayGeometry(scenes);
@@ -140,13 +139,7 @@ export function airportLayoutGlobeMarkers(
       if (!parkingPosition.coordinates) continue;
       const selected = parkingPosition.id === scene.assignedParkingPositionId;
       const muted = scene.assignedParkingPositionId !== null && !selected;
-      const pickable = onParkingPositionPick !== undefined;
-      const className = [
-        "map-parking",
-        pickable && "map-parking--pickable",
-        selected && "map-parking--assigned",
-        muted && "map-parking--muted",
-      ]
+      const className = ["map-parking", selected && "map-parking--assigned", muted && "map-parking--muted"]
         .filter(Boolean)
         .join(" ");
       markers.push({
@@ -159,7 +152,6 @@ export function airportLayoutGlobeMarkers(
         ),
         minZoom: globeZoom(AIRPORT_LABELS_ZOOM_THRESHOLD),
         layer: selected ? 3 : 1,
-        onClick: pickable ? () => onParkingPositionPick(parkingPosition.id) : undefined,
       });
     }
   }

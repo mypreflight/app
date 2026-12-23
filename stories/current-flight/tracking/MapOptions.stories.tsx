@@ -5,6 +5,7 @@ import { type MapSettings, MapSettingsProvider, useMapSettings } from "~/app-sta
 import { FlightStatus } from "~/features/flight";
 import { MapOptionsControl } from "~/features/flight/components/Map/Box/Overlay/MapOptionsControl";
 import type { MapProjection } from "~/features/flight/hooks/useMapProjection";
+import type { MapType } from "~/features/flight/hooks/useMapType";
 import { trackingMapIntent } from "~/features/flight/model/calculation/trackingView.calculation";
 import { translateOceanicDirection } from "~/features/route/i18n";
 import { OceanicDirection } from "~/features/route/model/route.model";
@@ -17,6 +18,7 @@ type MapOptionsArgs = {
   hasFiledRoute: boolean;
   hasEtopsRings: boolean;
   onProjectionChange: (projection: MapProjection) => void;
+  onMapTypeChange: (type: MapType) => void;
   onSettingsChange: (settings: MapSettings) => void;
 };
 
@@ -34,12 +36,25 @@ function SettingsReport({ onChange }: SettingsReportProps) {
   return null;
 }
 
-function MapOptions({ status, hasFiledRoute, hasEtopsRings, onProjectionChange, onSettingsChange }: MapOptionsArgs) {
+function MapOptions({
+  status,
+  hasFiledRoute,
+  hasEtopsRings,
+  onProjectionChange,
+  onMapTypeChange,
+  onSettingsChange,
+}: MapOptionsArgs) {
   const [projection, setProjection] = useState<MapProjection>("mercator");
+  const [mapType, setMapType] = useState<MapType>("basic");
 
   const changeProjection = (next: MapProjection) => {
     setProjection(next);
     onProjectionChange(next);
+  };
+
+  const changeMapType = (next: MapType) => {
+    setMapType(next);
+    onMapTypeChange(next);
   };
 
   return (
@@ -51,6 +66,8 @@ function MapOptions({ status, hasFiledRoute, hasEtopsRings, onProjectionChange, 
           triggerClassName="relative"
           projection={projection}
           onProjectionChange={changeProjection}
+          mapType={mapType}
+          onMapTypeChange={changeMapType}
           hasFiledRoute={hasFiledRoute}
           hasEtopsRings={hasEtopsRings}
         />
@@ -96,6 +113,7 @@ const meta = {
     hasFiledRoute: true,
     hasEtopsRings: true,
     onProjectionChange: fn(),
+    onMapTypeChange: fn(),
     onSettingsChange: fn(),
   },
   argTypes: {
@@ -118,7 +136,7 @@ const meta = {
       story: { inline: false, iframeHeight: 640 },
       description: {
         component:
-          "The Map options button at the foot of the Tracking map opens a floating panel that grows from it. Projection switches the map between Mercator and the globe. In Auto mode the map follows the flight phase (the departure stand, taxi out, cruise, taxi in, the arrival stand) and the panel says which; Manual hands over what the map follows, how strongly it draws the great circle, the filed route and the ETP rings, and the FIR and oceanic track overlays. The settings are kept on the device. Escape, a click outside it, the button again or tabbing past its last control closes it, and Escape and tabbing out hand focus back to the button.",
+          "The Map options button at the foot of the Tracking map opens a floating panel that grows from it. Projection switches the map between Mercator and the globe. Type switches between Basic, which marks the airports by name, and Professional, which draws MyPreflight Map at the airport in view; it is drawn on Mercator only, so choosing Professional leaves the globe and choosing Globe goes back to Basic. In Auto mode the map follows the flight phase (the departure stand, taxi out, cruise, taxi in, the arrival stand) and the panel says which; Manual hands over what the map follows, how strongly it draws the great circle, the filed route and the ETP rings, and the FIR and oceanic track overlays. The settings are kept on the device. Escape, a click outside it, the button again or tabbing past its last control closes it, and Escape and tabbing out hand focus back to the button.",
       },
     },
   },
@@ -161,6 +179,30 @@ export const FollowsTheFlightPhase: Story = {
 
     await panelGone(canvasElement);
     await expect(trigger(canvasElement)).toHaveFocus();
+  },
+};
+
+export const Professional: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "The map starts on Basic. Choosing Professional asks the map for the airport's ground, in either mode.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const panel = await opened(canvasElement);
+
+    await expect(panel.getByRole("button", { name: "Map type: Basic" })).toHaveAttribute("aria-pressed", "true");
+
+    await userEvent.click(panel.getByRole("button", { name: "Map type: Professional" }));
+
+    await expect(args.onMapTypeChange).toHaveBeenCalledWith("professional");
+    await expect(panel.getByRole("button", { name: "Map type: Professional" })).toHaveAttribute("aria-pressed", "true");
+
+    await userEvent.click(panel.getByRole("button", { name: "Map mode: Manual" }));
+
+    await expect(panel.getByRole("button", { name: "Map type: Professional" })).toBeVisible();
   },
 };
 
@@ -292,7 +334,7 @@ export const WithoutAFiledRoute: Story = {
     }
     await expect(panel.getByRole("radio", { name: "Great circle: No" })).toBeEnabled();
 
-    panel.getByRole("button", { name: "Map mode: Manual" }).focus();
+    panel.getByRole("button", { name: "Map type: Professional" }).focus();
     await userEvent.tab();
 
     await panelGone(canvasElement);

@@ -1,15 +1,16 @@
 import L from "leaflet";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { LuArrowUp, LuMaximize2, LuMinimize2, LuMinus, LuPlus } from "react-icons/lu";
-import { MapContainer, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Popup, useMap, useMapEvents } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
 import { RunwayPopupCard } from "~/features/airport/components/Briefing/RunwayPopupCard";
 
 import { StandPopupCard } from "~/features/airport/components/Briefing/StandPopupCard";
 import type { Airport } from "~/features/airport/model/airport.model";
-import type { AtisEnd, RunwaysInUse } from "~/features/airport/model/atis.model";
+import type { RunwaysInUse } from "~/features/airport/model/atis.model";
 import type { Wind } from "~/features/airport/model/wind.model";
 import { AirportChart } from "~/features/airport-map/components/AirportChart";
+import { ChartMovement } from "~/features/airport-map/components/ChartMovement";
 import { ChartRunways } from "~/features/airport-map/components/ChartRunways";
 import { ChartSheets } from "~/features/airport-map/components/ChartSheets";
 import type { AirportMap } from "~/features/airport-map/model/airportMap.model";
@@ -29,6 +30,7 @@ import { ParkingPositionMarkers } from "~/features/flight/components/Map/Element
 import { RunwayLines } from "~/features/flight/components/Map/Element/RunwayLines";
 import { RunwayStatusLayer } from "~/features/flight/components/Map/Element/RunwayStatusLayer";
 import { TerminalPolygons } from "~/features/flight/components/Map/Element/TerminalPolygons";
+import { YourStandMarker } from "~/features/flight/components/Map/Element/YourStandMarker";
 import {
   assignedRunwayIds,
   runwaysConfirmedByAtis,
@@ -36,11 +38,9 @@ import {
 import type { FlightRunway, FlightStand } from "~/features/flight/model/pinnedAirports.model";
 import type { Gate } from "~/features/gate";
 import type { ParkingPosition } from "~/features/parking-position";
-import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import type { Runway } from "~/features/runway";
 import { computeRunwayLines } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import type { Terminal } from "~/features/terminal";
-import { escapeHtml } from "~/shared/lib/escapeHtml";
 import { padZero } from "~/shared/lib/time";
 
 export type BriefingMapLayer = "runways" | "terminals" | "parkingPositions" | "gates";
@@ -175,40 +175,6 @@ type SelectedRunway = {
   runway: Runway;
   position: L.LatLng;
 };
-
-type YourStandMarkerProps = {
-  stand: ParkingPosition;
-  end: AtisEnd;
-  onSelect: () => void;
-};
-
-function YourStandMarker({ stand, end, onSelect }: YourStandMarkerProps) {
-  const name = standName(stand.name);
-  const icon = useMemo(
-    () =>
-      L.divIcon({
-        className: "map-marker",
-        iconSize: [0, 0],
-        iconAnchor: [0, 0],
-        html: `<span class="map-your-stand"><span class="map-your-stand__flag"><b>${escapeHtml(name)}</b><small>${end === "arrival" ? "ARR" : "DEP"}</small></span><span class="map-your-stand__dot"></span></span>`,
-      }),
-    [name, end],
-  );
-
-  if (stand.coordinates === null) {
-    return null;
-  }
-
-  return (
-    <Marker
-      position={[stand.coordinates.latitude, stand.coordinates.longitude]}
-      icon={icon}
-      title={`Your ${end} stand ${name}`}
-      zIndexOffset={1000}
-      eventHandlers={{ click: onSelect }}
-    />
-  );
-}
 
 export function AirportBriefingMap({
   airport,
@@ -388,6 +354,7 @@ export function AirportBriefingMap({
       >
         <MapTileLayer />
         <MapWorldConstraint />
+        {groundMap !== null && <ChartMovement />}
         {groundMap === null ? layersOnMap : <ChartSheets>{layersOnMap}</ChartSheets>}
         <FitWhenSized bounds={bounds} />
         <MapResizeHandler />
