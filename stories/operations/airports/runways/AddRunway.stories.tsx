@@ -132,7 +132,8 @@ export const RequiredFields: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Create was pressed on an empty form, so each required field says so and nothing is sent. The width may stay empty: OpenStreetMap often has none.",
+        story:
+          "Create was pressed on an empty form, so each required field says so and nothing is sent. The width may stay empty: OpenStreetMap often has none.",
       },
     },
   },
