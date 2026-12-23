@@ -7,6 +7,7 @@ import {
   divertedAircraft,
   homeBaseAircraft,
   movedAircraft,
+  movedAircraftLeftOn,
   noArtAircraft,
   unconfirmedCheckedInAircraft,
   unknownLocationAircraft,
@@ -58,7 +59,7 @@ export const MovedSinceYouLeftIt: Story = {
     await expect(canvas.getByText("Flown").nextElementSibling).toHaveTextContent(dateToIcaoDate(daysAgo(6)));
     await expect(canvas.queryByText("First flown")).toBeNull();
     await expect(canvas.getByText("JFK")).toBeVisible();
-    await expect(canvas.getByText(/Left at/)).toHaveTextContent(`Left at PHL ${dateToIcaoDate(daysAgo(6))}`);
+    await expect(canvas.getByText(/Left at/)).toHaveTextContent(`Left at PHL ${dateToIcaoDate(movedAircraftLeftOn)}`);
   },
 };
 

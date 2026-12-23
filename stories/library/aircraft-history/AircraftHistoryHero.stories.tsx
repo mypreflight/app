@@ -6,6 +6,7 @@ import {
   daysAgo,
   homeBaseAircraft,
   movedAircraft,
+  movedAircraftLeftOn,
   noArtAircraft,
   unconfirmedCheckedInAircraft,
   withYouAircraft,
@@ -56,7 +57,7 @@ export const MovedSinceYouLeftIt: Story = {
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByText(
-        `Now at ${movedAircraft.lastAirport?.name}. You left it at ${movedAircraft.flights[0]?.landingAirport?.name} on ${dateToIcaoDate(daysAgo(6))}.`,
+        `Now at ${movedAircraft.lastAirport?.name}. You left it at ${movedAircraft.flights[0]?.landingAirport?.name} on ${dateToIcaoDate(movedAircraftLeftOn)}.`,
       ),
     ).toBeVisible();
   },
