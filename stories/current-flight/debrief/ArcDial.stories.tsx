@@ -27,7 +27,7 @@ type Story = StoryObj<typeof meta>;
 export const Speed: Story = {
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector("svg")).toBeVisible();
-    await expect(canvasElement.querySelectorAll("path")).toHaveLength(4);
+    await expect(canvasElement.querySelectorAll("path[class*=pink]")).toHaveLength(2);
   },
 };
 
@@ -35,6 +35,6 @@ export const NotRecorded: Story = {
   args: { value: null, second: null },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector("svg")).toBeVisible();
-    await expect(canvasElement.querySelectorAll("path")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll("path[class*=pink]")).toHaveLength(0);
   },
 };

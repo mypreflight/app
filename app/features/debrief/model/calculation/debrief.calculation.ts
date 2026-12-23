@@ -4,12 +4,12 @@ import {
   matchRunwayFrame,
   placeInFrame,
 } from "~/features/debrief/model/calculation/runwayFrame.calculation";
+import { exitTaxiway, groundBeside } from "~/features/debrief/model/calculation/runwayGround.calculation";
 import {
   type Climb,
   type ConfigurationChange,
   ConfigurationKind,
   DebriefPart,
-  type FlareRow,
   type FlightDebrief,
   type LandingDebrief,
   type ProfileRecording,
@@ -19,6 +19,7 @@ import {
   type TakeoffDebrief,
   type TracePoint,
 } from "~/features/debrief/model/debrief.model";
+import { type GroundDetail, NO_GROUND_DETAIL } from "~/features/ground-detail/model/groundDetail.model";
 import type { Runway } from "~/features/runway/model/runway.model";
 import { distanceInMetres } from "~/shared/lib/greatCircle";
 
@@ -40,8 +41,6 @@ const PEAK_AFTER_LANDING_MS = 2000;
 const PEAK_AFTER_LIFTOFF_MS = 10_000;
 const BOUNCE_MS = 300;
 const LASTING_SAMPLES = 3;
-const FLARE_HEIGHTS = [50, 40, 30, 20, 10];
-const FLARE_SEARCH_MS = 60_000;
 const SPEED_MARKS_KT = [100, 80, 60, 40];
 const CLIMB_FROM_FT = 35;
 const CLIMB_TO_FT = 1500;
@@ -262,7 +261,12 @@ function climbAfter(trace: TracePoint[], liftoff: number): Climb | null {
   };
 }
 
-function takeoffDebrief(moments: RecordedMoment[], index: number, runways: Runway[]): TakeoffDebrief {
+function takeoffDebrief(
+  moments: RecordedMoment[],
+  index: number,
+  runways: Runway[],
+  detail: GroundDetail,
+): TakeoffDebrief {
   const liftoff = moments[index];
   const frame = matchRunwayFrame(runways, liftoff);
   const recorded = moments.slice(sinceLastGap(moments, index), untilNextGap(moments, index) + 1);
@@ -280,6 +284,7 @@ function takeoffDebrief(moments: RecordedMoment[], index: number, runways: Runwa
   return {
     part: DebriefPart.Takeoff,
     frame: coveringPavement(frame, roll),
+    ground: groundBeside(detail, frame),
     key,
     trace,
     closeUp: between(trace, key.at - TAKEOFF_WINDOW_MS.before, key.at + TAKEOFF_WINDOW_MS.after),
@@ -320,29 +325,6 @@ function crossingHeight(approach: TracePoint[]): number | null {
   return before.height + (past.height - before.height) * fraction;
 }
 
-function flareRows(approach: TracePoint[], landing: Pick<LandingDebrief, "key" | "sinkRate" | "pitch">): FlareRow[] {
-  const { key, sinkRate, pitch } = landing;
-  const recent = approach.filter(({ at, moment }) => at >= key.at - FLARE_SEARCH_MS && !moment.onGround);
-  const rows = FLARE_HEIGHTS.flatMap((height): FlareRow[] => {
-    const above = recent.findLastIndex((point) => point.height >= height);
-    const point = recent[above];
-
-    return point === undefined
-      ? []
-      : [
-          {
-            height,
-            at: point.at,
-            sinkRate: point.sinkRate,
-            pitch: point.moment.pitch,
-            indicatedAirspeed: point.moment.indicatedAirspeed,
-          },
-        ];
-  });
-
-  return [...rows, { height: 0, at: key.at, sinkRate, pitch, indicatedAirspeed: key.moment.indicatedAirspeed }];
-}
-
 function runwayExit(rollout: TracePoint[], frame: RunwayFrame): TracePoint | null {
   const left = rollout.findIndex(({ right, moment }) =>
     moment.onRunway === null
@@ -365,6 +347,7 @@ function landingDebrief(
   runways: Runway[],
   bounces: number,
   earlierLandings: number,
+  detail: GroundDetail,
 ): LandingDebrief {
   const touchdown = moments[index];
   const frame = matchRunwayFrame(runways, touchdown);
@@ -382,6 +365,8 @@ function landingDebrief(
   const rollout = trace.slice(keyIndex);
   const measured = touchdowns.find(({ at }) => Math.abs(at - key.at) <= TOUCHDOWN_MATCH_MS);
   const pitch = measured?.pitch ?? key.moment.pitch;
+  const ground = groundBeside(detail, frame);
+  const exit = runwayExit(rollout, frame);
   const sinkRate = measured === undefined ? (trace[keyIndex - 1]?.sinkRate ?? null) : -measured.verticalSpeed;
 
   return {
@@ -390,6 +375,7 @@ function landingDebrief(
       frame,
       rollout.filter(({ moment }) => isAligned(frame, moment, ALIGNED_DEGREES)),
     ),
+    ground,
     key,
     trace,
     closeUp: between(trace, key.at - LANDING_WINDOW_MS.before, key.at + LANDING_WINDOW_MS.after),
@@ -401,13 +387,13 @@ function landingDebrief(
     pitch,
     bank: measured?.bank ?? key.moment.bank,
     thresholdHeight: frame.runway === null ? null : crossingHeight(approach),
-    exit: runwayExit(rollout, frame),
+    exit,
+    exitTaxiway: exit === null ? null : exitTaxiway(ground, rollout, exit, frame),
     speedMarks: SPEED_MARKS_KT.flatMap((knots) => {
       const point = rollout.find(({ moment }) => moment.groundSpeed !== null && moment.groundSpeed <= knots);
 
       return point === undefined || point === key ? [] : [{ knots, point }];
     }),
-    flare: flareRows(approach, { key, sinkRate, pitch }),
     bounces,
     earlierLandings,
   };
@@ -425,6 +411,8 @@ export function debriefFlight(
   recording: ProfileRecording,
   departureRunways: Runway[],
   landingRunways: Runway[],
+  departureGround = NO_GROUND_DETAIL,
+  landingGround = NO_GROUND_DETAIL,
 ): FlightDebrief {
   const { moments } = recording;
   const runs = groundRuns(moments);
@@ -434,7 +422,8 @@ export function debriefFlight(
   const landing = landings.at(-1);
 
   return {
-    takeoff: takeoff === undefined ? null : takeoffDebrief(moments, runs[takeoff].from, departureRunways),
+    takeoff:
+      takeoff === undefined ? null : takeoffDebrief(moments, runs[takeoff].from, departureRunways, departureGround),
     landing:
       landing === undefined
         ? null
@@ -444,6 +433,7 @@ export function debriefFlight(
             landingRunways,
             bouncesAfter(moments, runs, landing),
             landings.length - 1,
+            landingGround,
           ),
   };
 }

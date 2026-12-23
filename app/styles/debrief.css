@@ -1,0 +1,51 @@
+@media (prefers-reduced-motion: no-preference) {
+  .debrief-sweep {
+    animation: debrief-sweep 1200ms cubic-bezier(0.45, 0, 0.2, 1) backwards;
+  }
+  .debrief-settle {
+    animation: debrief-settle 300ms ease-out 950ms backwards;
+  }
+  .debrief-turn {
+    animation: debrief-turn 1200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .debrief-arc {
+    animation: debrief-arc 1200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .debrief-lean {
+    animation: debrief-lean 1200ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+}
+
+@keyframes debrief-sweep {
+  from {
+    clip-path: inset(-10px 100% -10px -10px);
+  }
+  to {
+    clip-path: inset(-10px -10px -10px -10px);
+  }
+}
+@keyframes debrief-settle {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes debrief-turn {
+  from {
+    transform: rotate(var(--turn-from));
+  }
+}
+@keyframes debrief-arc {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: var(--arc-from);
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes debrief-lean {
+  from {
+    transform: rotate(0deg) translate(0, 0);
+  }
+}

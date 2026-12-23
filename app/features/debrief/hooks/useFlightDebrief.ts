@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { debriefFlight } from "~/features/debrief/model/calculation/debrief.calculation";
 import type { FlightDebrief, ProfileRecording } from "~/features/debrief/model/debrief.model";
+import { type GroundDetail, NO_GROUND_DETAIL } from "~/features/ground-detail/model/groundDetail.model";
+import { PublicGroundDetailService } from "~/features/ground-detail/service";
 import type { Runway } from "~/features/runway/model/runway.model";
 import { useApi } from "~/shared/api/useApi";
 
@@ -11,7 +13,16 @@ type Loaded = {
   recording: ProfileRecording;
   departureRunways: Runway[];
   landingRunways: Runway[];
+  departureGround: GroundDetail;
+  landingGround: GroundDetail;
 };
+
+function fetchGround(airportId: string): Promise<GroundDetail> {
+  return new PublicGroundDetailService().fetchMap(airportId).catch((error) => {
+    console.error("Cannot fetch the airport ground", error);
+    return NO_GROUND_DETAIL;
+  });
+}
 
 type Options = {
   flightId: string;
@@ -53,12 +64,14 @@ export function useFlightDebrief({
         debriefService.fetchRecording(flightId),
         runwayService.fetchAll(departureAirportId),
         runwayService.fetchAll(landingAirportId),
-      ]).then(([recording, departureRunways, landingRunways]) => {
+        fetchGround(departureAirportId),
+        fetchGround(landingAirportId),
+      ]).then(([recording, departureRunways, landingRunways, departureGround, landingGround]) => {
         if (!cancelled) {
           setLoaded((current) =>
             current?.flightId === flightId && current.recording.moments.length === recording.moments.length
               ? current
-              : { flightId, recording, departureRunways, landingRunways },
+              : { flightId, recording, departureRunways, landingRunways, departureGround, landingGround },
           );
         }
       });
@@ -93,7 +106,13 @@ export function useFlightDebrief({
     () =>
       loaded === null || loaded.flightId !== flightId
         ? null
-        : debriefFlight(loaded.recording, loaded.departureRunways, loaded.landingRunways),
+        : debriefFlight(
+            loaded.recording,
+            loaded.departureRunways,
+            loaded.landingRunways,
+            loaded.departureGround,
+            loaded.landingGround,
+          ),
     [loaded, flightId],
   );
 

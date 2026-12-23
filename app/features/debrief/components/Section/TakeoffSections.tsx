@@ -2,7 +2,6 @@ import React from "react";
 import { PlotStack } from "~/features/debrief/components/Chart/PlotStack";
 import { PlotZoomControls } from "~/features/debrief/components/Chart/PlotZoomControls";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
-import { FlightScene } from "~/features/debrief/components/Instrument/FlightScene";
 import { PartInstruments } from "~/features/debrief/components/Instrument/PartInstruments";
 import { ClimbGradient } from "~/features/debrief/components/Section/ClimbGradient";
 import { DebriefTile } from "~/features/debrief/components/Section/DebriefTile";
@@ -21,6 +20,7 @@ import {
   secondsTicks,
 } from "~/features/debrief/model/calculation/debriefPlots.calculation";
 import { nearestPoint } from "~/features/debrief/model/calculation/moment.calculation";
+import { runwayReach } from "~/features/debrief/model/calculation/runwayFrame.calculation";
 import { shareOf } from "~/features/debrief/model/calculation/zoom.calculation";
 import type { TakeoffDebrief } from "~/features/debrief/model/debrief.model";
 import { figure } from "~/features/debrief/model/mapper/debriefFigures.mapper";
@@ -39,12 +39,13 @@ type Props = {
 };
 
 export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false }: Props) {
-  const { frame, key, trace, closeUp, climb, widestOnRoll, peakG, rollStart, rollLength } = takeoff;
+  const { frame, ground, key, trace, closeUp, climb, widestOnRoll, peakG, rollStart, rollLength } = takeoff;
   const seconds = secondsDomain(closeUp, key.at);
   const distance: PlotDomain = [0, distanceFlown(trace[trace.length - 1])];
-  const pavement: PlotDomain = [frame.pavementStart, frame.pavementEnd];
-  const overRunway = trace.filter(({ along }) => along <= frame.pavementEnd);
-  const runwayZoom = usePlotZoom(pavement, LEAST_RUNWAY_M);
+  const reach = runwayReach(frame);
+  const beyond = trace.findIndex(({ along }) => along > reach[1]);
+  const overRunway = beyond === -1 ? trace : trace.slice(0, beyond + 1);
+  const runwayZoom = usePlotZoom(reach, LEAST_RUNWAY_M);
   const rotationZoom = usePlotZoom(seconds, LEAST_ROTATION_S);
   const climbZoom = usePlotZoom(distance, LEAST_CLIMB_NM);
 
@@ -58,17 +59,19 @@ export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false
                 label="Runway zoom"
                 wholeLabel="Show the whole runway"
                 zoom={runwayZoom}
-                focus={shareOf(pavement, nearestPoint(overRunway, at).along)}
+                focus={shareOf(reach, nearestPoint(overRunway, at).along)}
               />
             }
             note={`Within ${figure(Math.abs(widestOnRoll.right), 1)} m of centre`}
           >
             <RunwayTrack
               frame={frame}
+              ground={ground}
               points={overRunway}
               keyPoint={key}
               keyLabel="Lift-off"
               showsTouchdownZone={false}
+              reach={reach}
               zoom={runwayZoom}
               spans={[
                 {
@@ -78,23 +81,23 @@ export function TakeoffSections({ takeoff, airport, at, onPick, isFitted = false
                   to: key.along,
                 },
               ]}
+              isFitted={isFitted}
               at={at}
             />
           </RunwayTile>
         )}
 
         <HeadlineTile title="Speed at lift-off" value={figure(key.moment.indicatedAirspeed)} unit="kt">
-          <FlightScene points={trace} keyPoint={key} keyLabel="Lift-off" at={at} />
+          <PartInstruments
+            keyPoint={key}
+            pitch={key.moment.pitch}
+            bank={key.moment.bank}
+            peakG={peakG}
+            frame={frame}
+            offset={key.right}
+            offsetLabel="Offset"
+          />
         </HeadlineTile>
-        <PartInstruments
-          keyPoint={key}
-          pitch={key.moment.pitch}
-          bank={key.moment.bank}
-          peakG={peakG}
-          frame={frame}
-          offset={key.right}
-          offsetLabel="Offset"
-        />
       </div>
 
       <DebriefTile

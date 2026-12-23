@@ -27,6 +27,7 @@ const LEAST_TICK_GAP = 13;
 const LANE_PADDING = 3;
 const LANE_ROW = 13;
 const LANE_LABEL_WIDTH = 66;
+const PAVEMENT_HEIGHT = 4;
 const PAGE_STEP = 10;
 const KEY_FACTOR = 1.5;
 
@@ -39,6 +40,7 @@ type Props = {
   rows: (visible: TracePoint[]) => PlotRow[];
   zoom: PlotZoom;
   marks?: PlotMark[];
+  pavementFrom?: number | null;
   configuration?: ConfigurationChange[];
   at: number;
   isFitted?: boolean;
@@ -97,6 +99,7 @@ export function PlotStack({
   rows: rowsFor,
   zoom,
   marks = [],
+  pavementFrom = null,
   configuration = [],
   at,
   isFitted = false,
@@ -299,127 +302,141 @@ export function PlotStack({
                   </g>
                 ))}
                 <g clipPath={`url(#${clipId}-${row.key})`}>
-                  {row.band && (
-                    <path
-                      d={`${linePath([...row.band.upper, ...[...row.band.lower].reverse()].map(place))}Z`}
-                      className="fill-gray-500/12 dark:fill-gray-400/12"
+                  {index === 0 && pavementFrom !== null && (
+                    <rect
+                      x={left(pavementFrom)}
+                      y={top(0)}
+                      width={Math.max(0, right - left(pavementFrom))}
+                      height={PAVEMENT_HEIGHT}
+                      className="fill-gray-600 dark:fill-gray-500"
                     />
                   )}
-                  {segments.map(
-                    (segment) =>
-                      segment.length > 1 && (
-                        <path
-                          key={segment[0][0]}
-                          d={`${linePath([
-                            [segment[0][0], top(row.fillsFrom)],
-                            ...segment,
-                            [segment[segment.length - 1][0], top(row.fillsFrom)],
-                          ])}Z`}
-                          className={tone.area}
-                        />
-                      ),
-                  )}
-                  {row.guides?.map((guide) => (
-                    <path
-                      key={guide.key}
-                      d={linePath(guide.points.map(place))}
-                      fill="none"
-                      strokeWidth={guide.isBold ? 1.5 : 1}
-                      strokeDasharray="5 4"
-                      className="stroke-gray-400 dark:stroke-gray-500"
-                    />
-                  ))}
-                  {shownMarks.map((mark) => (
-                    <line
-                      key={mark.label}
-                      x1={left(mark.at)}
-                      x2={left(mark.at)}
-                      y1={PAD}
-                      y2={bottom}
-                      strokeDasharray="2 3"
-                      className="stroke-gray-400 dark:stroke-gray-500"
-                    />
-                  ))}
-                  {segments.map(
-                    (segment) =>
-                      segment.length > 1 && (
-                        <path
-                          key={segment[0][0]}
-                          d={linePath(segment)}
-                          fill="none"
-                          strokeWidth={2}
-                          strokeLinejoin="round"
-                          className={tone.stroke}
-                        />
-                      ),
-                  )}
-                </g>
-                {index === 0 &&
-                  lane.map((entry) => (
-                    <line
-                      key={`${entry.at}-${entry.kind}`}
-                      x1={entry.left}
-                      x2={entry.left}
-                      y1={bottom}
-                      y2={bottom + 8 + entry.row * LANE_ROW}
-                      className="stroke-gray-400 dark:stroke-gray-500"
-                    />
-                  ))}
-                {index === 0 &&
-                  lane.map((entry) => {
-                    const isNearRight = entry.left > right - LANE_LABEL_WIDTH;
-
-                    return (
-                      <text
-                        key={`${entry.at}-${entry.kind}`}
-                        x={entry.left + (isNearRight ? -4 : 4)}
-                        y={bottom + 13 + entry.row * LANE_ROW}
-                        textAnchor={isNearRight ? "end" : "start"}
-                        strokeWidth={4}
-                        className="fill-gray-600 stroke-white font-sans text-xs [paint-order:stroke] dark:fill-gray-300 dark:stroke-gray-900"
-                      >
-                        {entry.label}
-                      </text>
-                    );
-                  })}
-                {cursor !== null && (
-                  <g>
-                    <line
-                      x1={left(x(cursor))}
-                      x2={left(x(cursor))}
-                      y1={PAD}
-                      y2={bottom}
-                      strokeWidth={1.5}
-                      className="stroke-gray-900 dark:stroke-white"
-                    />
-                    {cursorValue !== null && top(cursorValue) >= 0 && top(cursorValue) <= bottom + PAD && (
-                      <circle
-                        cx={left(x(cursor))}
-                        cy={top(cursorValue)}
-                        r={4}
-                        strokeWidth={2}
-                        className={twMerge("fill-white dark:fill-gray-900", tone.stroke)}
+                  <g className="debrief-sweep">
+                    <rect x={LEFT} y={0} width={right - LEFT} height={bottom + PAD} fill="none" />
+                    {row.band && (
+                      <path
+                        d={`${linePath([...row.band.upper, ...[...row.band.lower].reverse()].map(place))}Z`}
+                        className="fill-gray-500/12 dark:fill-gray-400/12"
                       />
                     )}
-                  </g>
-                )}
-                {index === 0 &&
-                  shownMarks.map((mark) => {
-                    const isNearRight = left(mark.at) > right - 80;
-
-                    return (
-                      <text
+                    {segments.map(
+                      (segment) =>
+                        segment.length > 1 && (
+                          <path
+                            key={segment[0][0]}
+                            d={`${linePath([
+                              [segment[0][0], top(row.fillsFrom)],
+                              ...segment,
+                              [segment[segment.length - 1][0], top(row.fillsFrom)],
+                            ])}Z`}
+                            className={tone.area}
+                          />
+                        ),
+                    )}
+                    {row.guides?.map((guide) => (
+                      <path
+                        key={guide.key}
+                        d={linePath(guide.points.map(place))}
+                        fill="none"
+                        strokeWidth={guide.isBold ? 1.5 : 1}
+                        strokeDasharray="5 4"
+                        className="stroke-gray-400 dark:stroke-gray-500"
+                      />
+                    ))}
+                    {shownMarks.map((mark) => (
+                      <line
                         key={mark.label}
-                        x={left(mark.at) + (isNearRight ? -5 : 5)}
-                        y={12}
-                        textAnchor={isNearRight ? "end" : "start"}
-                        strokeWidth={4}
-                        className="fill-gray-600 stroke-white font-sans text-xs [paint-order:stroke] dark:fill-gray-300 dark:stroke-gray-900"
-                      >
-                        {mark.label}
-                      </text>
-                    );
-                  })}
+                        x1={left(mark.at)}
+                        x2={left(mark.at)}
+                        y1={PAD}
+                        y2={bottom}
+                        strokeDasharray="2 3"
+                        className="stroke-gray-400 dark:stroke-gray-500"
+                      />
+                    ))}
+                    {segments.map(
+                      (segment) =>
+                        segment.length > 1 && (
+                          <path
+                            key={segment[0][0]}
+                            d={linePath(segment)}
+                            fill="none"
+                            strokeWidth={2}
+                            strokeLinejoin="round"
+                            className={tone.stroke}
+                          />
+                        ),
+                    )}
+                  </g>
+                </g>
+                <g className="debrief-settle">
+                  {index === 0 &&
+                    lane.map((entry) => (
+                      <line
+                        key={`${entry.at}-${entry.kind}`}
+                        x1={entry.left}
+                        x2={entry.left}
+                        y1={bottom}
+                        y2={bottom + 8 + entry.row * LANE_ROW}
+                        className="stroke-gray-400 dark:stroke-gray-500"
+                      />
+                    ))}
+                  {index === 0 &&
+                    lane.map((entry) => {
+                      const isNearRight = entry.left > right - LANE_LABEL_WIDTH;
+
+                      return (
+                        <text
+                          key={`${entry.at}-${entry.kind}`}
+                          x={entry.left + (isNearRight ? -4 : 4)}
+                          y={bottom + 13 + entry.row * LANE_ROW}
+                          textAnchor={isNearRight ? "end" : "start"}
+                          strokeWidth={4}
+                          className="fill-gray-600 stroke-white font-sans text-xs [paint-order:stroke] dark:fill-gray-300 dark:stroke-gray-900"
+                        >
+                          {entry.label}
+                        </text>
+                      );
+                    })}
+                  {cursor !== null && (
+                    <g>
+                      <line
+                        x1={left(x(cursor))}
+                        x2={left(x(cursor))}
+                        y1={PAD}
+                        y2={bottom}
+                        strokeWidth={1.5}
+                        className="stroke-gray-900 dark:stroke-white"
+                      />
+                      {cursorValue !== null && top(cursorValue) >= 0 && top(cursorValue) <= bottom + PAD && (
+                        <circle
+                          cx={left(x(cursor))}
+                          cy={top(cursorValue)}
+                          r={4}
+                          strokeWidth={2}
+                          className={twMerge("fill-white dark:fill-gray-900", tone.stroke)}
+                        />
+                      )}
+                    </g>
+                  )}
+                  {index === 0 &&
+                    shownMarks.map((mark) => {
+                      const isNearRight = left(mark.at) > right - 80;
+
+                      return (
+                        <text
+                          key={mark.label}
+                          x={left(mark.at) + (isNearRight ? -5 : 5)}
+                          y={12}
+                          textAnchor={isNearRight ? "end" : "start"}
+                          strokeWidth={4}
+                          className="fill-gray-600 stroke-white font-sans text-xs [paint-order:stroke] dark:fill-gray-300 dark:stroke-gray-900"
+                        >
+                          {mark.label}
+                        </text>
+                      );
+                    })}
+                </g>
                 {isLast &&
                   ticks(domain).map((tick) => (
                     <text

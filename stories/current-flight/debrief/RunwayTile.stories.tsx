@@ -3,9 +3,10 @@ import React from "react";
 import { expect, within } from "storybook/test";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
 import { RunwayTile } from "~/features/debrief/components/Section/RunwayTile";
+import { runwayReach } from "~/features/debrief/model/calculation/runwayFrame.calculation";
 import { takeoffDebrief } from "../../fixtures/debrief";
 
-const { frame, trace, key } = takeoffDebrief;
+const { frame, ground, trace, key } = takeoffDebrief;
 
 const meta = {
   title: "Current flight/Debrief/On the runway",
@@ -16,7 +17,9 @@ const meta = {
     children: (
       <RunwayTrack
         frame={frame}
-        points={trace.filter(({ along }) => along <= frame.pavementEnd)}
+        reach={runwayReach(frame)}
+        ground={ground}
+        points={trace.filter(({ along }) => along <= runwayReach(frame)[1])}
         keyPoint={key}
         keyLabel="Lift-off"
         spans={[{ key: "roll", label: "1,840 m roll", from: 0, to: key.along }]}

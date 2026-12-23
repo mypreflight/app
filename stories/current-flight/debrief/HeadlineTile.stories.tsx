@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, within } from "storybook/test";
-import { FlightScene } from "~/features/debrief/components/Instrument/FlightScene";
+import { PartInstruments } from "~/features/debrief/components/Instrument/PartInstruments";
 import { HeadlineTile } from "~/features/debrief/components/Section/HeadlineTile";
 import { landingDebrief } from "../../fixtures/debrief";
 
@@ -13,11 +13,14 @@ const meta = {
     value: "321",
     unit: "fpm",
     children: (
-      <FlightScene
-        points={landingDebrief.trace}
+      <PartInstruments
         keyPoint={landingDebrief.key}
-        keyLabel="Touchdown"
-        at={landingDebrief.key.at}
+        pitch={landingDebrief.pitch}
+        bank={landingDebrief.bank}
+        peakG={landingDebrief.peakG}
+        frame={landingDebrief.frame}
+        offset={landingDebrief.key.right}
+        offsetLabel="Offset"
       />
     ),
   },
@@ -25,7 +28,7 @@ const meta = {
     layout: "padded",
     docs: {
       description: {
-        component: "The one figure the page is opened for, large, over the aircraft at the moment it belongs to.",
+        component: "The one figure the page is opened for, large, over the dials that explain it.",
       },
     },
   },
@@ -42,7 +45,7 @@ export const Touchdown: Story = {
     await expect(size(canvas.getByText("321"))).toBeGreaterThan(
       size(canvas.getByRole("heading", { name: "Sink rate at touchdown" })),
     );
-    await expect(canvas.getByRole("img", { name: /from the side at touchdown/ })).toBeVisible();
+    await expect(canvas.getByText("Peak G")).toBeVisible();
   },
 };
 

@@ -527,20 +527,34 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
 - **Debrief cards** (`app/features/debrief/`): a dense page, read on one screen. From 960px of page width the Takeoff
   card takes the top half of the window and the Landing card the bottom half, each with Tiles on tint in three columns:
   the runway, the aircraft and the dials, then the two profiles in the order they were flown. The charts take the height
-  left over. Narrower, a Takeoff and Landing switch stands above one card and its tiles stack. A chart, or a height in
-  the flare table, can be pointed at or picked to move that card's moment, so these cards hold controls and open
-  nothing.
-- **Debrief colours:** each kind of measurement has one colour, on its line, its swatch, its dial and in the aircraft's
-  view: height and sink rate Indigo 500, speed Pink 600 (dark 500), distance from the centreline Sky 600, pitch Teal
+  left over. Narrower, a Takeoff and Landing switch stands above one card and its tiles stack. A chart
+  can be pointed at or picked to move that card's moment, so these cards hold controls and open nothing.
+- **Debrief colours:** each kind of measurement has one colour, on its line, its swatch and its
+  dial: height and sink rate Indigo 500, speed Pink 600 (dark 500), distance from the centreline Sky 600, pitch Teal
   500, G Amber 600. The set is checked for contrast and colour blindness on both papers. The area to the row's zero (one
   G for load) is filled at 12% (dark 20 to 25%). Figures and labels stay in the text colours, and guides stay gray. Only
   this page uses these colours for data.
-- **Debrief drawings:** flat fills, no gradient or glow, all SVG. The runway is an 18px strip with its markings,
-  numbers and grass, close to its real proportions, and its distances are drawn under it like dimensions on a plan. The
-  headline figure (sink rate at touchdown, indicated speed at lift-off) stands at 48px over the aircraft from the side,
-  which holds the pitch it really had at the picked moment and leaves the ground with the wheels. Below it four dials
-  (pitch and bank, speed, peak G, offset from the centreline), 44px or 36px in a narrow column, each with its label, its
-  figure and one short note. Figures here are never a list of labels and values. The airliner stands for any type.
+- **Debrief runway:** the runway from above, on the ground beside it: taxiways, aprons and buildings in the colours of
+  MyPreflight Map (the `--chart-*` variables, on `.runway-ground`), turned so the aircraft always moves left to right. A
+  margin of ground shows past both ends (5% of its length, 15% before a landing), so the runway is seen to begin and
+  end. The ground is to scale; the runway is 18px deep until the zoom makes its true width deeper. It carries its
+  threshold bars, numbers and aiming points, the path flown in Sky 300, a Pink dot at 100, 80, 60 and 40 knots, and the
+  distances under it like dimensions on a plan. Each exit is named on its own taxiway; the one taken is `yellow-300`,
+  with its name on a yellow sign as beside a real runway. Where every exit is on one side, the runway sits towards the
+  other. In the air the path rises off the ground at three times its true height (less where that would leave the
+  drawing), over its shadow on the ground, with thin posts and a light Sky fill between them; the shadow keeps the true
+  distance from the centreline. The approach profile marks the threshold and draws the runway from it as a gray strip on
+  the ground.
+- **Debrief dials:** the headline figure (sink rate at touchdown, indicated speed at lift-off) stands at 48px over four
+  dials: pitch and bank, speed, peak G and the offset from the centreline. They are drawn like the refueller and the
+  containers: a gray case with a two-stop gradient and four screws, a dark face, on a small Plate (`InstrumentCase`),
+  52px, or 40px in a narrow column. Colour is only on the reading: the arc or the line in the measurement's colour. Each
+  has its label, its figure and one short note beside it, never a list of labels and values. The page draws no aircraft
+  from the side.
+- **Debrief motion** (`debrief.css`): once, when a card first draws, the lines and the path sweep in from left to right,
+  the way the flight was flown, over 1.2s; the needles, the horizon and the offset swing from rest to their readings in
+  the same time; then the marks, names and distances fade in over 300ms. Zooming, pointing and new data never replay it,
+  and with reduced motion everything is there at once.
 - **Nothing to split:** when a loadsheet carries no split by cabin, the tiles give way to a box of the same height (one
   row of tiles, or two from three cabins), its 12px corners drawn in a dashed `gray-300` (dark `gray-700`) over Paper at
   40%, holding the flight's seats side by side at 60% opacity and "No cabin split on this loadsheet." below them, all

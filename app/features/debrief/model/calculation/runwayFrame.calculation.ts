@@ -1,4 +1,5 @@
-import type { RecordedMoment, RunwayFrame } from "~/features/debrief/model/debrief.model";
+import type { FramePosition, RecordedMoment, RunwayFrame } from "~/features/debrief/model/debrief.model";
+import type { PlotDomain } from "~/features/debrief/model/plot.model";
 import { reciprocalDesignator, runwayBearing } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import type { Runway } from "~/features/runway/model/runway.model";
 import {
@@ -10,6 +11,7 @@ import {
 } from "~/shared/lib/greatCircle";
 import type { Coordinates } from "~/shared/models/coordinates";
 
+const PAST_END_SHARE = 0.05;
 const PAVEMENT_END_TOLERANCE_M = 30;
 const MEASURED_TOLERANCE_M = 50;
 const MATCH_HEADING_DEGREES = 30;
@@ -17,11 +19,6 @@ const MATCH_WIDTH_M = 60;
 const MATCH_BEFORE_M = 600;
 const MATCH_BEYOND_M = 300;
 const UNMATCHED_WIDTH_M = 45;
-
-export type FramePosition = {
-  along: number;
-  right: number;
-};
 
 export function headingDifference(from: number, to: number): number {
   return ((((to - from) % 360) + 540) % 360) - 180;
@@ -105,6 +102,12 @@ export function matchRunwayFrame(runways: Runway[], moment: RecordedMoment): Run
       isMeasured: false,
     }
   );
+}
+
+export function runwayReach({ pavementStart, pavementEnd }: RunwayFrame, beforeShare = PAST_END_SHARE): PlotDomain {
+  const length = pavementEnd - pavementStart;
+
+  return [pavementStart - length * beforeShare, pavementEnd + length * PAST_END_SHARE];
 }
 
 export function coveringPavement(frame: RunwayFrame, positions: FramePosition[]): RunwayFrame {

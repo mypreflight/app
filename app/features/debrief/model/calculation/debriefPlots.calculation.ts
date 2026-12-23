@@ -31,6 +31,7 @@ const NARROWEST_M = 20;
 const WIDEST_M = 600;
 const WHOLE_APPROACH_NM = 15;
 const LEAST_APPROACH_NM = 2;
+const BEYOND_TOUCHDOWN_SHARE = 0.05;
 
 const APPROACH_KEYS: PlotKeyEntry[] = [
   { label: "3° path", isBand: false },
@@ -52,6 +53,12 @@ function pathHeight(nauticalMiles: number, degrees: number): number {
 
 export function approachReach({ trace }: LandingDebrief): number {
   return Math.min(WHOLE_APPROACH_NM, Math.max(LEAST_APPROACH_NM, distanceToThreshold(trace[0])));
+}
+
+export function approachDomain(landing: LandingDebrief): PlotDomain {
+  const reach = approachReach(landing);
+
+  return [reach, Math.min(0, distanceToThreshold(landing.key)) - reach * BEYOND_TOUCHDOWN_SHARE];
 }
 
 export function approachPoints({ trace, key }: LandingDebrief): TracePoint[] {

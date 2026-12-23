@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { DebriefPartView } from "~/features/debrief/components/DebriefPartView";
 import { landingDebrief, takeoffDebrief } from "../../fixtures/debrief";
 
@@ -35,7 +35,7 @@ export const Takeoff: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "Speed at lift-off" })).toBeVisible();
-    await expect(canvas.getByText(/m roll, \d+% of the runway/)).toBeVisible();
+    await waitFor(() => expect(canvas.getByText(/m roll, \d+% of the runway/)).toBeVisible());
   },
 };
 

@@ -2,18 +2,16 @@ import React from "react";
 import { PlotStack } from "~/features/debrief/components/Chart/PlotStack";
 import { PlotZoomControls } from "~/features/debrief/components/Chart/PlotZoomControls";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
-import { FlightScene } from "~/features/debrief/components/Instrument/FlightScene";
 import { PartInstruments } from "~/features/debrief/components/Instrument/PartInstruments";
 import { DebriefTile } from "~/features/debrief/components/Section/DebriefTile";
 import { FIRST_COLUMN } from "~/features/debrief/components/Section/debriefLayout";
-import { FlareTable } from "~/features/debrief/components/Section/FlareTable";
 import { HeadlineTile } from "~/features/debrief/components/Section/HeadlineTile";
 import { PartCard } from "~/features/debrief/components/Section/PartCard";
 import { RunwayTile } from "~/features/debrief/components/Section/RunwayTile";
 import { usePlotZoom } from "~/features/debrief/hooks/usePlotZoom";
 import {
+  approachDomain,
   approachPoints,
-  approachReach,
   approachRows,
   distanceToThreshold,
   flareRows,
@@ -23,14 +21,15 @@ import {
   secondsTicks,
 } from "~/features/debrief/model/calculation/debriefPlots.calculation";
 import { nearestPoint } from "~/features/debrief/model/calculation/moment.calculation";
+import { runwayReach } from "~/features/debrief/model/calculation/runwayFrame.calculation";
 import { shareOf } from "~/features/debrief/model/calculation/zoom.calculation";
 import type { LandingDebrief, RunwaySpan } from "~/features/debrief/model/debrief.model";
 import { figure, formatFeet } from "~/features/debrief/model/mapper/debriefFigures.mapper";
-import type { PlotDomain } from "~/features/debrief/model/plot.model";
 
 const LEAST_APPROACH_NM = 0.5;
 const LEAST_FLARE_S = 3;
 const LEAST_RUNWAY_M = 300;
+const BEFORE_THRESHOLD_SHARE = 0.15;
 
 type Props = {
   landing: LandingDebrief;
@@ -56,6 +55,10 @@ function landingSpans({ key, exit }: LandingDebrief): RunwaySpan[] {
   ];
 }
 
+function thresholdNote({ thresholdHeight }: LandingDebrief): string | undefined {
+  return thresholdHeight === null ? undefined : `${formatFeet(thresholdHeight)} over the threshold`;
+}
+
 function landingNotes({ bounces, earlierLandings }: LandingDebrief): string[] {
   return [
     ...(earlierLandings > 0
@@ -70,17 +73,19 @@ function landingNotes({ bounces, earlierLandings }: LandingDebrief): string[] {
 }
 
 export function LandingSections({ landing, airport, at, onPick, isFitted = false }: Props) {
-  const { frame, key, trace, closeUp, exit, speedMarks, peakG, thresholdHeight } = landing;
+  const { frame, ground, key, trace, closeUp, exit, speedMarks, peakG, exitTaxiway } = landing;
   const approach = approachPoints(landing);
-  const distance: PlotDomain = [approachReach(landing), Math.min(0, distanceToThreshold(key))];
-  const pavement: PlotDomain = [frame.pavementStart, frame.pavementEnd];
-  const onRunway = trace.filter(
-    (point) => point.along >= frame.pavementStart && (exit === null || point.at <= exit.at),
-  );
+  const distance = approachDomain(landing);
+  const reach = runwayReach(frame, BEFORE_THRESHOLD_SHARE);
+  const arriving = trace.findIndex(({ along }) => along >= reach[0]);
+  const onRunway =
+    arriving === -1
+      ? []
+      : trace.slice(Math.max(0, arriving - 1)).filter(({ at: time }) => exit === null || time <= exit.at);
   const seconds = secondsDomain(closeUp, key.at);
   const approachZoom = usePlotZoom(distance, LEAST_APPROACH_NM);
   const flareZoom = usePlotZoom(seconds, LEAST_FLARE_S);
-  const runwayZoom = usePlotZoom(pavement, LEAST_RUNWAY_M);
+  const runwayZoom = usePlotZoom(reach, LEAST_RUNWAY_M);
 
   return (
     <PartCard
@@ -92,26 +97,30 @@ export function LandingSections({ landing, airport, at, onPick, isFitted = false
       <div className={FIRST_COLUMN}>
         {frame.runway !== null && onRunway.length > 1 && (
           <RunwayTile
-            note={thresholdHeight === null ? undefined : `Crossed the threshold at ${formatFeet(thresholdHeight)}`}
+            note={exitTaxiway === null ? undefined : `Vacated at ${exitTaxiway.name}`}
             controls={
               <PlotZoomControls
                 label="Runway zoom"
                 wholeLabel="Show the whole runway"
                 zoom={runwayZoom}
-                focus={shareOf(pavement, nearestPoint(onRunway, at).along)}
+                focus={shareOf(reach, nearestPoint(onRunway, at).along)}
               />
             }
           >
             <RunwayTrack
               frame={frame}
+              ground={ground}
+              exitTaxiway={exitTaxiway}
               points={onRunway}
               keyPoint={key}
               keyLabel="Touchdown"
               speedMarks={speedMarks}
               exit={exit}
               showsTouchdownZone
+              reach={reach}
               zoom={runwayZoom}
               spans={landingSpans(landing)}
+              isFitted={isFitted}
               at={at}
             />
           </RunwayTile>
@@ -121,19 +130,18 @@ export function LandingSections({ landing, airport, at, onPick, isFitted = false
           title="Sink rate at touchdown"
           value={figure(landing.sinkRate)}
           unit="fpm"
-          note={landing.isSinkFromSimulator ? undefined : "Worked out from the altitude"}
+          note={landing.isSinkFromSimulator ? thresholdNote(landing) : "Worked out from the altitude"}
         >
-          <FlightScene points={trace} keyPoint={key} keyLabel="Touchdown" keyPitch={landing.pitch} at={at} />
+          <PartInstruments
+            keyPoint={key}
+            pitch={landing.pitch}
+            bank={landing.bank}
+            peakG={peakG}
+            frame={frame}
+            offset={key.right}
+            offsetLabel="Offset"
+          />
         </HeadlineTile>
-        <PartInstruments
-          keyPoint={key}
-          pitch={landing.pitch}
-          bank={landing.bank}
-          peakG={peakG}
-          frame={frame}
-          offset={key.right}
-          offsetLabel="Offset"
-        />
       </div>
 
       <DebriefTile
@@ -158,6 +166,8 @@ export function LandingSections({ landing, airport, at, onPick, isFitted = false
             rows={(visible) => approachRows(landing, visible)}
             zoom={approachZoom}
             isFitted={isFitted}
+            marks={frame.runway === null ? [] : [{ at: 0, label: "Threshold" }]}
+            pavementFrom={frame.runway === null ? null : 0}
             configuration={landing.configuration}
             at={at}
             onPick={onPick}
@@ -177,25 +187,20 @@ export function LandingSections({ landing, airport, at, onPick, isFitted = false
           />
         }
       >
-        <div className="grid min-h-0 flex-1 gap-3 @min-[40rem]:grid-cols-[minmax(0,1fr)_9.5rem]">
-          <div className="min-h-0 min-w-0">
-            <PlotStack
-              label="Sink rate, pitch and G around touchdown"
-              points={closeUp}
-              x={secondsFrom(key.at)}
-              domain={seconds}
-              ticks={secondsTicks}
-              rows={(visible) => flareRows(landing, visible)}
-              zoom={flareZoom}
-              isFitted={isFitted}
-              marks={[{ at: 0, label: "Touchdown" }]}
-              at={at}
-              onPick={onPick}
-            />
-          </div>
-          <div className="border-gray-200 @min-[40rem]:border-s @min-[40rem]:ps-3 dark:border-gray-800">
-            <FlareTable rows={landing.flare} at={at} onPick={onPick} />
-          </div>
+        <div className="min-h-0 flex-1">
+          <PlotStack
+            label="Sink rate, pitch and G around touchdown"
+            points={closeUp}
+            x={secondsFrom(key.at)}
+            domain={seconds}
+            ticks={secondsTicks}
+            rows={(visible) => flareRows(landing, visible)}
+            zoom={flareZoom}
+            isFitted={isFitted}
+            marks={[{ at: 0, label: "Touchdown" }]}
+            at={at}
+            onPick={onPick}
+          />
         </div>
       </DebriefTile>
     </PartCard>

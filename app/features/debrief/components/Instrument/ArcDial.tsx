@@ -1,8 +1,10 @@
-import React from "react";
+import React, { type CSSProperties } from "react";
+import { twMerge } from "tailwind-merge";
 import { PLOT_TONES } from "~/features/debrief/components/Chart/plotTone";
+import { InstrumentCase } from "~/features/debrief/components/Instrument/InstrumentCase";
 import type { PlotDomain, PlotTone } from "~/features/debrief/model/plot.model";
 
-const RADIUS = 25;
+const RADIUS = 18;
 const START_DEGREES = -135;
 const SWEEP_DEGREES = 270;
 
@@ -37,53 +39,40 @@ export function ArcDial({ tone, domain, step, from, value, second = null }: Prop
   const colours = PLOT_TONES[tone];
 
   return (
-    <svg
-      viewBox="-32 -32 64 64"
-      className="size-11 shrink-0 @min-[20rem]/dials:size-9 @min-[26rem]/dials:size-11"
-      aria-hidden={true}
-    >
-      <circle r={29.5} strokeWidth={3} className="fill-white stroke-gray-700 dark:fill-gray-900 dark:stroke-gray-600" />
-      <path
-        d={arc(START_DEGREES, START_DEGREES + SWEEP_DEGREES)}
-        fill="none"
-        strokeWidth={4}
-        className="stroke-gray-200 dark:stroke-gray-700"
-      />
+    <InstrumentCase>
+      <path d={arc(START_DEGREES, START_DEGREES + SWEEP_DEGREES)} fill="none" strokeWidth={4} stroke="var(--track)" />
       {value !== null && (
-        <path d={arc(angle(from), angle(value))} fill="none" strokeWidth={4} className={colours.stroke} />
-      )}
-      {steps.map((reading) => {
-        const [outerX, outerY] = place(angle(reading), 22);
-        const [innerX, innerY] = place(angle(reading), 18.5);
-
-        return (
-          <line
-            key={reading}
-            x1={outerX}
-            y1={outerY}
-            x2={innerX}
-            y2={innerY}
-            strokeWidth={1}
-            className="stroke-gray-500 dark:stroke-gray-400"
-          />
-        );
-      })}
-      {second !== null && (
         <path
-          d="M0 -21.5L-3 -15H3Z"
-          transform={`rotate(${angle(second)})`}
+          d={arc(angle(from), angle(value))}
+          pathLength={1}
+          fill="none"
+          strokeWidth={4}
+          style={{ "--arc-from": value < from ? -1 : 1 } as CSSProperties}
+          className={twMerge("debrief-arc", colours.stroke)}
+        />
+      )}
+      {steps.map((reading) => (
+        <path
+          key={reading}
+          d="M0 -14.5V-11.5"
+          transform={`rotate(${angle(reading)})`}
           strokeWidth={1}
-          className={`fill-white dark:fill-gray-900 ${colours.stroke}`}
+          stroke="var(--lamp)"
         />
+      ))}
+      {second !== null && (
+        <path d="M0 -15.5L-3 -9.5H3Z" transform={`rotate(${angle(second)})`} className={colours.fill} />
       )}
       {value !== null && (
         <path
-          d="M-1.6 4L-0.7 -20H0.7L1.6 4Z"
-          transform={`rotate(${angle(value)})`}
-          className="fill-gray-900 dark:fill-white"
+          d="M-1.7 4L-0.8 -17H0.8L1.7 4Z"
+          style={{ transform: `rotate(${angle(value)}deg)`, "--turn-from": `${angle(from)}deg` } as CSSProperties}
+          fill="var(--lamp)"
+          className="debrief-turn"
         />
       )}
-      <circle r={3} className="fill-gray-900 dark:fill-white" />
-    </svg>
+      <circle r={3} fill="var(--lamp)" />
+      <circle r={1.2} fill="var(--ink)" />
+    </InstrumentCase>
   );
 }

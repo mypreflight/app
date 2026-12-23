@@ -32,6 +32,6 @@ export const FarLeft: Story = {
   args: { right: -14 },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector("svg")).toBeVisible();
-    await expect(Number(canvasElement.querySelector("line")?.getAttribute("x1"))).toBeLessThan(0);
+    await expect(canvasElement.querySelector("g[style*='translate(-']")).not.toBeNull();
   },
 };

@@ -32,6 +32,6 @@ export const Banked: Story = {
   args: { pitch: -2, bank: 12 },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector("svg")).toBeVisible();
-    await expect(canvasElement.querySelector("g[transform^='rotate(-12)']")).not.toBeNull();
+    await expect(canvasElement.querySelector("g[style*='rotate(-12deg)']")).not.toBeNull();
   },
 };

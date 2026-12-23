@@ -55,7 +55,8 @@ export const OnADesktop: Story = {
 
     const climb = within(takeoff).getByRole("slider", { name: "Climb against the distance flown" });
     const before = climb.getAttribute("aria-valuenow");
-    await userEvent.click(within(landing).getByRole("button", { name: "50 ft" }));
+    within(landing).getByRole("slider", { name: "Sink rate, pitch and G around touchdown" }).focus();
+    await userEvent.keyboard("{ArrowLeft}");
     await expect(climb).toHaveAttribute("aria-valuenow", before);
   },
 };

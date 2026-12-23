@@ -27,7 +27,9 @@ export const Landing: Story = {
     const canvas = within(canvasElement);
     const titles = canvas.getAllByRole("heading").map((heading) => heading.textContent);
     await expect(titles).toEqual(["Landing", "On the runway", "Sink rate at touchdown", "Approach profile", "Flare"]);
-    await userEvent.click(canvas.getByRole("button", { name: "30 ft" }));
+    canvas.getByRole("slider", { name: "Sink rate, pitch and G around touchdown" }).focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(canvas.queryByRole("table")).toBeNull();
     await expect(args.onPick).toHaveBeenCalled();
 
     const zoom = within(canvas.getByRole("group", { name: "Approach profile zoom" }));

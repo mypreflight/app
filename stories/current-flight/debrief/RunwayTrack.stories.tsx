@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
+import { runwayReach } from "~/features/debrief/model/calculation/runwayFrame.calculation";
 import { landingDebrief, takeoffDebrief } from "../../fixtures/debrief";
 import { onCard } from "../../support/frames";
 
@@ -10,7 +11,10 @@ const meta = {
   decorators: [onCard],
   args: {
     frame: landingDebrief.frame,
-    points: landingDebrief.trace.filter(({ along }) => along >= landingDebrief.frame.pavementStart),
+    reach: runwayReach(landingDebrief.frame, 0.15),
+    ground: landingDebrief.ground,
+    exitTaxiway: landingDebrief.exitTaxiway,
+    points: landingDebrief.trace.filter(({ along }) => along >= runwayReach(landingDebrief.frame, 0.15)[0]),
     keyPoint: landingDebrief.key,
     keyLabel: "Touchdown",
     spans: [
@@ -33,7 +37,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The runway from above, close to its real proportions, with the path along it. The distances are drawn under it like dimensions on a plan. On a landing the tinted part is the touchdown zone, and the dots mark the speeds the aircraft slowed through.",
+          "The runway from above with the taxiways, aprons and buildings beside it, and the path along it. The runway is drawn wider than its true width until the zoom reaches it, and the ground beside it is to scale. On a landing the tinted part is the touchdown zone, the dots mark the speeds the aircraft slowed through, and the exit taken wears its sign. In the air the path rises above the ground it flew over, three times its true height, over its shadow.",
       },
     },
   },
@@ -46,9 +50,20 @@ type Story = StoryObj<typeof meta>;
 export const Landing: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Touchdown")).toBeVisible();
-    await expect(canvas.getByText("Exit")).toBeVisible();
-    await expect(canvas.getByText("2,000 m rollout")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("Touchdown")).toBeVisible());
+    await expect(canvas.queryByText("Exit")).toBeNull();
+    await waitFor(() => expect(canvas.getByText(landingDebrief.exitTaxiway?.name ?? "No exit")).toBeVisible());
+    await waitFor(() => expect(canvas.getByText("2,000 m rollout")).toBeVisible());
+  },
+};
+
+export const NoGroundDetail: Story = {
+  args: { ground: takeoffDebrief.ground, exitTaxiway: null },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvas.getByText("Touchdown")).toBeVisible());
+    await waitFor(() => expect(canvas.getByText("Exit")).toBeVisible());
+    await waitFor(() => expect(canvas.getByText("2,000 m rollout")).toBeVisible());
   },
 };
 
@@ -56,7 +71,7 @@ export const ZoomedOnTouchdown: Story = {
   args: { zoom: { view: { start: 0, end: 0.25 }, least: 0.1, change: fn() } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Touchdown")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("Touchdown")).toBeVisible());
     await expect(canvas.queryByText("Exit")).toBeNull();
   },
 };
@@ -64,7 +79,10 @@ export const ZoomedOnTouchdown: Story = {
 export const Takeoff: Story = {
   args: {
     frame: takeoffDebrief.frame,
-    points: takeoffDebrief.trace.filter(({ along }) => along <= takeoffDebrief.frame.pavementEnd),
+    reach: runwayReach(takeoffDebrief.frame),
+    ground: takeoffDebrief.ground,
+    exitTaxiway: null,
+    points: takeoffDebrief.trace.filter(({ along }) => along <= runwayReach(takeoffDebrief.frame)[1]),
     keyPoint: takeoffDebrief.key,
     keyLabel: "Lift-off",
     spans: [{ key: "roll", label: "1,840 m roll", from: 0, to: takeoffDebrief.key.along }],
@@ -75,7 +93,7 @@ export const Takeoff: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Lift-off")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("Lift-off")).toBeVisible());
     await expect(canvas.queryByText("Exit")).toBeNull();
   },
 };

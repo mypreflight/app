@@ -30,6 +30,36 @@ export type ProfileRecording = {
   touchdowns: RecordedTouchdown[];
 };
 
+export type FramePosition = {
+  along: number;
+  right: number;
+};
+
+export type GroundLane = {
+  id: string;
+  name: string | null;
+  path: FramePosition[];
+};
+
+export type GroundPlot = {
+  id: string;
+  outlines: FramePosition[][];
+};
+
+export type TaxiwayExit = {
+  key: string;
+  name: string;
+  along: number;
+  side: 1 | -1;
+};
+
+export type RunwayGround = {
+  taxiways: GroundLane[];
+  aprons: GroundPlot[];
+  buildings: GroundPlot[];
+  exits: TaxiwayExit[];
+};
+
 export type RunwayFrame = {
   runway: Runway | null;
   opposite: Runway | null;
@@ -79,14 +109,6 @@ export type RunwaySpan = {
   to: number;
 };
 
-export type FlareRow = {
-  height: number;
-  at: number;
-  sinkRate: number | null;
-  pitch: number | null;
-  indicatedAirspeed: number | null;
-};
-
 export enum DebriefPart {
   Takeoff = "takeoff",
   Landing = "landing",
@@ -94,6 +116,7 @@ export enum DebriefPart {
 
 type RecordedPart = {
   frame: RunwayFrame;
+  ground: RunwayGround;
   key: TracePoint;
   trace: TracePoint[];
   closeUp: TracePoint[];
@@ -125,8 +148,8 @@ export type LandingDebrief = RecordedPart & {
   bank: number | null;
   thresholdHeight: number | null;
   exit: TracePoint | null;
+  exitTaxiway: TaxiwayExit | null;
   speedMarks: SpeedMark[];
-  flare: FlareRow[];
   bounces: number;
   earlierLandings: number;
 };

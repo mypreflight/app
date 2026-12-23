@@ -3,10 +3,12 @@ import type { LandingDebrief, ProfileRecording, TakeoffDebrief } from "~/feature
 import { parseProfileRecording } from "~/features/debrief/model/mapper/profileRecording.mapper";
 import type { ApiProfileChunk } from "~/features/debrief/request";
 import { type Flight, FlightStatus } from "~/features/flight";
+import { type GroundDetail, NO_GROUND_DETAIL } from "~/features/ground-detail/model/groundDetail.model";
 import type { Runway } from "~/features/runway";
 import type { ServiceStubs } from "../support/api";
 import { natFlight } from "./briefing";
 import profile from "./frankfurt-new-york-profile.json";
+import newYorkGround from "./new-york-ground.json";
 import { CAPTAIN } from "./tracking";
 
 const HALF_FLIGHT_MS = 4 * 60 * 60 * 1000;
@@ -27,7 +29,13 @@ export function atSimulationRate(simulationRate: number): ProfileRecording {
   return { ...wholeRecording, moments: wholeRecording.moments.map((moment) => ({ ...moment, simulationRate })) };
 }
 
-const debrief = debriefFlight(wholeRecording, departureRunways, landingRunways);
+const debrief = debriefFlight(
+  wholeRecording,
+  departureRunways,
+  landingRunways,
+  NO_GROUND_DETAIL,
+  newYorkGround as unknown as GroundDetail,
+);
 
 export const takeoffDebrief = debrief.takeoff as TakeoffDebrief;
 export const landingDebrief = debrief.landing as LandingDebrief;
