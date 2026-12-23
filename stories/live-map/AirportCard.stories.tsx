@@ -37,7 +37,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "An airport clicked on the live map: where it is, its local time and its live flights, kept compact because it sits over the map. Four or fewer flights are listed; more are listed in the panel. Its runways, terminals, gates and stands load onto the map on request, and the map then frames the airport under the card.",
+          "An airport clicked on the live map: where it is, its local time and its live flights, kept compact because it sits over the map. Four or fewer flights are listed; more are listed in the panel. On request the airport is drawn on the map as MyPreflight Map, and the map then frames it under the card.",
       },
     },
   },

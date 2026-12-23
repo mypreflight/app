@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { loadAirportMap } from "~/features/airport-map/infra/loadAirportMap";
 import { type AirportLayout, AirportLayoutState } from "~/features/live-map/model/liveMap.model";
 import { usePublicApi } from "~/shared/api/usePublicApi";
 
@@ -15,10 +16,11 @@ const LOADING: AirportLayout = {
   terminals: [],
   gates: [],
   parkingPositions: [],
+  chart: null,
 };
 
-// An airport's runways, terminals, gates and stands, read when a visitor asks for them and kept for the visit, so
-// hiding and showing them again reads nothing.
+// An airport's records and its MyPreflight Map, read when a visitor asks for them and kept for the visit, so hiding and
+// showing them again reads nothing. It is shown once the map is ready to draw, never a plainer version first.
 export function useAirportLayouts(): AirportLayouts {
   const {
     publicLiveMapService,
@@ -43,15 +45,15 @@ export function useAirportLayouts(): AirportLayouts {
       }
 
       put(airportId, LOADING);
-      Promise.all([
-        publicLiveMapService.fetchAirport(airportId),
+      const reading = Promise.all([
         publicRunwayService.fetchAll(airportId),
         publicTerminalService.fetchAll(airportId),
         publicGateService.fetchAll(airportId),
         publicParkingPositionService.fetchAll(airportId),
-      ])
-        .then(([airport, runways, terminals, gates, parkingPositions]) =>
-          put(airportId, { state: AirportLayoutState.Shown, airport, runways, terminals, gates, parkingPositions }),
+      ]).then(([runways, terminals, gates, parkingPositions]) => ({ runways, terminals, gates, parkingPositions }));
+      Promise.all([publicLiveMapService.fetchAirport(airportId), reading, loadAirportMap(airportId, reading)])
+        .then(([airport, records, chart]) =>
+          put(airportId, { state: AirportLayoutState.Shown, airport, ...records, chart }),
         )
         .catch((error: unknown) => {
           console.error("Cannot read the airport's layout", error);

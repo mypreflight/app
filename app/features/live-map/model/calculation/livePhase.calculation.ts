@@ -1,5 +1,6 @@
 import { FlightStatus } from "~/features/flight/model/flight.model";
 import {
+  GROUND_AIRCRAFT_MIN_ZOOM,
   LIVE_PHASES,
   type LiveFlight,
   LivePhase,
@@ -60,4 +61,8 @@ export function phaseCounts(flights: LiveFlight[]): PhaseCount[] {
 
 export function isOnGround(flight: LiveFlight): boolean {
   return flight.position.isOnGround ?? livePhaseOf(flight.status) !== LivePhase.InTheAir;
+}
+
+export function isDrawn(flight: LiveFlight, zoom: number, selectedId: string | null): boolean {
+  return flight.id === selectedId || !isOnGround(flight) || zoom >= GROUND_AIRCRAFT_MIN_ZOOM;
 }

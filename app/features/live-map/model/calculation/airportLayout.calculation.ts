@@ -1,10 +1,15 @@
-import type {
-  AirportLayout,
-  AirportMarker,
-  LiveAirportAnchor,
-  LiveMapBounds,
+import { airportInView } from "~/features/flight/model/calculation/airportInView.calculation";
+import {
+  type AirportLayout,
+  AirportLayoutState,
+  type AirportMarker,
+  type ChartedAirport,
+  LIVE_CHART_MIN_ZOOM,
+  type LiveAirportAnchor,
+  type LiveMapBounds,
 } from "~/features/live-map/model/liveMap.model";
 import { groupRunwaysByPair } from "~/features/runway/model/calculation/runwayPairs.calculation";
+import { toLeafletZoom } from "~/shared/lib/mapCameraView";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 // Half a kilometre or so around an airport we hold only a point for, so framing it still zooms in.
@@ -26,7 +31,10 @@ function boundsOf(points: Coordinates[]): LiveMapBounds | null {
 
 // The airport's outline when we hold one, else everything its layout places, with a margin when that is a single
 // place; nothing when the layout draws nothing, so the map is left where the visitor has it.
-export function layoutBounds(layout: AirportLayout, marker: AirportMarker): LiveMapBounds | null {
+export function layoutBounds(
+  layout: AirportLayout,
+  { location }: Pick<AirportMarker, "location">,
+): LiveMapBounds | null {
   const outline = layout.airport?.shape ?? [];
   const placed = [
     ...layout.runways.map((runway) => runway.coordinates),
@@ -38,7 +46,7 @@ export function layoutBounds(layout: AirportLayout, marker: AirportMarker): Live
   if (bounds === null) return null;
   if (bounds.north > bounds.south && bounds.east > bounds.west) return bounds;
 
-  const { latitude, longitude } = marker.location;
+  const { latitude, longitude } = location;
 
   return {
     south: latitude - POINT_MARGIN_DEGREES,
@@ -46,6 +54,30 @@ export function layoutBounds(layout: AirportLayout, marker: AirportMarker): Live
     north: latitude + POINT_MARGIN_DEGREES,
     east: longitude + POINT_MARGIN_DEGREES,
   };
+}
+
+// The airport drawn as MyPreflight Map: of those a visitor asked for, the one nearest the middle of the view. One at a
+// time, because the map's zoom stages belong to its whole container.
+export function chartedAirport(
+  layouts: ReadonlyMap<string, AirportLayout>,
+  center: Coordinates,
+  zoom: number,
+): ChartedAirport | null {
+  const drawable = [...layouts.values()].flatMap((layout) => {
+    if (layout.state !== AirportLayoutState.Shown || layout.airport === null || layout.chart === null) return [];
+    const { airport, chart, runways, terminals } = layout;
+    const bounds = layoutBounds(layout, airport);
+
+    return bounds === null ? [] : [{ airport, chart, runways, terminals, bounds }];
+  });
+  const inView = airportInView(
+    drawable.map(({ airport }) => airport),
+    [center.latitude, center.longitude],
+    toLeafletZoom(zoom),
+    toLeafletZoom(LIVE_CHART_MIN_ZOOM),
+  );
+
+  return drawable.find(({ airport }) => airport === inView) ?? null;
 }
 
 // The card sits above this point, so with the layout shown it clears the airfield instead of covering it.

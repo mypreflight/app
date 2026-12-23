@@ -1,6 +1,9 @@
 import type { Airport } from "~/features/airport";
+import type { AirportRecords } from "~/features/airport-map/model/airportMap.model";
+import { toAirportMap } from "~/features/airport-map/model/mapper/airportMap.mapper";
 import { FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
 import type { Gate } from "~/features/gate";
+import { NO_GROUND_DETAIL } from "~/features/ground-detail/model/groundDetail.model";
 import {
   type AirportLayout,
   AirportLayoutState,
@@ -17,6 +20,7 @@ import type { Terminal } from "~/features/terminal";
 import { flightFixture, recordedTrack } from "./flights";
 import { frankfurt } from "./frankfurt";
 import frankfurtLayoutData from "./frankfurt-layout.json";
+import { warsawAirport, warsawMap, warsawRecords } from "./warsawAirportMap";
 
 export const LIVE_AIRPORTS: AirportMarker[] = [
   {
@@ -467,18 +471,50 @@ export const RECENT_FLIGHTS: RecentFlight[] = [
 // Frankfurt as the seeded stack holds it: its outline, runways, terminals, gates and stands.
 export const FRANKFURT_OUTLINE: Airport = { ...frankfurt, shape: frankfurtLayoutData.outline };
 
+const frankfurtRecords: AirportRecords = {
+  runways: frankfurtLayoutData.runways as unknown as Runway[],
+  terminals: frankfurtLayoutData.terminals as unknown as Terminal[],
+  gates: frankfurtLayoutData.gates as unknown as Gate[],
+  parkingPositions: frankfurtLayoutData.parkingPositions as unknown as ParkingPosition[],
+};
+const frankfurtMap = toAirportMap(NO_GROUND_DETAIL, frankfurtRecords);
+
 export function frankfurtLayout(state: AirportLayoutState = AirportLayoutState.Shown): AirportLayout {
   if (state === AirportLayoutState.Loading || state === AirportLayoutState.Failed) {
-    return { state, airport: null, runways: [], terminals: [], gates: [], parkingPositions: [] };
+    return { state, airport: null, runways: [], terminals: [], gates: [], parkingPositions: [], chart: null };
   }
 
+  return { state, airport: FRANKFURT_OUTLINE, ...frankfurtRecords, chart: frankfurtMap };
+}
+
+// Taxiing at Warsaw, for the stories that draw its map under the aircraft there.
+export const WARSAW_TAXIING_FLIGHT: LiveFlight = {
+  id: "5e0c7a31-9d42-4b86-a1f7-3c8e2d6b9f04",
+  flightNumber: "LO331",
+  status: FlightStatus.TaxiingOut,
+  serviceType: FlightServiceType.Passenger,
+  operator: { icaoCode: "LOT", iataCode: "LO", shortName: "LOT" },
+  registration: "SP-LVA",
+  departure: { icaoCode: "EPWA", iataCode: "WAW" },
+  destination: { icaoCode: "LFPG", iataCode: "CDG" },
+  position: {
+    ageSeconds: 5,
+    latitude: 52.1702,
+    longitude: 20.9723,
+    altitude: 0,
+    groundSpeed: 12,
+    track: 330,
+    isOnGround: true,
+  },
+};
+
+// Warsaw with its ground detail from OpenStreetMap.
+export function warsawLayout(): AirportLayout {
   return {
-    state,
-    airport: FRANKFURT_OUTLINE,
-    runways: frankfurtLayoutData.runways as unknown as Runway[],
-    terminals: frankfurtLayoutData.terminals as unknown as Terminal[],
-    gates: frankfurtLayoutData.gates as unknown as Gate[],
-    parkingPositions: frankfurtLayoutData.parkingPositions as unknown as ParkingPosition[],
+    state: AirportLayoutState.Shown,
+    airport: warsawAirport,
+    ...warsawRecords,
+    chart: warsawMap,
   };
 }
 
@@ -489,4 +525,5 @@ export const EMPTY_AIRPORT_LAYOUT: AirportLayout = {
   terminals: [],
   gates: [],
   parkingPositions: [],
+  chart: null,
 };

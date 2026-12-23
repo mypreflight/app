@@ -1,4 +1,5 @@
 import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportMap } from "~/features/airport-map/model/airportMap.model";
 import type { Flight, FlightPathElement, FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
 import type { Gate } from "~/features/gate";
 import type { Operator } from "~/features/operator/model/operator.model";
@@ -153,13 +154,23 @@ export type AirportLayout = {
   terminals: Terminal[];
   gates: Gate[];
   parkingPositions: ParkingPosition[];
+  chart: AirportMap | null;
 };
+
+// Zoomed in this far, the airport a visitor asked for is drawn as MyPreflight Map; further out it is an outline.
+export const LIVE_CHART_MIN_ZOOM = 9;
 
 export type LiveMapBounds = {
   south: number;
   west: number;
   north: number;
   east: number;
+};
+
+export type ChartedAirport = Pick<AirportLayout, "runways" | "terminals"> & {
+  airport: Airport;
+  chart: AirportMap;
+  bounds: LiveMapBounds;
 };
 
 export type LiveMapFrame = {
@@ -238,5 +249,6 @@ export enum LiveViewCause {
 export type LiveViewChange = {
   view: LiveView;
   zoom: number;
+  center: Coordinates;
   cause: LiveViewCause;
 };

@@ -1,6 +1,11 @@
 import type { Feature, FeatureCollection, LineString, Point } from "geojson";
 import type { ExpressionSpecification, LayerSpecification } from "maplibre-gl";
 import type { MapProjection } from "~/features/flight/hooks/useMapProjection";
+import {
+  AIRCRAFT_SIZES,
+  SELECTED_AIRCRAFT_SIZES,
+  type SizeStop,
+} from "~/features/live-map/model/calculation/aircraftSize.calculation";
 import { isOnGround } from "~/features/live-map/model/calculation/livePhase.calculation";
 import type { TrackPosition } from "~/features/live-map/model/calculation/liveTrack.calculation";
 import { type AirportMarker, GROUND_AIRCRAFT_MIN_ZOOM, type LiveFlight } from "~/features/live-map/model/liveMap.model";
@@ -75,20 +80,9 @@ const PALETTES: Record<BasemapTheme, LivePalette> = {
   },
 };
 
-const AIRCRAFT_SIZE: ExpressionSpecification = ["interpolate", ["linear"], ["zoom"], 2, 0.3, 6, 0.55, 9, 0.7, 12, 0.85];
-const SELECTED_AIRCRAFT_SIZE: ExpressionSpecification = [
-  "interpolate",
-  ["linear"],
-  ["zoom"],
-  2,
-  0.45,
-  6,
-  0.7,
-  9,
-  0.85,
-  12,
-  1,
-];
+function sizeByZoom(stops: SizeStop[]): ExpressionSpecification {
+  return ["interpolate", ["linear"], ["zoom"], ...stops.flat()] as ExpressionSpecification;
+}
 
 function aircraftFeature(flight: LiveFlight): Feature<Point> {
   const { latitude, longitude, track } = flight.position;
@@ -125,12 +119,22 @@ export function selectedTrackCollection(line: TrackPosition[]): FeatureCollectio
   };
 }
 
-export function airportCollection(airports: AirportMarker[]): FeatureCollection<Point> {
-  return { type: "FeatureCollection", features: airports.map(airportFeature) };
+// An airport drawn as MyPreflight Map has neither point nor code over it: the map itself says where it is.
+export function airportCollection(airports: AirportMarker[], chartedId: string | null): FeatureCollection<Point> {
+  return {
+    type: "FeatureCollection",
+    features: airports.filter(({ id }) => id !== chartedId).map(airportFeature),
+  };
 }
 
-export function selectedAirportCollection(airport: AirportMarker | null): FeatureCollection<Point> {
-  return { type: "FeatureCollection", features: airport === null ? [] : [airportFeature(airport)] };
+export function selectedAirportCollection(
+  airport: AirportMarker | null,
+  chartedId: string | null,
+): FeatureCollection<Point> {
+  return {
+    type: "FeatureCollection",
+    features: airport === null || airport.id === chartedId ? [] : [airportFeature(airport)],
+  };
 }
 
 function aircraftLayer(id: string, source: string, palette: LivePalette, ground: boolean | null): LayerSpecification {
@@ -149,7 +153,7 @@ function aircraftLayer(id: string, source: string, palette: LivePalette, ground:
       "icon-pitch-alignment": "map",
       "icon-allow-overlap": true,
       "icon-ignore-placement": true,
-      "icon-size": selected ? SELECTED_AIRCRAFT_SIZE : AIRCRAFT_SIZE,
+      "icon-size": sizeByZoom(selected ? SELECTED_AIRCRAFT_SIZES : AIRCRAFT_SIZES),
     },
     paint: {
       "icon-color": selected ? palette.selected : palette.aircraft,
