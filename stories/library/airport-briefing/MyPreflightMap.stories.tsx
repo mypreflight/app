@@ -283,3 +283,24 @@ export const ArrivesLater: Story = {
     await onSheetsOnly(canvasElement);
   },
 };
+
+export const UnderAPanel: Story = {
+  args: { coveredStart: 400, onToggleExpand: undefined },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "On an airport's page the map lies under the panel with the airport's information. The airport is fitted and the switches stand beside the 400 px it covers.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await chartDrawn(canvasElement);
+    const map = everyElement(canvasElement, ".leaflet-container")[0].getBoundingClientRect();
+    const starts = [...everyElement(canvasElement, ".chart-pavement")].map((path) => path.getBoundingClientRect().left);
+    await expect(Math.min(...starts)).toBeGreaterThan(map.left + 400);
+    const layers = within(canvasElement).getByRole("group", { name: "Map layers" });
+    await expect(layers.getBoundingClientRect().left).toBeGreaterThan(map.left + 400);
+    await expect(within(canvasElement).queryByRole("button", { name: "Widen the map" })).not.toBeInTheDocument();
+  },
+};

@@ -58,7 +58,8 @@ const DEFAULT_LAYERS: BriefingMapLayer[] = ["runways", "terminals", "parkingPosi
 export const STAND_ZOOM = 15;
 const CHART_STAND_ZOOM = 16;
 const NO_LOCATION_EXTENT_METERS = 4000;
-const FIT_PADDING: L.PointTuple = [32, 32];
+const FIT_PADDING = 32;
+const POPUP_PADDING = 16;
 
 const CONTROL =
   "flex size-8 cursor-pointer items-center justify-center text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-gray-200 dark:hover:bg-gray-800";
@@ -78,8 +79,9 @@ type Props = {
   assignedStand: FlightStand | null;
   flightRunways: FlightRunway[];
   initialLayers?: BriefingMapLayer[];
-  isExpanded: boolean;
-  onToggleExpand: () => void;
+  coveredStart?: number;
+  isExpanded?: boolean;
+  onToggleExpand?: () => void;
   renderStandActions?: (parkingPosition: ParkingPosition) => ReactNode;
   renderRunwayActions?: (runway: Runway) => ReactNode;
   className?: string;
@@ -99,9 +101,10 @@ function fitBounds(airport: Airport, runways: Runway[], terminals: Terminal[]): 
 
 type FitWhenSizedProps = {
   bounds: L.LatLngBounds;
+  padding: L.FitBoundsOptions;
 };
 
-function FitWhenSized({ bounds }: FitWhenSizedProps) {
+function FitWhenSized({ bounds, padding }: FitWhenSizedProps) {
   const map = useMap();
 
   useEffect(() => {
@@ -116,13 +119,13 @@ function FitWhenSized({ bounds }: FitWhenSizedProps) {
       if (sized()) {
         observer.disconnect();
         map.invalidateSize();
-        map.fitBounds(bounds, { padding: FIT_PADDING, animate: false });
+        map.fitBounds(bounds, { ...padding, animate: false });
       }
     });
     observer.observe(container);
 
     return () => observer.disconnect();
-  }, [map, bounds]);
+  }, [map, bounds, padding]);
 
   return null;
 }
@@ -191,7 +194,8 @@ export function AirportBriefingMap({
   assignedStand,
   flightRunways,
   initialLayers = DEFAULT_LAYERS,
-  isExpanded,
+  coveredStart = 0,
+  isExpanded = false,
   onToggleExpand,
   renderStandActions,
   renderRunwayActions,
@@ -201,6 +205,14 @@ export function AirportBriefingMap({
   const [layers, setLayers] = useState<BriefingMapLayer[]>(initialLayers);
   const [standsReachable, setStandsReachable] = useState(false);
   const bounds = useMemo(() => fitBounds(airport, runways, terminals), [airport, runways, terminals]);
+  const padding = useMemo(
+    (): L.FitBoundsOptions => ({
+      paddingTopLeft: [coveredStart + FIT_PADDING, FIT_PADDING],
+      paddingBottomRight: [FIT_PADDING, FIT_PADDING],
+    }),
+    [coveredStart],
+  );
+  const popupCorner: L.PointTuple = [coveredStart + POPUP_PADDING, POPUP_PADDING];
   const shows = (layer: BriefingMapLayer) => layers.includes(layer);
   const confirmedRunwayIds = hasAtis ? runwaysConfirmedByAtis(flightRunways, runwaysInUse) : [];
   const toggle = (layer: BriefingMapLayer) =>
@@ -292,7 +304,8 @@ export function AirportBriefingMap({
           offset={[0, -14]}
           minWidth={232}
           maxWidth={232}
-          autoPanPadding={[16, 16]}
+          autoPanPaddingTopLeft={popupCorner}
+          autoPanPaddingBottomRight={[POPUP_PADDING, POPUP_PADDING]}
           eventHandlers={{ remove: () => closeRunwayIf(selectedRunway.runway.id) }}
         >
           <RunwayPopupCard
@@ -314,7 +327,8 @@ export function AirportBriefingMap({
           offset={[0, -6]}
           minWidth={232}
           maxWidth={232}
-          autoPanPadding={[16, 16]}
+          autoPanPaddingTopLeft={popupCorner}
+          autoPanPaddingBottomRight={[POPUP_PADDING, POPUP_PADDING]}
           eventHandlers={{ remove: () => closeStandIf(selectedStand.id) }}
         >
           <StandPopupCard
@@ -345,7 +359,7 @@ export function AirportBriefingMap({
         key={`${airport.id}-${runways.length}-${terminals.length}`}
         ref={setMap}
         bounds={bounds}
-        boundsOptions={{ padding: FIT_PADDING }}
+        boundsOptions={padding}
         scrollWheelZoom={true}
         zoomSnap={groundMap === null ? 1 : 0}
         zoomControl={false}
@@ -356,11 +370,14 @@ export function AirportBriefingMap({
         <MapWorldConstraint />
         {groundMap !== null && <ChartMovement />}
         {groundMap === null ? layersOnMap : <ChartSheets>{layersOnMap}</ChartSheets>}
-        <FitWhenSized bounds={bounds} />
+        <FitWhenSized bounds={bounds} padding={padding} />
         <MapResizeHandler />
       </MapContainer>
 
-      <fieldset className="absolute start-3 top-3 z-10 flex rounded-lg border border-gray-200 bg-white p-0.5 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+      <fieldset
+        style={{ insetInlineStart: coveredStart + 12 }}
+        className="absolute top-3 z-10 flex rounded-lg border border-gray-200 bg-white p-0.5 shadow-sm dark:border-gray-700 dark:bg-gray-900"
+      >
         <legend className="sr-only">Map layers</legend>
         {LAYERS.map((layer) => (
           <button
@@ -395,20 +412,22 @@ export function AirportBriefingMap({
           <button type="button" aria-label="Zoom out" className={CONTROL} onClick={() => map?.zoomOut()}>
             <LuMinus aria-hidden className="size-4" />
           </button>
-          <button
-            type="button"
-            aria-label={expandLabel}
-            title={expandLabel}
-            aria-pressed={isExpanded}
-            className={CONTROL}
-            onClick={onToggleExpand}
-          >
-            {isExpanded ? (
-              <LuMinimize2 aria-hidden className="size-4" />
-            ) : (
-              <LuMaximize2 aria-hidden className="size-4" />
-            )}
-          </button>
+          {onToggleExpand !== undefined && (
+            <button
+              type="button"
+              aria-label={expandLabel}
+              title={expandLabel}
+              aria-pressed={isExpanded}
+              className={CONTROL}
+              onClick={onToggleExpand}
+            >
+              {isExpanded ? (
+                <LuMinimize2 aria-hidden className="size-4" />
+              ) : (
+                <LuMaximize2 aria-hidden className="size-4" />
+              )}
+            </button>
+          )}
         </div>
       </div>
 
