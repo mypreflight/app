@@ -4,6 +4,7 @@ import type { BriefingDocument, BriefingPhase } from "~/features/flight/model/br
 export enum TrackingView {
   Briefing = "briefing",
   Tracking = "tracking",
+  Debrief = "debrief",
 }
 
 export type TrackingLocation = {

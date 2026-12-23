@@ -1,5 +1,7 @@
 import React from "react";
-import { LuBan, LuClipboardList, LuMap, LuRepeat } from "react-icons/lu";
+import { LuBan, LuClipboardList, LuMap, LuPlaneLanding, LuRepeat } from "react-icons/lu";
+import { useAuth } from "~/app-state/useAuth";
+import { canOpenDebrief, mayReadDebrief } from "~/features/debrief/model/policy/debrief.policy";
 import { CANCEL_WINDOW, type CancelFlightAction } from "~/features/flight/components/Briefing/AbnormalActions";
 import {
   type BriefingDocumentEntry,
@@ -45,6 +47,7 @@ function Documents({ label, entries, opened }: DocumentsProps) {
 
 export function FlightMenu({ trackingView, groups, cancel }: Props) {
   const { flight } = useTrackedFlight();
+  const { user } = useAuth();
   const { rotation } = useNextFlight();
   const opened = trackingView.document;
   const onView = (view: TrackingView) => opened === null && trackingView.view === view;
@@ -64,6 +67,15 @@ export function FlightMenu({ trackingView, groups, cancel }: Props) {
           to={trackingView.pathTo(TrackingView.Tracking)}
           isCurrent={onView(TrackingView.Tracking)}
         />
+        {flight !== null && mayReadDebrief(flight.pilot?.id ?? null, user) && (
+          <SideMenuRow
+            label="Debrief"
+            icon={LuPlaneLanding}
+            to={trackingView.pathTo(TrackingView.Debrief)}
+            unavailableReason={canOpenDebrief(flight) ? undefined : "Opens after takeoff"}
+            isCurrent={onView(TrackingView.Debrief)}
+          />
+        )}
       </SideMenuGroup>
       {flight !== null && rotation?.containsFlight(flight.id) && (
         <SideMenuGroup label="Rotation">

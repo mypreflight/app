@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { ShellSlot, ShellSlotPortal } from "~/app-state/useShellSlots";
+import { DebriefView } from "~/features/debrief/components/DebriefView";
 import { FlightBriefing } from "~/features/flight/components/Briefing/FlightBriefing";
 import { FlightRecords } from "~/features/flight/components/Briefing/FlightRecords";
 import { DelayNotice } from "~/features/flight/components/Dashboard/Tracking/DelayNotice";
@@ -78,7 +79,11 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
   return (
     <RouteBriefingProvider flight={flight} loadsheets={loadsheets} canReportFuel={canReportFixFuel(flight.status)}>
       <ShellSlotPortal slot={ShellSlot.TopBar}>
-        <FlightTopBar flight={flight} diverted={diversion !== null} />
+        <FlightTopBar
+          flight={flight}
+          diverted={diversion !== null}
+          showsCities={trackingView?.view !== TrackingView.Debrief}
+        />
       </ShellSlotPortal>
       {!isSettling && (
         <ShellSlotPortal slot={ShellSlot.MenuReadings}>
@@ -140,7 +145,10 @@ export function FlightTrackingDashboard({ flightId, viewSlug, tabSlug }: Props) 
         />
       )}
 
-      {!isTracking && !isSettling && <FlightBriefing trackingView={trackingView} />}
+      {trackingView.view === TrackingView.Briefing && !isSettling && <FlightBriefing trackingView={trackingView} />}
+      {trackingView.view === TrackingView.Debrief && !isSettling && (
+        <DebriefView flight={flight} diversionAirport={diversion?.airport ?? null} />
+      )}
       {!isSettling && <FlightRecords trackingView={trackingView} />}
     </RouteBriefingProvider>
   );

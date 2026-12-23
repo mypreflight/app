@@ -3,6 +3,7 @@ import { WHOLE_ROUTE } from "~/features/flight/model/trackingView.model";
 
 export enum HistoryView {
   History = "history",
+  Debrief = "debrief",
   Documents = "documents",
 }
 

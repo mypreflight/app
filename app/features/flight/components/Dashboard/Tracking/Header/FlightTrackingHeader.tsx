@@ -42,7 +42,7 @@ export function FlightTrackingHeader({ trackingView, className }: Props) {
           />
         </div>
         <TrackingRoute flight={flight} diverted={diversion !== null} className="[grid-area:route]" />
-        <TrackingViewSwitch trackingView={trackingView} className="[grid-area:view] @2xl:w-fit" />
+        <TrackingViewSwitch trackingView={trackingView} flight={flight} className="[grid-area:view] @2xl:w-fit" />
         <FlightQuickStatus className="[grid-area:status] @2xl:justify-self-end" />
       </div>
       {diversion && <DiversionBanner diversion={diversion} />}

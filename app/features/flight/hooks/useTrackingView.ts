@@ -4,6 +4,8 @@ import { type BriefingPhase, DOCUMENT_PARAM } from "~/features/flight/model/brie
 import { hasFlightEnded } from "~/features/flight/model/calculation/flight.calculation";
 import { automaticTrackingView } from "~/features/flight/model/calculation/trackingView.calculation";
 import type { Flight } from "~/features/flight/model/flight.model";
+import { HistoryView } from "~/features/flight/model/historyView.model";
+import { historyFlightPath } from "~/features/flight/model/mapper/historyView.mapper";
 import { resolveTrackingLocation, trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
 import { type TrackingLocation, TrackingView } from "~/features/flight/model/trackingView.model";
 
@@ -17,9 +19,14 @@ export type TrackingViewState = TrackingLocation & {
 };
 
 function canonicalPath(flight: Flight, location: TrackingLocation): string {
-  return hasFlightEnded(flight.status)
-    ? `/flight-history/${flight.id}`
-    : trackFlightPath(flight.id, location.view, location.phase, location.document);
+  if (!hasFlightEnded(flight.status)) {
+    return trackFlightPath(flight.id, location.view, location.phase, location.document);
+  }
+
+  return historyFlightPath(
+    flight.id,
+    location.view === TrackingView.Debrief ? HistoryView.Debrief : HistoryView.History,
+  );
 }
 
 export function useTrackingView(
@@ -75,12 +82,15 @@ export function useTrackingView(
 }
 
 export function useCurrentTrackingView(): TrackingView {
-  return useParams().view === TrackingView.Tracking ? TrackingView.Tracking : TrackingView.Briefing;
+  const { view } = useParams();
+
+  return Object.values(TrackingView).find((candidate) => candidate === view) ?? TrackingView.Briefing;
 }
 
 export function useIsSwitchingTrackingView(flightId: string): boolean {
   const involvesTracking = useViewTransitionState(trackFlightPath(flightId, TrackingView.Tracking));
   const involvesBriefing = useViewTransitionState(`${trackFlightPath(flightId, TrackingView.Briefing)}/*`);
+  const involvesDebrief = useViewTransitionState(trackFlightPath(flightId, TrackingView.Debrief));
 
-  return involvesTracking && involvesBriefing;
+  return [involvesTracking, involvesBriefing, involvesDebrief].filter(Boolean).length > 1;
 }

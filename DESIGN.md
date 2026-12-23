@@ -335,7 +335,7 @@ never let the hyphen in "off-block" break across lines.
 
 ## Layout
 
-Content sits in a centred column capped at 1280px (`max-w-7xl`), with a 12px gutter on phones, 16px from 640px and 24px
+Content sits in a centred column capped at 1280px (`max-w-7xl`), or 1792px on the Debrief page, whose charts use the room, with a 12px gutter on phones, 16px from 640px and 24px
 from 768px. A persistent sidebar holds navigation from 768px up; below that, a floating top bar and a bottom navigation
 bar take over, and the page pads itself clear of both, including safe-area insets.
 
@@ -460,7 +460,8 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press â€
   Operations has yet to decide. `TilePlaceholder` remains for when the location is unknown.
 
 ### Tinted Cards (rolling out)
-A card takes this form when it summarises something with a fuller view behind it, above all a group of people. The Crew
+Every new card takes this form, its empty, failed and loading states included. The flat card, a bare `Container` with a
+`CardHeader` band, is deprecated: it stays only on cards not yet reworked and is never used in a new component. The Crew
 card (`CrewCard` in `app/features/flight/components/Crew/`) is the reference implementation; build new ones from it and
 from the shared classes in `app/shared/ui/Layout/tintedCardLayout.ts`, so every tinted card reads alike. A card whose
 header is only a title, with an optional aside, starts from the `TintedCard` shell beside them, which sets the surface,
@@ -523,6 +524,51 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
   Hairline rule the stand lists its noise window as a Stacked chip with its note, its services, its de-icing and
   terminal notes, and its operators and position; the runway lists its ATIS and wind chips. An empty slot keeps the
   dashed outline and "Not assigned", with since when it can no longer change.
+- **Debrief header** (`DebriefHeader`): a sky band over the two cards, with the sky of the departure airport at takeoff.
+  On the left the route by city ("Frankfurt to New York", bold 24px) over the day and the time of day ("Thursday 1
+  January, took off at dusk"); on the right takeoff, landing, time in the air and block time in Data type at 24px over
+  captions, parted by 1px rules, each shown once its times are known. Clouds drift past a still aircraft in the space
+  between. The band is 80px tall, or 56px with 20px type in a window whose page is under 832px tall, or 44px without the
+  day and with each caption beside its figure under 704px. The top bar leaves the cities out on this page, since the
+  header names them. Under 640px of width the figures stand in one row below the title at 18px, without clouds. It shows
+  above the loading cards too, so nothing moves when they fill.
+- **Debrief cards** (`app/features/debrief/`): a dense page, read on one screen. From 960px of page width the Takeoff
+  and Landing cards share the height under the header, half each and never under 276px, each with Tiles on tint in three
+  columns: the runway over the headline figure and its dials, then the two profiles in the order they were flown. The
+  charts take the height left over. Narrower, a Takeoff and Landing switch stands above one card and its tiles stack. A
+  chart can be pointed at or picked to move that card's moment, so these cards hold controls and open nothing. The
+  density comes from what the page leaves out, never from its spacing: 16px of card padding, 12px between tiles and
+  inside them, and 12px between chart rows. In a window whose page is under 736px tall the card padding drops to 12px, a
+  tile's top and bottom to 8px and the chart rows to 4px apart. Gear and flap changes share one line under the height
+  ("Gear down, Flaps 1, 2, 4"), each with its own tick, and an axis leaves out figures closer than 15px. Where a tile
+  has under 200px for its charts it keeps two of the three: ground speed goes from the approach and the climb, and G
+  from the rotation and the flare, whose peak stands on its dial. Where the runway drawing has under 86px, its distances
+  move from below the drawing to beside the title.
+- **Debrief colours:** each kind of measurement has one colour, on its line, its swatch and its
+  dial: height and sink rate Indigo 500, speed Pink 600 (dark 500), distance from the centreline Sky 600, pitch Teal
+  500, G Amber 600. The set is checked for contrast and colour blindness on both papers. The area to the row's zero (one
+  G for load) is filled at 12% (dark 20 to 25%). Figures and labels stay in the text colours, and guides stay gray. Only
+  this page uses these colours for data.
+- **Debrief runway:** the runway from above, on the ground beside it: taxiways, aprons and buildings in the colours of
+  MyPreflight Map (the `--chart-*` variables, on `.runway-ground`), turned so the aircraft always moves left to right. A
+  margin of ground shows past both ends (5% of its length, 15% before a landing), so the runway is seen to begin and
+  end. The ground is to scale; the runway is 18px deep until the zoom makes its true width deeper. It carries its
+  threshold bars, numbers and aiming points, the path flown in Sky 300, a Pink dot at 100, 80, 60 and 40 knots, and the
+  distances under it like dimensions on a plan. Each exit is named on its own taxiway; the one taken is `yellow-300`,
+  with its name on a yellow sign as beside a real runway. Where every exit is on one side, the runway sits towards the
+  other. In the air the path lifts at most 4px off the ground over a faint shadow, a hint of height and never a scale;
+  the shadow keeps the true distance from the centreline. The approach profile marks the threshold and draws the runway
+  from it as a gray strip on the ground.
+- **Debrief dials:** the headline figure (sink rate at touchdown, indicated speed at lift-off) stands at 48px, or 36px
+  in a narrow column, in one row with four dials: pitch and bank, speed, peak G and the offset from the centreline. On a
+  phone the dials stand under it, two to a row. They are drawn like the refueller and the containers: a gray case with a
+  two-stop gradient and four screws, a dark face, on a small Plate (`InstrumentCase`), 52px down to 36px as the column
+  narrows. Colour is only on the reading: the arc or the line in the measurement's colour. Each has its label, its
+  figure and one short note beside it, never a list of labels and values. The page draws no aircraft from the side.
+- **Debrief motion** (`debrief.css`): once, when a card first draws, the lines and the path sweep in from left to right,
+  the way the flight was flown, over 1.2s; the needles, the horizon and the offset swing from rest to their readings in
+  the same time; then the marks, names and distances fade in over 300ms. Zooming, pointing and new data never replay it,
+  and with reduced motion everything is there at once.
 - **Nothing to split:** when a loadsheet carries no split by cabin, the tiles give way to a box of the same height (one
   row of tiles, or two from three cabins), its 12px corners drawn in a dashed `gray-300` (dark `gray-700`) over Paper at
   40%, holding the flight's seats side by side at 60% opacity and "No cabin split on this loadsheet." below them, all
@@ -938,8 +984,8 @@ Passengers card, on the Preflight briefing; the Fuel card, on the Preflight brie
 flight history, where the fuel plan moved from the card into its side panel; the Loadsheet card, in the same three
 places; the Airport card, Departure on the
 Preflight briefing and Arrival on the Arrival briefing; the active rotation card, the rotation page's header, Legs,
-Route and Cancellation cards, and the Completed card, on Rotations. Every other card moves as it is reworked and stays
-flat until then. Add each card here when it moves.
+Route and Cancellation cards, and the Completed card, on Rotations; every card on the Debrief page. Every other card
+moves as it is reworked and stays flat until then. Add each card here when it moves.
 
 ### Inputs / Fields
 - **Style:** Flowbite floating-label inputs on a Paper Band fill with a `gray-300` stroke, 8px corners, 16px text on

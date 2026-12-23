@@ -11,18 +11,26 @@ type IdentityProps = {
   flight: Flight;
   diverted: boolean;
   showsBlockTime?: boolean;
+  showsCities?: boolean;
   citiesClassName?: string;
 };
 
 type Props = {
   flight: Flight;
   diverted: boolean;
+  showsCities?: boolean;
 };
 
 const STRUCK = "text-gray-500 line-through decoration-2 dark:text-gray-400";
 const CONNECTOR = "w-6 border-t border-dashed border-gray-300 dark:border-gray-600";
 
-export function FlightTopBarIdentity({ flight, diverted, showsBlockTime = true, citiesClassName }: IdentityProps) {
+export function FlightTopBarIdentity({
+  flight,
+  diverted,
+  showsBlockTime = true,
+  showsCities = true,
+  citiesClassName,
+}: IdentityProps) {
   const block = blockTimeSummary(flight.timesheet);
   const { departureAirport, destinationAirport, aircraft } = flight;
 
@@ -40,29 +48,31 @@ export function FlightTopBarIdentity({ flight, diverted, showsBlockTime = true, 
         <span className="sr-only"> to </span>
         <span className={twMerge(diverted && STRUCK)}>{destinationAirport.iataCode}</span>
       </span>
-      <span
-        className={twMerge(
-          "flex items-center gap-2 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300",
-          citiesClassName,
-        )}
-      >
-        {departureAirport.city.name}
-        {showsBlockTime ? (
-          <span
-            title="Block time"
-            className="flex items-center gap-1.5 font-mono text-xs font-semibold tabular-nums text-gray-500 dark:text-gray-400"
-          >
+      {showsCities && (
+        <span
+          className={twMerge(
+            "flex items-center gap-2 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300",
+            citiesClassName,
+          )}
+        >
+          {departureAirport.city.name}
+          {showsBlockTime ? (
+            <span
+              title="Block time"
+              className="flex items-center gap-1.5 font-mono text-xs font-semibold tabular-nums text-gray-500 dark:text-gray-400"
+            >
+              <span className={CONNECTOR} aria-hidden={true} />
+              <span className="sr-only">Block time</span>
+              {block.provenance !== "actual" && <TimeCertaintyMark certainty={block.provenance} />}
+              {formatDuration(block.minutes)}
+              <span className={CONNECTOR} aria-hidden={true} />
+            </span>
+          ) : (
             <span className={CONNECTOR} aria-hidden={true} />
-            <span className="sr-only">Block time</span>
-            {block.provenance !== "actual" && <TimeCertaintyMark certainty={block.provenance} />}
-            {formatDuration(block.minutes)}
-            <span className={CONNECTOR} aria-hidden={true} />
-          </span>
-        ) : (
-          <span className={CONNECTOR} aria-hidden={true} />
-        )}
-        <span className={twMerge(diverted && STRUCK)}>{destinationAirport.city.name}</span>
-      </span>
+          )}
+          <span className={twMerge(diverted && STRUCK)}>{destinationAirport.city.name}</span>
+        </span>
+      )}
       <span className="size-1 shrink-0 rounded-full bg-gray-400 dark:bg-gray-600" aria-hidden={true} />
       <span className="whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
         <AircraftRegistrationLink
@@ -76,10 +86,10 @@ export function FlightTopBarIdentity({ flight, diverted, showsBlockTime = true, 
   );
 }
 
-export function FlightTopBar({ flight, diverted }: Props) {
+export function FlightTopBar({ flight, diverted, showsCities = true }: Props) {
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3.5 gap-y-1">
-      <FlightTopBarIdentity flight={flight} diverted={diverted} />
+      <FlightTopBarIdentity flight={flight} diverted={diverted} showsCities={showsCities} />
     </div>
   );
 }
