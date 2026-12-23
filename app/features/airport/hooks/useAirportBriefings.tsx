@@ -3,6 +3,8 @@ import { useAuth } from "~/app-state/useAuth";
 import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
 import type { Airport } from "~/features/airport/model/airport.model";
+import { loadAirportMap } from "~/features/airport-map/infra/loadAirportMap";
+import type { AirportMap } from "~/features/airport-map/model/airportMap.model";
 import type { Gate } from "~/features/gate";
 import type { Notam } from "~/features/notam/model/notam.model";
 import type { ParkingPosition } from "~/features/parking-position";
@@ -23,6 +25,7 @@ export type AirportBriefing = {
   terminals: Terminal[];
   parkingPositions: ParkingPosition[];
   gates: Gate[];
+  groundMap: AirportMap | null;
   weather: AirportWeather;
   notams: AirportNotams;
   refreshedAt: Date | null;
@@ -34,6 +37,7 @@ const EMPTY_BRIEFING: AirportBriefing = {
   terminals: [],
   parkingPositions: [],
   gates: [],
+  groundMap: null,
   weather: { status: "loading" },
   notams: { status: "loading" },
   refreshedAt: null,
@@ -100,12 +104,22 @@ export function AirportBriefingsProvider({ children }: Props) {
       const report = (what: string) => (error: unknown) => console.error(`Cannot fetch the airport ${what}`, error);
 
       airportService.fetchById(airportId).then((airport) => update(airportId, { airport }), report("details"));
-      runwayService.fetchAll(airportId).then((runways) => update(airportId, { runways }), report("runways"));
-      terminalService.fetchAll(airportId).then((terminals) => update(airportId, { terminals }), report("terminals"));
-      parkingPositionService
-        .fetchAll(airportId)
-        .then((parkingPositions) => update(airportId, { parkingPositions }), report("parking stands"));
-      gateService.fetchAll(airportId).then((gates) => update(airportId, { gates }), report("gates"));
+      const runways = runwayService.fetchAll(airportId);
+      const terminals = terminalService.fetchAll(airportId);
+      const parkingPositions = parkingPositionService.fetchAll(airportId);
+      const gates = gateService.fetchAll(airportId);
+      const records = Promise.all([runways, terminals, parkingPositions, gates]).then((loaded) => ({
+        runways: loaded[0],
+        terminals: loaded[1],
+        parkingPositions: loaded[2],
+        gates: loaded[3],
+      }));
+
+      runways.then((loaded) => update(airportId, { runways: loaded }), report("runways"));
+      terminals.then((loaded) => update(airportId, { terminals: loaded }), report("terminals"));
+      parkingPositions.then((loaded) => update(airportId, { parkingPositions: loaded }), report("parking stands"));
+      gates.then((loaded) => update(airportId, { gates: loaded }), report("gates"));
+      loadAirportMap(airportId, records).then((groundMap) => update(airportId, { groundMap }), report("ground map"));
     },
     [airportService, runwayService, terminalService, parkingPositionService, gateService, update],
   );

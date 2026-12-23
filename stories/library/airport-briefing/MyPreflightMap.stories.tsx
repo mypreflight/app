@@ -1,0 +1,285 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { type ComponentProps, useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { AirportBriefingMap } from "~/features/airport/components/Briefing/AirportBriefingMap";
+import { warsawAirport, warsawMap, warsawRecords, warsawTaxiwaysOnlyMap } from "../../fixtures/warsawAirportMap";
+
+const byDesignator = (designator: string) =>
+  warsawRecords.runways.find((runway) => runway.designator === designator)?.id ?? "";
+
+const everyElement = (canvasElement: HTMLElement, selector: string) => canvasElement.querySelectorAll(selector);
+
+async function zoomOnce(canvasElement: HTMLElement, zoom: () => void) {
+  const pane = canvasElement.querySelector<HTMLElement>(".leaflet-map-pane") as HTMLElement;
+  zoom();
+  await waitFor(() => expect(pane).toHaveClass("leaflet-zoom-anim"));
+  await waitFor(() => expect(pane).not.toHaveClass("leaflet-zoom-anim"));
+}
+
+async function zoomBy(canvasElement: HTMLElement, name: "Zoom in" | "Zoom out", steps: number) {
+  const button = within(canvasElement).getByRole("button", { name });
+  for (let step = 0; step < steps; step += 1) {
+    await zoomOnce(canvasElement, () => button.click());
+  }
+}
+
+async function zoomToTerminal(canvasElement: HTMLElement, steps: number) {
+  const map = canvasElement.querySelector<HTMLElement>(".leaflet-container") as HTMLElement;
+  for (let step = 0; step < steps; step += 1) {
+    const [box] = [...everyElement(canvasElement, ".airport-terminals-layer path")]
+      .map((path) => path.getBoundingClientRect())
+      .sort((a, b) => b.width * b.height - a.width * a.height);
+    await zoomOnce(canvasElement, () => {
+      map.dispatchEvent(
+        new MouseEvent("dblclick", {
+          bubbles: true,
+          cancelable: true,
+          clientX: box.left + box.width / 2,
+          clientY: box.top + box.height / 2,
+        }),
+      );
+    });
+  }
+}
+
+async function chartDrawn(canvasElement: HTMLElement) {
+  await waitFor(() => expect(everyElement(canvasElement, ".chart-pavement").length).toBeGreaterThan(0));
+}
+
+function MapThatLoads(props: ComponentProps<typeof AirportBriefingMap>) {
+  const [isLoaded, setIsLoaded] = useState(false);
+  return (
+    <>
+      <button type="button" className="sr-only" onClick={() => setIsLoaded(true)}>
+        Load the ground detail
+      </button>
+      <AirportBriefingMap {...props} groundMap={isLoaded ? warsawMap : null} />
+    </>
+  );
+}
+
+async function onSheetsOnly(canvasElement: HTMLElement) {
+  const sheets = "[class*='sheet-pane']";
+  await expect(everyElement(canvasElement, `${sheets} > svg`)).toHaveLength(3);
+  await expect(everyElement(canvasElement, `.leaflet-pane:not(${sheets}) > svg[width] path`)).toHaveLength(0);
+}
+
+const meta = {
+  title: "Library/Airport briefing/MyPreflight Map",
+  component: AirportBriefingMap,
+  decorators: [
+    (Story) => (
+      <div className="h-[44rem] w-[60rem] overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
+        <Story />
+      </div>
+    ),
+  ],
+  args: {
+    ...warsawRecords,
+    airport: warsawAirport,
+    groundMap: warsawMap,
+    runwaysInUse: { arrival: [byDesignator("33")], departure: [byDesignator("29")] },
+    hasAtis: true,
+    closedRunwayIds: [],
+    wind: { direction: 300, speed: 8 },
+    standNote: null,
+    assignedStand: null,
+    flightRunways: [],
+    isExpanded: false,
+    onToggleExpand: fn(),
+  },
+  parameters: {
+    docs: {
+      description: {
+        component: `
+The briefing map at an airport whose ground detail Operations have imported from OpenStreetMap: taxiways with their
+names and holding positions, aprons, buildings, stand lines, jet bridges, approach lights, PAPIs, windsocks, stopways
+and navaids, over the runways, terminals, stands and gates the map always had. What is drawn follows the zoom. Far out
+only the runways are left, with the airport's code and name under them; then its outline; with the whole airport in
+view the ground and the buildings; then taxiway names, and closest in the stand and gate names. The zoom has no steps.
+Everything the briefing map does still works on it: the four layers, the stand and runway popups, the pilot's own stand
+and runways, and the wind. At an airport without imported taxiways the briefing map stays as it was.
+`,
+      },
+    },
+  },
+} satisfies Meta<typeof AirportBriefingMap>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const WholeAirport: Story = {
+  play: async ({ canvasElement }) => {
+    await chartDrawn(canvasElement);
+    await onSheetsOnly(canvasElement);
+    await expect(everyElement(canvasElement, ".chart-building").length).toBeGreaterThan(0);
+    await expect(everyElement(canvasElement, ".chart-stand-name")).toHaveLength(0);
+    await expect(everyElement(canvasElement, ".chart-far-label")).toHaveLength(1);
+    await expect(getComputedStyle(everyElement(canvasElement, ".leaflet-chart-far-label-pane")[0]).opacity).toBe("0");
+  },
+};
+
+export const FarOut: Story = {
+  parameters: {
+    docs: {
+      description: { story: "Zoomed far out, only the runways are left, with the airport's code and name under them." },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await chartDrawn(canvasElement);
+    await zoomBy(canvasElement, "Zoom out", 3);
+    const style = (selector: string) => getComputedStyle(everyElement(canvasElement, selector)[0]);
+    await waitFor(() => expect(style(".leaflet-chart-far-label-pane").opacity).toBe("1"));
+    await expect(style(".chart-taxiways-layer").opacity).toBe("0");
+    await expect(everyElement(canvasElement, ".chart-far-label")[0]).toHaveTextContent("EPWAWarsaw Chopin");
+  },
+};
+
+export const TaxiwayNames: Story = {
+  parameters: {
+    docs: {
+      description: { story: "Two steps in, the taxiways carry their names; a name clicked marks the whole taxiway." },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await chartDrawn(canvasElement);
+    await zoomBy(canvasElement, "Zoom in", 2);
+    await waitFor(() => expect(everyElement(canvasElement, ".chart-taxiway-plate").length).toBeGreaterThan(3));
+    await expect(everyElement(canvasElement, "path.chart-stop").length).toBeGreaterThan(0);
+    const plate = everyElement(canvasElement, ".chart-taxiway-plate")[0] as HTMLElement;
+    plate.click();
+    await waitFor(() => expect(everyElement(canvasElement, ".chart-taxiway-plate--active").length).toBeGreaterThan(0));
+    await expect(everyElement(canvasElement, "path.chart-taxiway--active")[0]).not.toHaveAttribute("d", "M0 0");
+  },
+};
+
+export const Stands: Story = {
+  args: {
+    renderStandActions: (stand) => (
+      <button type="button" className="w-full text-sm font-medium">
+        Set {stand.name} as arrival stand
+      </button>
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "At the terminal the stands carry their names and lead-in lines, and the Gates layer adds the gate plates. A stand's name clicked opens the same popup as before, with the page's actions.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await chartDrawn(canvasElement);
+    await zoomToTerminal(canvasElement, 4);
+    await waitFor(() => expect(everyElement(canvasElement, ".chart-stand-name").length).toBeGreaterThan(0));
+    await expect(everyElement(canvasElement, "path.chart-stand-line").length).toBeGreaterThan(0);
+    await expect(everyElement(canvasElement, ".chart-gate-plate")).toHaveLength(0);
+    await userEvent.click(canvas.getByRole("button", { name: "Gates" }));
+    await waitFor(() => expect(everyElement(canvasElement, ".chart-gate-plate").length).toBeGreaterThan(0));
+    const names = [...everyElement(canvasElement, ".chart-stand-name")] as HTMLElement[];
+    const frame = canvasElement.querySelector(".leaflet-container")?.getBoundingClientRect() as DOMRect;
+    const stand = names.find((name) => {
+      const box = name.getBoundingClientRect();
+      return box.left > frame.left + 200 && box.right < frame.right - 200 && box.top > frame.top + 300;
+    }) as HTMLElement;
+    const { textContent } = stand;
+    stand.click();
+    const popup = await canvas.findByRole("region", { name: new RegExp(`^Stand ${textContent}`) });
+    await waitFor(() => expect(popup).toBeVisible());
+    await expect(
+      within(popup).getByRole("button", { name: new RegExp(`Set ${textContent} as arrival stand`) }),
+    ).toBeVisible();
+  },
+};
+
+export const ApproachRunway: Story = {
+  args: {
+    flightRunways: [{ end: "arrival", runwayId: byDesignator("33") }],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The pilot arrives on 33, which has a localizer, so its barb points along the approach with the course, the identifier and the frequency. It goes away with the Runways layer.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await chartDrawn(canvasElement);
+    await waitFor(() => expect(everyElement(canvasElement, "path.chart-ils").length).toBeGreaterThan(0));
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Runways" }));
+    await waitFor(() => expect(everyElement(canvasElement, "path.chart-ils")).toHaveLength(0));
+  },
+};
+
+export const LayersHidden: Story = {
+  parameters: {
+    docs: { description: { story: "With every layer off the taxiways, aprons and buildings are what is left." } },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await chartDrawn(canvasElement);
+    await zoomToTerminal(canvasElement, 4);
+    await waitFor(() => expect(everyElement(canvasElement, ".chart-stand-name").length).toBeGreaterThan(0));
+    for (const name of ["Runways", "Terminals", "Stands"]) {
+      await userEvent.click(canvas.getByRole("button", { name }));
+    }
+    await waitFor(() => expect(everyElement(canvasElement, ".chart-stand-name")).toHaveLength(0));
+    await expect(everyElement(canvasElement, ".chart-terminal-name")).toHaveLength(0);
+    await expect(everyElement(canvasElement, "path.rw-surface")).toHaveLength(0);
+    await expect(everyElement(canvasElement, ".airport-terminals-layer path")).toHaveLength(0);
+    await expect(everyElement(canvasElement, ".chart-pavement").length).toBeGreaterThan(0);
+  },
+};
+
+export const TaxiwaysOnly: Story = {
+  args: { groundMap: warsawTaxiwaysOnlyMap },
+  parameters: {
+    docs: {
+      description: { story: "Where OpenStreetMap maps the taxiways and nothing else, the map draws what there is." },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await chartDrawn(canvasElement);
+    await zoomToTerminal(canvasElement, 4);
+    await waitFor(() => expect(everyElement(canvasElement, ".chart-stand-name").length).toBeGreaterThan(0));
+    await expect(everyElement(canvasElement, "path.chart-building:not([d='M0 0'])")).toHaveLength(0);
+  },
+};
+
+export const NothingImported: Story = {
+  args: { groundMap: null },
+  parameters: {
+    docs: {
+      description: { story: "Without imported taxiways the same airport keeps the briefing map as it was." },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(everyElement(canvasElement, "path.rw-surface").length).toBeGreaterThan(0));
+    await expect(everyElement(canvasElement, ".airport-chart")).toHaveLength(0);
+    await expect(everyElement(canvasElement, "[class*='chart-']")).toHaveLength(0);
+  },
+};
+
+export const ArrivesLater: Story = {
+  args: { groundMap: null },
+  render: (args) => <MapThatLoads {...args} />,
+  parameters: {
+    docs: {
+      description: {
+        story: "The ground detail can arrive after the map is on screen; the map keeps its place and gains the detail.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(everyElement(canvasElement, "path.rw-surface").length).toBeGreaterThan(0));
+    const map = canvasElement.querySelector(".leaflet-container");
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Load the ground detail" }));
+    await chartDrawn(canvasElement);
+    await expect(canvasElement.querySelector(".leaflet-container")).toBe(map);
+    await onSheetsOnly(canvasElement);
+  },
+};

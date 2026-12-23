@@ -29,6 +29,7 @@ import { atisLetter } from "~/features/airport/model/mapper/atis.mapper";
 import { metarWind } from "~/features/airport/model/mapper/wind.mapper";
 import type { Wind } from "~/features/airport/model/wind.model";
 import { AirportService } from "~/features/airport/service";
+import { useAirportMap } from "~/features/airport-map/hooks/useAirportMap";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
 import { flightRunwaysAt, flightStandsAt } from "~/features/flight/model/calculation/pinnedAirports.calculation";
 import { GateService } from "~/features/gate/service";
@@ -83,6 +84,8 @@ export default function AirportPreviewLayout() {
   const { user } = useAuth();
   const { currentFlight } = useCurrentFlight();
   usePageTitle(`${data.airport.iataCode} | Airports library`);
+
+  const groundMap = useAirportMap(data.airport.id, data);
 
   const section = resolveActiveSection(pathname);
   const [draft, setDraft] = useState({ section: section.key, filter: "" });
@@ -182,6 +185,7 @@ export default function AirportPreviewLayout() {
             terminals={data.terminals}
             parkingPositions={data.parkingPositions}
             gates={data.gates}
+            groundMap={groundMap}
             runwaysInUse={runwaysInUse}
             hasAtis={atis.reports.length > 0}
             closedRunwayIds={closedRunways}
