@@ -1,5 +1,5 @@
 import { SurfaceType } from "~/features/runway/model/runway.model";
-import type { Point, Ring, RunwayPlate, RunwayThreshold, Segment } from "~/features/runway/model/runwayMarkings.model";
+import type { Point, Ring, RunwayPlate } from "~/features/runway/model/runwayMarkings.model";
 import type { RunwayRibbon } from "~/features/runway/model/runwayPairs.model";
 import { initialBearing, pointAtDistance } from "~/shared/lib/greatCircle";
 
