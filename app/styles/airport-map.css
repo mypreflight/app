@@ -158,7 +158,7 @@
   ) {
   opacity: var(--chart-structure-shown, 1);
 }
-.airport-chart--far .leaflet-marker-icon:has(.map-runway-end, .map-your-stand) {
+.airport-chart--far .leaflet-marker-icon:has(.map-runway-end, .map-your-stand, .chart-picked-stand) {
   visibility: hidden;
 }
 .airport-chart .rw-surface:not([class*="rw-surface--"]) {
