@@ -13,12 +13,8 @@ import type { LoadsheetVariant } from "~/features/flight/components/FuelAndLoads
 import { VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import { type LoadsheetSelection, useLoadsheetVariant } from "~/features/flight/hooks/useLoadsheetVariant";
 import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
-import {
-  blockFuelChange,
-  fuelEnduranceMinutes,
-  plannedLandingFuel,
-} from "~/features/flight/model/calculation/fuelSummary.calculation";
-import { finalisedAt, loadsheetIssuer } from "~/features/flight/model/calculation/loadsheets.calculation";
+import { fuelEnduranceMinutes, plannedLandingFuel } from "~/features/flight/model/calculation/fuelSummary.calculation";
+import { finalisedAt, loadsheetIssuer, weightChange } from "~/features/flight/model/calculation/loadsheets.calculation";
 import type { Flight, FuelBreakdown, Loadsheets } from "~/features/flight/model/flight.model";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import { plannedAlternate } from "~/features/route/model/calculation/routeFuel.calculation";
@@ -144,7 +140,7 @@ type Props = {
 export function FuelCard({ loadsheets, pilotId, selection, alternates, opener, className }: Props) {
   const { preliminary, final } = loadsheets;
   const { variant, loadsheet, choose } = selection;
-  const change = variant === "final" && final !== null ? blockFuelChange(final, preliminary) : null;
+  const change = variant === "final" && final !== null ? weightChange("blockFuel", final, preliminary) : null;
 
   return (
     <Container padding="spacious" className={twMerge("@container/fuel", TINTED_CARD, className)}>

@@ -3,6 +3,7 @@ import type { FlightLoadsheet, Loadsheet, Loadsheets } from "~/features/flight/m
 import { LoadsheetIssuer } from "~/features/flight/model/loadsheets.model";
 
 const KILOGRAMS_PER_TONNE = 1000;
+const SAME_TONNES = 0.005;
 
 type Seats = {
   totalSeats: number;
@@ -98,4 +99,16 @@ export function seatedLoadsheet(loadsheet: Loadsheet, capacity: Seats | null): L
 
 export function loadsheetPassengers(loadsheets: Loadsheets): number | null {
   return (loadsheets.final ?? loadsheets.preliminary)?.passengers ?? null;
+}
+
+type Weight = "zeroFuelWeight" | "payload" | "cargo" | "blockFuel";
+
+export function weightChange(weight: Weight, final: Loadsheet, preliminary: Loadsheet | null): number | null {
+  if (preliminary === null) {
+    return null;
+  }
+
+  const change = final[weight] - preliminary[weight];
+
+  return Math.abs(change) < SAME_TONNES ? 0 : change;
 }

@@ -1,7 +1,6 @@
-import type { FuelBreakdown, Loadsheet } from "~/features/flight/model/flight.model";
+import type { FuelBreakdown } from "~/features/flight/model/flight.model";
 
 const MINUTES_PER_HOUR = 60;
-const SAME_TONNES = 0.005;
 const CO2_PER_FUEL = 3.16;
 
 export function plannedLandingFuel(fuel: FuelBreakdown): number {
@@ -32,14 +31,4 @@ export function burnMinutes(fuel: FuelBreakdown, tonnes: number): number | null 
 
 export function fuelEnduranceMinutes(fuel: FuelBreakdown): number | null {
   return burnMinutes(fuel, fuel.block);
-}
-
-export function blockFuelChange(final: Loadsheet, preliminary: Loadsheet | null): number | null {
-  if (preliminary === null) {
-    return null;
-  }
-
-  const change = final.blockFuel - preliminary.blockFuel;
-
-  return Math.abs(change) < SAME_TONNES ? 0 : change;
 }
