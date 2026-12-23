@@ -11,7 +11,8 @@ import { MapOptionsControl } from "~/features/flight/components/Map/Box/Overlay/
 import { MapShareLinks } from "~/features/flight/components/Map/Box/Overlay/MapShareLinks";
 import { FlightProfilePanel } from "~/features/flight/components/Profile/FlightProfilePanel";
 import { ProfileReadout } from "~/features/flight/components/Profile/ProfileReadout";
-import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
+import { type MapProjection, useMapProjection } from "~/features/flight/hooks/useMapProjection";
+import { type MapType, useMapType } from "~/features/flight/hooks/useMapType";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { resolveBlockTime } from "~/features/flight/model/calculation/blockEvents.calculation";
 import { plannedProfile } from "~/features/flight/model/calculation/verticalProfile.calculation";
@@ -49,7 +50,16 @@ export function MapBox({ ref, className, mapIntent, topInset, isIdle }: MapBoxPr
   const { flightPath } = useAdsbData();
   const plannedRoute = usePlannedRoute();
   const [projection, setProjection] = useMapProjection("map-projection.tracking");
-  const isGlobe = projection === "globe";
+  const [mapType, setMapType] = useMapType();
+  const isGlobe = projection === "globe" && mapType === "basic";
+  const changeProjection = (next: MapProjection) => {
+    setProjection(next);
+    if (next === "globe") setMapType("basic");
+  };
+  const changeMapType = (next: MapType) => {
+    setMapType(next);
+    if (next === "professional") setProjection("mercator");
+  };
   const view = useRef<MapCameraView | null>(null);
   const rememberView = useCallback((next: MapCameraView) => {
     view.current = next;
@@ -100,8 +110,10 @@ export function MapBox({ ref, className, mapIntent, topInset, isIdle }: MapBoxPr
     <MapOptionsControl
       size="sm"
       triggerClassName="relative"
-      projection={projection}
-      onProjectionChange={setProjection}
+      projection={isGlobe ? "globe" : "mercator"}
+      onProjectionChange={changeProjection}
+      mapType={mapType}
+      onMapTypeChange={changeMapType}
       hasFiledRoute={hasFiledWaypoints(plannedRoute?.briefing)}
       hasEtopsRings={hasEtopsRings(plannedRoute?.briefing)}
     />
@@ -131,7 +143,7 @@ export function MapBox({ ref, className, mapIntent, topInset, isIdle }: MapBoxPr
               <FlightRouteGlobeMap {...mapProps} entryCamera={entryCamera} onReady={globeEntry?.ready} />
             </Suspense>
           ) : (
-            <FlightRouteMap {...mapProps} />
+            <FlightRouteMap {...mapProps} mapType={mapType} />
           )}
           <MapFixCard
             isOpen={isFixCardOpen}

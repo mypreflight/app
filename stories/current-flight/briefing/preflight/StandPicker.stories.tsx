@@ -15,6 +15,7 @@ import {
 import { UserRole } from "~/features/user/model/user.model";
 import { frankfurtRunways, natFlight } from "../../../fixtures/briefing";
 import { frankfurtStand, frankfurtTerminals } from "../../../fixtures/frankfurt";
+import { warsawAirport, warsawGround, warsawRecords } from "../../../fixtures/warsawAirportMap";
 import { withApi } from "../../../support/api";
 import { signedInAs } from "../../../support/auth";
 import { openedDialog } from "../../../support/modal";
@@ -125,6 +126,57 @@ export const ChangingTheStand: Story = {
     await userEvent.click(dialog.getByRole("button", { name: SET }));
 
     await expect(args.select).toHaveBeenCalledWith(E2.id);
+  },
+};
+
+const warsawStand = (name: string) =>
+  warsawRecords.parkingPositions.find((position) => position.name === name)?.id ?? "";
+
+export const PickingOnTheMap: Story = {
+  args: { airport: warsawAirport, currentSelectionId: warsawStand("14") },
+  decorators: [
+    withApi({
+      parkingPositionService: { fetchAll: async () => warsawRecords.parkingPositions },
+      terminalService: { fetchAll: async () => warsawRecords.terminals },
+      runwayService: { fetchAll: async () => warsawRecords.runways },
+      gateService: { fetchAll: async () => warsawRecords.gates },
+    }),
+  ],
+  beforeEach: () => {
+    const { fetch } = window;
+    window.fetch = async (input, init) =>
+      String(input instanceof Request ? input.url : input).includes("/ground-map")
+        ? Response.json(warsawGround)
+        : fetch(input, init);
+
+    return () => {
+      window.fetch = fetch;
+    };
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Warsaw on MyPreflight Map, with its taxiways, stand lines and buildings. The map opens on the assigned stand, 14, and the pilot picks its neighbour by clicking the stand's name.",
+      },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const dialog = await openedDialog(canvasElement, "Select parking stand");
+    await expect(await dialog.findByRole("radio", { name: /^14 / })).toBeChecked();
+
+    const body = canvasElement.ownerDocument.body;
+    const nameOnMap = () =>
+      [...body.querySelectorAll<HTMLElement>(".chart-stand-name")].find((name) => name.textContent?.trim() === "15");
+    await waitFor(() => expect(nameOnMap()).toBeDefined());
+    await expect(body.querySelectorAll(".chart-pavement").length).toBeGreaterThan(0);
+    await expect(body.querySelector(".chart-picked-stand")).toHaveTextContent("14");
+
+    nameOnMap()?.click();
+
+    await waitFor(() => expect(dialog.getByRole("radio", { name: /^15 / })).toBeChecked());
+    await userEvent.click(dialog.getByRole("button", { name: SET }));
+    await expect(args.select).toHaveBeenCalledWith(warsawStand("15"));
   },
 };
 

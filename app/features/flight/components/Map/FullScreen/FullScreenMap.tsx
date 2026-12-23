@@ -13,14 +13,10 @@ import { MapEventsHandler } from "~/features/flight/components/Map/Element/MapEv
 import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLayer";
 import { MapViewMemory } from "~/features/flight/components/Map/Element/MapViewMemory";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
-import { TrackingAirportLayoutLayer } from "~/features/flight/components/Map/Element/TrackingAirportLayoutLayer";
-import { TrackingRunwaysLayer } from "~/features/flight/components/Map/Element/TrackingRunwaysLayer";
 import { FlightSummaryCard } from "~/features/flight/components/Map/FullScreen/FlightSummaryCard";
-import { usePublicLayoutServices } from "~/features/flight/hooks/useAirportLayoutData";
 import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
 import { flightMapPositions } from "~/features/flight/model/calculation/flightMapBounds.calculation";
 import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
-import { usePublicApi } from "~/shared/api/usePublicApi";
 import { emphasisOf } from "~/shared/lib/flightData";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import type { MapCameraView } from "~/shared/lib/mapCameraView";
@@ -33,8 +29,6 @@ type Props = {
 };
 
 export function FullScreenMap({ flight, path }: Props) {
-  const { publicRunwayService, publicTerminalService, publicParkingPositionService, publicGateService } =
-    usePublicApi();
   const mapOptions = {
     padding: [100, 100],
     duration: 1,
@@ -43,7 +37,6 @@ export function FullScreenMap({ flight, path }: Props) {
   const lastPosition = path[path.length - 1];
   const { mapSettings } = useMapSettings();
   const [projection, setProjection] = useMapProjection("map-projection.public-flight");
-  const layoutServices = usePublicLayoutServices();
   const view = useRef<MapCameraView | null>(null);
   const rememberView = useCallback((next: MapCameraView) => {
     view.current = next;
@@ -59,7 +52,6 @@ export function FullScreenMap({ flight, path }: Props) {
           <LazyFlightGlobeMap
             flight={flight}
             flightPath={path}
-            layoutServices={layoutServices}
             insets={NO_INSETS}
             initialView={view.current}
             onViewChange={rememberView}
@@ -93,24 +85,6 @@ export function FullScreenMap({ flight, path }: Props) {
 
           <MapAirportLabel airport={flight.departureAirport} />
           <MapAirportLabel airport={flight.destinationAirport} />
-
-          <TrackingRunwaysLayer
-            runwayService={publicRunwayService}
-            departureAirportId={flight.departureAirport.id}
-            destinationAirportId={flight.destinationAirport.id}
-            departureRunwayId={flight.departureRunwayId}
-            arrivalRunwayId={flight.arrivalRunwayId}
-          />
-
-          <TrackingAirportLayoutLayer
-            terminalService={publicTerminalService}
-            parkingPositionService={publicParkingPositionService}
-            gateService={publicGateService}
-            departureAirport={flight.departureAirport}
-            destinationAirport={flight.destinationAirport}
-            departureParkingPositionId={flight.departureParkingPositionId}
-            arrivalParkingPositionId={flight.arrivalParkingPositionId}
-          />
 
           <MapEventsHandler
             bounds={mapBounds}

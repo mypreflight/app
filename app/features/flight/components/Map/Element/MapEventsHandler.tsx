@@ -15,6 +15,7 @@ type MapEventsHandlerProps = {
   options?: FitBoundsOptions;
   topInset?: number;
   initialZoom?: number | null;
+  redraw?: "every-frame" | "on-rest";
 };
 
 type CenterTarget = MapSettings["centerOn"] | null;
@@ -31,6 +32,7 @@ export function MapEventsHandler({
   options,
   topInset = 0,
   initialZoom = null,
+  redraw = "every-frame",
 }: MapEventsHandlerProps) {
   const map = useMap();
   const { mapSettings, updateMapSettings, intent } = useMapSettings();
@@ -127,6 +129,7 @@ export function MapEventsHandler({
   }, [map]);
 
   useMapWheelZoom(map, {
+    redraw,
     around: () => {
       if (!latest.current.mapSettings.autoCenter) return null;
 

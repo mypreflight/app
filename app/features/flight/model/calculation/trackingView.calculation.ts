@@ -1,30 +1,12 @@
-import type { DisplayMode, MapIntent, MapView } from "~/app-state/useMapSettings";
+import type { MapIntent, MapView } from "~/app-state/useMapSettings";
 import { isBeforeOffBlock } from "~/features/flight/model/calculation/flightPhase.calculation";
 import { FlightStatus } from "~/features/flight/model/flight.model";
 import { TrackingView, WHOLE_ROUTE } from "~/features/flight/model/trackingView.model";
 
 type ActiveEnd = "departure" | "destination";
 
-function apron(end: ActiveEnd, gateDisplay: DisplayMode): MapView {
-  return {
-    centerOn: end,
-    autoCenter: true,
-    runwayDisplay: "all",
-    terminalDisplay: "assigned",
-    gateDisplay,
-    parkingPositionDisplay: "assigned",
-  };
-}
-
-function runways(end: ActiveEnd): MapView {
-  return {
-    centerOn: end,
-    autoCenter: true,
-    runwayDisplay: "all",
-    terminalDisplay: "none",
-    gateDisplay: "none",
-    parkingPositionDisplay: "none",
-  };
+function airport(end: ActiveEnd): MapView {
+  return { centerOn: end, autoCenter: true };
 }
 
 export function automaticTrackingView(status: FlightStatus): TrackingView {
@@ -33,17 +15,17 @@ export function automaticTrackingView(status: FlightStatus): TrackingView {
 
 export function trackingMapIntent(status: FlightStatus): MapIntent {
   if (isBeforeOffBlock(status)) {
-    return { label: "Departure stand", view: apron("departure", "assigned") };
+    return { label: "Departure stand", view: airport("departure") };
   }
 
   switch (status) {
     case FlightStatus.TaxiingOut:
-      return { label: "Taxi out", view: runways("departure") };
+      return { label: "Taxi out", view: airport("departure") };
     case FlightStatus.InCruise:
       return { label: "Cruise", view: WHOLE_ROUTE };
     case FlightStatus.TaxiingIn:
-      return { label: "Taxi in", view: apron("destination", "none") };
+      return { label: "Taxi in", view: airport("destination") };
     default:
-      return { label: "Arrival stand", view: apron("destination", "assigned") };
+      return { label: "Arrival stand", view: airport("destination") };
   }
 }

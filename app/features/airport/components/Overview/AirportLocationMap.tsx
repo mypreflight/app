@@ -4,17 +4,18 @@ import { MapContainer, useMap } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
 import type { Airport } from "~/features/airport/model/airport.model";
 import type { RunwaysInUse } from "~/features/airport/model/atis.model";
+import { AirportChart } from "~/features/airport-map/components/AirportChart";
+import { ChartMovement } from "~/features/airport-map/components/ChartMovement";
+import { ChartRunways } from "~/features/airport-map/components/ChartRunways";
+import { ChartSheets } from "~/features/airport-map/components/ChartSheets";
+import { useAirportMap } from "~/features/airport-map/hooks/useAirportMap";
 import { MapTopBar } from "~/features/flight/components/Map/Box/Overlay/MapTopBar";
 import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
 import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
-import { RUNWAYS_PANE, STANDS_PANE, TERMINALS_PANE } from "~/features/flight/components/Map/Element/airportPanes";
-import { GateMarkers } from "~/features/flight/components/Map/Element/GateMarkers";
-import { MapAirportLabel } from "~/features/flight/components/Map/Element/MapAirportLabel";
+import { RUNWAYS_PANE, TERMINALS_PANE } from "~/features/flight/components/Map/Element/airportPanes";
 import { MapResizeHandler } from "~/features/flight/components/Map/Element/MapResizeHandler";
 import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLayer";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
-import { ParkingPositionMarkers } from "~/features/flight/components/Map/Element/ParkingPositionMarkers";
-import { RunwayLines } from "~/features/flight/components/Map/Element/RunwayLines";
 import { RunwayStatusLayer } from "~/features/flight/components/Map/Element/RunwayStatusLayer";
 import { TerminalPolygons } from "~/features/flight/components/Map/Element/TerminalPolygons";
 import type { Gate } from "~/features/gate";
@@ -31,6 +32,9 @@ const ALL_LAYERS: AirportMapLayer[] = ["shape", "terminals", "parkingPositions",
 
 const NO_LOCATION_EXTENT_METERS = 4000;
 const MIN_FIT_EXTENT_METERS = 700;
+const NAMES_FROM_ZOOM = 14;
+const NO_RUNWAYS: string[] = [];
+const ignoreStand = () => undefined;
 
 function withMinimumExtent(points: L.LatLngTuple[]): L.LatLngBounds {
   const fitted = L.latLngBounds(points);
@@ -62,6 +66,11 @@ export function AirportLocationMap({
   title,
 }: Props) {
   const shows = (layer: AirportMapLayer) => visibleLayers.includes(layer);
+  const records = useMemo(
+    () => ({ runways, terminals, parkingPositions, gates }),
+    [runways, terminals, parkingPositions, gates],
+  );
+  const chart = useAirportMap(airport.id, records);
   const { isMaximized, toggle, containerRef, containerClassName } = useMapMaximize();
 
   const bounds = useMemo(() => {
@@ -115,11 +124,12 @@ export function AirportLocationMap({
 
   return (
     <TransparentContainer className="h-full shadow-none">
-      <div ref={containerRef} className={twMerge("relative h-full min-h-72 w-full", containerClassName)}>
+      <div ref={containerRef} className={twMerge("airport-chart relative h-full min-h-72 w-full", containerClassName)}>
         <MapContainer
           bounds={bounds}
           boundsOptions={{ padding: [40, 40] }}
           scrollWheelZoom={true}
+          zoomSnap={0}
           className="h-full w-full z-0"
           zoomControl={false}
           attributionControl={false}
@@ -127,28 +137,47 @@ export function AirportLocationMap({
           <FlyToBounds bounds={bounds} />
           <MapTileLayer />
           <MapWorldConstraint />
-          {shows("shape") && <AirportShapePolygon airport={airport} />}
-          <AirportPaneLayer pane={TERMINALS_PANE}>
-            {shows("terminals") && <TerminalPolygons terminals={terminals} />}
-          </AirportPaneLayer>
-          <AirportPaneLayer pane={STANDS_PANE}>
-            {shows("parkingPositions") && <ParkingPositionMarkers parkingPositions={parkingPositions} />}
-            {shows("gates") && <GateMarkers gates={gates} />}
-          </AirportPaneLayer>
-          {shows("runways") && (
-            <AirportPaneLayer pane={RUNWAYS_PANE}>
-              <RunwayLines runways={runways} />
-            </AirportPaneLayer>
+          <ChartMovement />
+          {chart !== null && (
+            <ChartSheets>
+              <AirportShapePolygon airport={airport} />
+              <AirportChart
+                airport={airport}
+                map={chart}
+                runways={runways}
+                bounds={bounds}
+                arrivalRunwayId={null}
+                ownStandId={null}
+                showsRunways={true}
+                showsTerminals={true}
+                showsStands={shows("parkingPositions")}
+                showsGates={shows("gates")}
+                onSelectStand={ignoreStand}
+                namesFromZoom={NAMES_FROM_ZOOM}
+              />
+              <AirportPaneLayer pane={TERMINALS_PANE}>
+                <TerminalPolygons terminals={terminals} />
+              </AirportPaneLayer>
+              <AirportPaneLayer pane={RUNWAYS_PANE}>
+                <ChartRunways
+                  runways={runways}
+                  closedRunwayIds={NO_RUNWAYS}
+                  confirmedRunwayIds={NO_RUNWAYS}
+                  flightRunwayIds={NO_RUNWAYS}
+                  inUseRunwayIds={NO_RUNWAYS}
+                />
+              </AirportPaneLayer>
+              {shows("runways") && (
+                <RunwayStatusLayer
+                  runways={runways}
+                  runwaysInUse={NO_RUNWAYS_IN_USE}
+                  closedRunwayIds={NO_RUNWAYS}
+                  atis="not-read"
+                  paintsNumbers
+                />
+              )}
+            </ChartSheets>
           )}
-          {shows("runways") && (
-            <RunwayStatusLayer
-              runways={runways}
-              runwaysInUse={NO_RUNWAYS_IN_USE}
-              closedRunwayIds={[]}
-              atis="not-read"
-            />
-          )}
-          <MapAirportLabel airport={airport} />
           <MapResizeHandler />
         </MapContainer>
 

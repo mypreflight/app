@@ -1,90 +1,121 @@
-import { useThemeMode } from "flowbite-react";
-import type { LatLngTuple } from "leaflet";
-import React, { useMemo } from "react";
+import L from "leaflet";
+import { useMemo, useState } from "react";
+import { LuMinus, LuPlus } from "react-icons/lu";
+import { MapContainer } from "react-leaflet";
 import type { Airport } from "~/features/airport";
-import { airportLayoutGlobeMarkers } from "~/features/flight/components/Map/Globe/globeMarkers";
-import { cameraOver, framedSpan, type PickerCamera } from "~/features/flight/components/Modal/pickerCamera";
-import type { GlobeAirportScene, RunwayUse } from "~/features/flight/model/globeAirportOverlay.model";
-import { globeAirportOverlay } from "~/features/flight/model/mapper/globeAirportOverlay.mapper";
+import type { AtisEnd, RunwaysInUse } from "~/features/airport/model/atis.model";
+import { AirportChart } from "~/features/airport-map/components/AirportChart";
+import { ChartMovement } from "~/features/airport-map/components/ChartMovement";
+import { ChartRunways } from "~/features/airport-map/components/ChartRunways";
+import { ChartSheets } from "~/features/airport-map/components/ChartSheets";
+import { useAirportMap } from "~/features/airport-map/hooks/useAirportMap";
+import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
+import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
+import { RUNWAYS_PANE, TERMINALS_PANE } from "~/features/flight/components/Map/Element/airportPanes";
+import { MapFrame } from "~/features/flight/components/Map/Element/MapFrame";
+import { MapResizeHandler } from "~/features/flight/components/Map/Element/MapResizeHandler";
+import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLayer";
+import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
+import { RunwayStatusLayer } from "~/features/flight/components/Map/Element/RunwayStatusLayer";
+import { TerminalPolygons } from "~/features/flight/components/Map/Element/TerminalPolygons";
 import type { Runway } from "~/features/runway";
-import { computeRunwayRibbons } from "~/features/runway/model/calculation/runwayPairs.calculation";
+import { computeRunwayLines } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import type { Terminal } from "~/features/terminal";
-import { useElementSize } from "~/shared/hooks/useElementSize";
-import type { GlobeInsets } from "~/shared/lib/globeCamera";
-import type { GlobeOverlay } from "~/shared/lib/globeStyle";
-import type { GlobeCameraTarget } from "~/shared/ui/Globe/GlobeMap";
-import { LazyGlobeMap } from "~/shared/ui/Globe/LazyGlobeMap";
 
 type Props = {
   airport: Airport;
-  use: RunwayUse;
+  use: AtisEnd;
   runways: Runway[];
   terminals: Terminal[];
   selectedId: string | null;
   onPick: (runwayId: string) => void;
 };
 
-const NO_INSETS: GlobeInsets = { top: 0, bottom: 0 };
-const RUNWAY_FIT_ZOOM = 15;
-const MAX_RUNWAY_ZOOM = 17;
-const ALWAYS_SHOWN_LAYERS = new Set(["airport-runway-casing", "airport-runway-surface"]);
-
-function withRunwaysAtEveryZoom(overlay: GlobeOverlay): GlobeOverlay {
-  return {
-    ...overlay,
-    layers: overlay.layers.map((layer) => (ALWAYS_SHOWN_LAYERS.has(layer.id) ? { ...layer, minzoom: 0 } : layer)),
-  };
-}
-
-const RUNWAY_FRAMING = { minSpanM: 1500, maxZoom: RUNWAY_FIT_ZOOM };
-
-function runwayCamera(airport: Airport, runways: Runway[], framedSpanPx: number): PickerCamera {
-  const ends = computeRunwayRibbons(runways).flatMap((ribbon): LatLngTuple[] => ribbon.centerline);
-
-  return cameraOver(ends, [airport.location.latitude, airport.location.longitude], {
-    ...RUNWAY_FRAMING,
-    framedSpanPx,
-  });
-}
+const RUNWAY_ZOOM = 15;
+const NO_RUNWAYS_EXTENT_M = 4000;
+const NO_RUNWAYS: string[] = [];
+const NO_RUNWAYS_IN_USE: RunwaysInUse = { arrival: [], departure: [] };
+const ignoreStand = () => undefined;
+const CONTROL =
+  "flex size-8 cursor-pointer items-center justify-center text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 dark:text-gray-200 dark:hover:bg-gray-800";
 
 export function RunwayPickerMap({ airport, use, runways, terminals, selectedId, onPick }: Props) {
-  const { computedMode } = useThemeMode();
-  const { ref, width, height } = useElementSize<HTMLDivElement>();
-  const framedSpanPx = framedSpan(width, height);
-
-  const scenes = useMemo(
-    (): GlobeAirportScene[] => [
-      {
-        airport,
-        runways,
-        assignedRunwayId: selectedId,
-        assignedRunwayUse: use,
-        terminals,
-        gates: [],
-        parkingPositions: [],
-        assignedParkingPositionId: null,
-      },
-    ],
-    [airport, use, runways, terminals, selectedId],
-  );
-
-  const overlay = useMemo(
-    () => withRunwaysAtEveryZoom(globeAirportOverlay(scenes, computedMode)),
-    [scenes, computedMode],
-  );
-  const markers = useMemo(() => airportLayoutGlobeMarkers(scenes, { onRunwayPick: onPick }), [scenes, onPick]);
-  const target = useMemo((): GlobeCameraTarget => {
-    const { centre, zoom } = runwayCamera(airport, runways, framedSpanPx);
-
-    return { key: `runways-${airport.id}`, kind: "point", position: centre, zoom };
-  }, [airport, runways, framedSpanPx]);
+  const [map, setMap] = useState<L.Map | null>(null);
+  const records = useMemo(() => ({ runways, terminals, parkingPositions: [], gates: [] }), [runways, terminals]);
+  const chart = useAirportMap(airport.id, records);
+  const bounds = useMemo(() => {
+    const ends = computeRunwayLines(runways).flatMap(({ positions }) => positions);
+    return ends.length === 0
+      ? L.latLng(airport.location.latitude, airport.location.longitude).toBounds(NO_RUNWAYS_EXTENT_M)
+      : L.latLngBounds(ends);
+  }, [airport, runways]);
+  const picked = selectedId === null ? NO_RUNWAYS : [selectedId];
 
   return (
-    <div
-      ref={ref}
-      className="relative order-first h-64 min-w-0 overflow-hidden rounded-xl border border-gray-200 md:order-none md:h-auto md:min-h-136 dark:border-gray-800"
-    >
-      <LazyGlobeMap overlay={overlay} target={target} insets={NO_INSETS} markers={markers} maxZoom={MAX_RUNWAY_ZOOM} />
+    <div className="airport-chart relative isolate order-first h-64 min-w-0 overflow-hidden rounded-xl border border-gray-200 md:order-none md:h-auto md:min-h-136 dark:border-gray-800">
+      <MapContainer
+        ref={setMap}
+        bounds={bounds}
+        zoomSnap={0}
+        zoomControl={false}
+        attributionControl={false}
+        className="z-0 h-full w-full"
+      >
+        <MapTileLayer />
+        <MapWorldConstraint />
+        <ChartMovement />
+        {chart !== null && (
+          <ChartSheets>
+            <AirportShapePolygon airport={airport} />
+            <AirportChart
+              airport={airport}
+              map={chart}
+              runways={runways}
+              bounds={bounds}
+              arrivalRunwayId={use === "arrival" ? selectedId : null}
+              ownStandId={null}
+              showsRunways={true}
+              showsTerminals={true}
+              showsStands={false}
+              showsGates={false}
+              onSelectStand={ignoreStand}
+            />
+            <AirportPaneLayer pane={TERMINALS_PANE}>
+              <TerminalPolygons terminals={terminals} />
+            </AirportPaneLayer>
+            <AirportPaneLayer pane={RUNWAYS_PANE}>
+              <ChartRunways
+                runways={runways}
+                closedRunwayIds={NO_RUNWAYS}
+                confirmedRunwayIds={NO_RUNWAYS}
+                flightRunwayIds={picked}
+                inUseRunwayIds={NO_RUNWAYS}
+              />
+            </AirportPaneLayer>
+            <RunwayStatusLayer
+              runways={runways}
+              runwaysInUse={NO_RUNWAYS_IN_USE}
+              closedRunwayIds={NO_RUNWAYS}
+              atis="not-read"
+              flightRunwayIds={picked}
+              paintsNumbers
+              pickedRunwayId={selectedId}
+              onSelectRunway={({ id }) => onPick(id)}
+            />
+          </ChartSheets>
+        )}
+        <MapFrame bounds={bounds} focus={null} focusZoom={RUNWAY_ZOOM} />
+        <MapResizeHandler />
+      </MapContainer>
+
+      <div className="absolute end-3 top-3 z-10 flex flex-col divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-900">
+        <button type="button" aria-label="Zoom in" className={CONTROL} onClick={() => map?.zoomIn()}>
+          <LuPlus aria-hidden className="size-4" />
+        </button>
+        <button type="button" aria-label="Zoom out" className={CONTROL} onClick={() => map?.zoomOut()}>
+          <LuMinus aria-hidden className="size-4" />
+        </button>
+      </div>
     </div>
   );
 }

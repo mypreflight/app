@@ -13,9 +13,19 @@ type Props = {
   activeSection: AirportSection;
   counts?: Partial<Record<AirportSectionKey, number>>;
   sections?: AirportSection[];
+  label?: string;
+  isCompact?: boolean;
 };
 
-export function AirportSectionTabs({ basePath, airportId, activeSection, counts, sections = airportSections }: Props) {
+export function AirportSectionTabs({
+  basePath,
+  airportId,
+  activeSection,
+  counts,
+  sections = airportSections,
+  label = "Airport infrastructure",
+  isCompact = false,
+}: Props) {
   const items = sections.map((section) => ({
     key: section.key,
     title: section.title,
@@ -23,5 +33,5 @@ export function AirportSectionTabs({ basePath, airportId, activeSection, counts,
     count: counts?.[section.key],
   }));
 
-  return <TabLinkNav label="Airport infrastructure" items={items} activeKey={activeSection.key} />;
+  return <TabLinkNav label={label} items={items} activeKey={activeSection.key} isCompact={isCompact} />;
 }

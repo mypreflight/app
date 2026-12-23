@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { HiInformationCircle } from "react-icons/hi";
 import type { Airport } from "~/features/airport";
 import { StandPickerMap } from "~/features/flight/components/Modal/StandPickerMap";
+import type { Gate } from "~/features/gate";
 import { gateLocationOptions, NoiseSensitivity, type ParkingPosition } from "~/features/parking-position";
 import { groupParkingPositionsByTerminal } from "~/features/parking-position/model/calculation/parkingPositionGroups.calculation";
 import { maxWingspanText, standFactGroups } from "~/features/parking-position/model/calculation/standFacts.calculation";
@@ -24,7 +25,7 @@ type Props = {
 type AirportStands =
   | { status: "loading" }
   | { status: "failed" }
-  | { status: "ready"; parkingPositions: ParkingPosition[]; terminals: Terminal[]; runways: Runway[] };
+  | { status: "ready"; parkingPositions: ParkingPosition[]; terminals: Terminal[]; runways: Runway[]; gates: Gate[] };
 
 function locationLabel(parkingPosition: ParkingPosition): string {
   return gateLocationOptions.find((option) => option.value === parkingPosition.location)?.label ?? "";
@@ -49,7 +50,7 @@ function matches(group: TerminalParkingPositionGroup, parkingPosition: ParkingPo
 }
 
 function useAirportStands(airportId: string): AirportStands {
-  const { parkingPositionService, terminalService, runwayService } = useApi();
+  const { parkingPositionService, terminalService, runwayService, gateService } = useApi();
   const [state, setState] = useState<AirportStands>({ status: "loading" });
 
   useEffect(() => {
@@ -60,10 +61,11 @@ function useAirportStands(airportId: string): AirportStands {
       parkingPositionService.fetchAll(airportId) as Promise<ParkingPosition[]>,
       terminalService.fetchAll(airportId) as Promise<Terminal[]>,
       (runwayService.fetchAll(airportId) as Promise<Runway[]>).catch((): Runway[] => []),
+      gateService.fetchAll(airportId).catch((): Gate[] => []),
     ]).then(
-      ([parkingPositions, terminals, runways]) => {
+      ([parkingPositions, terminals, runways, gates]) => {
         if (!cancelled) {
-          setState({ status: "ready", parkingPositions, terminals, runways });
+          setState({ status: "ready", parkingPositions, terminals, runways, gates });
         }
       },
       () => {
@@ -76,7 +78,7 @@ function useAirportStands(airportId: string): AirportStands {
     return () => {
       cancelled = true;
     };
-  }, [airportId, parkingPositionService, terminalService, runwayService]);
+  }, [airportId, parkingPositionService, terminalService, runwayService, gateService]);
 
   return state;
 }
@@ -142,6 +144,7 @@ export function SelectParkingPositionModal({ airport, currentSelectionId = null,
               parkingPositions={state.parkingPositions}
               runways={state.runways}
               terminals={state.terminals}
+              gates={state.gates}
               selectedId={selectedId}
               focusId={focusId}
               hiddenOnPhone={query.trim() !== ""}

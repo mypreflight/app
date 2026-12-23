@@ -2,7 +2,15 @@ import type { AirportMapLayer } from "~/features/airport/components/Overview/Air
 import type { Airport } from "~/features/airport/model/airport.model";
 import type { Crumb } from "~/shared/ui/Section/Breadcrumbs";
 
-export type AirportSectionKey = "runways" | "terminals" | "parkingPositions" | "gates" | "groundDetail" | "notams";
+export type AirportSectionKey =
+  | "weather"
+  | "atis"
+  | "runways"
+  | "terminals"
+  | "parkingPositions"
+  | "gates"
+  | "groundDetail"
+  | "notams";
 
 export type AirportSection = {
   key: AirportSectionKey;
@@ -66,15 +74,29 @@ export const airportSections: AirportSection[] = [
   },
 ];
 
-const OPERATIONS_SECTIONS: AirportSectionKey[] = ["groundDetail", "notams"];
+const weatherSection: AirportSection = {
+  key: "weather",
+  path: "weather",
+  title: "Weather",
+  filterPlaceholder: "",
+  layers: [],
+};
 
-export const librarySections: AirportSection[] = airportSections.filter(
-  (section) => !OPERATIONS_SECTIONS.includes(section.key),
-);
+const atisSection: AirportSection = { key: "atis", path: "atis", title: "ATIS", filterPlaceholder: "", layers: [] };
 
-export function resolveActiveSection(pathname: string): AirportSection {
+const LIBRARY_ORDER: AirportSectionKey[] = ["notams", "runways", "terminals", "parkingPositions", "gates"];
+
+export const librarySections: AirportSection[] = [
+  weatherSection,
+  atisSection,
+  ...LIBRARY_ORDER.flatMap((key) => airportSections.filter((section) => section.key === key)).map((section) =>
+    section.key === "parkingPositions" ? { ...section, title: "Stands" } : section,
+  ),
+];
+
+export function resolveActiveSection(pathname: string, sections: AirportSection[] = airportSections): AirportSection {
   const segments = pathname.split("/").filter(Boolean);
-  return airportSections.find((section) => segments.includes(section.path)) ?? airportSections[0];
+  return sections.find((section) => segments.includes(section.path)) ?? sections[0];
 }
 
 export const AIRPORT_MANAGEMENT_BASE = "/airports";
@@ -96,7 +118,7 @@ export function airportCrumbs(
 ): Crumb[] {
   return [
     { label: base.label, to: base.path },
-    { label: airport.icaoCode, mono: true, to: sectionPath(base.path, airport.id, airportSections[0]) },
+    { label: airport.icaoCode, mono: true, to: `${base.path}/${airport.id}` },
     { label: section.title },
   ];
 }

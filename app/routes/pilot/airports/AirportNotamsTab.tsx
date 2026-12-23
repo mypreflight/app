@@ -1,15 +1,13 @@
-import type { Route } from ".react-router/types/app/routes/pilot/airports/+types/AirportNotamsTab";
-import { redirect } from "react-router";
-import {
-  AIRPORT_LIBRARY_BASE,
-  librarySections,
-  sectionPath,
-} from "~/features/airport/components/Management/airportSections";
-
-export async function clientLoader({ params }: Route.ClientLoaderArgs) {
-  return redirect(sectionPath(AIRPORT_LIBRARY_BASE, params.id, librarySections[0]));
-}
+import { AirportNotamsBrief } from "~/features/airport/components/Briefing/AirportNotamsBrief";
+import { useAirportPreview } from "~/features/airport/components/Library/airportPreviewContext";
+import { NoFilterMatchesState } from "~/shared/ui/Filter/NoFilterMatchesState";
 
 export default function AirportNotamsTab() {
-  return null;
+  const { airport, notams, isFiltered, clearFilter } = useAirportPreview();
+
+  if (isFiltered && notams?.length === 0) {
+    return <NoFilterMatchesState subject="NOTAMs" onClear={clearFilter} />;
+  }
+
+  return <AirportNotamsBrief icaoCode={airport.icaoCode} notams={{ status: "ready", notams }} />;
 }

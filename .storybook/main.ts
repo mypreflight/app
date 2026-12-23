@@ -145,6 +145,7 @@ const config: StorybookConfig = {
             "ATIS now",
             "NOTAMs",
             "Briefing map",
+            "MyPreflight Map",
             "Stand popup",
             "Stand assignment",
             "Runway popup",

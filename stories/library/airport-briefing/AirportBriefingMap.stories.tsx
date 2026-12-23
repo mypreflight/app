@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AirportBriefingMap } from "~/features/airport/components/Briefing/AirportBriefingMap";
+import { toAirportMap } from "~/features/airport-map/model/mapper/airportMap.mapper";
+import { NO_GROUND_DETAIL } from "~/features/ground-detail/model/groundDetail.model";
 import {
   frankfurtLayoutGates,
   frankfurtLayoutRunways,
@@ -9,6 +11,13 @@ import {
   frankfurtLayoutTerminals,
   frankfurtWithOutline,
 } from "../../fixtures/airportBriefing";
+
+const frankfurtMap = toAirportMap(NO_GROUND_DETAIL, {
+  runways: frankfurtLayoutRunways,
+  terminals: frankfurtLayoutTerminals,
+  parkingPositions: frankfurtLayoutStands,
+  gates: frankfurtLayoutGates,
+});
 
 const byDesignator = (designator: string) =>
   frankfurtLayoutRunways.find((runway) => runway.designator === designator)?.id ?? "";
@@ -39,6 +48,16 @@ async function zoomUntilStands(canvasElement: HTMLElement, zoom: () => void) {
 async function zoomToStands(canvasElement: HTMLElement) {
   const zoomIn = within(canvasElement).getByRole("button", { name: "Zoom in" });
   await zoomUntilStands(canvasElement, () => zoomIn.click());
+}
+
+async function zoomToTerminal(canvasElement: HTMLElement) {
+  const map = canvasElement.querySelector<HTMLElement>(".leaflet-container") as HTMLElement;
+  await zoomUntilStands(canvasElement, () => {
+    const [box] = [...canvasElement.querySelectorAll(".airport-terminals-layer path")]
+      .map((path) => path.getBoundingClientRect())
+      .sort((a, b) => b.width * b.height - a.width * a.height);
+    doubleClickAt(map, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
+  });
 }
 
 type ScreenPoint = {
@@ -75,8 +94,7 @@ const meta = {
     airport: frankfurtWithOutline,
     runways: frankfurtLayoutRunways,
     terminals: frankfurtLayoutTerminals,
-    parkingPositions: frankfurtLayoutStands,
-    gates: frankfurtLayoutGates,
+    groundMap: frankfurtMap,
     runwaysInUse: { arrival: [byDesignator("25L")], departure: [byDesignator("25C"), byDesignator("18")] },
     hasAtis: true,
     closedRunwayIds: [byDesignator("25R")],
@@ -100,7 +118,7 @@ magnetic course: green with a light green outline for a runway the ATIS puts in 
 every end while no ATIS is on hand, and with CLSD for a runway the ATIS calls closed, which is drawn red with a red
 outline. Ovals and lengths grow with the runway; an end out of view keeps its oval on the runway at the map's edge,
 and each length sits on the visible part clear of the other runways and labels. The wind sits in the bottom right
-corner, the pilot's stand on the drawer in the bottom left. Stands and gates show from stand level (zoom 15), because
+corner, the pilot's stand on the drawer in the bottom left. Stands and gates show from stand level (zoom 16), because
 an airport like Frankfurt has hundreds; their layer buttons say so until then. Clicking a stand opens its popup, with
 the page's actions under it. Each layer can be hidden. The expand button widens the map across its own row; the page
 decides what that means.
@@ -145,7 +163,7 @@ export const YourStand: Story = {
       return found as HTMLElement;
     });
     await expect(pin).toHaveTextContent("DEP");
-    await expect(canvasElement.querySelectorAll(".map-parking")).toHaveLength(0);
+    await expect(canvasElement.querySelectorAll(".chart-stand-name")).toHaveLength(0);
     pin.click();
     const popup = await within(canvasElement).findByRole("region", { name: new RegExp(`^Stand ${name}`) });
     await waitFor(() => expect(popup).toBeVisible());
@@ -253,16 +271,20 @@ export const ZoomedOnRunway: Story = {
   play: async ({ canvasElement }) => {
     const map = canvasElement.querySelector<HTMLElement>(".leaflet-container") as HTMLElement;
     await waitFor(() => expect(runwayEnd(canvasElement, "25C")).not.toBeNull());
-    await zoomUntilStands(canvasElement, () => doubleClickAt(map, runwayMiddle(canvasElement, "07C", "25C")));
+    for (let step = 0; step < 3; step += 1) {
+      await zoomOnce(canvasElement, () => doubleClickAt(map, runwayMiddle(canvasElement, "07C", "25C")));
+    }
     await expect(canvasElement.querySelector(".leaflet-image-layer path.rw-chevron")).not.toBeNull();
     await expect(canvasElement.querySelector(".leaflet-image-layer path.rw-marking")).not.toBeNull();
     const frame = map.getBoundingClientRect();
     for (const designator of ["07C", "25C"]) {
-      const box = runwayEnd(canvasElement, designator)?.getBoundingClientRect();
-      await expect(box?.left).toBeGreaterThanOrEqual(frame.left);
-      await expect(box?.right).toBeLessThanOrEqual(frame.right);
-      await expect(box?.top).toBeGreaterThanOrEqual(frame.top);
-      await expect(box?.bottom).toBeLessThanOrEqual(frame.bottom);
+      await waitFor(() => {
+        const box = runwayEnd(canvasElement, designator)?.getBoundingClientRect();
+        expect(box?.left).toBeGreaterThanOrEqual(frame.left);
+        expect(box?.right).toBeLessThanOrEqual(frame.right);
+        expect(box?.top).toBeGreaterThanOrEqual(frame.top);
+        expect(box?.bottom).toBeLessThanOrEqual(frame.bottom);
+      });
     }
     const label = await waitFor(() => {
       const found = [...canvasElement.querySelectorAll<HTMLElement>(".map-runway-length")].find((length) =>
@@ -296,13 +318,13 @@ export const StandPopup: Story = {
     },
   },
   play: async ({ canvasElement }) => {
-    await zoomToStands(canvasElement);
+    await zoomToTerminal(canvasElement);
     const marker = await waitFor(() => {
-      const found = canvasElement.querySelector<HTMLElement>('.leaflet-marker-icon[title^="Stand "]');
+      const found = canvasElement.querySelector<HTMLElement>(".chart-stand-name");
       expect(found).not.toBeNull();
       return found as HTMLElement;
     });
-    const name = marker.getAttribute("title")?.replace("Stand ", "") ?? "";
+    const name = marker.textContent ?? "";
     marker.click();
     const popup = await within(canvasElement).findByRole("region", { name: `Stand ${name}` });
     await waitFor(() => expect(within(popup).getByRole("button", { name: /as departure stand$/ })).toBeVisible());

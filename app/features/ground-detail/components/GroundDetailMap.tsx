@@ -2,6 +2,7 @@ import L from "leaflet";
 import { useEffect, useMemo, useRef } from "react";
 import { MapContainer, useMap, useMapEvents } from "react-leaflet";
 import type { Airport } from "~/features/airport/model/airport.model";
+import { ChartRunways } from "~/features/airport-map/components/ChartRunways";
 import { MapTopBar } from "~/features/flight/components/Map/Box/Overlay/MapTopBar";
 import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
 import {
@@ -13,7 +14,6 @@ import {
 import { MapResizeHandler } from "~/features/flight/components/Map/Element/MapResizeHandler";
 import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLayer";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
-import { RunwayLines } from "~/features/flight/components/Map/Element/RunwayLines";
 import { TerminalPolygons } from "~/features/flight/components/Map/Element/TerminalPolygons";
 import { GroundLayer } from "~/features/ground-detail/components/GroundLayer";
 import { GroundMoveHandle } from "~/features/ground-detail/components/GroundMoveHandle";
@@ -44,6 +44,7 @@ type Props = {
 const NO_DETAIL_EXTENT_METRES = 4000;
 const PICK_TOLERANCE_PX = 14;
 const FOCUS_MAX_ZOOM = 18;
+const NO_RUNWAYS: string[] = [];
 const FIT_PADDING: L.PointTuple = [48, 64];
 
 const CONTEXT_SECTIONS = new Set([
@@ -114,10 +115,16 @@ export function GroundDetailMap({
             <GroundLayer items={context} tone="context" />
           </AirportPaneLayer>
           <AirportPaneLayer pane={TERMINALS_PANE}>
-            <TerminalPolygons terminals={terminals} showLabels={false} />
+            <TerminalPolygons terminals={terminals} />
           </AirportPaneLayer>
           <AirportPaneLayer pane={RUNWAYS_PANE}>
-            <RunwayLines runways={runways} />
+            <ChartRunways
+              runways={runways}
+              closedRunwayIds={NO_RUNWAYS}
+              confirmedRunwayIds={NO_RUNWAYS}
+              flightRunwayIds={NO_RUNWAYS}
+              inUseRunwayIds={NO_RUNWAYS}
+            />
           </AirportPaneLayer>
           <AirportPaneLayer pane={GROUND_EDIT_PANE}>
             <GroundLayer items={drawn} tone="active" />

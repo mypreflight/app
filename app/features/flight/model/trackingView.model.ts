@@ -15,8 +15,4 @@ export type TrackingLocation = {
 export const WHOLE_ROUTE: MapView = {
   centerOn: "route",
   autoCenter: true,
-  runwayDisplay: "assigned",
-  terminalDisplay: "none",
-  gateDisplay: "none",
-  parkingPositionDisplay: "none",
 };

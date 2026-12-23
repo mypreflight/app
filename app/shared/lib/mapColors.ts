@@ -11,8 +11,6 @@ export type ChartPalette = {
   runwayEdgeOpacity: number;
   paint: string;
   chevron: string;
-  flightRunway: string;
-  flightRunwayOutline: string;
   label: string;
   halo: string;
   standPatch: string;
@@ -29,8 +27,6 @@ export const CHART_PALETTES: Record<"light" | "dark", ChartPalette> = {
     runwayEdgeOpacity: 0.55,
     paint: "#f8fafc",
     chevron: "#facc15",
-    flightRunway: "#91633c",
-    flightRunwayOutline: "#ef8f3c",
     label: "#2f4256",
     halo: "#ffffff",
     standPatch: "#e6ebef",
@@ -45,8 +41,6 @@ export const CHART_PALETTES: Record<"light" | "dark", ChartPalette> = {
     runwayEdgeOpacity: 0.8,
     paint: "#f8fafc",
     chevron: "#facc15",
-    flightRunway: "#9d6f4a",
-    flightRunwayOutline: "#ef8f3c",
     label: "#cbd5e1",
     halo: "#0b0e14",
     standPatch: "#2b3747",

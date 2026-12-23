@@ -110,3 +110,19 @@ export type StoredGroundDetail = {
 export type GroundDetailPullState = OsmPullProgress & {
   stored: StoredGroundDetail | null;
 };
+
+export const NO_GROUND_DETAIL: GroundDetail = {
+  taxiways: [],
+  holdingPoints: [],
+  standLines: [],
+  aprons: [],
+  buildings: [],
+  jetBridges: [],
+  controlTowers: [],
+  approachLights: [],
+  papis: [],
+  windsocks: [],
+  stopways: [],
+  navaids: [],
+  construction: [],
+};
