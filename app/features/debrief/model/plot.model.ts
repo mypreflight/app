@@ -1,0 +1,42 @@
+import type { TracePoint } from "~/features/debrief/model/debrief.model";
+
+export type PlotDomain = readonly [number, number];
+
+export type PlotTick = {
+  value: number;
+  label: string;
+};
+
+export type PlotGuide = {
+  key: string;
+  points: PlotDomain[];
+  isBold: boolean;
+};
+
+export type PlotBand = {
+  upper: PlotDomain[];
+  lower: PlotDomain[];
+};
+
+export type PlotKeyEntry = {
+  label: string;
+  isBand: boolean;
+};
+
+export type PlotRow = {
+  key: string;
+  label: string;
+  height: number;
+  domain: PlotDomain;
+  ticks: PlotTick[];
+  read: (point: TracePoint) => number | null;
+  format: (point: TracePoint) => string;
+  guides?: PlotGuide[];
+  band?: PlotBand;
+  keys?: PlotKeyEntry[];
+};
+
+export type PlotMark = {
+  at: number;
+  label: string;
+};

@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { useAuth } from "~/app-state/useAuth";
 import { ShellSlot, ShellSlotPortal } from "~/app-state/useShellSlots";
+import { DebriefView } from "~/features/debrief/components/DebriefView";
+import { canOpenDebrief, mayReadDebrief } from "~/features/debrief/model/policy/debrief.policy";
 import { CancellationBanner } from "~/features/flight/components/Dashboard/History/Header/CancellationBanner";
 import { FlightHistoryHeader } from "~/features/flight/components/Dashboard/History/Header/FlightHistoryHeader";
 import { FlightHistoryTopBar } from "~/features/flight/components/Dashboard/History/Header/FlightHistoryTopBar";
@@ -67,6 +70,7 @@ type Props = {
 
 export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
   const { flight, diversion, cancellation, loadsheets, loadFailed } = useHistoryFlight();
+  const { user } = useAuth();
   const entry = useFlightHistoryEntry();
   const [isEntering] = useState(entry?.handoff?.flightId === flightId);
   const navigate = useNavigate();
@@ -74,10 +78,11 @@ export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
   const isSimbriefAvailable = flight?.source === FlightSource.SimBrief;
   const { view, tab } = resolveHistoryLocation(viewSlug, tabSlug, isSimbriefAvailable);
   const isHistoryView = view === HistoryView.History;
+  const isDocumentsView = view === HistoryView.Documents;
   const mapCover = useCoveredHeight<HTMLDivElement, HTMLDivElement>(isHistoryView && flight !== null);
   const [isMapMounted, setIsMapMounted] = useState(false);
   const [documentsTab, setDocumentsTab] = useState<HistoryTab | null>(null);
-  const canonicalPath = historyFlightPath(flightId, view, isHistoryView ? undefined : tab);
+  const canonicalPath = historyFlightPath(flightId, view, isDocumentsView ? tab : undefined);
 
   usePageTitle(flight ? `Flight history · ${flight.flightNumber}` : "Flight history");
 
@@ -85,7 +90,7 @@ export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
     setIsMapMounted(true);
   }
 
-  if (!isHistoryView && tab !== documentsTab) {
+  if (isDocumentsView && tab !== documentsTab) {
     setDocumentsTab(tab);
   }
 
@@ -103,8 +108,13 @@ export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
     return <div className="py-16 text-center text-gray-500 dark:text-gray-400">Loading…</div>;
   }
 
+  const offersDebrief =
+    view === HistoryView.Debrief || (mayReadDebrief(flight.pilot?.id ?? null, user) && canOpenDebrief(flight));
   const views = [
     { key: HistoryView.History, label: "History", to: historyFlightPath(flight.id) },
+    ...(offersDebrief
+      ? [{ key: HistoryView.Debrief, label: "Debrief", to: historyFlightPath(flight.id, HistoryView.Debrief) }]
+      : []),
     {
       key: HistoryView.Documents,
       label: "Documents",
@@ -163,7 +173,9 @@ export function FlightHistoryDashboard({ flightId, viewSlug, tabSlug }: Props) {
 
       {isHistoryView && <FlightRecordCard flight={flight} loadsheets={loadsheets} className="mt-3 md:hidden" />}
 
-      {!isHistoryView && (
+      {view === HistoryView.Debrief && <DebriefView flight={flight} diversionAirport={diversion?.airport ?? null} />}
+
+      {isDocumentsView && (
         <>
           <HistoryDocumentTabs
             tab={tab}

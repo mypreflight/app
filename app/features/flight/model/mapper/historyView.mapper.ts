@@ -6,7 +6,7 @@ export function resolveHistoryLocation(
   tabSlug: string | undefined,
   isSimbriefAvailable: boolean,
 ): HistoryLocation {
-  const view = viewSlug === HistoryView.Documents ? HistoryView.Documents : HistoryView.History;
+  const view = Object.values(HistoryView).find((candidate) => candidate === viewSlug) ?? HistoryView.History;
   const requested = Object.values(HistoryTab).find((tab) => tab === tabSlug);
   const available = requested !== undefined && (isSimbriefAvailable || !needsSimbrief(requested));
 
@@ -18,6 +18,10 @@ export function historyFlightPath(flightId: string, view = HistoryView.History, 
 
   if (view === HistoryView.History) {
     return path;
+  }
+
+  if (view === HistoryView.Debrief) {
+    return `${path}/${HistoryView.Debrief}`;
   }
 
   return tab === undefined ? `${path}/${HistoryView.Documents}` : `${path}/${HistoryView.Documents}/${tab}`;

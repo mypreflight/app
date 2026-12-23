@@ -21,6 +21,7 @@ const meta = {
     const flight = flightFixture({ route, status, delayMinutes: 30 });
     const views = [
       { key: HistoryView.History, label: "History", to: historyFlightPath(flight.id) },
+      { key: HistoryView.Debrief, label: "Debrief", to: historyFlightPath(flight.id, HistoryView.Debrief) },
       { key: HistoryView.Documents, label: "Documents", to: historyFlightPath(flight.id, HistoryView.Documents) },
     ];
 
@@ -44,7 +45,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "A past flight's identity in the app's top bar: a link back to Flight history, the flight's fin, number, airport pair, cities and registration with the airframe, then the date it was flown (or, for a cancelled flight, planned), the status badge and the History and Documents switch. The cities drop out when the line runs short of room, since the airport pair already names the route. Below `md` the page keeps its own header instead.",
+          "A past flight's identity in the app's top bar: a link back to Flight history, the flight's fin, number, airport pair, cities and registration with the airframe, then the date it was flown (or, for a cancelled flight, planned), the status badge and the History, Debrief and Documents switch. The cities drop out when the line runs short of room, since the airport pair already names the route. Below `md` the page keeps its own header instead.",
       },
     },
   },

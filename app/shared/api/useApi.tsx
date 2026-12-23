@@ -9,6 +9,7 @@ import { CargoManifestService } from "~/features/cargo-manifest/service";
 import { ChangeRequestService } from "~/features/change-request/service";
 import { CityService } from "~/features/city/service";
 import { CountryService } from "~/features/country/service";
+import { DebriefService } from "~/features/debrief/service";
 import { DelayService } from "~/features/delay/service";
 import { DiversionService } from "~/features/diversion/service";
 import { EmergencyService } from "~/features/emergency/service";
@@ -50,6 +51,7 @@ export type ApiServices = {
   rotationService: RotationService;
   emergencyService: EmergencyService;
   diversionService: DiversionService;
+  debriefService: DebriefService;
   delayService: DelayService;
   travelService: TravelService;
   userService: UserService;
@@ -89,6 +91,7 @@ export function ApiProvider({ children }: ApiProviderProps) {
       rotationService: new RotationService(),
       emergencyService: new EmergencyService(),
       diversionService: new DiversionService(),
+      debriefService: new DebriefService(),
       delayService: new DelayService(),
       travelService: new TravelService(),
       userService: new UserService(),

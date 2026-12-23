@@ -31,6 +31,7 @@ function FlightView({ flight, track, loadsheets, route, cancellation = null }: P
   const cover = useCoveredHeight<HTMLDivElement, HTMLDivElement>(true);
   const views = [
     { key: HistoryView.History, label: "History", to: historyFlightPath(flight.id) },
+    { key: HistoryView.Debrief, label: "Debrief", to: historyFlightPath(flight.id, HistoryView.Debrief) },
     { key: HistoryView.Documents, label: "Documents", to: historyFlightPath(flight.id, HistoryView.Documents) },
   ];
 
@@ -85,7 +86,7 @@ const meta = {
 A closed flight at \`/flight-history/:id\`: the Tracking screen frozen at on-block. \`FlightHistoryDashboard\` composes
 these parts over a full-bleed map; the story lays them out the same way with fixed data.
 
-1. **Header.** Identity, route with block time against schedule, the History / Documents switch, the date flown and
+1. **Header.** Identity, route with block time against schedule, the History / Debrief / Documents switch, the date flown and
    arrival punctuality (on-block against schedule, five minutes either way counts as on time).
 2. **Flight record.** Each block event's actual time with its scheduled time and the difference, block and air time,
    and fuel burned against the planned trip fuel from the loadsheet.

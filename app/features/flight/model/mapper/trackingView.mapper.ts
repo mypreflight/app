@@ -16,7 +16,7 @@ export function resolveTrackingLocation(
 ): TrackingLocation {
   const view = Object.values(TrackingView).find((candidate) => candidate === viewSlug);
 
-  if (view === TrackingView.Tracking) {
+  if (view === TrackingView.Tracking || view === TrackingView.Debrief) {
     return { view, phase: null, document: findBriefingDocument(documentParam) };
   }
 

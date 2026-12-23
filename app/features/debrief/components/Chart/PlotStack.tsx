@@ -1,0 +1,346 @@
+import React, { type KeyboardEvent, type PointerEvent, useId } from "react";
+import { PlotKey } from "~/features/debrief/components/Chart/PlotKey";
+import { nearestPoint } from "~/features/debrief/model/calculation/replay.calculation";
+import type { ConfigurationChange, TracePoint } from "~/features/debrief/model/debrief.model";
+import type { PlotDomain, PlotMark, PlotRow, PlotTick } from "~/features/debrief/model/plot.model";
+import { useElementSize } from "~/shared/hooks/useElementSize";
+import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
+
+const LEFT = 48;
+const RIGHT = 10;
+const PAD = 6;
+const AXIS_HEIGHT = 34;
+const LANE_HEIGHT = 34;
+const LANE_ROW = 14;
+const LANE_LABEL_WIDTH = 66;
+const PAGE_STEP = 10;
+
+type Props = {
+  label: string;
+  points: TracePoint[];
+  x: (point: TracePoint) => number;
+  domain: PlotDomain;
+  ticks: PlotTick[];
+  axis: string;
+  rows: PlotRow[];
+  marks?: PlotMark[];
+  configuration?: ConfigurationChange[];
+  at: number;
+  onPick: (at: number) => void;
+};
+
+type LaneEntry = ConfigurationChange & {
+  left: number;
+  row: number;
+};
+
+function linePath(points: [number, number][]): string {
+  return points.map(([left, top], index) => `${index === 0 ? "M" : "L"}${left.toFixed(1)} ${top.toFixed(1)}`).join("");
+}
+
+function laneEntries(changes: ConfigurationChange[], leftOf: (change: ConfigurationChange) => number): LaneEntry[] {
+  const ends = [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY];
+
+  return changes
+    .map((change) => ({ ...change, left: leftOf(change) }))
+    .sort((a, b) => a.left - b.left)
+    .flatMap((change) => {
+      const row = ends.findIndex((end) => change.left > end);
+
+      if (row === -1) {
+        return [];
+      }
+
+      ends[row] = change.left + LANE_LABEL_WIDTH;
+
+      return [{ ...change, row }];
+    });
+}
+
+export function PlotStack({
+  label,
+  points,
+  x,
+  domain,
+  ticks,
+  axis,
+  rows,
+  marks = [],
+  configuration = [],
+  at,
+  onPick,
+}: Props) {
+  const { ref, width } = useElementSize<HTMLDivElement>();
+  const clipId = `plot-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const right = Math.max(LEFT + 1, width - RIGHT);
+  const left = (value: number) => LEFT + ((value - domain[0]) / (domain[1] - domain[0])) * (right - LEFT);
+  const isWithin = (value: number) => (value - domain[0]) * (value - domain[1]) <= 0;
+  const first = points[0];
+  const last = points[points.length - 1];
+  const current = at < first.at || at > last.at ? null : nearestPoint(points, at);
+  const cursor = current !== null && isWithin(x(current)) ? current : null;
+  const lane = laneEntries(
+    configuration.filter((change) => isWithin(x(nearestPoint(points, change.at)))),
+    (change) => left(x(nearestPoint(points, change.at))),
+  );
+
+  const pick = (event: PointerEvent<HTMLDivElement>) => {
+    const offset = event.clientX - event.currentTarget.getBoundingClientRect().left;
+    let nearest = first;
+    let distance = Number.POSITIVE_INFINITY;
+
+    for (const point of points) {
+      const gap = Math.abs(left(x(point)) - offset);
+      if (gap < distance) {
+        nearest = point;
+        distance = gap;
+      }
+    }
+
+    onPick(nearest.at);
+  };
+
+  const step = (event: KeyboardEvent<HTMLDivElement>) => {
+    const index = cursor === null ? points.length - 1 : points.indexOf(cursor);
+    const targets: Record<string, number> = {
+      ArrowRight: index + 1,
+      ArrowUp: index + 1,
+      ArrowLeft: index - 1,
+      ArrowDown: index - 1,
+      PageUp: index + PAGE_STEP,
+      PageDown: index - PAGE_STEP,
+      Home: 0,
+      End: points.length - 1,
+    };
+    const target = targets[event.key];
+
+    if (target === undefined) {
+      return;
+    }
+
+    event.preventDefault();
+    onPick(points[Math.min(points.length - 1, Math.max(0, target))].at);
+  };
+
+  return (
+    <div
+      ref={ref}
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={points.length - 1}
+      aria-valuenow={cursor === null ? 0 : points.indexOf(cursor)}
+      aria-valuetext={
+        cursor === null ? "No point selected" : rows.map((row) => `${row.label} ${row.format(cursor)}`).join(", ")
+      }
+      onPointerDown={pick}
+      onPointerMove={(event) => (event.pointerType === "mouse" || event.buttons > 0) && pick(event)}
+      onKeyDown={step}
+      className="flex cursor-crosshair touch-pan-y select-none flex-col gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-4 dark:focus-visible:ring-indigo-400 dark:focus-visible:ring-offset-gray-900"
+    >
+      {rows.map((row, index) => {
+        const isLast = index === rows.length - 1;
+        const bottom = PAD + row.height;
+        const top = (value: number) =>
+          bottom - ((value - row.domain[0]) / (row.domain[1] - row.domain[0])) * row.height;
+        const place = ([across, value]: PlotDomain): [number, number] => [left(across), top(value)];
+        const segments = points.reduce<[number, number][][]>(
+          (all, point) => {
+            const value = row.read(point);
+            if (value === null) {
+              all.push([]);
+            } else {
+              all[all.length - 1].push([left(x(point)), top(value)]);
+            }
+
+            return all;
+          },
+          [[]],
+        );
+        const cursorValue = cursor === null ? null : row.read(cursor);
+        const height = bottom + PAD + (isLast ? AXIS_HEIGHT : 0) + (index === 0 && lane.length > 0 ? LANE_HEIGHT : 0);
+
+        return (
+          <div key={row.key}>
+            <div className="flex items-baseline gap-x-4">
+              <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4">
+                <span className={FIGURE_LABEL}>{row.label}</span>
+                {row.keys?.map((key) => (
+                  <PlotKey key={key.label} isBand={key.isBand}>
+                    {key.label}
+                  </PlotKey>
+                ))}
+              </div>
+              <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-gray-900 dark:text-gray-100">
+                {cursor === null ? "" : row.format(cursor)}
+              </span>
+            </div>
+            {width > 0 && (
+              <svg width={width} height={height} aria-hidden={true} className="block font-mono">
+                <defs>
+                  <clipPath id={`${clipId}-${row.key}`}>
+                    <rect x={LEFT} y={0} width={right - LEFT} height={bottom + PAD} />
+                  </clipPath>
+                </defs>
+                {row.ticks.map((tick) => (
+                  <g key={tick.value}>
+                    <line
+                      x1={LEFT}
+                      x2={right}
+                      y1={top(tick.value)}
+                      y2={top(tick.value)}
+                      className={
+                        tick.value === 0
+                          ? "stroke-gray-300 dark:stroke-gray-700"
+                          : "stroke-gray-200 dark:stroke-gray-800"
+                      }
+                    />
+                    <text
+                      x={LEFT - 6}
+                      y={top(tick.value)}
+                      dy="0.32em"
+                      textAnchor="end"
+                      className="fill-gray-500 text-xs dark:fill-gray-400"
+                    >
+                      {tick.label}
+                    </text>
+                  </g>
+                ))}
+                <g clipPath={`url(#${clipId}-${row.key})`}>
+                  {row.band && (
+                    <path
+                      d={`${linePath([...row.band.upper, ...[...row.band.lower].reverse()].map(place))}Z`}
+                      className="fill-gray-500/12 dark:fill-gray-400/12"
+                    />
+                  )}
+                  {row.guides?.map((guide) => (
+                    <path
+                      key={guide.key}
+                      d={linePath(guide.points.map(place))}
+                      fill="none"
+                      strokeWidth={guide.isBold ? 1.5 : 1}
+                      strokeDasharray="5 4"
+                      className="stroke-gray-400 dark:stroke-gray-500"
+                    />
+                  ))}
+                  {marks.map((mark) => (
+                    <line
+                      key={mark.label}
+                      x1={left(mark.at)}
+                      x2={left(mark.at)}
+                      y1={PAD}
+                      y2={bottom}
+                      strokeDasharray="2 3"
+                      className="stroke-gray-400 dark:stroke-gray-500"
+                    />
+                  ))}
+                  {segments.map(
+                    (segment) =>
+                      segment.length > 1 && (
+                        <path
+                          key={segment[0][0]}
+                          d={linePath(segment)}
+                          fill="none"
+                          strokeWidth={2}
+                          strokeLinejoin="round"
+                          className="stroke-indigo-500 dark:stroke-indigo-400"
+                        />
+                      ),
+                  )}
+                </g>
+                {index === 0 &&
+                  marks.map((mark) => {
+                    const isNearRight = left(mark.at) > right - 80;
+
+                    return (
+                      <text
+                        key={mark.label}
+                        x={left(mark.at) + (isNearRight ? -5 : 5)}
+                        y={12}
+                        textAnchor={isNearRight ? "end" : "start"}
+                        className="fill-gray-600 font-sans text-xs dark:fill-gray-300"
+                      >
+                        {mark.label}
+                      </text>
+                    );
+                  })}
+                {index === 0 &&
+                  lane.map((entry) => (
+                    <line
+                      key={`${entry.at}-${entry.kind}`}
+                      x1={entry.left}
+                      x2={entry.left}
+                      y1={bottom}
+                      y2={bottom + 8 + entry.row * LANE_ROW}
+                      className="stroke-gray-400 dark:stroke-gray-500"
+                    />
+                  ))}
+                {index === 0 &&
+                  lane.map((entry) => {
+                    const isNearRight = entry.left > right - LANE_LABEL_WIDTH;
+
+                    return (
+                      <text
+                        key={`${entry.at}-${entry.kind}`}
+                        x={entry.left + (isNearRight ? -4 : 4)}
+                        y={bottom + 14 + entry.row * LANE_ROW}
+                        textAnchor={isNearRight ? "end" : "start"}
+                        strokeWidth={4}
+                        className="fill-gray-600 stroke-white font-sans text-xs [paint-order:stroke] dark:fill-gray-300 dark:stroke-gray-900"
+                      >
+                        {entry.label}
+                      </text>
+                    );
+                  })}
+                {cursor !== null && (
+                  <g>
+                    <line
+                      x1={left(x(cursor))}
+                      x2={left(x(cursor))}
+                      y1={PAD}
+                      y2={bottom}
+                      strokeWidth={1.5}
+                      className="stroke-gray-900 dark:stroke-white"
+                    />
+                    {cursorValue !== null && top(cursorValue) >= 0 && top(cursorValue) <= bottom + PAD && (
+                      <circle
+                        cx={left(x(cursor))}
+                        cy={top(cursorValue)}
+                        r={4}
+                        strokeWidth={2}
+                        className="fill-white stroke-indigo-500 dark:fill-gray-900 dark:stroke-indigo-400"
+                      />
+                    )}
+                  </g>
+                )}
+                {isLast &&
+                  ticks.map((tick) => (
+                    <text
+                      key={tick.value}
+                      x={left(tick.value)}
+                      y={bottom + PAD + 13}
+                      textAnchor="middle"
+                      className="fill-gray-500 text-xs dark:fill-gray-400"
+                    >
+                      {tick.label}
+                    </text>
+                  ))}
+                {isLast && (
+                  <text
+                    x={(LEFT + right) / 2}
+                    y={bottom + PAD + 29}
+                    textAnchor="middle"
+                    className="fill-gray-500 font-sans text-xs dark:fill-gray-400"
+                  >
+                    {axis}
+                  </text>
+                )}
+              </svg>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

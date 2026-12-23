@@ -59,6 +59,8 @@ const config: StorybookConfig = {
             "Fix info card",
             "Vertical profile",
           ],
+          "Debrief",
+          ["Page", "Part switch", "Replay", "Profile chart", "Runway from above", "Flare table"],
           "Briefing",
           [
             "Flight briefing",
