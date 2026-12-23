@@ -354,7 +354,8 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   because north is not up across a globe.
 - **No airports on flight maps, unless asked for:** the Tracking view, flight history, the public flight page and the Operations route map
   draw an airport's name and nothing else of it, flat or globe: no outline, runways, terminals, stands or gates. An
-  airport's ground is drawn by MyPreflight Map or not at all on them. Tracking alone can draw that ground: with Type set to
+  airport's ground is drawn by MyPreflight Map or not at all on them. Of these, Tracking alone can draw that ground (the
+  live map, which shows airports as well as flights, draws one on request, see "Live map"): with Type set to
   Professional, `TrackingAirportChart` draws the flight's airport nearest the middle of the view (`airportInView`, from zoom
   11 and within 12 NM), one at a time, because the zoom stages are CSS variables on the map's container. It loads the
   airport when it comes into view, takes that airport's name label off the map once drawn, and draws nothing at an airport

@@ -1,0 +1,43 @@
+/* MyPreflight Map over the live map (LiveAirportChart): see-through, and only what can be clicked takes the pointer. */
+.live-airport-chart {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
+.live-airport-chart .leaflet-container {
+  background: transparent;
+  cursor: inherit;
+}
+.live-airport-chart :is(.airport-shape-polygon, .terminal-polygon, .leaflet-marker-icon:has(.chart-stand-name)) {
+  cursor: inherit;
+}
+.live-aircraft {
+  display: block;
+  overflow: visible;
+  fill: #374151;
+  stroke: #ffffff;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.dark .live-aircraft {
+  fill: #d1d5db;
+  stroke: #030712;
+}
+.live-aircraft--selected,
+.live-track {
+  --live-selected: #5850ec;
+}
+.dark :is(.live-aircraft--selected, .live-track) {
+  --live-selected: #8da2fb;
+}
+.live-aircraft.live-aircraft--selected {
+  fill: var(--live-selected);
+}
+.live-track {
+  fill: none;
+  stroke: var(--live-selected);
+  stroke-width: 2.5;
+  stroke-opacity: 0.9;
+}

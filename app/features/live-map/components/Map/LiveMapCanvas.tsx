@@ -81,6 +81,7 @@ const CONTROLS_BOTTOM = 36;
 const ATTRIBUTION_WIDTH = 300;
 const ATTRIBUTION_HEIGHT = 28;
 const COMPACT_ATTRIBUTION = 52;
+const PROJECTION_SWITCH_HEIGHT = 36;
 const BOTTOM_CONTROLS_WIDTH = 216;
 const BOTTOM_CONTROLS_HEIGHT = 156;
 const LABEL_HEIGHT = 34;
@@ -251,7 +252,8 @@ function controlBoxes(area: Area, desktop: boolean): ScreenBox[] {
   ];
 }
 
-// The room for an airport: clear of the panel, of the card above it and of the controls beside it.
+// The room for an airport: clear of the panel, of the card above it and of the controls, which stand beside it, or on a
+// phone, where only the projection switch is left of them, below it.
 function frameRoom(map: MapLibreMap, card: HTMLDivElement | null): FrameRoom {
   const container = map.getContainer();
   const { left = 0, right = 0, top = 0, bottom = 0 } = map.getPadding();
@@ -262,9 +264,9 @@ function frameRoom(map: MapLibreMap, card: HTMLDivElement | null): FrameRoom {
     width: container.clientWidth - left - right,
     height: container.clientHeight - top - bottom,
     top: covered + FRAME_MARGIN,
-    bottom: FRAME_MARGIN,
+    bottom: desktop ? FRAME_MARGIN : CONTROLS_BOTTOM + PROJECTION_SWITCH_HEIGHT + FRAME_MARGIN / 2,
     left: FRAME_MARGIN,
-    right: CONTROLS_WIDTH + FRAME_MARGIN,
+    right: desktop ? CONTROLS_WIDTH + FRAME_MARGIN : FRAME_MARGIN,
   };
 }
 
