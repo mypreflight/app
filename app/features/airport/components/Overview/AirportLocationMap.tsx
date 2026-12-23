@@ -1,5 +1,5 @@
 import L from "leaflet";
-import { useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import { MapContainer, useMap } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
 import type { Airport } from "~/features/airport/model/airport.model";
@@ -9,9 +9,9 @@ import { AirportPaneLayer } from "~/features/flight/components/Map/Element/Airpo
 import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
 import { RUNWAYS_PANE, STANDS_PANE, TERMINALS_PANE } from "~/features/flight/components/Map/Element/airportPanes";
 import { GateMarkers } from "~/features/flight/components/Map/Element/GateMarkers";
-import { MapAirportLabel } from "~/features/flight/components/Map/Element/MapAirportLabel";
 import { MapResizeHandler } from "~/features/flight/components/Map/Element/MapResizeHandler";
 import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLayer";
+import { MapWheelZoom } from "~/features/flight/components/Map/Element/MapWheelZoom";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
 import { ParkingPositionMarkers } from "~/features/flight/components/Map/Element/ParkingPositionMarkers";
 import { RunwayLines } from "~/features/flight/components/Map/Element/RunwayLines";
@@ -45,21 +45,29 @@ const NO_RUNWAYS_IN_USE: RunwaysInUse = { arrival: [], departure: [] };
 type Props = {
   airport: Airport;
   runways: Runway[];
+  drawnRunways?: Runway[];
+  drawnTerminals?: Terminal[];
+  showTerminalNames?: boolean;
   terminals: Terminal[];
   parkingPositions: ParkingPosition[];
   gates: Gate[];
   visibleLayers?: AirportMapLayer[];
   title?: string;
+  children?: ReactNode;
 };
 
 export function AirportLocationMap({
   airport,
   runways,
+  drawnRunways = runways,
   terminals,
+  drawnTerminals = terminals,
+  showTerminalNames = true,
   parkingPositions,
   gates,
   visibleLayers = ALL_LAYERS,
   title,
+  children,
 }: Props) {
   const shows = (layer: AirportMapLayer) => visibleLayers.includes(layer);
   const { isMaximized, toggle, containerRef, containerClassName } = useMapMaximize();
@@ -120,16 +128,19 @@ export function AirportLocationMap({
           bounds={bounds}
           boundsOptions={{ padding: [40, 40] }}
           scrollWheelZoom={true}
+          zoomSnap={0}
           className="h-full w-full z-0"
           zoomControl={false}
           attributionControl={false}
         >
           <FlyToBounds bounds={bounds} />
           <MapTileLayer />
+          <MapWheelZoom redraw="on-rest" />
           <MapWorldConstraint />
           {shows("shape") && <AirportShapePolygon airport={airport} />}
+          {children}
           <AirportPaneLayer pane={TERMINALS_PANE}>
-            {shows("terminals") && <TerminalPolygons terminals={terminals} />}
+            {shows("terminals") && <TerminalPolygons terminals={drawnTerminals} showLabels={showTerminalNames} />}
           </AirportPaneLayer>
           <AirportPaneLayer pane={STANDS_PANE}>
             {shows("parkingPositions") && <ParkingPositionMarkers parkingPositions={parkingPositions} />}
@@ -137,18 +148,17 @@ export function AirportLocationMap({
           </AirportPaneLayer>
           {shows("runways") && (
             <AirportPaneLayer pane={RUNWAYS_PANE}>
-              <RunwayLines runways={runways} />
+              <RunwayLines runways={drawnRunways} />
             </AirportPaneLayer>
           )}
           {shows("runways") && (
             <RunwayStatusLayer
-              runways={runways}
+              runways={drawnRunways}
               runwaysInUse={NO_RUNWAYS_IN_USE}
               closedRunwayIds={[]}
               atis="not-read"
             />
           )}
-          <MapAirportLabel airport={airport} />
           <MapResizeHandler />
         </MapContainer>
 

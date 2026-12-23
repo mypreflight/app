@@ -244,6 +244,13 @@ input:-webkit-autofill:focus {
     0 0 3px #0b0e14,
     0 0 4px #0b0e14;
 }
+.map-terminal-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  line-height: 14px;
+}
 .leaflet-tooltip.map-terminal-label {
   background: transparent;
   border: none;
@@ -2468,4 +2475,419 @@ button:not(:disabled),
 .leaflet-airport-runways-pane > svg,
 .leaflet-airport-runway-status-pane > svg {
   pointer-events: none;
+}
+
+.airport-chart {
+  --chart-ground: #eaeef1; --chart-shoulder: #c1cfd8; --chart-taxiway: #7e9aa8; --chart-apron: #d0dce7; --chart-apron-name: #f1f6fa; --chart-apron-band: #b0b6bf; --chart-apron-edge: #131e35; --chart-hangar: #93bad0; --chart-hangar-edge: #55798f; --chart-other-building: #b9ccd8; --chart-runway-far: #5a646e; --chart-construction: #dcdcd6; --chart-construction-building: #cbcac2; --chart-construction-edge: #a7a69c; --chart-disused: #cfd5d9; --chart-disused-cross: #929da5; --chart-stopway: #77818a; --chart-oneway: #f4f8fb; --chart-jet-bridge: #f7fafc; --chart-jet-bridge-walkway: #8ea6b5; --chart-jet-bridge-edge: #4a6274;
+  --chart-name: #2e4150;
+  --chart-deicing: #a9dcf7;
+  --chart-deicing-edge: #4d9cc8;
+  --chart-stand-line: #8f7f66;
+  --chart-building-edge: #6f8796;
+}
+.dark .airport-chart {
+  --chart-ground: #1b242b; --chart-shoulder: #2a363f; --chart-taxiway: #536b78; --chart-apron: #3a4b57; --chart-apron-name: #60747f; --chart-apron-band: #465560; --chart-apron-edge: #0a1015; --chart-hangar: #587e94; --chart-hangar-edge: #8fb4c8; --chart-other-building: #4b616e; --chart-runway-far: #a3adb8; --chart-construction: #2f3331; --chart-construction-building: #3f4340; --chart-construction-edge: #6d7069; --chart-disused: #2b343b; --chart-disused-cross: #66727b; --chart-stopway: #3b444b; --chart-oneway: #c9d8e2; --chart-jet-bridge: #a9bccb; --chart-jet-bridge-walkway: #6b8293; --chart-jet-bridge-edge: #1b2832;
+  --chart-name: #d2dfe8;
+  --chart-deicing: #6fbfe8;
+  --chart-deicing-edge: #a9dcf7;
+  --chart-stand-line: #b3a88f;
+  --chart-building-edge: #8ba1b0;
+}
+.leaflet-tooltip.map-navaid-tooltip {
+  @apply rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm dark:border-gray-700 dark:bg-gray-900;
+  font-family: var(--font-sans);
+}
+.leaflet-tooltip.map-navaid-tooltip::before {
+  @apply border-t-white dark:border-t-gray-900;
+}
+.map-navaid-tooltip__name {
+  @apply block font-semibold text-gray-900 dark:text-white;
+}
+.map-navaid-tooltip__signal {
+  @apply block text-gray-500 dark:text-gray-400;
+}
+.map-ils {
+  fill: #ef8f3c;
+  fill-opacity: 0.45;
+  stroke: #c96a17;
+  stroke-linejoin: round;
+}
+.dark .map-ils {
+  fill-opacity: 0.35;
+  stroke: #ef8f3c;
+}
+.map-ils.map-ils--open {
+  fill-opacity: 0;
+}
+.map-ils-label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #3f4a54;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+  white-space: pre;
+}
+.dark .map-ils-label {
+  color: #cbd5dd;
+}
+.map-far-label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, 6px);
+  color: #4b5560;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.map-far-label--above {
+  transform: translate(-50%, calc(-100% - 6px));
+}
+.map-far-label__code {
+  color: #2f3840;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+.dark .map-far-label {
+  color: #b4bec7;
+}
+.dark .map-far-label__code {
+  color: #e2e8ed;
+}
+.map-far-label__name {
+  height: calc(16px * var(--chart-airport-name-shown, 1));
+  opacity: var(--chart-airport-name-shown, 1);
+}
+.leaflet-airport-far-label-pane {
+  opacity: calc(1 - var(--chart-outline-shown, 1));
+}
+.rw-number {
+  display: none;
+}
+.airport-chart .rw-number {
+  display: inline;
+}
+.airport-chart .leaflet-airport-outline-pane,
+.airport-chart .airport-shape-polygon {
+  opacity: var(--chart-outline-shown, 1);
+}
+.airport-chart
+  :is(
+    .leaflet-airport-ground-pane,
+    .leaflet-airport-aprons-pane,
+    .leaflet-airport-construction-pane,
+    .leaflet-airport-disused-pane,
+    .leaflet-airport-stopways-pane,
+    .leaflet-airport-taxiways-pane,
+    .leaflet-airport-buildings-pane,
+    .leaflet-airport-terminals-pane,
+    .leaflet-airport-navaids-pane,
+    .map-control-tower,
+    .map-runway-end
+  ) {
+  opacity: var(--chart-structure-shown, 1);
+}
+.airport-chart .rw-surface {
+  fill: color-mix(in srgb, #33373b calc(var(--chart-structure-shown, 1) * 100%), var(--chart-runway-far));
+}
+.airport-chart .rw-casing {
+  stroke: color-mix(in srgb, #1c1f22 calc(var(--chart-structure-shown, 1) * 100%), var(--chart-runway-far));
+  stroke-opacity: calc(1 - 0.45 * var(--chart-structure-shown, 1));
+}
+.dark .airport-chart .rw-surface {
+  fill: color-mix(in srgb, #4b5057 calc(var(--chart-structure-shown, 1) * 100%), var(--chart-runway-far));
+}
+.tw-ground { fill: var(--chart-ground); fill-opacity: 1; }
+.tw-shoulder { fill: var(--chart-shoulder); fill-opacity: 1; stroke: var(--chart-shoulder); stroke-linejoin: round; }
+.tw-apron { fill: var(--chart-apron); fill-opacity: 1; }
+.tw-pavement { fill: var(--chart-taxiway); fill-opacity: 1; stroke: var(--chart-taxiway); }
+.tw-casing, .tw-surface { stroke: var(--chart-taxiway); stroke-linecap: round; stroke-linejoin: round; }
+.tw-surface--active { stroke: #6366f1; stroke-linecap: round; stroke-linejoin: round; }
+.tw-centerline { stroke: #f0cf3c; stroke-linejoin: round; }
+.tw-centerline--blue { stroke: #1f6bff; }
+.tw-centerline--orange { stroke: #ff7a1a; }
+.tw-centerline--green { stroke: #1fae5a; }
+.tw-centerline--red { stroke: #ff2b3a; }
+.tw-stop { stroke: #fff200; }
+.tw-stop-backing { stroke: #4f6672; }
+.tw-stop-name {
+  white-space: nowrap;
+  @apply font-sans text-xs font-bold leading-none;
+  color: #fff200;
+  text-shadow: 0 0 2px #1f2b33, 0 0 2px #1f2b33, 0 0 3px #1f2b33, 0 0 3px #1f2b33;
+}
+.map-taxiway-plate {
+  @apply cursor-pointer px-1 py-0.5 font-sans text-xs font-bold leading-none;
+  display: inline-block;
+  white-space: nowrap;
+  background: #2f414c;
+  color: #ffd83d;
+}
+.map-taxiway-plate--blue { color: #8fc1ff; }
+.map-taxiway-plate--orange { color: #ffa45c; }
+.map-taxiway-plate--green { color: #7fe0a6; }
+.map-taxiway-plate--red { color: #ff9ba3; }
+.map-taxiway-plate--active { background: #4f46e5; color: #fff; }
+.airport-chart .airport-shape-polygon { fill-opacity: 0; stroke: var(--chart-building-edge); stroke-opacity: 0.6; }
+.leaflet-airport-taxiways-pane > svg,
+.leaflet-airport-taxiway-paint-pane > svg,
+.leaflet-airport-stand-lines-pane > svg,
+.leaflet-airport-stop-bars-pane > svg {
+  pointer-events: none;
+}
+.airport-chart .leaflet-airport-terminals-pane .leaflet-tooltip {
+  z-index: 650;
+}
+.map-papi__light {
+  position: absolute;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px #1f2b33;
+}
+.map-papi__light--red {
+  background: #ff2b3a;
+}
+.map-papi__light--white {
+  background: #fff;
+}
+.tw-stand-line {
+  stroke: var(--chart-stand-line);
+  stroke-linejoin: round;
+}
+.map-windsock {
+  display: block;
+  overflow: visible;
+}
+.map-windsock__cloth {
+  fill: var(--chart-ground);
+  stroke: var(--chart-name);
+  stroke-width: 1.25;
+}
+.map-windsock__stripes {
+  fill: var(--chart-name);
+}
+.map-windsock__pole {
+  fill: none;
+  stroke: var(--chart-name);
+  stroke-width: 2;
+}
+.map-stand-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  color: var(--chart-name);
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 13px;
+  font-weight: 700;
+  text-shadow:
+    0 0 2px var(--chart-apron),
+    0 0 2px var(--chart-apron),
+    0 0 3px var(--chart-apron),
+    0 0 4px var(--chart-apron);
+}
+.map-approach-light--outline {
+  stroke: #1f2b33;
+}
+.map-approach-light--white {
+  stroke: #fff;
+}
+.map-approach-light--red {
+  stroke: #ff2b3a;
+}
+.map-gate-plate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  padding: 2px 5px;
+  background: #ffb100;
+  color: #14110b;
+  white-space: nowrap;
+  font-family: "Frutiger", "Frutiger Next", var(--font-sans);
+  font-size: 13px;
+  line-height: 14px;
+  font-weight: 700;
+}
+.map-deicing-pad {
+  fill: var(--chart-deicing);
+  fill-opacity: 0.85;
+  stroke: var(--chart-deicing-edge);
+}
+.map-deicing-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  color: #143a50;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 14px;
+  font-weight: 700;
+  text-shadow: 0 0 3px #a9dcf7;
+}
+.map-stand-name--active,
+.map-gate-plate--active {
+  padding: 2px 5px;
+  background: #4f46e5;
+  color: #fff;
+  text-shadow: none;
+}
+.tw-apron-band {
+  stroke: var(--chart-apron-band);
+  stroke-linejoin: round;
+}
+.tw-apron-edge {
+  stroke: var(--chart-apron-edge);
+  stroke-linejoin: round;
+}
+.map-building {
+  fill: var(--chart-hangar);
+  fill-opacity: 1;
+  stroke: var(--chart-hangar-edge);
+}
+.map-building--other {
+  fill: var(--chart-other-building);
+  stroke-opacity: 0.6;
+}
+.map-construction {
+  fill: var(--chart-construction);
+  fill-opacity: 1;
+  stroke: var(--chart-construction-edge);
+  stroke-dasharray: 5 4;
+}
+.map-construction--building {
+  fill: var(--chart-construction-building);
+}
+.map-construction-edge {
+  stroke: var(--chart-construction-edge);
+  stroke-dasharray: 5 4;
+}
+.map-construction-strip {
+  stroke: var(--chart-construction);
+}
+.rw-number {
+  stroke: #f8fafc;
+  stroke-opacity: 0.95;
+  stroke-miterlimit: 6;
+}
+.tw-disused {
+  stroke: var(--chart-disused);
+  stroke-linejoin: round;
+}
+.tw-disused-cross {
+  stroke: var(--chart-disused-cross);
+}
+.tw-oneway {
+  fill: #f0cf3c;
+  fill-opacity: 1;
+  stroke: var(--chart-taxiway);
+  stroke-linejoin: round;
+}
+.tw-oneway--blue {
+  fill: #1f6bff;
+}
+.tw-oneway--orange {
+  fill: #ff7a1a;
+}
+.tw-oneway--green {
+  fill: #1fae5a;
+}
+.tw-oneway--red {
+  fill: #ff2b3a;
+}
+.rw-stopway {
+  fill: var(--chart-stopway);
+  fill-opacity: 1;
+  stroke: var(--chart-building-edge);
+}
+.rw-stopway-chevron {
+  stroke: #facc15;
+  stroke-opacity: 0.85;
+  stroke-linejoin: miter;
+}
+.map-taxiway-plate small {
+  margin-left: 4px;
+  font-size: 0.85em;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.map-navaid {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: var(--chart-name);
+  stroke-width: 1.75;
+}
+.map-navaid circle,
+.map-navaid__block {
+  fill: var(--chart-name);
+  stroke: none;
+}
+.map-navaid__body {
+  fill: var(--chart-ground);
+}
+.map-jet-bridge {
+  fill: var(--chart-jet-bridge-walkway);
+  fill-opacity: 1;
+  stroke: var(--chart-jet-bridge-edge);
+}
+.map-jet-bridge-edge {
+  stroke: var(--chart-jet-bridge-edge);
+}
+.map-jet-bridge-arm {
+  stroke: var(--chart-jet-bridge);
+}
+.map-jet-bridge-walkway {
+  stroke: var(--chart-jet-bridge-walkway);
+}
+.map-building-name,
+.map-apron-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  color: var(--chart-name);
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 13px;
+  font-weight: 600;
+  text-shadow:
+    0 0 2px var(--chart-ground),
+    0 0 3px var(--chart-ground),
+    0 0 4px var(--chart-ground);
+}
+.map-apron-name {
+  color: var(--chart-apron-name);
+  font-size: 15px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: none;
+}
+.map-control-tower {
+  position: absolute;
+  width: 14px;
+  height: 19px;
+  transform: translate(-50%, -100%);
+  overflow: visible;
+}
+.map-control-tower path {
+  fill: var(--chart-name);
+  stroke: var(--chart-ground);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }

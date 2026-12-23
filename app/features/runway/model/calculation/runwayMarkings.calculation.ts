@@ -1,3 +1,8 @@
+import {
+  centerlineStartAfterNumber,
+  numberSize,
+  runwayNumberStrokes,
+} from "~/features/runway/model/calculation/runwayNumbers.calculation";
 import { SurfaceType } from "~/features/runway/model/runway.model";
 import type {
   ApproachPath,
@@ -19,6 +24,8 @@ const THRESHOLD_BAR_INSET_M = 6;
 const THRESHOLD_BAR_LENGTH_M = 30;
 
 const CENTERLINE_CLEARANCE_M = 18;
+
+const CENTERLINE_START_M = THRESHOLD_BAR_INSET_M + THRESHOLD_BAR_LENGTH_M + CENTERLINE_CLEARANCE_M;
 
 const AIMING_POINT_START_M = 311;
 
@@ -231,6 +238,7 @@ export function computeRunwayPlate(ribbon: RunwayRibbon): RunwayPlate {
   const plate: RunwayPlate = {
     thresholds: [],
     thresholdBars: [],
+    numberStrokes: [],
     touchdownBars: [],
     aimingPoints: [],
     displacedBars: [],
@@ -260,7 +268,11 @@ export function computeRunwayPlate(ribbon: RunwayRibbon): RunwayPlate {
     }
 
     centerlineEnds.push(
-      shift(position, inbound, THRESHOLD_BAR_INSET_M + THRESHOLD_BAR_LENGTH_M + CENTERLINE_CLEARANCE_M),
+      shift(
+        position,
+        inbound,
+        runway ? centerlineStartAfterNumber(runway.designator, numberSize(width)) : CENTERLINE_START_M,
+      ),
     );
 
     if (!painted || runway === undefined) {
@@ -268,6 +280,7 @@ export function computeRunwayPlate(ribbon: RunwayRibbon): RunwayPlate {
     }
 
     plate.thresholdBars.push(...thresholdBars(position, inbound, width));
+    plate.numberStrokes.push(...runwayNumberStrokes(position, inbound, runway.designator, numberSize(width)));
     if (displace > DISPLACED_BAR_WIDTH_M) {
       plate.displacedBars.push(displacedBar(position, inbound, width));
       plate.chevrons.push(...displacedChevrons(point, inbound, displace, width));
@@ -281,7 +294,11 @@ export function computeRunwayPlate(ribbon: RunwayRibbon): RunwayPlate {
   }
 
   const [centerlineHead, centerlineTail] = centerlineEnds;
-  if (painted && thresholdSpan > (THRESHOLD_BAR_INSET_M + THRESHOLD_BAR_LENGTH_M + CENTERLINE_CLEARANCE_M) * 2) {
+  const centerlineInsets = ribbon.ends.reduce(
+    (sum, { designator }) => sum + centerlineStartAfterNumber(designator, numberSize(width)),
+    0,
+  );
+  if (painted && thresholdSpan > Math.max(centerlineInsets, CENTERLINE_START_M * 2)) {
     plate.paintedCenterline = [centerlineHead, centerlineTail];
   }
 

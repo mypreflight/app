@@ -2,6 +2,7 @@ import "~/shared/lib/maplibreSetup";
 import maplibreGL from "@maplibre/maplibre-gl-leaflet";
 import type L from "leaflet";
 import { composeGlobeStyle, type GlobeOverlay, type GlobeStyle } from "~/shared/lib/globeStyle";
+import { withTaxiways } from "~/shared/lib/taxiwayBasemapStyle";
 import { type BasemapStyles, type BasemapTheme, loadBasemapStyles } from "~/shared/lib/versatilesBasemap";
 
 export type BasemapLook = {
@@ -16,7 +17,16 @@ export type VectorBasemap = {
 };
 
 function flatStyle(styles: BasemapStyles, { theme, overlay, labels }: BasemapLook): GlobeStyle {
-  return { ...composeGlobeStyle(styles[theme], overlay, { labels }), projection: { type: "mercator" } };
+  const style = isRestyled ? withTaxiways(styles[theme], theme) : styles[theme];
+  return { ...composeGlobeStyle(style, overlay, { labels }), projection: { type: "mercator" } };
+}
+
+let isRestyled = false;
+const mounted = new Set<() => void>();
+
+export function restyleTaxiways(next: boolean) {
+  isRestyled = next;
+  for (const refresh of mounted) refresh();
 }
 
 export async function createVectorBasemap(look: BasemapLook): Promise<VectorBasemap> {
@@ -28,6 +38,11 @@ export async function createVectorBasemap(look: BasemapLook): Promise<VectorBase
 
   const layer = maplibreGL({ style: flatStyle(styles, look) });
 
+  let current = look;
+  const refresh = () => layer.getMaplibreMap()?.setStyle(flatStyle(styles, current));
+  mounted.add(refresh);
+  layer.on("remove", () => mounted.delete(refresh));
+
   layer.on("add", () => {
     const glMap = layer.getMaplibreMap();
     glMap.on("moveend", () => glMap.redraw());
@@ -35,6 +50,9 @@ export async function createVectorBasemap(look: BasemapLook): Promise<VectorBase
 
   return {
     layer,
-    setLook: (next) => layer.getMaplibreMap()?.setStyle(flatStyle(styles, next)),
+    setLook: (next) => {
+      current = next;
+      refresh();
+    },
   };
 }

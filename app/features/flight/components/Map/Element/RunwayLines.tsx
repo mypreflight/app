@@ -1,9 +1,20 @@
 import L from "leaflet";
 import { Fragment, useMemo, useState } from "react";
 import { Polygon, Polyline, SVGOverlay, useMap, useMapEvents } from "react-leaflet";
+import { PrecisePolyline } from "~/features/flight/components/Map/Element/PrecisePolyline";
 import { RUNWAY_MARKINGS_ZOOM_THRESHOLD } from "~/features/flight/components/Map/Element/zoomThresholds";
 import type { Runway } from "~/features/runway";
+import {
+  ringsOutside,
+  runwaysPaintedOver,
+  segmentsOutside,
+} from "~/features/runway/model/calculation/runwayCrossings.calculation";
 import { computeRunwayPlate } from "~/features/runway/model/calculation/runwayMarkings.calculation";
+import {
+  NUMBER_HEIGHT_M,
+  NUMBER_STROKE_M,
+  numberSize,
+} from "~/features/runway/model/calculation/runwayNumbers.calculation";
 import { computeRunwayRibbons } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import type { Ring } from "~/features/runway/model/runwayMarkings.model";
 import { metersPerPixel, metersToDashArray } from "~/shared/lib/mapScale";
@@ -20,6 +31,7 @@ const CENTERLINE_STRIPE_M = 30;
 const CENTERLINE_GAP_M = 20;
 const VISIBLE_MARK_DEVICE_PX = 2;
 const PAINT_ZOOM = 22;
+const VISIBLE_NUMBER_PX = 8;
 
 type PaintLayer = {
   key: string;
@@ -95,74 +107,108 @@ export function RunwayLines({
     zoomend: () => setZoom(map.getZoom()),
   });
 
-  const plates = useMemo(
-    () => computeRunwayRibbons(runways).map((ribbon) => ({ ribbon, plate: computeRunwayPlate(ribbon) })),
-    [runways],
-  );
+  const plates = useMemo(() => {
+    const ribbons = computeRunwayRibbons(runways);
+    return ribbons.map((ribbon) => {
+      const plate = computeRunwayPlate(ribbon);
+      const paintedOver = runwaysPaintedOver(ribbon, ribbons);
+      return {
+        ribbon,
+        sizes: plate.sizes,
+        centerlines: plate.paintedCenterline ? segmentsOutside(plate.paintedCenterline, paintedOver) : [],
+        numberStrokes: ringsOutside(plate.numberStrokes, paintedOver),
+        thresholdBars: ringsOutside(plate.thresholdBars, paintedOver),
+        touchdownBars: ringsOutside([...plate.touchdownBars, ...plate.aimingPoints], paintedOver),
+        displacedBars: ringsOutside(plate.displacedBars, paintedOver),
+        chevrons: ringsOutside(plate.chevrons, paintedOver),
+      };
+    });
+  }, [runways]);
 
   const showMarkings = zoom >= RUNWAY_MARKINGS_ZOOM_THRESHOLD;
 
   return (
     <>
-      {plates.map(({ ribbon, plate }) => {
-        const closed = ribbon.ends.some((end) => closedRunwayIds.includes(end.id));
+      {plates.map(({ ribbon }) => (
+        <Polygon
+          key={ribbon.key}
+          positions={ribbon.polygon}
+          className={"rw-casing"}
+          interactive={false}
+          pathOptions={{ fill: false }}
+        />
+      ))}
+      {plates.map(({ ribbon }) => {
         const surface = surfaceClass(
-          closed,
+          ribbon.ends.some(({ id }) => closedRunwayIds.includes(id)),
           ribbon.ends.some(({ id }) => confirmedRunwayIds.includes(id)),
           ribbon.ends.some(({ id }) => flightRunwayIds.includes(id)),
           ribbon.ends.some(({ id }) => inUseRunwayIds.includes(id)),
         );
-        const latitude = ribbon.centerline[0][0];
-        const shows = (metres: number) =>
-          (metres / metersPerPixel(latitude, zoom)) * window.devicePixelRatio >= VISIBLE_MARK_DEVICE_PX;
-        const { sizes } = plate;
-        const stripes = [
-          ...(shows(sizes.thresholdStripeLength) ? plate.thresholdBars : []),
-          ...(shows(sizes.aimingPoint) ? [...plate.touchdownBars, ...plate.aimingPoints] : []),
-          ...(shows(sizes.displacedBar) ? plate.displacedBars : []),
-        ];
-        const chevrons = shows(sizes.thresholdStripeLength) ? plate.chevrons : [];
-
         return (
-          <Fragment key={ribbon.key}>
-            <Polygon
-              positions={ribbon.polygon}
-              className={"rw-casing"}
-              interactive={false}
-              pathOptions={{ fill: false }}
-            />
-            <Polygon
-              key={surface}
-              positions={ribbon.polygon}
-              className={surface}
-              interactive={false}
-              pathOptions={{ stroke: false }}
-            />
-
-            {showMarkings && plate.paintedCenterline && (
-              <Polyline
-                positions={plate.paintedCenterline}
-                className={"rw-centerline"}
-                interactive={false}
-                pathOptions={{
-                  fill: false,
-                  dashArray: metersToDashArray(latitude, zoom, CENTERLINE_STRIPE_M, CENTERLINE_GAP_M),
-                }}
-              />
-            )}
-
-            {stripes.length + chevrons.length > 0 && (
-              <RunwayPaint
-                polygon={ribbon.polygon}
-                layers={[
-                  { key: "chevrons", className: "rw-chevron", rings: chevrons },
-                  { key: "stripes", className: "rw-marking", rings: stripes },
-                ]}
-              />
-            )}
-          </Fragment>
+          <Polygon
+            key={`${ribbon.key}-${surface}`}
+            positions={ribbon.polygon}
+            className={surface}
+            interactive={false}
+            pathOptions={{ stroke: false }}
+          />
         );
       })}
+      {plates.map(
+        ({ ribbon, sizes, centerlines, numberStrokes, thresholdBars, touchdownBars, displacedBars, chevrons }) => {
+          const latitude = ribbon.centerline[0][0];
+          const shows = (metres: number) =>
+            (metres / metersPerPixel(latitude, zoom)) * window.devicePixelRatio >= VISIBLE_MARK_DEVICE_PX;
+          const stripes = [
+            ...(shows(sizes.thresholdStripeLength) ? thresholdBars : []),
+            ...(shows(sizes.aimingPoint) ? touchdownBars : []),
+            ...(shows(sizes.displacedBar) ? displacedBars : []),
+          ];
+          const shownChevrons = shows(sizes.thresholdStripeLength) ? chevrons : [];
+
+          return (
+            <Fragment key={ribbon.key}>
+              {showMarkings && centerlines.length > 0 && (
+                <Polyline
+                  positions={centerlines}
+                  className={"rw-centerline"}
+                  interactive={false}
+                  pathOptions={{
+                    fill: false,
+                    dashArray: metersToDashArray(latitude, zoom, CENTERLINE_STRIPE_M, CENTERLINE_GAP_M),
+                  }}
+                />
+              )}
+
+              {(NUMBER_HEIGHT_M * numberSize(ribbon.ends[0].width)) / metersPerPixel(latitude, zoom) >=
+                VISIBLE_NUMBER_PX && (
+                <PrecisePolyline
+                  positions={numberStrokes}
+                  className="rw-number"
+                  fill={false}
+                  interactive={false}
+                  pathOptions={{
+                    weight: (NUMBER_STROKE_M * numberSize(ribbon.ends[0].width)) / metersPerPixel(latitude, zoom),
+                    lineCap: "butt",
+                    lineJoin: "miter",
+                  }}
+                />
+              )}
+
+              {stripes.length + shownChevrons.length > 0 && (
+                <RunwayPaint
+                  polygon={ribbon.polygon}
+                  layers={[
+                    { key: "chevrons", className: "rw-chevron", rings: shownChevrons },
+                    { key: "stripes", className: "rw-marking", rings: stripes },
+                  ]}
+                />
+              )}
+            </Fragment>
+          );
+        },
+      )}
     </>
   );
 }

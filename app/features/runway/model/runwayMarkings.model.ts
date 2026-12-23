@@ -22,6 +22,7 @@ export type RunwayMarkingSizes = {
 export type RunwayPlate = {
   thresholds: RunwayThreshold[];
   thresholdBars: Ring[];
+  numberStrokes: Point[][];
   touchdownBars: Ring[];
   aimingPoints: Ring[];
   displacedBars: Ring[];
