@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOsmPull } from "~/features/airport/hooks/useOsmPull";
 import { type Airport, type OsmPullRun, OsmPullStatus } from "~/features/airport/model/airport.model";
-import { describeOsmPullFailure, describeOsmStartFailure } from "~/features/airport/model/mapper/osmFailure.mapper";
+import { describeOsmPullFailure } from "~/features/airport/model/mapper/osmFailure.mapper";
 import type { CorrectableGroundDetail, GroundDetailPullState } from "~/features/ground-detail/model/groundDetail.model";
 import { useApi } from "~/shared/api/useApi";
 
@@ -15,9 +15,7 @@ export type GroundDetailSource = {
   load: GroundDetailLoad;
   detail: CorrectableGroundDetail | null;
   run: OsmPullRun | null;
-  isStarting: boolean;
   readError: string | null;
-  read: () => Promise<void>;
   reload: () => Promise<void>;
   retry: () => Promise<void>;
 };
@@ -26,7 +24,6 @@ export function useGroundDetail({ id, icaoCode }: Pick<Airport, "id" | "icaoCode
   const { groundDetailService } = useApi();
   const [load, setLoad] = useState(GroundDetailLoad.Loading);
   const [detail, setDetail] = useState<CorrectableGroundDetail | null>(null);
-  const [isStarting, setIsStarting] = useState(false);
   const [readError, setReadError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
@@ -72,18 +69,5 @@ export function useGroundDetail({ id, icaoCode }: Pick<Airport, "id" | "icaoCode
     open();
   }, [id, open]);
 
-  const read = async () => {
-    setIsStarting(true);
-    setReadError(null);
-
-    try {
-      follow(await groundDetailService.startPull(id));
-    } catch (failure) {
-      setReadError(describeOsmStartFailure(failure));
-    } finally {
-      setIsStarting(false);
-    }
-  };
-
-  return { load, detail, run, isStarting, readError, read, reload, retry: open };
+  return { load, detail, run, readError, reload, retry: open };
 }

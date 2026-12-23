@@ -90,6 +90,8 @@ export function translateOsmResource(resource: OsmResource): string {
       return "Parking stands";
     case OsmResource.Gate:
       return "Gates";
+    case OsmResource.GroundDetail:
+      return "Ground detail";
   }
 }
 
@@ -105,6 +107,8 @@ export function translateOsmRecord(resource: OsmResource): string {
       return "parking stand";
     case OsmResource.Gate:
       return "gate";
+    case OsmResource.GroundDetail:
+      return "ground detail";
   }
 }
 

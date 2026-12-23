@@ -73,14 +73,7 @@ export function GroundDetailPanel({ airport, runways, terminals }: Props) {
   }
 
   if (detail === null) {
-    return (
-      <GroundDetailEmptyState
-        run={source.run}
-        isStarting={source.isStarting}
-        error={source.readError}
-        onRead={source.read}
-      />
-    );
+    return <GroundDetailEmptyState run={source.run} error={source.readError} />;
   }
 
   const isLocked = move.isMoved || move.isSaving;
@@ -110,13 +103,7 @@ export function GroundDetailPanel({ airport, runways, terminals }: Props) {
       </div>
 
       <div className="flex min-w-0 flex-col gap-4">
-        <GroundReadStatus
-          pulledAt={detail.pulledAt}
-          run={source.run}
-          isStarting={source.isStarting}
-          error={source.readError}
-          onRead={source.read}
-        />
+        <GroundReadStatus pulledAt={detail.pulledAt} run={source.run} error={source.readError} />
 
         <div className="grid grid-cols-2 gap-2.5">
           <div>

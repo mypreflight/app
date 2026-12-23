@@ -1,8 +1,9 @@
 import { Alert, Button } from "flowbite-react";
 import React from "react";
-import { HiExclamationCircle } from "react-icons/hi";
-import { LuRefreshCw } from "react-icons/lu";
+import { HiCloudDownload, HiExclamationCircle } from "react-icons/hi";
+import { Link, useLocation } from "react-router";
 import { OsmReadProgress } from "~/features/airport/components/Enrichment/OsmReadProgress";
+import { airportEnrichPath } from "~/features/airport/components/Management/airportSections";
 import type { OsmPullRun } from "~/features/airport/model/airport.model";
 import { dateToZuluStamp } from "~/shared/ui/Date/zuluStamp";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
@@ -10,12 +11,12 @@ import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 type Props = {
   pulledAt: string;
   run: OsmPullRun | null;
-  isStarting: boolean;
   error: string | null;
-  onRead: () => void;
 };
 
-export function GroundReadStatus({ pulledAt, run, isStarting, error, onRead }: Props) {
+export function GroundReadStatus({ pulledAt, run, error }: Props) {
+  const { pathname } = useLocation();
+
   return (
     <div className="flex flex-col gap-3">
       {run === null ? (
@@ -24,9 +25,9 @@ export function GroundReadStatus({ pulledAt, run, isStarting, error, onRead }: P
             <FigureLabel>Read from OpenStreetMap</FigureLabel>
             <p className="font-mono text-sm text-gray-900 dark:text-gray-100">{dateToZuluStamp(new Date(pulledAt))}</p>
           </div>
-          <Button color="light" size="xs" className="shrink-0 space-x-1.5" onClick={onRead} disabled={isStarting}>
-            <LuRefreshCw aria-hidden={true} />
-            <span>Read again</span>
+          <Button as={Link} to={airportEnrichPath(pathname)} color="light" size="xs" className="shrink-0 space-x-1.5">
+            <HiCloudDownload aria-hidden={true} />
+            <span>Enrich data</span>
           </Button>
         </div>
       ) : (

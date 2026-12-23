@@ -19,6 +19,7 @@ export type AirportManagementData = {
 export type AirportManagementContext = AirportManagementData & {
   isFiltered: boolean;
   clearFilter: () => void;
+  importsApplied: number;
 };
 
 export function sectionItemCount(section: AirportSection, data: AirportManagementData): number {
