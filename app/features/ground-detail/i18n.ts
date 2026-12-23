@@ -56,6 +56,8 @@ export function translateBuildingType(type: BuildingType): string {
       return "Cargo building";
     case "fire-station":
       return "Fire station";
+    case "terminal":
+      return "Terminal building";
     case "other":
       return "Building";
   }
