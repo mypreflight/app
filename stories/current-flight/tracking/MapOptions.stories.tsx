@@ -86,10 +86,6 @@ const OPTION_CHOICES: [string, Partial<MapSettings>][] = [
   ["Great circle: Dim", { greatCircleDisplay: "dim" }],
   ["Flight route: No", { routeDisplay: "hide" }],
   ["ETP rings: Dim", { etopsDisplay: "dim" }],
-  ["Runways: All", { runwayDisplay: "all" }],
-  ["Terminals: Assigned", { terminalDisplay: "assigned" }],
-  ["Gates: All", { gateDisplay: "all" }],
-  ["Parking: Assigned", { parkingPositionDisplay: "assigned" }],
 ];
 
 const meta = {
@@ -122,7 +118,7 @@ const meta = {
       story: { inline: false, iframeHeight: 640 },
       description: {
         component:
-          "The Map options button at the foot of the Tracking map opens a floating panel that grows from it. Projection switches the map between Mercator and the globe. In Auto mode the map follows the flight phase (the departure stand, taxi out, cruise, taxi in, the arrival stand) and the panel says which; Manual hands over what the map follows, how strongly it draws the great circle, the filed route and the ETP rings, which runways, terminals, gates and stands it shows, and the FIR and oceanic track overlays. The settings are kept on the device. Escape, a click outside it, the button again or tabbing past its last control closes it, and Escape and tabbing out hand focus back to the button.",
+          "The Map options button at the foot of the Tracking map opens a floating panel that grows from it. Projection switches the map between Mercator and the globe. In Auto mode the map follows the flight phase (the departure stand, taxi out, cruise, taxi in, the arrival stand) and the panel says which; Manual hands over what the map follows, how strongly it draws the great circle, the filed route and the ETP rings, and the FIR and oceanic track overlays. The settings are kept on the device. Escape, a click outside it, the button again or tabbing past its last control closes it, and Escape and tabbing out hand focus back to the button.",
       },
     },
   },
@@ -173,7 +169,7 @@ export const Manual: Story = {
     docs: {
       description: {
         story:
-          "Switching to Manual opens every option. Each choice is saved as it is made: what the map follows, how it draws the great circle, the filed route and the ETP rings, which runways, terminals, gates and stands it shows, and the FIR and oceanic track overlays, which add the FIR source and the westbound and eastbound track key. Pressing the button again closes the panel.",
+          "Switching to Manual opens every option. Each choice is saved as it is made: what the map follows, how it draws the great circle, the filed route and the ETP rings, and the FIR and oceanic track overlays, which add the FIR source and the westbound and eastbound track key. Pressing the button again closes the panel.",
       },
     },
   },
@@ -225,7 +221,7 @@ export const Manual: Story = {
     await userEvent.click(panel.getByRole("radio", { name: "PACOTS: Dim" }));
     await expect(args.onSettingsChange).toHaveBeenLastCalledWith(reports({ natDisplay: "show", pacotsDisplay: "dim" }));
     await expect(JSON.parse(window.localStorage.getItem(MAP_SETTINGS) ?? "{}")).toEqual(
-      expect.objectContaining({ mode: "manual", gateDisplay: "all", natDisplay: "show" }),
+      expect.objectContaining({ mode: "manual", greatCircleDisplay: "dim", natDisplay: "show" }),
     );
 
     await userEvent.click(trigger(canvasElement));
@@ -243,7 +239,7 @@ export const BackToTheFlightPhase: Story = {
     docs: {
       description: {
         story:
-          "During boarding, after the pilot took the map over: the panel opens on Manual, and showing every parking stand is kept as a manual choice. Going back to Auto hands the map to the flight phase, which holds the departure stand with only its assigned stands. A click outside closes the panel.",
+          "During boarding, after the pilot took the map over: the panel opens on Manual, and following the destination is kept as a manual choice. Going back to Auto hands the map to the flight phase, which holds the departure stand. A click outside closes the panel.",
       },
     },
   },
@@ -252,16 +248,16 @@ export const BackToTheFlightPhase: Story = {
 
     await expect(panel.getByRole("button", { name: "Map mode: Manual" })).toHaveAttribute("aria-pressed", "true");
 
-    await userEvent.click(panel.getByRole("radio", { name: "Parking: All" }));
+    await userEvent.click(panel.getByRole("button", { name: "Follow: Destination" }));
     await expect(args.onSettingsChange).toHaveBeenLastCalledWith(
-      reports({ mode: "manual", parkingPositionDisplay: "all" }),
+      reports({ mode: "manual", centerOn: "destination", autoCenter: true }),
     );
 
     await userEvent.click(panel.getByRole("button", { name: "Map mode: Auto" }));
 
     await expect(panel.getByText("Follows the flight phase: Departure stand")).toBeVisible();
     await expect(args.onSettingsChange).toHaveBeenLastCalledWith(
-      reports({ mode: "auto", centerOn: "departure", parkingPositionDisplay: "assigned" }),
+      reports({ mode: "auto", centerOn: "departure", autoCenter: true }),
     );
 
     await userEvent.click(canvasElement);

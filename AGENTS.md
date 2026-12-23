@@ -339,13 +339,15 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   wheel maths at the globe's rates from `app/shared/lib/wheelZoom.ts`, once per frame and without animation, so both
   projections zoom alike.
 - **Globe content:** `FlightGlobeMap` draws a flight on every flight map. Pure functions turn the same geometry the Leaflet
-  layers use (great circles, ETP rings, runway ribbons and markings, rounded airport and terminal shapes) into GeoJSON
-  layers, and labels, chips, designators and the aircraft into HTML markers with the existing CSS classes. Airport detail
-  uses the Leaflet zoom tiers mapped to MapLibre's scale. Marker headings are computed on screen at the marker's position,
+  layers use (great circles, ETP rings) into GeoJSON layers, and labels, chips and the aircraft into HTML markers with the
+  existing CSS classes. Marker headings are computed on screen at the marker's position,
   because north is not up across a globe.
+- **No airports on flight maps:** the Tracking view, flight history, the public flight page and the Operations route map
+  draw an airport's name and nothing else of it, flat or globe: no outline, runways, terminals, stands or gates. An
+  airport's ground is drawn by MyPreflight Map or not at all on them. `globeAirportOverlay` and
+  `airportLayoutGlobeMarkers` are left for the runway and stand pickers.
 - **Map options:** Projection and Mode sit on the edge nearest the trigger. In Manual, Follow, Flight data (great circle,
-  filed route and ETP rings, each Yes / Dim / No, with rows the flight has no data for greyed out) and Static data
-  (runways, terminals, gates, stands: All / Assigned / Off), then Airspace (FIRs, NATs and PACOTS: Yes / Dim / No, default No). Flight
+  filed route and ETP rings, each Yes / Dim / No, with rows the flight has no data for greyed out), then Airspace (FIRs, NATs and PACOTS: Yes / Dim / No, default No). Flight
   data and Airspace are not phase-driven, so Auto keeps them.
 - **Route labels:** fix names sit beside each fix with their text at 70% and a solid 1 px halo (white, or the map's
   near-black in dark mode), so they read above the basemap's names, and turn solid on hover of the fix or the name. Each

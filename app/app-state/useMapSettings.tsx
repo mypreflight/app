@@ -1,8 +1,6 @@
 import React, { createContext, type ReactNode, useContext } from "react";
 import { useLocalStorage } from "~/shared/hooks/useLocalStorage";
 
-export type DisplayMode = "all" | "assigned" | "none";
-
 export type FlightDataDisplay = "show" | "dim" | "hide";
 
 export type MapMode = "auto" | "manual";
@@ -10,10 +8,6 @@ export type MapMode = "auto" | "manual";
 export type MapView = {
   centerOn: "aircraft" | "route" | "departure" | "destination";
   autoCenter: boolean;
-  parkingPositionDisplay: DisplayMode;
-  terminalDisplay: DisplayMode;
-  gateDisplay: DisplayMode;
-  runwayDisplay: DisplayMode;
 };
 
 export type FlightDataSettings = {
@@ -43,10 +37,6 @@ const defaultMapSettings: MapSettings = {
   mode: "auto",
   centerOn: "route",
   autoCenter: false,
-  parkingPositionDisplay: "assigned",
-  terminalDisplay: "assigned",
-  gateDisplay: "none",
-  runwayDisplay: "all",
   greatCircleDisplay: "show",
   routeDisplay: "show",
   etopsDisplay: "show",
@@ -59,9 +49,6 @@ function migrate(raw: Partial<MapSettings> & Record<string, unknown>): MapSettin
   const { oceanicTrackDisplay, ...current } = raw;
   const merged = { ...defaultMapSettings, ...current };
   merged.pacotsDisplay = raw.pacotsDisplay ?? (oceanicTrackDisplay as FlightDataDisplay | undefined) ?? "hide";
-  const legacyDisplay = raw.parkingPositionDisplay ?? (raw.gateDisplay as DisplayMode | "selected" | undefined);
-  merged.parkingPositionDisplay =
-    legacyDisplay === "selected" || legacyDisplay === undefined ? "assigned" : legacyDisplay;
   return merged;
 }
 

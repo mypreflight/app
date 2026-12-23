@@ -1,5 +1,4 @@
 import L, { type LatLngTuple } from "leaflet";
-import { useMemo } from "react";
 import { MapContainer } from "react-leaflet";
 import { useMapSettings } from "~/app-state/useMapSettings";
 import type { Diversion } from "~/features/diversion";
@@ -15,13 +14,10 @@ import { MapResizeHandler } from "~/features/flight/components/Map/Element/MapRe
 import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLayer";
 import { MapViewMemory } from "~/features/flight/components/Map/Element/MapViewMemory";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
-import { TrackingAirportLayoutLayer } from "~/features/flight/components/Map/Element/TrackingAirportLayoutLayer";
-import { TrackingRunwaysLayer } from "~/features/flight/components/Map/Element/TrackingRunwaysLayer";
 import { flightMapPositions } from "~/features/flight/model/calculation/flightMapBounds.calculation";
 import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
 import { PlannedEtopsRingsLayer, PlannedRouteLayer } from "~/features/route/components/Chart/RouteOverlay";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
-import { useApi } from "~/shared/api/useApi";
 import { emphasisOf, hasEtopsRings, hasFiledWaypoints } from "~/shared/lib/flightData";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import { greatCirclePath } from "~/shared/lib/greatCircle";
@@ -59,11 +55,6 @@ export function FlightRouteMap({
   const showsRoute = hasFiledWaypoints(filedRoute) && mapSettings.routeDisplay !== "hide";
   const showsGreatCircle = mapSettings.greatCircleDisplay !== "hide";
   const showsEtopsRings = hasEtopsRings(filedRoute) && mapSettings.etopsDisplay !== "hide";
-  const { runwayService, terminalService, parkingPositionService, gateService } = useApi();
-  const cachedParkingPositionService = useMemo(
-    () => ({ fetchAll: (airportId: string) => parkingPositionService.fetchAllCached(airportId) }),
-    [parkingPositionService],
-  );
   const leafletMapOptions = {
     paddingTopLeft: [64, 40],
     paddingBottomRight: [64, insets.bottom + 8],
@@ -117,24 +108,6 @@ export function FlightRouteMap({
 
       <MapAirportLabel airport={flight.departureAirport} />
       <MapAirportLabel airport={flight.destinationAirport} />
-
-      <TrackingRunwaysLayer
-        runwayService={runwayService}
-        departureAirportId={flight.departureAirport.id}
-        destinationAirportId={flight.destinationAirport.id}
-        departureRunwayId={flight.departureRunwayId}
-        arrivalRunwayId={flight.arrivalRunwayId}
-      />
-
-      <TrackingAirportLayoutLayer
-        terminalService={terminalService}
-        parkingPositionService={cachedParkingPositionService}
-        gateService={gateService}
-        departureAirport={flight.departureAirport}
-        destinationAirport={flight.destinationAirport}
-        departureParkingPositionId={flight.departureParkingPositionId}
-        arrivalParkingPositionId={flight.arrivalParkingPositionId}
-      />
 
       {aircraftPath.length > 0 && <MapAircraftMarker path={aircraftPath} />}
 
