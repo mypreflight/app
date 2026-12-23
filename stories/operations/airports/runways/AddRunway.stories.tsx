@@ -132,7 +132,7 @@ export const RequiredFields: Story = {
   parameters: {
     docs: {
       description: {
-        story: "Create was pressed on an empty form, so each required field says so and nothing is sent.",
+        story: "Create was pressed on an empty form, so each required field says so and nothing is sent. The width may stay empty: OpenStreetMap often has none.",
       },
     },
   },
@@ -142,7 +142,6 @@ export const RequiredFields: Story = {
 
     await waitFor(() => expect(dialog.getByText("Designator is required")).toBeVisible());
     await expect(dialog.getByText("Length is required")).toBeVisible();
-    await expect(dialog.getByText("Width is required")).toBeVisible();
     await expect(dialog.getByText("Magnetic heading is required")).toBeVisible();
     await expect(dialog.getByText("Pick the threshold on the map")).toBeVisible();
     await expect(dialog.getByRole("textbox", { name: /Designator/ })).toHaveFocus();

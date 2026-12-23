@@ -6,7 +6,7 @@ import {
   type DiagramRunway,
   type DiagramSize,
 } from "~/features/airport/model/airportDiagram.model";
-import { reciprocalDesignator } from "~/features/runway/model/calculation/runwayPairs.calculation";
+import { drawnRunwayWidth, reciprocalDesignator } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import { SurfaceType } from "~/features/runway/model/runway.model";
 import { type Point2D, roundedPolygonPath } from "~/shared/lib/roundedPolygon";
 import type { Coordinates } from "~/shared/models/coordinates";
@@ -14,7 +14,6 @@ import type { Coordinates } from "~/shared/models/coordinates";
 const METRES_PER_DEGREE_LATITUDE = 110_574;
 const METRES_PER_DEGREE_LONGITUDE = 111_320;
 const FULL_WIDTH_RUNWAY_M = 60;
-const UNKNOWN_RUNWAY_WIDTH_M = 45;
 const MIN_OUTLINE_POINTS = 3;
 
 const BAR_INSET_M = 6;
@@ -128,10 +127,6 @@ function linePath([from, to]: Segment): string {
   return `M${formatPoint(from)}L${formatPoint(to)}`;
 }
 
-function runwayWidth(runway: DiagramRunway): number {
-  return runway.width > 0 ? runway.width : UNKNOWN_RUNWAY_WIDTH_M;
-}
-
 function farEnd(runway: DiagramRunway): StripEnd {
   const bearing = ((runway.trueHeading ?? runway.magneticHeading) * Math.PI) / 180;
   const { latitude, longitude } = runway.coordinates;
@@ -161,7 +156,7 @@ function pairRunways(runways: DiagramRunway[]): RunwayStrip[] {
     strips.push({
       first: { coordinates: runway.coordinates, displace: runway.displace ?? 0 },
       second: reciprocal ? { coordinates: reciprocal.coordinates, displace: reciprocal.displace ?? 0 } : farEnd(runway),
-      width: runwayWidth(runway),
+      width: drawnRunwayWidth(reciprocal ? [runway, reciprocal] : [runway]),
       length: runway.length,
       surface: runway.surfaceType,
     });

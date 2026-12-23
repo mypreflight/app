@@ -142,7 +142,10 @@ function drawnElements(detail: GroundDetail, section: GroundSection): Drawn[] {
         id,
         shape,
         label: runway === null ? "Unnamed stopway" : `Runway ${runway}`,
-        detail: `${formatMetres(lineLengthInMetres(path))} long, ${width} m wide`,
+        detail: joinFacts([
+          `${formatMetres(lineLengthInMetres(path))} long`,
+          width === null ? null : `${width} m wide`,
+        ]),
         imported: [path],
       }));
     case GroundSection.Navaids:

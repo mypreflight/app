@@ -1,3 +1,4 @@
+import { drawnRunwayWidth } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import { LightingType, type Runway, SurfaceType } from "~/features/runway/model/runway.model";
 import type { RunwayLamp, ThresholdMarking } from "~/features/runway/model/thresholdMarking.model";
 
@@ -175,7 +176,7 @@ export function thresholdMarking(runway: MarkedRunway): ThresholdMarking {
   const paint = paved
     ? [
         mirrored(29.8, 31, start, FAR_END),
-        thresholdBars(runway.width),
+        thresholdBars(drawnRunwayWidth([runway])),
         designatorPaint(runway.designator),
         CENTRELINE.map((v) => quad(-0.7, 0.7, v, v + 18)).join(""),
         runway.length >= 800 ? mirrored(11, 17, 150, 190) : "",

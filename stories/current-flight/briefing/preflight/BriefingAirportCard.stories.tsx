@@ -260,6 +260,32 @@ export const DepartureRealAtis: Story = {
   },
 };
 
+export const DepartureRunwayWithoutWidth: Story = {
+  decorators: [
+    onFlight({ status: FlightStatus.Ready }),
+    withApi({
+      ...servedApi,
+      runwayService: {
+        ...servedApi.runwayService,
+        fetchById: async () => ({ ...assignments.runway, width: null }) as never,
+      },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story: "OpenStreetMap has no width for this runway: it is drawn 45 m wide, and no width is given beside it.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByText("Length")).toBeInTheDocument();
+    await expect(canvas.queryByText("Width")).not.toBeInTheDocument();
+  },
+};
+
 export const DepartureNothingAssigned: Story = {
   decorators: [onFlight({ status: FlightStatus.Ready, departureAssigned: false })],
   parameters: {
