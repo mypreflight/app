@@ -30,6 +30,7 @@ type Props = {
   confirmedRunwayIds?: string[];
   flightRunwayIds?: string[];
   paintsNumbers?: boolean;
+  pickedRunwayId?: string | null;
   onSelectRunway?: (runway: Runway, position: L.LatLng) => void;
 };
 
@@ -40,6 +41,7 @@ type EndBadgeProps = {
   designator: string;
   course: string;
   state: EndState;
+  isPicked: boolean;
   rotation: number;
   scale: number;
   onSelect?: (position: L.LatLng) => void;
@@ -304,7 +306,7 @@ function placeLengthLabels(runways: RunwayOnScreen[]): Map<string, LengthPlaceme
   return positions;
 }
 
-function RunwayEndBadge({ position, designator, course, state, rotation, scale, onSelect }: EndBadgeProps) {
+function RunwayEndBadge({ position, designator, course, state, isPicked, rotation, scale, onSelect }: EndBadgeProps) {
   const icon = useMemo(() => {
     const status = state === "closed" ? '<span class="map-runway-end__status">CLSD</span>' : "";
 
@@ -312,9 +314,9 @@ function RunwayEndBadge({ position, designator, course, state, rotation, scale, 
       className: "map-marker",
       iconSize: [0, 0],
       iconAnchor: [0, 0],
-      html: `<span class="map-runway-end map-runway-end--${state}" style="transform: translate(-50%, -50%) rotate(${rotation.toFixed(1)}deg) scale(${scale.toFixed(2)})"><span class="map-runway-end__designator">${escapeHtml(designator)}</span><span class="map-runway-end__course">${escapeHtml(course)}</span>${status}</span>`,
+      html: `<span class="map-runway-end map-runway-end--${state}${isPicked ? " map-runway-end--picked" : ""}" style="transform: translate(-50%, -50%) rotate(${rotation.toFixed(1)}deg) scale(${scale.toFixed(2)})"><span class="map-runway-end__designator">${escapeHtml(designator)}</span><span class="map-runway-end__course">${escapeHtml(course)}</span>${status}</span>`,
     });
-  }, [designator, course, state, rotation, scale]);
+  }, [designator, course, state, isPicked, rotation, scale]);
 
   return (
     <Marker
@@ -323,7 +325,7 @@ function RunwayEndBadge({ position, designator, course, state, rotation, scale, 
       title={`Runway ${designator}`}
       interactive={onSelect !== undefined}
       keyboard={onSelect !== undefined}
-      zIndexOffset={state === "in-use" || state === "closed" ? 500 : 0}
+      zIndexOffset={isPicked || state === "in-use" || state === "closed" ? 500 : 0}
       eventHandlers={onSelect === undefined ? undefined : { click: () => onSelect(position) }}
     />
   );
@@ -366,6 +368,7 @@ export function RunwayStatusLayer({
   confirmedRunwayIds = [],
   flightRunwayIds = [],
   paintsNumbers = false,
+  pickedRunwayId = null,
   onSelectRunway,
 }: Props) {
   const map = useMap();
@@ -480,6 +483,7 @@ export function RunwayStatusLayer({
                   designator={runway.designator}
                   course={runwayCourse(runway)}
                   state={endState(runway, closed, atis, runwaysInUse)}
+                  isPicked={runway.id === pickedRunwayId}
                   rotation={courseRotation(outward)}
                   scale={scale}
                   onSelect={onSelectRunway === undefined ? undefined : (at) => onSelectRunway(runway, at)}

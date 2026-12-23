@@ -43,7 +43,7 @@ type Props = {
   showsStands: boolean;
   showsGates: boolean;
   onSelectStand: (standId: string) => void;
-  standsFromZoom?: number;
+  namesFromZoom?: number;
 };
 
 const NO_STANDS: StandName[] = [];
@@ -62,7 +62,7 @@ export function AirportChart({
   showsStands,
   showsGates,
   onSelectStand,
-  standsFromZoom,
+  namesFromZoom,
 }: Props) {
   const [selectedTaxiway, setSelectedTaxiway] = useState<string | null>(null);
   const outline = useMemo(
@@ -126,9 +126,9 @@ export function AirportChart({
           aprons={apronPlaces}
           terminals={terminals}
           onSelect={onSelectStand}
-          fromZoom={standsFromZoom}
+          fromZoom={namesFromZoom}
         />
-        <GateNames names={gates} />
+        <GateNames names={gates} fromZoom={namesFromZoom} />
       </AirportPaneLayer>
       <TerminalNames names={terminals} gates={gates} stands={stands} />
       {showsRunways && ils !== null && (

@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { type ComponentProps, useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AirportBriefingMap } from "~/features/airport/components/Briefing/AirportBriefingMap";
+import { toAirportMap } from "~/features/airport-map/model/mapper/airportMap.mapper";
+import { NO_GROUND_DETAIL } from "~/features/ground-detail/model/groundDetail.model";
 import { warsawAirport, warsawMap, warsawRecords, warsawTaxiwaysOnlyMap } from "../../fixtures/warsawAirportMap";
 
 const byDesignator = (designator: string) =>
@@ -51,7 +53,7 @@ function MapThatLoads(props: ComponentProps<typeof AirportBriefingMap>) {
   return (
     <>
       <button type="button" className="sr-only" onClick={() => setIsLoaded(true)}>
-        Load the ground detail
+        Finish loading
       </button>
       <AirportBriefingMap {...props} groundMap={isLoaded ? warsawMap : null} />
     </>
@@ -98,7 +100,8 @@ and navaids, over the runways, terminals, stands and gates the map always had. W
 only the runways are left, with the airport's code and name under them; then its outline; with the whole airport in
 view the ground and the buildings; then taxiway names, and closest in the stand and gate names. The zoom has no steps.
 Everything the briefing map does still works on it: the four layers, the stand and runway popups, the pilot's own stand
-and runways, and the wind. At an airport without imported taxiways the briefing map stays as it was.
+and runways, and the wind. An airport without
+imported ground detail is drawn the same way from its own records, and until the airport is ready the map shows none.
 `,
       },
     },
@@ -250,17 +253,22 @@ export const TaxiwaysOnly: Story = {
   },
 };
 
-export const NothingImported: Story = {
-  args: { groundMap: null },
+export const NoGroundDetail: Story = {
+  args: { groundMap: toAirportMap(NO_GROUND_DETAIL, warsawRecords) },
   parameters: {
     docs: {
-      description: { story: "Without imported taxiways the same airport keeps the briefing map as it was." },
+      description: {
+        story:
+          "Where nothing is imported from OpenStreetMap, or it can't be read, the same map draws the airport's runways, terminals, stands and gates.",
+      },
     },
   },
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(everyElement(canvasElement, "path.rw-surface").length).toBeGreaterThan(0));
-    await expect(everyElement(canvasElement, ".airport-chart")).toHaveLength(0);
-    await expect(everyElement(canvasElement, "[class*='chart-']")).toHaveLength(0);
+    await onSheetsOnly(canvasElement);
+    await zoomToTerminal(canvasElement, 4);
+    await waitFor(() => expect(everyElement(canvasElement, ".chart-stand-name").length).toBeGreaterThan(0));
+    await expect(everyElement(canvasElement, "path.chart-taxiway")).toHaveLength(0);
   },
 };
 
@@ -270,14 +278,19 @@ export const ArrivesLater: Story = {
   parameters: {
     docs: {
       description: {
-        story: "The ground detail can arrive after the map is on screen; the map keeps its place and gains the detail.",
+        story: "Until the airport is ready to draw, the map shows no airport at all; then it appears whole, in place.",
       },
     },
   },
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(everyElement(canvasElement, "path.rw-surface").length).toBeGreaterThan(0));
-    const map = canvasElement.querySelector(".leaflet-container");
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "Load the ground detail" }));
+    const map = await waitFor(() => {
+      const found = canvasElement.querySelector(".leaflet-container");
+      expect(found).not.toBeNull();
+      return found;
+    });
+    await expect(everyElement(canvasElement, ".leaflet-pane path")).toHaveLength(0);
+    await expect(everyElement(canvasElement, ".leaflet-marker-icon")).toHaveLength(0);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Finish loading" }));
     await chartDrawn(canvasElement);
     await expect(canvasElement.querySelector(".leaflet-container")).toBe(map);
     await onSheetsOnly(canvasElement);

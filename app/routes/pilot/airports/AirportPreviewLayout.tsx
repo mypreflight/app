@@ -146,8 +146,6 @@ export default function AirportPreviewLayout() {
             airport={data.airport}
             runways={data.runways}
             terminals={data.terminals}
-            parkingPositions={data.parkingPositions}
-            gates={data.gates}
             groundMap={groundMap}
             runwaysInUse={runwaysInUse}
             hasAtis={atis.reports.length > 0}

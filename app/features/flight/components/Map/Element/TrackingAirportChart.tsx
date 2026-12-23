@@ -72,7 +72,7 @@ function DrawnChart({ airport, flight, records, chart }: DrawnChartProps) {
         <AirportShapePolygon airport={airport} />
       </AirportPaneLayer>
       <AirportPaneLayer pane={TERMINALS_PANE}>
-        <TerminalPolygons terminals={terminals} showLabels={false} />
+        <TerminalPolygons terminals={terminals} />
       </AirportPaneLayer>
       <AirportPaneLayer pane={RUNWAYS_PANE}>
         <ChartRunways
@@ -95,7 +95,7 @@ type LoadedChartProps = Props & {
 };
 
 function LoadedChart({ airport, flight, records, onDrawn }: LoadedChartProps) {
-  const chart = useAirportMap(airport.id, records);
+  const chart = useAirportMap(airport.id, records, true);
   const isDrawn = chart !== null;
 
   useEffect(() => {

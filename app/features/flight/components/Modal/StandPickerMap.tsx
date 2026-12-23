@@ -83,7 +83,7 @@ export function StandPickerMap({
     () => ({ runways, terminals, parkingPositions, gates }),
     [runways, terminals, parkingPositions, gates],
   );
-  const chart = useAirportMap(airport.id, records, false);
+  const chart = useAirportMap(airport.id, records);
   const bounds = useMemo(() => {
     const placed = parkingPositions.map(standPosition).filter((position) => position !== null);
     return placed.length === 0
@@ -126,11 +126,11 @@ export function StandPickerMap({
               showsStands={true}
               showsGates={false}
               onSelectStand={onPick}
-              standsFromZoom={STANDS_FROM_ZOOM}
+              namesFromZoom={STANDS_FROM_ZOOM}
             />
           )}
           <AirportPaneLayer pane={TERMINALS_PANE}>
-            <TerminalPolygons terminals={terminals} showLabels={false} />
+            <TerminalPolygons terminals={terminals} />
           </AirportPaneLayer>
           <AirportPaneLayer pane={RUNWAYS_PANE}>
             <ChartRunways

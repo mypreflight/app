@@ -10,7 +10,7 @@ type Loaded = {
 export function useAirportMap(
   airportId: string,
   { runways, terminals, parkingPositions, gates }: AirportRecords,
-  needsTaxiways = true,
+  needsTaxiways = false,
 ): AirportMap | null {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 

@@ -258,9 +258,6 @@
 .leaflet-chart-stop-bar-sheet-pane > svg {
   pointer-events: none;
 }
-.airport-chart .leaflet-airport-terminals-pane .leaflet-tooltip {
-  z-index: 650;
-}
 .chart-papi__light {
   position: absolute;
   border-radius: 9999px;

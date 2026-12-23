@@ -8,6 +8,7 @@ import { metersPerPixel } from "~/shared/lib/mapScale";
 
 type Props = {
   names: StandName[];
+  fromZoom?: number;
 };
 
 const ZOOM_THRESHOLD = 16;
@@ -21,20 +22,20 @@ function plateIcon(name: string) {
   });
 }
 
-export function GateNames({ names }: Props) {
+export function GateNames({ names, fromZoom = ZOOM_THRESHOLD }: Props) {
   const map = useMap();
   const view = useViewBounds();
   const [zoom, setZoom] = useState(map.getZoom());
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
   const shown = useMemo(
     () =>
-      zoom < ZOOM_THRESHOLD || names.length === 0
+      zoom < fromZoom || names.length === 0
         ? []
         : gatesWithRoom(names, metersPerPixel(names[0].position[0], zoom)).map((gate) => ({
             ...gate,
             icon: plateIcon(gate.name),
           })),
-    [names, zoom],
+    [names, zoom, fromZoom],
   );
 
   return (

@@ -1,16 +1,7 @@
 import { SurfaceType } from "~/features/runway/model/runway.model";
-import type {
-  ApproachPath,
-  Point,
-  Ring,
-  RunwayPlate,
-  RunwayThreshold,
-  Segment,
-} from "~/features/runway/model/runwayMarkings.model";
+import type { Point, Ring, RunwayPlate, RunwayThreshold, Segment } from "~/features/runway/model/runwayMarkings.model";
 import type { RunwayRibbon } from "~/features/runway/model/runwayPairs.model";
 import { initialBearing, pointAtDistance } from "~/shared/lib/greatCircle";
-
-const NAUTICAL_MILE_IN_METERS = 1852;
 
 const EDGE_MARGIN_M = 3;
 
@@ -53,16 +44,6 @@ const CHEVRON_CLEARANCE_M = 4;
 const MIN_CHEVRON_DEPTH_M = 3;
 
 const UNPAVED = new Set([SurfaceType.Grass, SurfaceType.Gravel]);
-
-const MINOR_TICK_HALF_M = 150;
-
-const MAJOR_TICK_HALF_M = 320;
-
-const TICK_LABEL_CLEARANCE_M = 90;
-
-const LONG_TICK_EVERY_NM = 5;
-
-const LABEL_EVERY_NM = 2;
 
 const DESIGNATOR_INSET_M = 75;
 
@@ -286,33 +267,4 @@ export function computeRunwayPlate(ribbon: RunwayRibbon): RunwayPlate {
   }
 
   return plate;
-}
-
-export function computeApproachPath(threshold: RunwayThreshold, distanceNm: number): ApproachPath {
-  const { position, outbound } = threshold;
-  const ticks: Segment[] = [];
-  const labels: ApproachPath["labels"] = [];
-
-  for (let nm = 1; nm <= distanceNm; nm++) {
-    const at = shift(position, outbound, nm * NAUTICAL_MILE_IN_METERS);
-    const long = nm % LONG_TICK_EVERY_NM === 0;
-    const half = long ? MAJOR_TICK_HALF_M : MINOR_TICK_HALF_M;
-
-    ticks.push([shift(at, outbound + 90, half), shift(at, outbound + 270, half)]);
-
-    if (nm % LABEL_EVERY_NM === 0) {
-      labels.push({
-        key: `${threshold.id}-${nm}`,
-        position: shift(at, outbound + 90, half + TICK_LABEL_CLEARANCE_M),
-        text: nm === distanceNm ? `${nm} NM` : `${nm}`,
-      });
-    }
-  }
-
-  return {
-    key: threshold.id,
-    centerline: [position, shift(position, outbound, distanceNm * NAUTICAL_MILE_IN_METERS)],
-    ticks,
-    labels,
-  };
 }

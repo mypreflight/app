@@ -64,11 +64,9 @@ export function liveAirportScenes(
     scenes.push({
       airport: layout.airport,
       runways: layout.runways,
-      assignedRunwayId: null,
       terminals: layout.terminals,
       gates: layout.gates,
       parkingPositions: layout.parkingPositions,
-      assignedParkingPositionId: null,
     });
   }
 
@@ -78,11 +76,9 @@ export function liveAirportScenes(
     scenes.push({
       airport,
       runways: [],
-      assignedRunwayId: null,
       terminals: [],
       gates: [],
       parkingPositions: [],
-      assignedParkingPositionId: null,
     });
   }
 

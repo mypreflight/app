@@ -158,8 +158,6 @@ export function DrawerAirportSheet({ airport, flight, onUnpin }: Props) {
               airport={briefing.airport}
               runways={briefing.runways}
               terminals={briefing.terminals}
-              parkingPositions={briefing.parkingPositions}
-              gates={briefing.gates}
               groundMap={briefing.groundMap}
               runwaysInUse={runwaysInUse}
               hasAtis={atis.reports.length > 0}

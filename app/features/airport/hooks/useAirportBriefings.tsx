@@ -5,7 +5,6 @@ import { usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
 import type { Airport } from "~/features/airport/model/airport.model";
 import { loadAirportMap } from "~/features/airport-map/infra/loadAirportMap";
 import type { AirportMap } from "~/features/airport-map/model/airportMap.model";
-import type { Gate } from "~/features/gate";
 import type { Notam } from "~/features/notam/model/notam.model";
 import type { ParkingPosition } from "~/features/parking-position";
 import type { Runway } from "~/features/runway";
@@ -24,7 +23,6 @@ export type AirportBriefing = {
   runways: Runway[];
   terminals: Terminal[];
   parkingPositions: ParkingPosition[];
-  gates: Gate[];
   groundMap: AirportMap | null;
   weather: AirportWeather;
   notams: AirportNotams;
@@ -36,7 +34,6 @@ const EMPTY_BRIEFING: AirportBriefing = {
   runways: [],
   terminals: [],
   parkingPositions: [],
-  gates: [],
   groundMap: null,
   weather: { status: "loading" },
   notams: { status: "loading" },
@@ -46,6 +43,10 @@ const EMPTY_BRIEFING: AirportBriefing = {
 type AirportBriefingsContextValue = {
   briefingFor: (airportId: string) => AirportBriefing;
 };
+
+function orNone<T>(records: Promise<T[]>): Promise<T[]> {
+  return records.catch((): T[] => []);
+}
 
 const AirportBriefingsContext = createContext<AirportBriefingsContextValue | null>(null);
 
@@ -108,17 +109,18 @@ export function AirportBriefingsProvider({ children }: Props) {
       const terminals = terminalService.fetchAll(airportId);
       const parkingPositions = parkingPositionService.fetchAll(airportId);
       const gates = gateService.fetchAll(airportId);
-      const records = Promise.all([runways, terminals, parkingPositions, gates]).then((loaded) => ({
-        runways: loaded[0],
-        terminals: loaded[1],
-        parkingPositions: loaded[2],
-        gates: loaded[3],
-      }));
+      const records = Promise.all([orNone(runways), orNone(terminals), orNone(parkingPositions), orNone(gates)]).then(
+        (loaded) => ({
+          runways: loaded[0],
+          terminals: loaded[1],
+          parkingPositions: loaded[2],
+          gates: loaded[3],
+        }),
+      );
 
       runways.then((loaded) => update(airportId, { runways: loaded }), report("runways"));
       terminals.then((loaded) => update(airportId, { terminals: loaded }), report("terminals"));
       parkingPositions.then((loaded) => update(airportId, { parkingPositions: loaded }), report("parking stands"));
-      gates.then((loaded) => update(airportId, { gates: loaded }), report("gates"));
       loadAirportMap(airportId, records).then((groundMap) => update(airportId, { groundMap }), report("ground map"));
     },
     [airportService, runwayService, terminalService, parkingPositionService, gateService, update],

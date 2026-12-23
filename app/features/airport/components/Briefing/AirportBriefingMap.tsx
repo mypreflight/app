@@ -16,18 +16,10 @@ import { ChartSheets } from "~/features/airport-map/components/ChartSheets";
 import type { AirportMap } from "~/features/airport-map/model/airportMap.model";
 import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
 import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
-import {
-  RUNWAYS_PANE,
-  STANDS_PANE,
-  TERMINALS_PANE,
-  YOUR_STAND_PANE,
-} from "~/features/flight/components/Map/Element/airportPanes";
-import { GateMarkers } from "~/features/flight/components/Map/Element/GateMarkers";
+import { RUNWAYS_PANE, TERMINALS_PANE, YOUR_STAND_PANE } from "~/features/flight/components/Map/Element/airportPanes";
 import { MapResizeHandler } from "~/features/flight/components/Map/Element/MapResizeHandler";
 import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLayer";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
-import { ParkingPositionMarkers } from "~/features/flight/components/Map/Element/ParkingPositionMarkers";
-import { RunwayLines } from "~/features/flight/components/Map/Element/RunwayLines";
 import { RunwayStatusLayer } from "~/features/flight/components/Map/Element/RunwayStatusLayer";
 import { TerminalPolygons } from "~/features/flight/components/Map/Element/TerminalPolygons";
 import { YourStandMarker } from "~/features/flight/components/Map/Element/YourStandMarker";
@@ -36,7 +28,6 @@ import {
   runwaysConfirmedByAtis,
 } from "~/features/flight/model/calculation/pinnedAirports.calculation";
 import type { FlightRunway, FlightStand } from "~/features/flight/model/pinnedAirports.model";
-import type { Gate } from "~/features/gate";
 import type { ParkingPosition } from "~/features/parking-position";
 import type { Runway } from "~/features/runway";
 import { computeRunwayLines } from "~/features/runway/model/calculation/runwayPairs.calculation";
@@ -55,8 +46,7 @@ const LAYER_NAMES: Record<BriefingMapLayer, string> = {
 };
 
 const DEFAULT_LAYERS: BriefingMapLayer[] = ["runways", "terminals", "parkingPositions"];
-export const STAND_ZOOM = 15;
-const CHART_STAND_ZOOM = 16;
+const STAND_ZOOM = 16;
 const NO_LOCATION_EXTENT_METERS = 4000;
 const FIT_PADDING = 32;
 const POPUP_PADDING = 16;
@@ -68,9 +58,7 @@ type Props = {
   airport: Airport;
   runways: Runway[];
   terminals: Terminal[];
-  parkingPositions: ParkingPosition[];
-  gates: Gate[];
-  groundMap?: AirportMap | null;
+  groundMap: AirportMap | null;
   runwaysInUse: RunwaysInUse;
   hasAtis: boolean;
   closedRunwayIds: string[];
@@ -105,11 +93,8 @@ type FitOnceSizedProps = {
 };
 
 function fitExactly(map: L.Map, bounds: L.LatLngBounds, padding: L.FitBoundsOptions): void {
-  const { zoomSnap } = map.options;
-  map.options.zoomSnap = 0;
   map.invalidateSize();
   map.fitBounds(bounds, { ...padding, animate: false });
-  map.options.zoomSnap = zoomSnap;
 }
 
 function FitOnceSized({ bounds, padding }: FitOnceSizedProps) {
@@ -135,20 +120,19 @@ function FitOnceSized({ bounds, padding }: FitOnceSizedProps) {
   return null;
 }
 
-type FromZoomProps = {
+type ZoomReachedProps = {
   zoom: number;
-  onVisibleChange: (visible: boolean) => void;
-  children: ReactNode;
+  onChange: (isReached: boolean) => void;
 };
 
-function FromZoom({ zoom, onVisibleChange, children }: FromZoomProps) {
+function ZoomReached({ zoom, onChange }: ZoomReachedProps) {
   const map = useMap();
-  const [visible, setVisible] = useState(map.getZoom() >= zoom);
+  const report = () => onChange(map.getZoom() >= zoom);
 
-  useMapEvents({ zoomend: () => setVisible(map.getZoom() >= zoom) });
-  useEffect(() => onVisibleChange(visible), [visible, onVisibleChange]);
+  useMapEvents({ zoomend: report });
+  useEffect(() => onChange(map.getZoom() >= zoom), [map, zoom, onChange]);
 
-  return visible ? children : null;
+  return null;
 }
 
 type WindBadgeProps = {
@@ -188,9 +172,7 @@ export function AirportBriefingMap({
   airport,
   runways,
   terminals,
-  parkingPositions,
-  gates,
-  groundMap = null,
+  groundMap,
   runwaysInUse,
   hasAtis,
   closedRunwayIds,
@@ -222,11 +204,10 @@ export function AirportBriefingMap({
   const confirmedRunwayIds = hasAtis ? runwaysConfirmedByAtis(flightRunways, runwaysInUse) : [];
   const toggle = (layer: BriefingMapLayer) =>
     setLayers((current) => (current.includes(layer) ? current.filter((each) => each !== layer) : [...current, layer]));
-  const Runways = groundMap === null ? RunwayLines : ChartRunways;
   const expandLabel = isExpanded ? "Narrow the map" : "Widen the map";
   const [selectedStandId, setSelectedStandId] = useState<string | null>(null);
   const [selectedRunway, setSelectedRunway] = useState<SelectedRunway | null>(null);
-  const stands = groundMap?.stands ?? parkingPositions;
+  const stands = groundMap?.stands ?? [];
   const selectedStand = stands.find(({ id }) => id === selectedStandId) ?? null;
   const closeStand = () => setSelectedStandId(null);
   const closeStandIf = (id: string) => setSelectedStandId((current) => (current === id ? null : current));
@@ -241,45 +222,28 @@ export function AirportBriefingMap({
   const closeRunwayIf = (id: string) => setSelectedRunway((current) => (current?.runway.id === id ? null : current));
   const yourStand = stands.find(({ id }) => id === assignedStand?.parkingPositionId) ?? null;
 
-  const layersOnMap = (
-    <>
+  const chart = groundMap !== null && (
+    <ChartSheets>
       <AirportShapePolygon airport={airport} />
-      {groundMap !== null && (
-        <AirportChart
-          airport={airport}
-          map={groundMap}
-          runways={runways}
-          bounds={bounds}
-          arrivalRunwayId={flightRunways.find(({ end }) => end === "arrival")?.runwayId ?? null}
-          ownStandId={yourStand?.id ?? null}
-          showsRunways={shows("runways")}
-          showsTerminals={shows("terminals")}
-          showsStands={shows("parkingPositions")}
-          showsGates={shows("gates")}
-          onSelectStand={selectStand}
-        />
-      )}
+      <AirportChart
+        airport={airport}
+        map={groundMap}
+        runways={runways}
+        bounds={bounds}
+        arrivalRunwayId={flightRunways.find(({ end }) => end === "arrival")?.runwayId ?? null}
+        ownStandId={yourStand?.id ?? null}
+        showsRunways={shows("runways")}
+        showsTerminals={shows("terminals")}
+        showsStands={shows("parkingPositions")}
+        showsGates={shows("gates")}
+        onSelectStand={selectStand}
+      />
       <AirportPaneLayer pane={TERMINALS_PANE}>
-        {shows("terminals") && (
-          <TerminalPolygons terminals={terminals} showLabels={groundMap === null && standsReachable} />
-        )}
-      </AirportPaneLayer>
-      <AirportPaneLayer pane={STANDS_PANE}>
-        <FromZoom zoom={groundMap === null ? STAND_ZOOM : CHART_STAND_ZOOM} onVisibleChange={setStandsReachable}>
-          {groundMap === null && shows("parkingPositions") && (
-            <ParkingPositionMarkers
-              parkingPositions={
-                yourStand === null ? parkingPositions : parkingPositions.filter(({ id }) => id !== yourStand.id)
-              }
-              onSelect={({ id }) => selectStand(id)}
-            />
-          )}
-          {groundMap === null && shows("gates") && <GateMarkers gates={gates} />}
-        </FromZoom>
+        {shows("terminals") && <TerminalPolygons terminals={terminals} />}
       </AirportPaneLayer>
       {shows("runways") && (
         <AirportPaneLayer pane={RUNWAYS_PANE}>
-          <Runways
+          <ChartRunways
             runways={runways}
             closedRunwayIds={closedRunwayIds}
             confirmedRunwayIds={confirmedRunwayIds}
@@ -296,7 +260,7 @@ export function AirportBriefingMap({
           atis={hasAtis ? "reported" : "missing"}
           confirmedRunwayIds={confirmedRunwayIds}
           flightRunwayIds={assignedRunwayIds(flightRunways)}
-          paintsNumbers={groundMap !== null}
+          paintsNumbers
           onSelectRunway={selectRunway}
         />
       )}
@@ -349,14 +313,13 @@ export function AirportBriefingMap({
           <YourStandMarker stand={yourStand} end={assignedStand.end} onSelect={() => selectStand(yourStand.id)} />
         )}
       </AirportPaneLayer>
-    </>
+    </ChartSheets>
   );
 
   return (
     <div
       className={twMerge(
-        "relative isolate h-full min-h-72 overflow-hidden bg-gray-100 dark:bg-gray-900",
-        groundMap !== null && "airport-chart",
+        "airport-chart relative isolate h-full min-h-72 overflow-hidden bg-gray-100 dark:bg-gray-900",
         className,
       )}
     >
@@ -366,15 +329,16 @@ export function AirportBriefingMap({
         bounds={bounds}
         boundsOptions={padding}
         scrollWheelZoom={true}
-        zoomSnap={groundMap === null ? 1 : 0}
+        zoomSnap={0}
         zoomControl={false}
         attributionControl={false}
         className="z-0 h-full w-full"
       >
         <MapTileLayer />
         <MapWorldConstraint />
-        {groundMap !== null && <ChartMovement />}
-        {groundMap === null ? layersOnMap : <ChartSheets>{layersOnMap}</ChartSheets>}
+        <ChartMovement />
+        <ZoomReached zoom={STAND_ZOOM} onChange={setStandsReachable} />
+        {chart}
         <FitOnceSized bounds={bounds} padding={padding} />
         <MapResizeHandler />
       </MapContainer>
