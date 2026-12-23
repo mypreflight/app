@@ -60,10 +60,8 @@ export function PreflightBriefing({ documentHref }: Props) {
       <BriefingColumn>
         {boarding !== undefined && <GroundHandlingCard handling={boarding} serviceType={flight.serviceType} />}
         <FuelAndLoadsheetPanel
-          flightId={flight.id}
-          serviceType={flight.serviceType}
-          preliminary={loadsheets.preliminary}
-          final={loadsheets.final}
+          flight={flight}
+          loadsheets={loadsheets}
           fuel={<BriefingFuelCard flight={flight} loadsheets={loadsheets} href={documentHref(BriefingDocument.Fuel)} />}
           arrangement="cards"
         />

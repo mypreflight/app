@@ -1,15 +1,13 @@
 import React from "react";
-import { LuCircleEqual } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import { formatTons } from "~/features/flight/components/FuelAndLoadsheet/BuildUpLine";
+import { LoadsheetChange } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetChange";
 import type { LoadsheetVariant } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import { LoadsheetIssuer } from "~/features/flight/model/loadsheets.model";
 import { isSameUtcDay } from "~/shared/lib/date";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { TINTED_FIGURE, TINTED_MUTED } from "~/shared/ui/Layout/tintedCardLayout";
-
-const UNCHANGED = "No change from the preliminary loadsheet";
 
 const ISSUED: Record<LoadsheetVariant, string> = {
   preliminary: "Plan issued",
@@ -55,29 +53,7 @@ type BlockFuelChangeProps = {
 };
 
 export function BlockFuelChange({ value }: BlockFuelChangeProps) {
-  if (value === 0) {
-    return (
-      <span title={UNCHANGED} className="inline-flex self-center text-gray-300 dark:text-gray-600">
-        <LuCircleEqual aria-hidden={true} className="size-4" />
-        <span className="sr-only">{UNCHANGED}</span>
-      </span>
-    );
-  }
-
-  const more = value > 0;
-  const amount = formatTons(Math.abs(value));
-
-  return (
-    <span
-      className={twMerge(
-        "font-mono text-sm font-semibold tabular-nums",
-        more ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400",
-      )}
-    >
-      <span aria-hidden={true}>{`${more ? "+" : "−"}${amount}`}</span>
-      <span className="sr-only">{`${amount} t ${more ? "more" : "less"} than the preliminary loadsheet`}</span>
-    </span>
-  );
+  return <LoadsheetChange value={value} format={formatTons} unit="t" />;
 }
 
 type IssuedProps = {

@@ -80,6 +80,7 @@ const config: StorybookConfig = {
               "Crew card",
               "Ground handling card",
               "Fuel card",
+              "Loadsheet card",
               "Fuel reports",
             ],
             "En route",
