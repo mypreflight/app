@@ -7,7 +7,7 @@ const BAR = "rounded bg-gray-200 dark:bg-gray-700";
 
 export function DebriefLoader() {
   return (
-    <div role="status" className="flex flex-col gap-4">
+    <div role="status" data-wide-page className="flex flex-col gap-4">
       <span className="sr-only">Loading the debrief</span>
       <TintedCard title="Debrief" className="@container animate-pulse motion-reduce:animate-none">
         <div className="flex flex-col gap-2">

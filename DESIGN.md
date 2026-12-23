@@ -335,7 +335,7 @@ never let the hyphen in "off-block" break across lines.
 
 ## Layout
 
-Content sits in a centred column capped at 1280px (`max-w-7xl`), with a 12px gutter on phones, 16px from 640px and 24px
+Content sits in a centred column capped at 1280px (`max-w-7xl`), or 1792px on the Debrief page, whose charts use the room, with a 12px gutter on phones, 16px from 640px and 24px
 from 768px. A persistent sidebar holds navigation from 768px up; below that, a floating top bar and a bottom navigation
 bar take over, and the page pads itself clear of both, including safe-area insets.
 
@@ -524,13 +524,14 @@ the header row and, given an opener (`TintedCardOpener`, a link), the footer; wi
   Hairline rule the stand lists its noise window as a Stacked chip with its note, its services, its de-icing and
   terminal notes, and its operators and position; the runway lists its ATIS and wind chips. An empty slot keeps the
   dashed outline and "Not assigned", with since when it can no longer change.
-- **Debrief cards** (`app/features/debrief/`): the headline card leads with the sink rate at touchdown or the indicated
-  speed at lift-off at 30px, over three Tiles on tint, with the Takeoff and Landing switch at the right of its header.
-  Below it one card per stage, in the order it was flown. Charts stand in Tiles on tint of their own, one line in Signal
-  Indigo Mark per scale, with guides in gray. A chart, or a height in the flare table, can be pointed at or picked to
-  move the shared moment, so these cards hold controls and open nothing. "On the runway" puts the path beside the
-  runway's threshold drawing and the figures measured from it. From 56rem of card width the second tile stands at the
-  right, 24rem wide; below that the tiles stack.
+- **Debrief cards** (`app/features/debrief/`): the Takeoff and Landing switch stands above the cards. "On the runway"
+  comes first, with the path beside the runway's threshold drawing and the figures measured from it. The headline card
+  follows and leads with the sink rate at touchdown or the indicated speed at lift-off at 48px, larger than the usual
+  30px because it is the figure the page is opened for, over three Tiles on tint. Then the profiles in the order they
+  were flown. Charts stand in Tiles on tint of their own, one line in Signal Indigo Mark per scale, with guides in gray,
+  and their zoom buttons at the right of the card's header. A chart, or a height in the flare table, can be pointed at
+  or picked to move the shared moment, so these cards hold controls and open nothing. From 56rem of card width the
+  second tile stands at the right, 24rem wide; below that the tiles stack.
 - **Nothing to split:** when a loadsheet carries no split by cabin, the tiles give way to a box of the same height (one
   row of tiles, or two from three cabins), its 12px corners drawn in a dashed `gray-300` (dark `gray-700`) over Paper at
   40%, holding the flight's seats side by side at 60% opacity and "No cabin split on this loadsheet." below them, all

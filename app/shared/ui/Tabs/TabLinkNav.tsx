@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Link } from "react-router";
+import { twMerge } from "tailwind-merge";
 
 export type TabLinkItem = {
   key: string;
@@ -12,9 +13,10 @@ type Props = {
   label: string;
   items: TabLinkItem[];
   activeKey: string;
+  isCompact?: boolean;
 };
 
-export function TabLinkNav({ label, items, activeKey }: Props) {
+export function TabLinkNav({ label, items, activeKey, isCompact = false }: Props) {
   const tablistRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -41,11 +43,13 @@ export function TabLinkNav({ label, items, activeKey }: Props) {
             viewTransition
             preventScrollReset
             aria-current={isActive ? "page" : undefined}
-            className={`-mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+            className={twMerge(
+              "-mb-px flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+              isCompact && "px-2",
               isActive
                 ? "border-indigo-600 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400"
-                : "border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300"
-            }`}
+                : "border-transparent text-gray-600 hover:border-gray-300 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300",
+            )}
           >
             {item.title}
             {item.count !== undefined && item.count > 0 && <TabCount count={item.count} isActive={isActive} />}

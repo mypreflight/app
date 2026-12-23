@@ -1,7 +1,17 @@
 import React, { type KeyboardEvent, type PointerEvent, type ReactNode, useId } from "react";
+import { twMerge } from "tailwind-merge";
+import { usePlotGestures } from "~/features/debrief/hooks/usePlotGestures";
 import { nearestPoint } from "~/features/debrief/model/calculation/moment.calculation";
+import {
+  focusWithin,
+  isWithinDomain,
+  revealInView,
+  shareOf,
+  viewedDomain,
+  zoomView,
+} from "~/features/debrief/model/calculation/zoom.calculation";
 import type { ConfigurationChange, TracePoint } from "~/features/debrief/model/debrief.model";
-import type { PlotDomain, PlotMark, PlotRow, PlotTick } from "~/features/debrief/model/plot.model";
+import type { PlotDomain, PlotMark, PlotRow, PlotTick, PlotZoom } from "~/features/debrief/model/plot.model";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 import { FIGURE_LABEL } from "~/shared/ui/Display/FigureLabel";
 
@@ -13,15 +23,17 @@ const LANE_PADDING = 6;
 const LANE_ROW = 14;
 const LANE_LABEL_WIDTH = 66;
 const PAGE_STEP = 10;
+const KEY_FACTOR = 1.5;
 
 type Props = {
   label: string;
   points: TracePoint[];
   x: (point: TracePoint) => number;
   domain: PlotDomain;
-  ticks: PlotTick[];
+  ticks: (visible: PlotDomain) => PlotTick[];
   axis: string;
-  rows: PlotRow[];
+  rows: (visible: TracePoint[]) => PlotRow[];
+  zoom: PlotZoom;
   marks?: PlotMark[];
   configuration?: ConfigurationChange[];
   at: number;
@@ -56,10 +68,11 @@ export function PlotStack({
   label,
   points,
   x,
-  domain,
+  domain: whole,
   ticks,
   axis,
-  rows,
+  rows: rowsFor,
+  zoom,
   marks = [],
   configuration = [],
   at,
@@ -68,8 +81,17 @@ export function PlotStack({
   const { ref, width } = useElementSize<HTMLDivElement>();
   const clipId = `plot-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const right = Math.max(LEFT + 1, width - RIGHT);
+  const domain = viewedDomain(whole, zoom.view);
   const left = (value: number) => LEFT + ((value - domain[0]) / (domain[1] - domain[0])) * (right - LEFT);
-  const isWithin = (value: number) => (value - domain[0]) * (value - domain[1]) <= 0;
+  const gestures = usePlotGestures({ ref, left: LEFT, width: right - LEFT, zoom });
+  const isWithin = (value: number) => isWithinDomain(domain, value);
+  const shown = points.filter(
+    (_, index) =>
+      isWithin(x(points[index])) ||
+      (index > 0 && isWithin(x(points[index - 1]))) ||
+      (index < points.length - 1 && isWithin(x(points[index + 1]))),
+  );
+  const rows = rowsFor(shown);
   const first = points[0];
   const last = points[points.length - 1];
   const current = at < first.at || at > last.at ? null : nearestPoint(points, at);
@@ -79,14 +101,19 @@ export function PlotStack({
     (change) => left(x(nearestPoint(points, change.at))),
   );
 
-  const laneHeight = lane.length === 0 ? 0 : LANE_PADDING + LANE_ROW * (Math.max(...lane.map(({ row }) => row)) + 1);
+  const laneRows = laneEntries(
+    configuration,
+    (change) => LEFT + shareOf(whole, x(nearestPoint(points, change.at))) * (right - LEFT),
+  ).reduce((most, { row }) => Math.max(most, row + 1), 0);
+  const laneHeight = laneRows === 0 ? 0 : LANE_PADDING + LANE_ROW * laneRows;
+  const shownMarks = marks.filter((mark) => isWithin(mark.at));
 
   const pick = (event: PointerEvent<HTMLDivElement>) => {
     const offset = event.clientX - event.currentTarget.getBoundingClientRect().left;
-    let nearest = first;
+    let nearest = shown[0] ?? first;
     let distance = Number.POSITIVE_INFINITY;
 
-    for (const point of points) {
+    for (const point of shown) {
       const gap = Math.abs(left(x(point)) - offset);
       if (gap < distance) {
         nearest = point;
@@ -97,7 +124,33 @@ export function PlotStack({
     onPick(nearest.at);
   };
 
+  const zoomFromKey = (key: string): boolean => {
+    const anchor = focusWithin(zoom.view, current === null ? 1 : shareOf(whole, x(current)));
+
+    if (key === "+" || key === "=") {
+      zoom.change(zoomView(zoom.view, 1 / KEY_FACTOR, anchor, zoom.least));
+      return true;
+    }
+
+    if (key === "-" || key === "_") {
+      zoom.change(zoomView(zoom.view, KEY_FACTOR, anchor, zoom.least));
+      return true;
+    }
+
+    if (key === "0") {
+      zoom.change(null);
+      return true;
+    }
+
+    return false;
+  };
+
   const step = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!event.metaKey && !event.ctrlKey && zoomFromKey(event.key)) {
+      event.preventDefault();
+      return;
+    }
+
     const index = cursor === null ? points.length - 1 : points.indexOf(cursor);
     const targets: Record<string, number> = {
       ArrowRight: index + 1,
@@ -116,7 +169,9 @@ export function PlotStack({
     }
 
     event.preventDefault();
-    onPick(points[Math.min(points.length - 1, Math.max(0, target))].at);
+    const point = points[Math.min(points.length - 1, Math.max(0, target))];
+    onPick(point.at);
+    zoom.change(revealInView(zoom.view, shareOf(whole, x(point))));
   };
 
   return (
@@ -131,10 +186,17 @@ export function PlotStack({
       aria-valuetext={
         cursor === null ? "No point selected" : rows.map((row) => `${row.label} ${row.format(cursor)}`).join(", ")
       }
-      onPointerDown={pick}
-      onPointerMove={(event) => (event.pointerType === "mouse" || event.buttons > 0) && pick(event)}
+      onPointerDown={(event) => gestures.press(event) || pick(event)}
+      onPointerMove={(event) =>
+        gestures.move(event) || ((event.pointerType === "mouse" || event.buttons > 0) && pick(event))
+      }
+      onPointerUp={gestures.release}
+      onPointerCancel={gestures.release}
       onKeyDown={step}
-      className="flex cursor-crosshair touch-pan-y select-none flex-col gap-3 rounded-lg outline-offset-4 outline-indigo-500 focus-visible:outline-2 dark:outline-indigo-400"
+      className={twMerge(
+        "flex cursor-crosshair touch-pan-y select-none flex-col gap-3 rounded-lg outline-offset-4 outline-indigo-500 focus-visible:outline-2 dark:outline-indigo-400",
+        gestures.isDragging && "cursor-grabbing",
+      )}
     >
       {rows.map((row, index) => {
         const isLast = index === rows.length - 1;
@@ -142,7 +204,7 @@ export function PlotStack({
         const top = (value: number) =>
           bottom - ((value - row.domain[0]) / (row.domain[1] - row.domain[0])) * row.height;
         const place = ([across, value]: PlotDomain): [number, number] => [left(across), top(value)];
-        const segments = points.reduce<[number, number][][]>(
+        const segments = shown.reduce<[number, number][][]>(
           (all, point) => {
             const value = row.read(point);
             if (value === null) {
@@ -221,7 +283,7 @@ export function PlotStack({
                       className="stroke-gray-400 dark:stroke-gray-500"
                     />
                   ))}
-                  {marks.map((mark) => (
+                  {shownMarks.map((mark) => (
                     <line
                       key={mark.label}
                       x1={left(mark.at)}
@@ -296,7 +358,7 @@ export function PlotStack({
                   </g>
                 )}
                 {index === 0 &&
-                  marks.map((mark) => {
+                  shownMarks.map((mark) => {
                     const isNearRight = left(mark.at) > right - 80;
 
                     return (
@@ -313,7 +375,7 @@ export function PlotStack({
                     );
                   })}
                 {isLast &&
-                  ticks.map((tick) => (
+                  ticks(domain).map((tick) => (
                     <text
                       key={tick.value}
                       x={left(tick.value)}

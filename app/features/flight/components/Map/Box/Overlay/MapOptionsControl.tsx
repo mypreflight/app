@@ -10,22 +10,10 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import type { IconType } from "react-icons";
-import {
-  LuBuilding2,
-  LuCircleDashed,
-  LuDoorOpen,
-  LuHexagon,
-  LuRoute,
-  LuSlidersHorizontal,
-  LuSpline,
-  LuSquareParking,
-  LuTrainTrack,
-  LuWaypoints,
-} from "react-icons/lu";
+import { LuCircleDashed, LuHexagon, LuRoute, LuSlidersHorizontal, LuSpline, LuWaypoints } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import {
   type AirspaceSettings,
-  type DisplayMode,
   type FlightDataDisplay,
   type FlightDataSettings,
   type MapMode,
@@ -33,8 +21,10 @@ import {
   useMapSettings,
 } from "~/app-state/useMapSettings";
 import { MapProjectionSwitch } from "~/features/flight/components/Map/Element/MapProjectionSwitch";
+import { MapTypeSwitch } from "~/features/flight/components/Map/Element/MapTypeSwitch";
 import { SegmentedControl } from "~/features/flight/components/Map/Element/SegmentedControl";
 import type { MapProjection } from "~/features/flight/hooks/useMapProjection";
+import type { MapType } from "~/features/flight/hooks/useMapType";
 import { OceanicTrackKey } from "~/features/oceanic-track/components/OceanicTrackKey";
 import { useFloatingPanel } from "~/shared/hooks/useFloatingPanel";
 import { VATSPY_DATA_PROJECT } from "~/shared/ui/Map/MapAttribution";
@@ -45,12 +35,13 @@ type Props = {
   placement?: "above" | "below";
   projection?: MapProjection;
   onProjectionChange?: (projection: MapProjection) => void;
+  mapType?: MapType;
+  onMapTypeChange?: (type: MapType) => void;
   hasFiledRoute?: boolean;
   hasEtopsRings?: boolean;
 };
 
 type FollowValue = MapSettings["centerOn"] | "off";
-type LayerKey = "runwayDisplay" | "terminalDisplay" | "gateDisplay" | "parkingPositionDisplay";
 type FlightDataKey = keyof FlightDataSettings;
 type AirspaceKey = keyof AirspaceSettings;
 
@@ -64,13 +55,6 @@ const followOptions: { value: FollowValue; label: string }[] = [
   { value: "departure", label: "Departure" },
   { value: "destination", label: "Destination" },
   { value: "off", label: "Off" },
-];
-
-const layerRows: { key: LayerKey; label: string; icon: IconType }[] = [
-  { key: "runwayDisplay", label: "Runways", icon: LuTrainTrack },
-  { key: "terminalDisplay", label: "Terminals", icon: LuBuilding2 },
-  { key: "gateDisplay", label: "Gates", icon: LuDoorOpen },
-  { key: "parkingPositionDisplay", label: "Parking", icon: LuSquareParking },
 ];
 
 const airspaceRows: MatrixRow<AirspaceKey>[] = [
@@ -88,12 +72,6 @@ const flightDataOptions: { value: FlightDataDisplay; label: string }[] = [
 const modeOptions: { value: MapMode; label: string }[] = [
   { value: "auto", label: "Auto" },
   { value: "manual", label: "Manual" },
-];
-
-const displayOptions: { value: DisplayMode; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "assigned", label: "Assigned" },
-  { value: "none", label: "Off" },
 ];
 
 const sectionLabel = "text-xs font-bold uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400";
@@ -204,6 +182,8 @@ export function MapOptionsControl({
   placement = "above",
   projection,
   onProjectionChange,
+  mapType,
+  onMapTypeChange,
   hasFiledRoute = false,
   hasEtopsRings = false,
 }: Props) {
@@ -333,10 +313,6 @@ export function MapOptionsControl({
     updateMapSettings({ ...mapSettings, [key]: value });
   };
 
-  const setLayer = (key: LayerKey, value: DisplayMode) => {
-    updateMapSettings({ ...mapSettings, mode: modeAfterEdit, [key]: value });
-  };
-
   const header = (hasProjection || intent !== null) && (
     <div ref={headerRef} key="header" className="flex flex-col gap-2 p-2.5">
       <div className={twMerge("grid gap-3", hasProjection && intent !== null ? "grid-cols-2" : "grid-cols-1")}>
@@ -355,6 +331,13 @@ export function MapOptionsControl({
               stretch={true}
             />
           </Field>
+        )}
+        {mapType !== undefined && onMapTypeChange !== undefined && (
+          <div className="col-span-full">
+            <Field label="Type">
+              <MapTypeSwitch value={mapType} onChange={onMapTypeChange} />
+            </Field>
+          </div>
         )}
       </div>
       {followsIntent && (
@@ -383,16 +366,6 @@ export function MapOptionsControl({
         options={flightDataOptions}
         selected={(key) => mapSettings[key]}
         onChange={setFlightData}
-      />
-    </div>,
-    <div key="static-data" className="p-2.5">
-      <OptionMatrix
-        title="Static data"
-        name={`${panelId}-static`}
-        rows={layerRows}
-        options={displayOptions}
-        selected={(key) => mapSettings[key]}
-        onChange={setLayer}
       />
     </div>,
     <div key="airspace" className="flex flex-col gap-1.5 p-2.5">

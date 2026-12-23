@@ -9,11 +9,17 @@ import {
   RUNWAY_ZOOM_THRESHOLD,
 } from "~/features/flight/components/Map/Element/zoomThresholds";
 import type { Runway } from "~/features/runway";
+import {
+  BADGE_OFFSET_PX,
+  BADGE_RADIUS_PX,
+  badgeScale,
+} from "~/features/runway/model/calculation/runwayBadge.calculation";
 import { uprightRotation } from "~/features/runway/model/calculation/runwayMarkings.calculation";
 import { computeRunwayRibbons, ribbonOutline } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import { runwayCourse } from "~/features/runway/model/mapper/runwayCourse.mapper";
 import type { RunwayRibbon } from "~/features/runway/model/runwayPairs.model";
 import { escapeHtml } from "~/shared/lib/escapeHtml";
+import { pointAtDistance } from "~/shared/lib/greatCircle";
 import { metersPerPixel } from "~/shared/lib/mapScale";
 
 type Props = {
@@ -23,6 +29,8 @@ type Props = {
   atis: RunwayAtisState;
   confirmedRunwayIds?: string[];
   flightRunwayIds?: string[];
+  paintsNumbers?: boolean;
+  pickedRunwayId?: string | null;
   onSelectRunway?: (runway: Runway, position: L.LatLng) => void;
 };
 
@@ -33,6 +41,7 @@ type EndBadgeProps = {
   designator: string;
   course: string;
   state: EndState;
+  isPicked: boolean;
   rotation: number;
   scale: number;
   onSelect?: (position: L.LatLng) => void;
@@ -48,6 +57,8 @@ type RunwayOnScreen = {
   scale: number;
   labelRun: ScreenSegment | null;
   fontSize: number;
+  numbers: L.Point[];
+  numberReach: number;
 };
 
 type RunwayOutline = {
@@ -76,27 +87,25 @@ type LengthLabelProps = {
   fontSize: number;
 };
 
-const BADGE_OFFSET_PX = 26;
 const CLOSED_BADGE_EXTRA_OFFSET_PX = 6;
 const BADGE_INSET_PX = 24;
 const BADGE_MIN_GAP_PX = 52;
-const BADGE_WIDTH_PX = 44;
-const SMALLEST_BADGE_SCALE = 0.55;
-const LARGEST_BADGE_SCALE = 4;
-const OUTLINE_GAP_PX = 3;
-const THINNEST_OUTLINE_PX = 3;
-const THICKEST_OUTLINE_PX = 7;
-const OUTLINE_WIDTH_SHARE = 0.125;
+const NARROWEST_OUTLINE_GAP_PX = 1.75;
+const WIDEST_OUTLINE_GAP_PX = 3;
+const OUTLINE_GAP_SHARE = 0.07;
+const THINNEST_OUTLINE_PX = 1.25;
+const THICKEST_OUTLINE_PX = 3;
+const OUTLINE_WIDTH_SHARE = 0.055;
 const FEET_PER_METRE = 3.28084;
 const LENGTH_LABEL_INSET_PX = 48;
 const LENGTH_LABEL_GAP_PX = 4;
+const NUMBER_ZONE_M = 58;
 const LENGTH_LABEL_STOPS = [0.5, 0.38, 0.62, 0.26, 0.74, 0.14, 0.86];
 const MONO_CHARACTER_EM = 0.6;
 const SMALL_TEXT_EM = 0.72;
 const LABEL_PADDING_EM = 0.7;
 const LABEL_HALF_HEIGHT_EM = 0.65;
 const LABEL_FITS_RUNWAY_SHARE = 0.85;
-const BADGE_RADIUS_PX = 24;
 const LENGTH_LABEL_WIDTH_SHARE = 0.36;
 const LARGEST_LENGTH_FONT_PX = 48;
 
@@ -136,12 +145,6 @@ function endState(runway: Runway, closed: boolean, atis: RunwayAtisState, runway
 
 function courseRotation(outward: number): number {
   return ((outward * 180) / Math.PI + 180) % 360;
-}
-
-function badgeScale(zoom: number, runwayWidthPx: number): number {
-  const byZoom = Math.min(1, Math.max(SMALLEST_BADGE_SCALE, SMALLEST_BADGE_SCALE + (zoom - 12) * 0.15));
-
-  return Math.min(LARGEST_BADGE_SCALE, Math.max(byZoom, runwayWidthPx / BADGE_WIDTH_PX));
 }
 
 function lengthFontSize(zoom: number, runwayWidthPx: number): number {
@@ -249,6 +252,13 @@ function aboveRunway([a, b]: ScreenSegment): L.Point {
   return L.point(reading.y, -reading.x);
 }
 
+function numberCentres({ centerline: [head, tail], ends }: RunwayRibbon): [number, number][] {
+  const inbound = [bearingBetween(head, tail), bearingBetween(tail, head)];
+  return ends.map(({ displace }, index) =>
+    pointAtDistance([head, tail][index], inbound[index], (displace ?? 0) + NUMBER_ZONE_M),
+  );
+}
+
 function placeLengthLabels(runways: RunwayOnScreen[]): Map<string, LengthPlacement> {
   const placed: PlacedLabel[] = [];
   const positions = new Map<string, LengthPlacement>();
@@ -277,11 +287,15 @@ function placeLengthLabels(runways: RunwayOnScreen[]): Map<string, LengthPlaceme
           other === runway ||
           segmentDistance(span, other.centreline) > other.halfWidthPx + halfHeight + LENGTH_LABEL_GAP_PX,
       );
+    const clearOfNumbers = (span: ScreenSegment) =>
+      beside ||
+      runway.numbers.every((centre) => pointToSegment(centre, span) > runway.numberReach + LENGTH_LABEL_GAP_PX);
     const candidates = LENGTH_LABEL_STOPS.map((stop) => labelSpan(run, stop, halfLength))
       .filter((span): span is ScreenSegment => span !== null)
       .map((span): ScreenSegment => [span[0].add(lift), span[1].add(lift)])
       .filter((span) => clearOfLabels(span) && clearOfBadges(span));
-    const span = candidates.find(clearOfRunways) ?? candidates[0];
+    const readable = candidates.filter(clearOfNumbers);
+    const span = readable.find(clearOfRunways) ?? readable[0] ?? candidates[0];
     if (span === undefined) {
       continue;
     }
@@ -292,7 +306,7 @@ function placeLengthLabels(runways: RunwayOnScreen[]): Map<string, LengthPlaceme
   return positions;
 }
 
-function RunwayEndBadge({ position, designator, course, state, rotation, scale, onSelect }: EndBadgeProps) {
+function RunwayEndBadge({ position, designator, course, state, isPicked, rotation, scale, onSelect }: EndBadgeProps) {
   const icon = useMemo(() => {
     const status = state === "closed" ? '<span class="map-runway-end__status">CLSD</span>' : "";
 
@@ -300,9 +314,9 @@ function RunwayEndBadge({ position, designator, course, state, rotation, scale, 
       className: "map-marker",
       iconSize: [0, 0],
       iconAnchor: [0, 0],
-      html: `<span class="map-runway-end map-runway-end--${state}" style="transform: translate(-50%, -50%) rotate(${rotation.toFixed(1)}deg) scale(${scale.toFixed(2)})"><span class="map-runway-end__designator">${escapeHtml(designator)}</span><span class="map-runway-end__course">${escapeHtml(course)}</span>${status}</span>`,
+      html: `<span class="map-runway-end map-runway-end--${state}${isPicked ? " map-runway-end--picked" : ""}" style="transform: translate(-50%, -50%) rotate(${rotation.toFixed(1)}deg) scale(${scale.toFixed(2)})"><span class="map-runway-end__designator">${escapeHtml(designator)}</span><span class="map-runway-end__course">${escapeHtml(course)}</span>${status}</span>`,
     });
-  }, [designator, course, state, rotation, scale]);
+  }, [designator, course, state, isPicked, rotation, scale]);
 
   return (
     <Marker
@@ -311,7 +325,7 @@ function RunwayEndBadge({ position, designator, course, state, rotation, scale, 
       title={`Runway ${designator}`}
       interactive={onSelect !== undefined}
       keyboard={onSelect !== undefined}
-      zIndexOffset={state === "in-use" || state === "closed" ? 500 : 0}
+      zIndexOffset={isPicked || state === "in-use" || state === "closed" ? 500 : 0}
       eventHandlers={onSelect === undefined ? undefined : { click: () => onSelect(position) }}
     />
   );
@@ -353,6 +367,8 @@ export function RunwayStatusLayer({
   atis,
   confirmedRunwayIds = [],
   flightRunwayIds = [],
+  paintsNumbers = false,
+  pickedRunwayId = null,
   onSelectRunway,
 }: Props) {
   const map = useMap();
@@ -366,8 +382,9 @@ export function RunwayStatusLayer({
           const metresPerPx = metersPerPixel(ribbon.centerline[0][0], zoom);
           const widthPx = ribbon.ends[0].width / metresPerPx;
           const weight = Math.min(THICKEST_OUTLINE_PX, Math.max(THINNEST_OUTLINE_PX, widthPx * OUTLINE_WIDTH_SHARE));
+          const gap = Math.min(WIDEST_OUTLINE_GAP_PX, Math.max(NARROWEST_OUTLINE_GAP_PX, widthPx * OUTLINE_GAP_SHARE));
           const outline: RunwayOutline = {
-            positions: ribbonOutline(ribbon, metresPerPx * (OUTLINE_GAP_PX + weight / 2)),
+            positions: ribbonOutline(ribbon, metresPerPx * (gap + weight / 2)),
             weight,
           };
           return [ribbon.key, outline];
@@ -400,6 +417,8 @@ export function RunwayStatusLayer({
       labelRun:
         zoom >= RUNWAY_ZOOM_THRESHOLD ? clipToView(map, centreline[0], centreline[1], LENGTH_LABEL_INSET_PX) : null,
       fontSize: lengthFontSize(zoom, widthPx),
+      numbers: paintsNumbers ? numberCentres(ribbon).map((position) => map.latLngToContainerPoint(position)) : [],
+      numberReach: NUMBER_ZONE_M / metersPerPixel(head[0], zoom),
     };
   });
   const labels = placeLengthLabels(onScreen);
@@ -464,6 +483,7 @@ export function RunwayStatusLayer({
                   designator={runway.designator}
                   course={runwayCourse(runway)}
                   state={endState(runway, closed, atis, runwaysInUse)}
+                  isPicked={runway.id === pickedRunwayId}
                   rotation={courseRotation(outward)}
                   scale={scale}
                   onSelect={onSelectRunway === undefined ? undefined : (at) => onSelectRunway(runway, at)}

@@ -7,7 +7,6 @@ import {
   formatFeet,
   formatG,
   formatKnots,
-  formatMetres,
   formatOffset,
   formatSinkRate,
 } from "~/features/debrief/model/mapper/debriefFigures.mapper";
@@ -27,7 +26,7 @@ const THRESHOLD_CROSSING_FT = 50;
 const LOCALISER_DEGREES = 2.5;
 const LOCALISER_HALF_WIDTH_M = 107;
 const TURNED_AWAY_DEGREES = 30;
-const NARROWEST_M = 60;
+const NARROWEST_M = 20;
 const WIDEST_M = 600;
 const WHOLE_APPROACH_NM = 15;
 const LEAST_APPROACH_NM = 2;
@@ -142,8 +141,7 @@ function hasSpeed(points: TracePoint[]): boolean {
   return points.some(({ moment }) => moment.groundSpeed !== null);
 }
 
-export function approachRows(landing: LandingDebrief): PlotRow[] {
-  const points = approachPoints(landing);
+export function approachRows(landing: LandingDebrief, points: TracePoint[]): PlotRow[] {
   const reach = approachReach(landing);
   const hasRunway = landing.frame.runway !== null;
 
@@ -154,7 +152,7 @@ export function approachRows(landing: LandingDebrief): PlotRow[] {
       band: hasRunway ? oneDotBand(reach) : undefined,
       keys: hasRunway ? APPROACH_KEYS : [],
     },
-    ...(hasSpeed(points) ? [groundSpeedRow(points)] : []),
+    ...(hasSpeed(approachPoints(landing)) ? [groundSpeedRow(points)] : []),
     ...(hasRunway
       ? [{ ...centrelineRow(points, ({ right }) => right, localiserGuides(reach)), keys: LOCALISER_KEYS }]
       : []),
@@ -170,13 +168,13 @@ function firstTurnAway(points: TracePoint[], { bearing }: RunwayFrame): number {
   );
 }
 
-export function climbRows({ trace, frame }: TakeoffDebrief): PlotRow[] {
+export function climbRows({ trace, frame }: TakeoffDebrief, points: TracePoint[]): PlotRow[] {
   const turnedAt = firstTurnAway(trace, frame);
 
   return [
-    heightRow(trace, "Height above the runway", 168),
-    ...(hasSpeed(trace) ? [groundSpeedRow(trace)] : []),
-    ...(frame.runway === null ? [] : [centrelineRow(trace, ({ at, right }) => (at < turnedAt ? right : null), [])]),
+    heightRow(points, "Height above the runway", 168),
+    ...(hasSpeed(trace) ? [groundSpeedRow(points)] : []),
+    ...(frame.runway === null ? [] : [centrelineRow(points, ({ at, right }) => (at < turnedAt ? right : null), [])]),
   ];
 }
 
@@ -212,8 +210,8 @@ function loadRow(points: TracePoint[]): PlotRow {
   };
 }
 
-export function flareRows({ closeUp, key, sinkRate: touchdownSink }: LandingDebrief): PlotRow[] {
-  const domain = domainOf(closeUp, ({ sinkRate }) => sinkRate, [0, 800]);
+export function flareRows({ closeUp, key, sinkRate: touchdownSink }: LandingDebrief, points: TracePoint[]): PlotRow[] {
+  const domain = domainOf(points, ({ sinkRate }) => sinkRate, [0, 800]);
 
   return recordedRows(closeUp, [
     {
@@ -231,17 +229,13 @@ export function flareRows({ closeUp, key, sinkRate: touchdownSink }: LandingDebr
         return point.moment.onGround ? "On the ground" : formatSinkRate(point.sinkRate);
       },
     },
-    pitchRow(closeUp),
-    loadRow(closeUp),
+    pitchRow(points),
+    loadRow(points),
   ]);
 }
 
-export function rotationRows({ closeUp }: TakeoffDebrief): PlotRow[] {
-  return recordedRows(closeUp, [
-    heightRow(closeUp, "Height above the runway", 96),
-    pitchRow(closeUp),
-    loadRow(closeUp),
-  ]);
+export function rotationRows({ closeUp }: TakeoffDebrief, points: TracePoint[]): PlotRow[] {
+  return recordedRows(closeUp, [heightRow(points, "Height above the runway", 96), pitchRow(points), loadRow(points)]);
 }
 
 export function secondsFrom(at: number): (point: TracePoint) => number {
@@ -252,10 +246,10 @@ export function secondsDomain(points: TracePoint[], at: number): PlotDomain {
   return [(points[0].at - at) / 1000, (points[points.length - 1].at - at) / 1000];
 }
 
-export function rolloutLength({ key, exit }: LandingDebrief): string {
-  return exit === null ? "—" : formatMetres(exit.along - key.along);
-}
-
 export function secondsTicks(domain: PlotDomain): PlotTick[] {
   return ticksWithin(domain, 6, (value) => (value > 0 ? `+${value}` : String(value).replace("-", "−")));
+}
+
+export function nauticalTicks(domain: PlotDomain): PlotTick[] {
+  return ticksWithin(domain, 8, (value) => String(value).replace("-", "−"));
 }

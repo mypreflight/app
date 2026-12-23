@@ -14,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Chooses which half of the flight the debrief shows, at the right of the first card's header. A part that wasn't recorded can't be chosen, and the line beside the switch says why.",
+          "Chooses which half of the flight the debrief shows, above its cards. A part that wasn't recorded can't be chosen, and the line beside the switch says why.",
       },
     },
   },

@@ -1,5 +1,5 @@
 import L from "leaflet";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { MapContainer } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
 import { MapSettingsProvider } from "~/app-state/useMapSettings";
@@ -18,14 +18,10 @@ import { MapTileLayer } from "~/features/flight/components/Map/Element/MapTileLa
 import { MapViewMemory } from "~/features/flight/components/Map/Element/MapViewMemory";
 import { MapWheelZoom } from "~/features/flight/components/Map/Element/MapWheelZoom";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
-import { TrackingAirportLayoutLayer } from "~/features/flight/components/Map/Element/TrackingAirportLayoutLayer";
-import { TrackingRunwaysLayer } from "~/features/flight/components/Map/Element/TrackingRunwaysLayer";
-import { useAuthorizedLayoutServices } from "~/features/flight/hooks/useAirportLayoutData";
 import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
 import { isInFlightStatus } from "~/features/flight/model/calculation/flight.calculation";
 import { flightMapPositions } from "~/features/flight/model/calculation/flightMapBounds.calculation";
 import type { Flight } from "~/features/flight/model/flight.model";
-import { useApi } from "~/shared/api/useApi";
 import { useMapMaximize } from "~/shared/hooks/useMapMaximize";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import type { MapCameraView } from "~/shared/lib/mapCameraView";
@@ -50,17 +46,11 @@ export function RouteMap({ flight }: Props) {
 function RouteMapContent({ flight }: Props) {
   const { setFlightId, loadFlightPath, flightPath } = useAdsbData();
   const { isMaximized, toggle, containerRef, containerClassName } = useMapMaximize();
-  const { runwayService, terminalService, parkingPositionService, gateService } = useApi();
   const [projection, setProjection] = useMapProjection("map-projection.operations-route");
-  const layoutServices = useAuthorizedLayoutServices();
   const view = useRef<MapCameraView | null>(null);
   const rememberView = useCallback((next: MapCameraView) => {
     view.current = next;
   }, []);
-  const cachedParkingPositionService = useMemo(
-    () => ({ fetchAll: (airportId: string) => parkingPositionService.fetchAllCached(airportId) }),
-    [parkingPositionService],
-  );
 
   const fetchPath = useCallback(async () => {
     setFlightId(flight.id);
@@ -92,7 +82,6 @@ function RouteMapContent({ flight }: Props) {
             <LazyFlightGlobeMap
               flight={flight}
               flightPath={flightPath}
-              layoutServices={layoutServices}
               insets={TOP_BAR_INSETS}
               initialView={view.current}
               onViewChange={rememberView}
@@ -113,22 +102,6 @@ function RouteMapContent({ flight }: Props) {
               <MapWorldConstraint crossAntimeridian={true} />
               <FlightGreatCircle start={flight.departureAirport} end={flight.destinationAirport} />
               <FlightPath path={flightPath} />
-              <TrackingRunwaysLayer
-                runwayService={runwayService}
-                departureAirportId={flight.departureAirport.id}
-                destinationAirportId={flight.destinationAirport.id}
-                departureRunwayId={flight.departureRunwayId}
-                arrivalRunwayId={flight.arrivalRunwayId}
-              />
-              <TrackingAirportLayoutLayer
-                terminalService={terminalService}
-                parkingPositionService={cachedParkingPositionService}
-                gateService={gateService}
-                departureAirport={flight.departureAirport}
-                destinationAirport={flight.destinationAirport}
-                departureParkingPositionId={flight.departureParkingPositionId}
-                arrivalParkingPositionId={flight.arrivalParkingPositionId}
-              />
               <MapAirportLabel airport={flight.departureAirport} />
               <MapAirportLabel airport={flight.destinationAirport} />
               {flightPath.length > 0 && <MapAircraftMarker path={flightPath} />}

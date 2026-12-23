@@ -3,7 +3,11 @@ import { HiArrowNarrowRight } from "react-icons/hi";
 import { OsmShapePreview } from "~/features/airport/components/Enrichment/OsmShapePreview";
 import { OsmValue } from "~/features/airport/components/Enrichment/OsmValue";
 import { OsmChangeStatus, type OsmFieldChange, type OsmProposedChange } from "~/features/airport/model/airport.model";
-import { classifyOsmValue, formatOsmFieldName } from "~/features/airport/model/mapper/osmProposal.mapper";
+import {
+  classifyOsmValue,
+  formatOsmFieldName,
+  isRedrawnInPlace,
+} from "~/features/airport/model/mapper/osmProposal.mapper";
 import { distanceInMetres } from "~/shared/lib/greatCircle";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
@@ -50,19 +54,21 @@ type FieldBlockProps = {
 function FieldBlock({ field, showCurrent }: FieldBlockProps) {
   const currentShape = polygonOf(field.current);
   const proposedShape = polygonOf(field.proposed);
+  const isRedrawn = showCurrent && isRedrawnInPlace(field);
   const hasShape = currentShape !== null || proposedShape !== null;
 
   return (
     <div className={hasShape ? "sm:col-span-2" : undefined}>
       <FigureLabel>{formatOsmFieldName(field.field)}</FigureLabel>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-        {showCurrent && (
+        {showCurrent && !isRedrawn && (
           <>
             <OsmValue field={field.field} value={field.current} />
             <HiArrowNarrowRight className="size-3.5 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden={true} />
           </>
         )}
         <OsmValue field={field.field} value={field.proposed} />
+        {isRedrawn && <span className="text-xs text-gray-500 dark:text-gray-400">redrawn, none added or removed</span>}
         {showCurrent && <DisplacementNote field={field} />}
       </div>
       {hasShape && (

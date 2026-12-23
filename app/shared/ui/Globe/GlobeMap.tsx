@@ -20,7 +20,6 @@ export type GlobeMarker = {
   html: string;
   lift?: number;
   heading?: number;
-  upright?: boolean;
   minZoom?: number;
   maxZoom?: number;
   layer?: number;
@@ -154,23 +153,15 @@ function cameraOptions({ center, zoom, bearing, pitch, padding }: GlobeCameraSta
   return { center, zoom, bearing, pitch, padding };
 }
 
-function screenRotation(map: MapLibreMap, { position, heading, upright }: GlobeMarker): number {
+function screenRotation(map: MapLibreMap, { position, heading }: GlobeMarker): number {
   if (heading === undefined) {
     return 0;
   }
 
   const from = map.project(lngLat(position));
   const to = map.project(lngLat(destinationPoint(position, heading, HEADING_PROBE_RADIANS)));
-  const rotation = (Math.atan2(to.x - from.x, from.y - to.y) * 180) / Math.PI;
 
-  if (!upright) {
-    return rotation;
-  }
-
-  const alongAxis = rotation - 90;
-  if (alongAxis > 90) return alongAxis - 180;
-  if (alongAxis <= -90) return alongAxis + 180;
-  return alongAxis;
+  return (Math.atan2(to.x - from.x, from.y - to.y) * 180) / Math.PI;
 }
 
 function createScreenLayer(map: MapLibreMap): SVGSVGElement {
@@ -496,9 +487,7 @@ export function GlobeMap({
       limitZoomOut(instance);
       reframe();
     });
-    container.style.setProperty("--map-zoom", instance.getZoom().toFixed(3));
     instance.on("move", () => {
-      container.style.setProperty("--map-zoom", instance.getZoom().toFixed(3));
       refreshMarkers(instance, markersOnMap);
       latest.current.onCameraChange?.(cameraSnapshot(instance));
     });

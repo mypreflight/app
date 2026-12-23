@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { RunwayTrack } from "~/features/debrief/components/Chart/RunwayTrack";
 import { landingDebrief, takeoffDebrief } from "../../fixtures/debrief";
 import { onCard } from "../../support/frames";
@@ -17,6 +17,7 @@ const meta = {
     exit: landingDebrief.exit,
     showsTouchdownZone: true,
     at: landingDebrief.key.at,
+    zoom: { view: null, least: 0.1, change: fn() },
   },
   parameters: {
     layout: "padded",
@@ -38,6 +39,15 @@ export const Landing: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("Touchdown")).toBeVisible();
     await expect(canvas.getByText("Exit")).toBeVisible();
+  },
+};
+
+export const ZoomedOnTouchdown: Story = {
+  args: { zoom: { view: { start: 0, end: 0.25 }, least: 0.1, change: fn() } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Touchdown")).toBeVisible();
+    await expect(canvas.queryByText("Exit")).toBeNull();
   },
 };
 

@@ -1,7 +1,5 @@
-import { Tooltip } from "flowbite-react";
 import React, { type ReactNode, useMemo, useState } from "react";
 import { HiInformationCircle } from "react-icons/hi";
-import { LuUnfoldHorizontal, LuZoomIn, LuZoomOut } from "react-icons/lu";
 import { VerticalProfile } from "~/features/flight/components/Profile/VerticalProfile";
 import {
   profileDomain,
@@ -11,6 +9,7 @@ import {
 } from "~/features/flight/model/calculation/verticalProfile.calculation";
 import type { FlightPathElement, Timesheet } from "~/features/flight/model/flight.model";
 import type { PlannedPoint, ProfileWindow } from "~/features/flight/model/verticalProfile.model";
+import { ZoomControls } from "~/shared/ui/Button/ZoomControls";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 
 const BUTTON_ZOOM_FACTOR = 2;
@@ -72,60 +71,25 @@ function span(window: ProfileWindow): number {
   return window.end - window.start;
 }
 
-const SEGMENT =
-  "flex h-8 w-8 items-center justify-center text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent pointer-coarse:size-11 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white dark:focus-visible:ring-indigo-400 dark:disabled:text-gray-600";
-
-type ZoomButtonProps = {
-  label: string;
-  icon: ReactNode;
-  disabled: boolean;
-  onClick: () => void;
-};
-
-function ZoomButton({ label, icon, disabled, onClick }: ZoomButtonProps) {
-  return (
-    <Tooltip content={label} style="auto">
-      <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className={SEGMENT}>
-        {icon}
-      </button>
-    </Tooltip>
-  );
-}
-
-type ZoomControlsProps = {
+type ProfileZoomProps = {
   domain: ProfileWindow;
   view: ProfileWindow | null;
   onViewChange: (view: ProfileWindow | null) => void;
 };
 
-function ZoomControls({ domain, view, onViewChange }: ZoomControlsProps) {
+function ProfileZoom({ domain, view, onViewChange }: ProfileZoomProps) {
   const zoomedIn = zoomProfile(domain, view, 1 / BUTTON_ZOOM_FACTOR);
-  const canZoomIn = zoomedIn !== null && span(zoomedIn) < span(profileWindow(domain, view));
 
   return (
-    <fieldset
-      aria-label="Profile zoom"
-      className="flex divide-x divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-800"
-    >
-      <ZoomButton
-        label="Zoom out"
-        icon={<LuZoomOut aria-hidden={true} />}
-        disabled={view === null}
-        onClick={() => onViewChange(zoomProfile(domain, view, BUTTON_ZOOM_FACTOR))}
-      />
-      <ZoomButton
-        label="Zoom in"
-        icon={<LuZoomIn aria-hidden={true} />}
-        disabled={!canZoomIn}
-        onClick={() => onViewChange(zoomedIn)}
-      />
-      <ZoomButton
-        label="Show the whole flight"
-        icon={<LuUnfoldHorizontal aria-hidden={true} />}
-        disabled={view === null}
-        onClick={() => onViewChange(null)}
-      />
-    </fieldset>
+    <ZoomControls
+      label="Profile zoom"
+      wholeLabel="Show the whole flight"
+      isZoomed={view !== null}
+      canZoomIn={zoomedIn !== null && span(zoomedIn) < span(profileWindow(domain, view))}
+      onZoomOut={() => onViewChange(zoomProfile(domain, view, BUTTON_ZOOM_FACTOR))}
+      onZoomIn={() => onViewChange(zoomedIn)}
+      onReset={() => onViewChange(null)}
+    />
   );
 }
 
@@ -156,7 +120,7 @@ export function FlightProfilePanel({
         </div>
         <div className="ms-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
           <div className="flex justify-end md:min-w-100">{readout}</div>
-          {notice === null && <ZoomControls domain={domain} view={view} onViewChange={setView} />}
+          {notice === null && <ProfileZoom domain={domain} view={view} onViewChange={setView} />}
           {actions}
         </div>
       </div>

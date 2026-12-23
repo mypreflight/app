@@ -15,6 +15,7 @@ const meta = {
   args: {
     runway: frame.runway as Runway,
     airport: "FRA",
+    aside: null,
     figures: <DebriefFigure label="Lift-off point" value="1,840" unit="m" note="Past the threshold" />,
     children: (
       <RunwayTrack
@@ -24,6 +25,7 @@ const meta = {
         keyLabel="Lift-off"
         showsTouchdownZone={false}
         at={key.at}
+        zoom={{ view: null, least: 1, change: () => undefined }}
       />
     ),
   },

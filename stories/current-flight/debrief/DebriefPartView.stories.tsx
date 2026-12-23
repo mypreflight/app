@@ -6,13 +6,13 @@ import { landingDebrief, takeoffDebrief } from "../../fixtures/debrief";
 const meta = {
   title: "Current flight/Debrief/Takeoff or landing",
   component: DebriefPartView,
-  args: { airport: { iataCode: "JFK" }, part: landingDebrief, partSwitch: null },
+  args: { airport: { iataCode: "JFK" }, part: landingDebrief },
   parameters: {
     layout: "padded",
     docs: {
       description: {
         component:
-          "One part of the flight: its headline card, then its profiles. Notes about the recording itself, such as a bounce or a faster simulation rate, come with it.",
+          "One part of the flight: the runway, its headline figure, then its profiles. Notes about the recording itself, such as a bounce or a faster simulation rate, come with it.",
       },
     },
   },

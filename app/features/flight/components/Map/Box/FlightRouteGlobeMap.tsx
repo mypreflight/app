@@ -1,6 +1,5 @@
 import type { Diversion } from "~/features/diversion";
 import { FlightGlobeMap } from "~/features/flight/components/Map/Box/FlightGlobeMap";
-import { useAuthorizedLayoutServices } from "~/features/flight/hooks/useAirportLayoutData";
 import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
@@ -40,7 +39,6 @@ export function FlightRouteGlobeMap({
   className,
 }: Props) {
   const plannedRoute = usePlannedRoute();
-  const layoutServices = useAuthorizedLayoutServices();
 
   return (
     <FlightGlobeMap
@@ -49,7 +47,6 @@ export function FlightRouteGlobeMap({
       flightPath={flightPath}
       aircraftPath={aircraftPath}
       plannedRoute={plannedRoute}
-      layoutServices={layoutServices}
       insets={insets}
       initialView={initialView}
       onViewChange={onViewChange}

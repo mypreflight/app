@@ -4,9 +4,14 @@ import { HiChevronDown } from "react-icons/hi";
 import { twMerge } from "tailwind-merge";
 import { OsmFieldDiff } from "~/features/airport/components/Enrichment/OsmFieldDiff";
 import { OsmValue } from "~/features/airport/components/Enrichment/OsmValue";
-import { OsmChangeStatus, type OsmProposedChange } from "~/features/airport/model/airport.model";
+import { OsmChangeStatus, type OsmProposedChange, OsmResource } from "~/features/airport/model/airport.model";
 import { writesRecords } from "~/features/airport/model/calculation/osmProposal.calculation";
-import { formatOsmFieldName } from "~/features/airport/model/mapper/osmProposal.mapper";
+import {
+  formatOsmFieldName,
+  isRedrawnInPlace,
+  osmChangeLabel,
+  osmChangeName,
+} from "~/features/airport/model/mapper/osmProposal.mapper";
 import { toHuman } from "~/i18n/translate";
 
 const STATUS_TONE = {
@@ -37,16 +42,23 @@ function ChangeDigest({ change }: ChangeDigestProps) {
   }
 
   const [first, ...rest] = change.fields;
+  const counted = change.resource === OsmResource.GroundDetail ? "kind" : "field";
 
   return (
     <span className="flex flex-wrap items-baseline gap-x-1.5 text-xs">
       <span className="text-gray-500 dark:text-gray-400">{formatOsmFieldName(first.field).toLowerCase()}</span>
       <OsmValue field={first.field} value={first.current} />
-      <span className="text-gray-500 dark:text-gray-400">→</span>
-      <OsmValue field={first.field} value={first.proposed} />
+      {isRedrawnInPlace(first) ? (
+        <span className="text-gray-500 dark:text-gray-400">redrawn</span>
+      ) : (
+        <>
+          <span className="text-gray-500 dark:text-gray-400">→</span>
+          <OsmValue field={first.field} value={first.proposed} />
+        </>
+      )}
       {rest.length > 0 && (
         <span className="text-gray-500 dark:text-gray-400">
-          and {rest.length} more {rest.length === 1 ? "field" : "fields"}
+          and {rest.length} more {rest.length === 1 ? counted : `${counted}s`}
         </span>
       )}
     </span>
@@ -88,7 +100,7 @@ export function OsmChangeRow({ change, requirements, isSelected, onToggle }: Pro
         <Badge color={STATUS_TONE[change.status]} size="xs">
           {statusLabel}
         </Badge>
-        <span className="font-mono text-sm font-bold text-gray-900 dark:text-white">{change.label}</span>
+        <span className="font-mono text-sm font-bold text-gray-900 dark:text-white">{osmChangeLabel(change)}</span>
         {!isExpanded && <ChangeDigest change={change} />}
       </span>
       <RequirementNote requirements={requirements} />
@@ -108,7 +120,7 @@ export function OsmChangeRow({ change, requirements, isSelected, onToggle }: Pro
             className="mt-1 shrink-0"
             checked={isSelected}
             onChange={onToggle}
-            aria-label={`${statusLabel} ${toHuman.airport.osm.record(change.resource)} ${change.label}`}
+            aria-label={`${statusLabel} ${osmChangeName(toHuman.airport.osm.record(change.resource), change)}`}
           />
         ) : (
           <span className="mt-1 size-4 shrink-0" aria-hidden={true} />

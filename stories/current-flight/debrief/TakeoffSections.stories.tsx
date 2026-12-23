@@ -10,7 +10,10 @@ const meta = {
   parameters: {
     layout: "padded",
     docs: {
-      description: { component: "The takeoff in the order it was flown: the runway, the rotation and the climb." },
+      description: {
+        component:
+          "The takeoff: the path along the runway and the figures at lift-off, then the rotation and the climb.",
+      },
     },
   },
 } satisfies Meta<typeof TakeoffSections>;
@@ -24,7 +27,7 @@ export const Takeoff: Story = {
     const titles = within(canvasElement)
       .getAllByRole("heading")
       .map((heading) => heading.textContent);
-    await expect(titles).toEqual(["On the runway", "Rotation", "Climb"]);
+    await expect(titles).toEqual(["On the runway", "Lift-off", "Rotation", "Climb profile"]);
   },
 };
 

@@ -12,23 +12,9 @@ import {
   aircraftGlobeMarker,
   aircraftLabelGlobeMarker,
   airportGlobeMarkers,
-  airportLayoutGlobeMarkers,
 } from "~/features/flight/components/Map/Globe/globeMarkers";
-import {
-  type AirportLayoutData,
-  type AirportLayoutServices,
-  useAirportLayoutData,
-} from "~/features/flight/hooks/useAirportLayoutData";
-import {
-  pickGates,
-  pickParkingPositions,
-  pickRunways,
-  pickTerminals,
-} from "~/features/flight/model/calculation/airportLayoutFilters.calculation";
 import { globeZoom } from "~/features/flight/model/calculation/globeAirportOverlay.calculation";
 import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
-import type { GlobeAirportScene } from "~/features/flight/model/globeAirportOverlay.model";
-import { globeAirportOverlay } from "~/features/flight/model/mapper/globeAirportOverlay.mapper";
 import {
   directRouteOverlay,
   diversionOverlay,
@@ -67,7 +53,6 @@ type Props = {
   flightPath: FlightPathElement[];
   aircraftPath?: FlightPathElement[];
   plannedRoute?: RouteBriefingState | null;
-  layoutServices: AirportLayoutServices;
   insets: GlobeInsets;
   initialView?: MapCameraView | null;
   onViewChange?: (view: MapCameraView) => void;
@@ -85,33 +70,6 @@ const NO_OVERLAY: GlobeOverlay = { sources: {}, layers: [] };
 
 function airportPosition(airport: Airport): LatLngTuple {
   return [airport.location.latitude, airport.location.longitude];
-}
-
-function airportScene(
-  airport: Airport,
-  layout: AirportLayoutData,
-  settings: MapSettings,
-  assignedRunwayId: string | null,
-  assignedParkingPositionId: string | null,
-): GlobeAirportScene {
-  return {
-    airport,
-    runways: pickRunways(layout.runways, assignedRunwayId, settings.runwayDisplay),
-    assignedRunwayId,
-    terminals: pickTerminals(
-      layout.terminals,
-      layout.parkingPositions,
-      assignedParkingPositionId,
-      settings.terminalDisplay,
-    ),
-    gates: pickGates(layout.gates, assignedParkingPositionId, settings.gateDisplay),
-    parkingPositions: pickParkingPositions(
-      layout.parkingPositions,
-      assignedParkingPositionId,
-      settings.parkingPositionDisplay,
-    ),
-    assignedParkingPositionId,
-  };
 }
 
 function followTarget(
@@ -148,7 +106,6 @@ export function FlightGlobeMap({
   flightPath,
   aircraftPath = flightPath,
   plannedRoute = null,
-  layoutServices,
   insets,
   initialView = null,
   onViewChange,
@@ -166,8 +123,6 @@ export function FlightGlobeMap({
   const [hoveredFix, setHoveredFix] = useState<string | null>(null);
   const { departureAirport, destinationAirport } = flight;
   const diversionAirport = diversion?.airport ?? null;
-  const departureLayout = useAirportLayoutData(departureAirport.id, layoutServices);
-  const destinationLayout = useAirportLayoutData(destinationAirport.id, layoutServices);
 
   const briefing = plannedRoute?.briefing ?? null;
   const showsRoute = hasFiledWaypoints(briefing) && mapSettings.routeDisplay !== "hide";
@@ -194,32 +149,11 @@ export function FlightGlobeMap({
     return globeRouteScene({ briefing, airports: routeAirports, insights, runways, selectedOrdinal });
   }, [showsRoute, showsEtopsRings, briefing, routeAirports, insights, runways, selectedOrdinal]);
 
-  const airportScenes = useMemo(
-    () => [
-      airportScene(
-        departureAirport,
-        departureLayout,
-        mapSettings,
-        flight.departureRunwayId,
-        flight.departureParkingPositionId,
-      ),
-      airportScene(
-        destinationAirport,
-        destinationLayout,
-        mapSettings,
-        flight.arrivalRunwayId,
-        flight.arrivalParkingPositionId,
-      ),
-    ],
-    [flight, departureAirport, destinationAirport, departureLayout, destinationLayout, mapSettings],
-  );
-
   const overlay = useMemo(
     () =>
       mergeOverlays(
         firBoundaryOverlay(firDisplay, computedMode === "dark" ? "dark" : "light", firPolarLines),
         oceanicTrackOverlay(trackDisplays, computedMode === "dark" ? "dark" : "light", tracks),
-        globeAirportOverlay(airportScenes, computedMode),
         greatCircleDisplay === "hide"
           ? NO_OVERLAY
           : directRouteOverlay(departureAirport, destinationAirport, emphasisOf(greatCircleDisplay)),
@@ -233,7 +167,6 @@ export function FlightGlobeMap({
       firPolarLines,
       trackDisplays,
       tracks,
-      airportScenes,
       greatCircleDisplay,
       scene,
       showsRoute,
@@ -258,7 +191,6 @@ export function FlightGlobeMap({
     const label = aircraftLabelHtml === null ? null : aircraftLabelGlobeMarker(aircraftPath, aircraftLabelHtml);
 
     return [
-      ...airportLayoutGlobeMarkers(airportScenes),
       ...airportGlobeMarkers(departureAirport),
       ...airportGlobeMarkers(destinationAirport),
       ...(diversionAirport === null ? [] : airportGlobeMarkers(diversionAirport, "diversion")),
@@ -268,7 +200,6 @@ export function FlightGlobeMap({
       ...(label === null ? [] : [label]),
     ] satisfies GlobeMarker[];
   }, [
-    airportScenes,
     departureAirport,
     destinationAirport,
     diversionAirport,

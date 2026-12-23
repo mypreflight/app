@@ -5,6 +5,7 @@
 @import "flowbite-react/plugin/tailwindcss";
 @import "./base.css";
 @import "./utilities.css";
+@import "./airport-map.css";
 @import "./scrollbars.css";
 @import "./stamp.css";
 

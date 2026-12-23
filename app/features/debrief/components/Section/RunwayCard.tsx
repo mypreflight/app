@@ -9,12 +9,13 @@ type Props = {
   runway: Runway;
   airport: string;
   figures: ReactNode;
+  aside: ReactNode;
   children: ReactNode;
 };
 
-export function RunwayCard({ runway, airport, figures, children }: Props) {
+export function RunwayCard({ runway, airport, figures, aside, children }: Props) {
   return (
-    <TintedCard title="On the runway" className="@container">
+    <TintedCard title="On the runway" aside={aside} className="@container">
       <div className="grid gap-3 @4xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className={twMerge(TINTED_TILE, "justify-center p-3")}>{children}</div>
         <div className={twMerge(TINTED_TILE, "justify-center p-3")}>

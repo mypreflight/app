@@ -1,9 +1,11 @@
+import { type OsmFieldChange, type OsmProposedChange, OsmResource } from "~/features/airport/model/airport.model";
 import type { OsmValueView } from "~/features/airport/model/osmProposal.model";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 const FIELD_LABEL_OVERRIDES: Record<string, string> = {
   displace: "Displaced threshold",
   gpu: "GPU",
+  papis: "PAPIs",
   pca: "PCA",
   text: "Notes",
 };
@@ -17,6 +19,18 @@ const FIELD_UNITS: Record<string, string> = {
   trueHeading: "°",
   width: "m",
 };
+
+export function osmChangeLabel({ resource, label }: OsmProposedChange): string {
+  return resource === OsmResource.GroundDetail ? "Whole airport" : label;
+}
+
+export function osmChangeName(record: string, { resource, label }: OsmProposedChange): string {
+  return resource === OsmResource.GroundDetail ? record : `${record} ${label}`;
+}
+
+export function isRedrawnInPlace({ current, proposed }: OsmFieldChange): boolean {
+  return typeof current === "number" && current === proposed;
+}
 
 export function formatOsmFieldName(field: string): string {
   const override = FIELD_LABEL_OVERRIDES[field];

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AtisSource } from "~/features/airport";
 import { SelectRunwayModal } from "~/features/flight/components/Modal/SelectRunwayModal";
 import { frankfurtRunways, frankfurtWeather, natFlight } from "../../../fixtures/briefing";
@@ -30,7 +30,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Set and Change on a runway open this picker: the airport's runways beside the map. Above them, the ATIS source (SayIntentions AI or the newest real ATIS), the provider and time of the ATIS shown, and the METAR wind. Each row reads designator, then chips, then the runway's size, surface and course: an ATIS chip with the information letter on each runway that ATIS puts in use for this end, and a wind chip with the wind along and across the runway, down for headwind and up for tailwind in amber. The Operations flight page opens the same picker and loads the weather itself. LH82 at Frankfurt.",
+          "Set and Change on a runway open this picker: the airport's runways beside MyPreflight Map, where the oval at a runway's end picks it too. Above them, the ATIS source (SayIntentions AI or the newest real ATIS), the provider and time of the ATIS shown, and the METAR wind. Each row reads designator, then chips, then the runway's size, surface and course: an ATIS chip with the information letter on each runway that ATIS puts in use for this end, and a wind chip with the wind along and across the runway, down for headwind and up for tailwind in amber. The Operations flight page opens the same picker and loads the weather itself. LH82 at Frankfurt.",
       },
     },
   },
@@ -53,6 +53,9 @@ export const Departure: Story = {
     const body = within(document.body);
 
     await expect(await body.findAllByText("ATIS K: in use for departure")).toHaveLength(2);
+    await waitFor(() => expect(document.querySelectorAll(".map-runway-end--picked")).toHaveLength(1));
+    document.querySelector<HTMLElement>('[title="Runway 18"] .map-runway-end')?.click();
+    await waitFor(() => expect(document.querySelector(".map-runway-end--picked")).toHaveTextContent(/^18/));
     await expect(body.getAllByText("ATIS K: in use for arrival")).toHaveLength(1);
 
     await userEvent.click(

@@ -40,3 +40,14 @@ export type PlotMark = {
   at: number;
   label: string;
 };
+
+export type PlotView = {
+  start: number;
+  end: number;
+};
+
+export type PlotZoom = {
+  view: PlotView | null;
+  least: number;
+  change: (view: PlotView | null) => void;
+};

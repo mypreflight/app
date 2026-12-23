@@ -29,10 +29,3 @@ export type RunwayPlate = {
   sizes: RunwayMarkingSizes;
   paintedCenterline: Segment | null;
 };
-
-export type ApproachPath = {
-  key: string;
-  centerline: Segment;
-  ticks: Segment[];
-  labels: { key: string; position: Point; text: string }[];
-};

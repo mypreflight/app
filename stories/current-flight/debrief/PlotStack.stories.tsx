@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fireEvent, userEvent, within } from "storybook/test";
 import { PlotStack } from "~/features/debrief/components/Chart/PlotStack";
+import { usePlotZoom } from "~/features/debrief/hooks/usePlotZoom";
 import {
   approachPoints,
   approachReach,
@@ -9,24 +10,27 @@ import {
   climbRows,
   distanceFlown,
   distanceToThreshold,
+  nauticalTicks,
 } from "~/features/debrief/model/calculation/debriefPlots.calculation";
-import { ticksWithin } from "~/features/debrief/model/calculation/plot.calculation";
+import type { PlotDomain } from "~/features/debrief/model/plot.model";
 import { landingDebrief, takeoffDebrief } from "../../fixtures/debrief";
 import { onCard } from "../../support/frames";
 
 function Approach() {
   const [at, setAt] = useState(landingDebrief.key.at);
-  const reach = approachReach(landingDebrief);
+  const domain: PlotDomain = [approachReach(landingDebrief), distanceToThreshold(landingDebrief.key)];
+  const zoom = usePlotZoom(domain, 0.5);
 
   return (
     <PlotStack
       label="Approach against the distance to the runway"
       points={approachPoints(landingDebrief)}
       x={distanceToThreshold}
-      domain={[reach, distanceToThreshold(landingDebrief.key)]}
-      ticks={ticksWithin([0, reach], 6)}
+      domain={domain}
+      ticks={nauticalTicks}
       axis="NM to the threshold"
-      rows={approachRows(landingDebrief)}
+      rows={(visible) => approachRows(landingDebrief, visible)}
+      zoom={zoom}
       configuration={landingDebrief.configuration}
       at={at}
       onPick={setAt}
@@ -37,17 +41,19 @@ function Approach() {
 function Climb() {
   const [at, setAt] = useState(takeoffDebrief.key.at);
   const { trace, key, configuration } = takeoffDebrief;
-  const reach = distanceFlown(trace[trace.length - 1]);
+  const domain: PlotDomain = [0, distanceFlown(trace[trace.length - 1])];
+  const zoom = usePlotZoom(domain, 0.5);
 
   return (
     <PlotStack
       label="Climb against the distance flown"
       points={trace}
       x={distanceFlown}
-      domain={[0, reach]}
-      ticks={ticksWithin([0, reach], 6)}
+      domain={domain}
+      ticks={nauticalTicks}
       axis="NM flown from the start of the roll"
-      rows={climbRows(takeoffDebrief)}
+      rows={(visible) => climbRows(takeoffDebrief, visible)}
+      zoom={zoom}
       marks={[{ at: distanceFlown(key), label: "Lift-off" }]}
       configuration={configuration}
       at={at}
@@ -65,7 +71,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Readings stacked over one shared axis, each on its own scale, so no line is read against the wrong numbers. Pointing at any of them, or focusing the stack and using the arrow keys, moves the line on all of them and names the values. The approach is drawn against a 3° path with one dot either side and the localiser's full scale, for the pilot to compare with, not as a verdict.",
+          "Readings stacked over one shared axis, each on its own scale, so no line is read against the wrong numbers. Pointing at any of them, or focusing the stack and using the arrow keys, moves the line on all of them and names the values. The approach is drawn against a 3° path with one dot either side and the localiser's full scale, for the pilot to compare with, not as a verdict. ⌘ or Ctrl with the wheel, a pinch, or + and − zoom the shared axis, a drag moves along it and 0 shows it whole; the value scales refit to what is in view.",
       },
     },
   },
@@ -86,6 +92,24 @@ export const ApproachProfile: Story = {
     await expect(chart).toHaveAttribute("aria-valuenow", "0");
     await userEvent.keyboard("{ArrowRight}");
     await expect(chart).toHaveAttribute("aria-valuenow", "1");
+  },
+};
+
+export const ZoomedIn: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const chart = canvas.getByRole("slider");
+    await expect(canvas.getByText("2,000")).toBeVisible();
+
+    chart.focus();
+    await userEvent.keyboard("{+>12/}");
+    await expect(canvas.queryByText("2,000")).toBeNull();
+    await expect(canvas.queryByText("Gear down")).toBeNull();
+    await expect(chart).toHaveAttribute("aria-valuetext", expect.stringContaining("Height above the runway 0 ft"));
+
+    await fireEvent.wheel(chart, { deltaY: -200 });
+    await userEvent.keyboard("0");
+    await expect(canvas.getByText("2,000")).toBeVisible();
   },
 };
 

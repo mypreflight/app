@@ -5,7 +5,7 @@ import { OsmReadProgress } from "~/features/airport/components/Enrichment/OsmRea
 import type { OsmPullRun } from "~/features/airport/model/airport.model";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 
-const COMPARED_RECORDS = ["Boundary", "Location", "Runways", "Terminals", "Parking stands", "Gates"];
+const COMPARED_RECORDS = ["Boundary", "Location", "Runways", "Terminals", "Parking stands", "Gates", "Ground detail"];
 
 type Props = {
   icaoCode: string;

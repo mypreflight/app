@@ -117,25 +117,20 @@ export function DebriefView({ flight, diversionAirport }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <DebriefPartView
-        airport={part.part === DebriefPart.Takeoff ? departure : arrival}
-        part={part}
-        partSwitch={
-          <DebriefPartSwitch
-            options={[
-              { part: DebriefPart.Takeoff, isRecorded: takeoff !== null, absence: "not recorded" },
-              {
-                part: DebriefPart.Landing,
-                isRecorded: landing !== null,
-                absence: hasLanded ? "not recorded" : "not flown yet",
-              },
-            ]}
-            active={part.part}
-            onChange={setChosen}
-          />
-        }
+    <div data-wide-page className="flex flex-col gap-4">
+      <DebriefPartSwitch
+        options={[
+          { part: DebriefPart.Takeoff, isRecorded: takeoff !== null, absence: "not recorded" },
+          {
+            part: DebriefPart.Landing,
+            isRecorded: landing !== null,
+            absence: hasLanded ? "not recorded" : "not flown yet",
+          },
+        ]}
+        active={part.part}
+        onChange={setChosen}
       />
+      <DebriefPartView key={part.part} airport={part.part === DebriefPart.Takeoff ? departure : arrival} part={part} />
     </div>
   );
 }

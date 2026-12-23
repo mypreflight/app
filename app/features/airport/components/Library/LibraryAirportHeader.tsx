@@ -17,7 +17,7 @@ export function LibraryAirportHeader({ airport }: Props) {
   const pinned = isPinned(airport.id);
 
   return (
-    <header className="flex items-center gap-3 border-b border-gray-200 px-6 py-4 dark:border-gray-800">
+    <header className="flex items-center gap-3 px-5 pt-4 pb-2">
       <AirportShapeFrame shape={airport.shape} />
       <div className="flex min-w-0 flex-1 flex-col">
         <h1 className="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white">
@@ -25,8 +25,11 @@ export function LibraryAirportHeader({ airport }: Props) {
           <AirportQualityIcon quality={airport.dataQuality} />
         </h1>
         <p className="truncate text-xs text-gray-500 dark:text-gray-400">
+          {airport.city.name}, {airport.country.name}
+        </p>
+        <p className="truncate text-xs text-gray-500 dark:text-gray-400">
           <span className="font-mono">{airport.icaoCode}</span> · <span className="font-mono">{airport.iataCode}</span>{" "}
-          · {airport.city.name}, {airport.country.name} · Local time{" "}
+          · Local time{" "}
           <span className="font-mono text-gray-700 dark:text-gray-300">
             {dateToTimezoneTime(now, airport.timezone)} {getTimezoneAbbreviation(now, airport.timezone)}
           </span>

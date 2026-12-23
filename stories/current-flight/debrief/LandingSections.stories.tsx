@@ -10,7 +10,10 @@ const meta = {
   parameters: {
     layout: "padded",
     docs: {
-      description: { component: "The landing in the order it was flown: the approach, the flare and the runway." },
+      description: {
+        component:
+          "The landing: the path along the runway and the figures at touchdown, then the approach and the flare.",
+      },
     },
   },
 } satisfies Meta<typeof LandingSections>;
@@ -23,9 +26,15 @@ export const Landing: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const titles = canvas.getAllByRole("heading").map((heading) => heading.textContent);
-    await expect(titles).toEqual(["Approach", "Flare", "On the runway"]);
+    await expect(titles).toEqual(["On the runway", "Touchdown", "Approach profile", "Flare"]);
     await userEvent.click(canvas.getByRole("button", { name: "30 ft" }));
     await expect(args.onPick).toHaveBeenCalled();
+
+    const zoom = within(canvas.getByRole("group", { name: "Approach profile zoom" }));
+    await expect(zoom.getByRole("button", { name: "Zoom out" })).toBeDisabled();
+    await userEvent.click(zoom.getByRole("button", { name: "Zoom in" }));
+    await userEvent.click(zoom.getByRole("button", { name: "Show the whole approach" }));
+    await expect(zoom.getByRole("button", { name: "Zoom out" })).toBeDisabled();
   },
 };
 

@@ -28,11 +28,12 @@ const meta = {
 How the captain flew the takeoff and the landing, from what the Transponder recorded. It is a view of the flight, at
 \`/track/:id/debrief\` while the flight is on and at \`/flight-history/:id/debrief\` once it has ended.
 
-1. **The headline.** Sink rate on a landing, indicated speed on a takeoff. The switch in its header chooses the part,
-   and the page opens on the landing once there is one.
-2. **The profiles, in the order they were flown.** Every chart, the flare table and the runway share one moment, so
-   pointing at one moves the line on all of them.
+1. **On the runway.** The path from above and the figures measured from the threshold.
+2. **The headline.** Sink rate on a landing, indicated speed on a takeoff.
+3. **The profiles, in the order they were flown.** Every chart, the flare table and the runway share one moment, so
+   pointing at one moves the line on all of them. Each chart zooms on its own.
 
+The switch above the cards chooses the part, and the page opens on the landing once there is one.
 It states what was flown and never grades it. The recording is private to the captain.`,
       },
     },
@@ -66,7 +67,7 @@ export const Takeoff: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(await canvas.findByRole("button", { name: /^Takeoff/ }));
     await expect(canvas.getByRole("heading", { name: "Lift-off" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "Climb" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Climb profile" })).toBeVisible();
     await expect(canvas.getByText("51% of the runway's length")).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: "Flare" })).toBeNull();
     await expect(canvas.getByRole("button", { name: "Takeoff" })).toHaveFocus();
@@ -97,7 +98,7 @@ export const RunwayNotFound: Story = {
     await expect(await canvas.findByText("Runway not found")).toBeVisible();
     await expect(canvas.queryByText("Touchdown point")).toBeNull();
     await expect(canvas.queryByRole("heading", { name: "On the runway" })).toBeNull();
-    await expect(canvas.getByRole("heading", { name: "Approach" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: "Approach profile" })).toBeVisible();
   },
 };
 
@@ -143,7 +144,7 @@ export const LoadFailed: Story = {
 export const OnAPhone: Story = {
   decorators: [onPhonePage(CARD_WIDTHS.phone), withApi(debriefApi(wholeRecording))],
   play: async ({ canvasElement }) => {
-    await within(canvasElement).findByRole("heading", { name: "Approach" });
+    await within(canvasElement).findByRole("heading", { name: "Approach profile" });
     await expectPhonePageFits(canvasElement);
   },
 };

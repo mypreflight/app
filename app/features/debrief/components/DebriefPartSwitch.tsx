@@ -24,15 +24,10 @@ export function DebriefPartSwitch({ options, active, onChange }: Props) {
   const missing = options.find(({ isRecorded }) => !isRecorded);
 
   return (
-    <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
-      {missing !== undefined && (
-        <span className={TINTED_MUTED}>
-          {LABELS[missing.part]} {missing.absence}
-        </span>
-      )}
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
       <fieldset
         aria-label="Part of the flight"
-        className="inline-flex shrink-0 rounded-md bg-gray-100 p-0.5 dark:bg-gray-800"
+        className="inline-flex shrink-0 gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5 dark:border-gray-800 dark:bg-gray-900"
       >
         {options.map(({ part, isRecorded }) => (
           <button
@@ -42,9 +37,9 @@ export function DebriefPartSwitch({ options, active, onChange }: Props) {
             disabled={!isRecorded}
             onClick={() => onChange(part)}
             className={twMerge(
-              "cursor-pointer rounded px-2.5 py-1 text-xs font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:text-gray-400 pointer-coarse:min-h-11 dark:disabled:text-gray-600",
+              "cursor-pointer rounded-md px-3 py-1.5 text-xs font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:text-gray-400 pointer-coarse:min-h-11 dark:disabled:text-gray-600",
               part === active
-                ? "bg-white text-indigo-600 dark:bg-gray-900 dark:text-indigo-300"
+                ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"
                 : "text-gray-600 enabled:hover:text-gray-900 dark:text-gray-400 dark:enabled:hover:text-gray-200",
             )}
           >
@@ -52,6 +47,11 @@ export function DebriefPartSwitch({ options, active, onChange }: Props) {
           </button>
         ))}
       </fieldset>
+      {missing !== undefined && (
+        <span className={TINTED_MUTED}>
+          {LABELS[missing.part]} {missing.absence}
+        </span>
+      )}
     </div>
   );
 }

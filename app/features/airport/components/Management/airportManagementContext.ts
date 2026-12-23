@@ -19,10 +19,18 @@ export type AirportManagementData = {
 export type AirportManagementContext = AirportManagementData & {
   isFiltered: boolean;
   clearFilter: () => void;
+  importsApplied: number;
 };
 
 export function sectionItemCount(section: AirportSection, data: AirportManagementData): number {
-  return section.key === "groundDetail" ? 0 : (data[section.key]?.length ?? 0);
+  switch (section.key) {
+    case "weather":
+    case "atis":
+    case "groundDetail":
+      return 0;
+    default:
+      return data[section.key]?.length ?? 0;
+  }
 }
 
 export function useAirportManagement(): AirportManagementContext {
