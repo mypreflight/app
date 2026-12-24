@@ -17,6 +17,7 @@ import type { RouteBriefingState } from "~/features/route/hooks/useRouteBriefing
 import type { EtopsBriefing } from "~/features/route/model/route.model";
 import type { Runway } from "~/features/runway";
 import type { ServiceStubs } from "../support/api";
+import { notamClosures } from "./closures";
 import { flightFixture, trackedFlight } from "./flights";
 import assignments from "./frankfurt-departure-assignments.json";
 import briefing from "./frankfurt-new-york-nat-briefing.json";
@@ -161,6 +162,7 @@ export function trackingMapView(flight: Flight, document: BriefingDocument | nul
 export const natApi: ServiceStubs = {
   airportService: {
     fetchWeather: async (airportId: string) => (airportId === natFlight().departureAirport.id ? frankfurtWeather : []),
+    fetchClosures: async () => notamClosures(null),
   },
   flightService: {
     fetchManifestByFlightId: async (flightId: string) => ({

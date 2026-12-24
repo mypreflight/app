@@ -5,13 +5,16 @@ import { useAuth } from "~/app-state/useAuth";
 import { type Airport, type AirportWeatherReport, type AtisSource, resolveWeatherSource } from "~/features/airport";
 import { AtisSourceLabel } from "~/features/airport/components/Library/AtisSourceLabel";
 import { AtisSourceSwitch } from "~/features/airport/components/Library/AtisSourceSwitch";
+import { useAirportClosures } from "~/features/airport/hooks/useAirportClosures";
 import { type AirportWeather, useAirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { type AtisChoice, useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
 import { translateWeatherSource } from "~/features/airport/i18n";
 import type { AtisEnd } from "~/features/airport/model/atis.model";
 import { runwayUse } from "~/features/airport/model/calculation/atis.calculation";
+import { runwayClosers } from "~/features/airport/model/calculation/groundClosures.calculation";
 import { windComponents } from "~/features/airport/model/calculation/wind.calculation";
 import { atisLetter } from "~/features/airport/model/mapper/atis.mapper";
+import { toReportedClosures } from "~/features/airport/model/mapper/reportedClosures.mapper";
 import { metarWind } from "~/features/airport/model/mapper/wind.mapper";
 import type { Wind } from "~/features/airport/model/wind.model";
 import { RunwayPickerMap } from "~/features/flight/components/Modal/RunwayPickerMap";
@@ -95,6 +98,7 @@ export function SelectRunwayModal({
   const fetchedWeather = useAirportWeather(givenWeather === undefined ? airport.id : null);
   const weather = givenWeather ?? fetchedWeather;
   const atis = useAtisChoice(weather, kind, atisSource);
+  const { closures } = toReportedClosures(atis.reports, useAirportClosures(airport.id));
   const [selectedId, setSelectedId] = useState<string | null>(currentSelectionId);
   const ready = state.status === "ready" && state.runways.length > 0;
   const report = atis.reports[0] ?? null;
@@ -135,6 +139,7 @@ export function SelectRunwayModal({
                     runway={runway}
                     report={report}
                     letter={letter}
+                    closedBy={runwayClosers(closures, runway.designator)}
                     wind={wind}
                     checked={selectedId === runway.id}
                     onSelect={() => setSelectedId(runway.id)}
@@ -147,6 +152,7 @@ export function SelectRunwayModal({
                 runways={state.runways}
                 terminals={state.terminals}
                 selectedId={selectedId}
+                closures={closures}
                 onPick={setSelectedId}
               />
             </div>
@@ -224,12 +230,13 @@ type RunwayOptionProps = {
   runway: Runway;
   report: AirportWeatherReport | null;
   letter: string | null;
+  closedBy: string[];
   wind: Wind | null;
   checked: boolean;
   onSelect: () => void;
 };
 
-function RunwayOption({ runway, report, letter, wind, checked, onSelect }: RunwayOptionProps) {
+function RunwayOption({ runway, report, letter, closedBy, wind, checked, onSelect }: RunwayOptionProps) {
   const row = useRef<HTMLLabelElement>(null);
 
   useEffect(() => {
@@ -271,6 +278,9 @@ function RunwayOption({ runway, report, letter, wind, checked, onSelect }: Runwa
           <span className="text-xs text-gray-500 dark:text-gray-400">
             {surfaceLabel(runway)}, CRS <span className="font-mono">{formatDegrees(runway.magneticHeading)}</span>
           </span>
+          {closedBy.length > 0 && (
+            <span className="text-xs font-medium text-red-700 dark:text-red-400">Closed by {closedBy.join(", ")}</span>
+          )}
         </span>
       </span>
     </label>

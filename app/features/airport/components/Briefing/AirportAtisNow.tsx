@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { LuRadioTower } from "react-icons/lu";
 import { useAuth } from "~/app-state/useAuth";
 import { BriefingSectionHeader, RawReport } from "~/features/airport/components/Briefing/AirportWeatherNow";
@@ -9,13 +9,18 @@ import { translateWeatherInformationType, translateWeatherSource } from "~/featu
 import { type AirportWeatherReport, WeatherInformationType } from "~/features/airport/model/airport.model";
 import type { AtisEnd } from "~/features/airport/model/atis.model";
 import { resolveWeatherSource } from "~/features/airport/model/calculation/airport.calculation";
-import { closedRunwayIds } from "~/features/airport/model/calculation/closedRunways.calculation";
+import { atisReports } from "~/features/airport/model/calculation/atis.calculation";
+import { runwayClosers } from "~/features/airport/model/calculation/groundClosures.calculation";
 import { windComponents } from "~/features/airport/model/calculation/wind.calculation";
+import type { AirportClosures } from "~/features/airport/model/closure.model";
 import { atisLetter, phoneticWord } from "~/features/airport/model/mapper/atis.mapper";
+import { toReportedClosures } from "~/features/airport/model/mapper/reportedClosures.mapper";
 import { metarWind } from "~/features/airport/model/mapper/wind.mapper";
 import type { Wind } from "~/features/airport/model/wind.model";
 import type { Runway } from "~/features/runway";
 import { WindChip } from "~/features/runway/components/RunwayChips";
+import { useBroughtIntoView } from "~/shared/hooks/useBroughtIntoView";
+import type { Refreshed } from "~/shared/models/refreshed";
 import { dateToZuluStamp } from "~/shared/ui/Date/zuluStamp";
 
 export type OwnRunway = {
@@ -23,10 +28,18 @@ export type OwnRunway = {
   end: AtisEnd;
 };
 
+export type AskedAtis = {
+  reportId: string;
+  /** New each time it is asked for. */
+  key: string;
+};
+
 type Props = {
   weather: AirportWeather;
   runways: Runway[];
   ownRunway: OwnRunway | null;
+  notams: Refreshed<AirportClosures>;
+  asked?: AskedAtis | null;
 };
 
 type RunwayInUse = {
@@ -34,7 +47,7 @@ type RunwayInUse = {
   arrival: boolean;
   departure: boolean;
   own: AtisEnd | null;
-  closed: boolean;
+  closedBy: string[];
 };
 
 function useWords(item: RunwayInUse): string {
@@ -47,8 +60,13 @@ function useWords(item: RunwayInUse): string {
   return item.arrival ? "Arrivals" : "Departures";
 }
 
-function runwaysInUse(report: AirportWeatherReport, runways: Runway[], ownRunway: OwnRunway | null): RunwayInUse[] {
-  const closed = closedRunwayIds([report.content], runways);
+function runwaysInUse(
+  report: AirportWeatherReport,
+  runways: Runway[],
+  ownRunway: OwnRunway | null,
+  notams: Refreshed<AirportClosures>,
+): RunwayInUse[] {
+  const { closures } = toReportedClosures([report], notams);
   const inUse = runways
     .filter((runway) => report.arrivalRunways.includes(runway.id) || report.departureRunways.includes(runway.id))
     .map((runway) => ({
@@ -56,7 +74,7 @@ function runwaysInUse(report: AirportWeatherReport, runways: Runway[], ownRunway
       arrival: report.arrivalRunways.includes(runway.id),
       departure: report.departureRunways.includes(runway.id),
       own: ownRunway?.runway.id === runway.id ? ownRunway.end : null,
-      closed: closed.includes(runway.id),
+      closedBy: runwayClosers(closures, runway.designator),
     }))
     .sort((left, right) => left.runway.designator.localeCompare(right.runway.designator, "en", { numeric: true }));
   const ownListed = ownRunway === null || inUse.some((item) => item.runway.id === ownRunway.runway.id);
@@ -70,7 +88,7 @@ function runwaysInUse(report: AirportWeatherReport, runways: Runway[], ownRunway
           arrival: false,
           departure: false,
           own: ownRunway.end,
-          closed: closed.includes(ownRunway.runway.id),
+          closedBy: runwayClosers(closures, ownRunway.runway.designator),
         },
       ];
 }
@@ -86,7 +104,7 @@ const ARROW = "M18 27V10M13.5 14.5 18 10l4.5 4.5";
 
 function runwayFill(active: boolean, closed: boolean): string {
   if (closed) {
-    return "fill-red-700 dark:fill-red-500";
+    return "fill-ground-closed dark:fill-ground-closed-dark";
   }
 
   return active ? "fill-[#2f4370] dark:fill-[#7f96cc]" : "fill-gray-400 dark:fill-gray-600";
@@ -136,19 +154,20 @@ type RunwayRowProps = {
 
 function RunwayRow({ item, wind }: RunwayRowProps) {
   const active = item.arrival || item.departure;
-  const notInUse = item.own !== null && !active && !item.closed;
+  const isClosed = item.closedBy.length > 0;
+  const notInUse = item.own !== null && !active && !isClosed;
   const heading = item.runway.trueHeading ?? item.runway.magneticHeading;
 
   return (
     <li className="flex items-center gap-3 px-3 py-2.5">
-      <RunwayWindGlyph runway={item.runway} wind={wind} active={active} closed={item.closed} />
+      <RunwayWindGlyph runway={item.runway} wind={wind} active={active} closed={isClosed} />
       <span className="w-12 shrink-0 font-mono text-xl leading-none font-bold text-gray-900 dark:text-white">
         {item.runway.designator}
       </span>
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5">
-        {item.closed && (
+        {isClosed && (
           <span className="rounded bg-red-100 px-1.5 text-[0.6875rem] leading-4 font-semibold text-red-800 dark:bg-red-500/20 dark:text-red-300">
-            Closed
+            Closed by {item.closedBy.join(", ")}
           </span>
         )}
         {notInUse && (
@@ -171,18 +190,26 @@ type AtisBlockProps = {
   report: AirportWeatherReport;
   runways: Runway[];
   ownRunway: OwnRunway | null;
+  notams: Refreshed<AirportClosures>;
   wind: Wind | null;
   titled: boolean;
+  askedFor: string | null;
 };
 
-function AtisBlock({ report, runways, ownRunway, wind, titled }: AtisBlockProps) {
+function AtisBlock({ report, runways, ownRunway, notams, wind, titled, askedFor }: AtisBlockProps) {
+  const blockRef = useBroughtIntoView(askedFor);
   const letter = atisLetter(report.content);
-  const items = runwaysInUse(report, runways, ownRunway);
+  const items = runwaysInUse(report, runways, ownRunway, notams);
   const verb = report.publishedAt === null ? "updated" : "published";
   const titleId = useId();
 
   return (
-    <article className="flex min-w-0 flex-col gap-2">
+    <article
+      ref={blockRef}
+      tabIndex={-1}
+      aria-label={letter === null ? "ATIS" : `ATIS ${letter}`}
+      className="flex min-w-0 flex-col gap-2 outline-none"
+    >
       <header className="flex items-center gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-gray-200 font-mono text-lg font-bold text-gray-900 dark:border-gray-700 dark:text-white">
           {letter ?? <LuRadioTower aria-hidden className="size-4 text-gray-500" />}
@@ -220,10 +247,21 @@ function AtisBlock({ report, runways, ownRunway, wind, titled }: AtisBlockProps)
   );
 }
 
-export function AirportAtisNow({ weather, runways, ownRunway }: Props) {
+export function AirportAtisNow({ weather, runways, ownRunway, notams, asked = null }: Props) {
   const { user } = useAuth();
-  const choice = useAtisChoice(weather, null);
   const reports = weather.status === "ready" ? weather.reports : [];
+  const choice = useAtisChoice(weather, null);
+  const askedKey = asked?.key ?? null;
+  const [shownKey, setShownKey] = useState<string | null>(null);
+
+  if (askedKey !== shownKey) {
+    setShownKey(askedKey);
+    const source = choice.sources.find((each) =>
+      atisReports(reports, each, null).some(({ id }) => id === asked?.reportId),
+    );
+    if (source !== undefined) choice.select(source);
+  }
+
   const wind = metarWind(reports, resolveWeatherSource(user?.defaultWeatherSource));
 
   return (
@@ -250,7 +288,9 @@ export function AirportAtisNow({ weather, runways, ownRunway }: Props) {
             report={report}
             runways={runways}
             ownRunway={ownRunway}
+            notams={notams}
             wind={wind}
+            askedFor={report.id === asked?.reportId ? askedKey : null}
             titled={report.informationType !== WeatherInformationType.Atis}
           />
         ))

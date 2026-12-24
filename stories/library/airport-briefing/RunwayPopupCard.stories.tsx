@@ -3,6 +3,7 @@ import React from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { RunwayPopupCard } from "~/features/airport/components/Briefing/RunwayPopupCard";
 import { frankfurtLayoutRunways } from "../../fixtures/airportBriefing";
+import { closure } from "../../fixtures/closures";
 
 const runway = frankfurtLayoutRunways.find(({ designator }) => designator === "25C") ?? frankfurtLayoutRunways[0];
 
@@ -18,7 +19,7 @@ const meta = {
   ],
   args: {
     runway,
-    closed: false,
+    closures: [],
     hasAtis: true,
     runwaysInUse: { arrival: [runway.id], departure: [] },
     onClose: fn(),
@@ -28,8 +29,8 @@ const meta = {
       description: {
         component: `
 What a runway end oval clicked on the airport map tells: the designator, its magnetic course, length and width; what
-the ATIS says of it (in use for arrivals, departures or both, not in use, closed, or nothing when there is no ATIS);
-and its surface, lighting, displaced threshold and elevation where they are recorded. On the pilot's departure or
+closes it and who says so, the ATIS or a NOTAM; what the ATIS says of it (in use for arrivals, departures or both, not
+in use, or nothing when there is no ATIS); and its surface, lighting, displaced threshold and elevation where they are recorded. On the pilot's departure or
 arrival airport, the actions below make it the flight's runway. The close button and Escape close it.
 `,
       },
@@ -67,9 +68,11 @@ export const WithoutAWidth: Story = {
 };
 
 export const Closed: Story = {
-  args: { closed: true },
+  args: { closures: [closure("25C", "ATIS K", { text: "Runway 25 center closed" }), closure("25C", "NOTAM A2841/26")] },
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("region")).toHaveTextContent("Closed in the ATIS");
+    await expect(within(canvasElement).getByRole("region")).toHaveTextContent(
+      "ClosedATIS KRunway 25 center closedNOTAM A2841/26no end statedIn use for arrivals",
+    );
   },
 };
 

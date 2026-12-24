@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { StandPopupCard } from "~/features/airport/components/Briefing/StandPopupCard";
+import { ClosureFacility } from "~/features/airport/model/closure.model";
 import {
   BridgeAvailability,
   DeicingCapability,
@@ -12,6 +13,7 @@ import {
   StairsBoarding,
 } from "~/features/parking-position";
 import { frankfurtLayoutStands, frankfurtLayoutTerminals } from "../../fixtures/airportBriefing";
+import { closure } from "../../fixtures/closures";
 
 const stand = frankfurtLayoutStands.find(({ name }) => name === "A11") ?? frankfurtLayoutStands[0];
 const terminal = frankfurtLayoutTerminals.find(({ id }) => id === stand.terminalId) ?? null;
@@ -40,6 +42,7 @@ const meta = {
       noiseSensitivityText: "Engine runs need Operations' approval.",
     },
     terminal,
+    closures: [],
     onClose: fn(),
   },
   parameters: {
@@ -75,6 +78,13 @@ export const Facts: Story = {
     await expect(args.onClose).toHaveBeenCalledTimes(1);
     await userEvent.click(within(card).getByRole("button", { name: "Close stand details" }));
     await expect(args.onClose).toHaveBeenCalledTimes(2);
+  },
+};
+
+export const Closed: Story = {
+  args: { closures: [closure("A11", "NOTAM A2841/26", { facility: ClosureFacility.Stand })] },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("region")).toHaveTextContent("ClosedNOTAM A2841/26");
   },
 };
 

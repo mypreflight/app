@@ -1,3 +1,4 @@
+import type { AtisClosure } from "~/features/airport/model/closure.model";
 import type { CityRef } from "~/features/city/model/city.model";
 import type { CountryRef } from "~/features/country/model/country.model";
 import type { Coordinates } from "~/shared/models/coordinates";
@@ -69,6 +70,8 @@ export type AirportWeatherReport = {
   publishedAt: string | null;
   arrivalRunways: string[];
   departureRunways: string[];
+  closures: AtisClosure[];
+  hasUnreadClosures: boolean;
 };
 
 export enum OsmResource {

@@ -4,11 +4,13 @@ import { LuMinus, LuPlus } from "react-icons/lu";
 import { MapContainer } from "react-leaflet";
 import type { Airport } from "~/features/airport";
 import type { AtisEnd, RunwaysInUse } from "~/features/airport/model/atis.model";
+import type { ReportedClosure } from "~/features/airport/model/closure.model";
 import { AirportChart } from "~/features/airport-map/components/AirportChart";
 import { ChartMovement } from "~/features/airport-map/components/ChartMovement";
 import { ChartRunways } from "~/features/airport-map/components/ChartRunways";
 import { ChartSheets } from "~/features/airport-map/components/ChartSheets";
 import { useAirportMap } from "~/features/airport-map/hooks/useAirportMap";
+import { useClosedGround } from "~/features/airport-map/hooks/useClosedGround";
 import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
 import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
 import { RUNWAYS_PANE, TERMINALS_PANE } from "~/features/flight/components/Map/Element/airportPanes";
@@ -28,6 +30,7 @@ type Props = {
   runways: Runway[];
   terminals: Terminal[];
   selectedId: string | null;
+  closures: ReportedClosure[];
   onPick: (runwayId: string) => void;
 };
 
@@ -39,10 +42,11 @@ const ignoreStand = () => undefined;
 const CONTROL =
   "flex size-8 cursor-pointer items-center justify-center text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 dark:text-gray-200 dark:hover:bg-gray-800";
 
-export function RunwayPickerMap({ airport, use, runways, terminals, selectedId, onPick }: Props) {
+export function RunwayPickerMap({ airport, use, runways, terminals, selectedId, closures, onPick }: Props) {
   const [map, setMap] = useState<L.Map | null>(null);
   const records = useMemo(() => ({ runways, terminals, parkingPositions: [], gates: [] }), [runways, terminals]);
   const chart = useAirportMap(airport.id, records);
+  const closed = useClosedGround(chart, runways, closures);
   const bounds = useMemo(() => {
     const ends = computeRunwayLines(runways).flatMap(({ positions }) => positions);
     return ends.length === 0
@@ -79,6 +83,7 @@ export function RunwayPickerMap({ airport, use, runways, terminals, selectedId, 
               showsStands={false}
               showsGates={false}
               onSelectStand={ignoreStand}
+              closed={closed}
             />
             <AirportPaneLayer pane={TERMINALS_PANE}>
               <TerminalPolygons terminals={terminals} />
@@ -86,7 +91,7 @@ export function RunwayPickerMap({ airport, use, runways, terminals, selectedId, 
             <AirportPaneLayer pane={RUNWAYS_PANE}>
               <ChartRunways
                 runways={runways}
-                closedRunwayIds={NO_RUNWAYS}
+                closedRunwayIds={closed.runwayIds}
                 confirmedRunwayIds={NO_RUNWAYS}
                 flightRunwayIds={picked}
                 inUseRunwayIds={NO_RUNWAYS}
@@ -95,7 +100,7 @@ export function RunwayPickerMap({ airport, use, runways, terminals, selectedId, 
             <RunwayStatusLayer
               runways={runways}
               runwaysInUse={NO_RUNWAYS_IN_USE}
-              closedRunwayIds={NO_RUNWAYS}
+              closedRunwayIds={closed.runwayIds}
               atis="not-read"
               flightRunwayIds={picked}
               paintsNumbers

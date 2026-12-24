@@ -1,6 +1,6 @@
 import type { Route } from ".react-router/types/app/routes/pilot/airports/+types/AirportPreviewLayout";
 import React, { useCallback, useMemo, useState } from "react";
-import { Outlet, useLoaderData, useLocation } from "react-router";
+import { Outlet, useLoaderData, useLocation, useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
 import { useAuth } from "~/app-state/useAuth";
 import type { AirportWeatherReport } from "~/features/airport";
@@ -18,11 +18,13 @@ import {
   librarySections,
   resolveActiveSection,
 } from "~/features/airport/components/Management/airportSections";
+import { useAirportClosures } from "~/features/airport/hooks/useAirportClosures";
 import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
 import { resolveWeatherSource } from "~/features/airport/model/calculation/airport.calculation";
-import { closedRunwayIds } from "~/features/airport/model/calculation/closedRunways.calculation";
+import { type ClosureSource, ClosureSourceKind } from "~/features/airport/model/closure.model";
 import { atisLetter } from "~/features/airport/model/mapper/atis.mapper";
+import { toReportedClosures } from "~/features/airport/model/mapper/reportedClosures.mapper";
 import { metarWind } from "~/features/airport/model/mapper/wind.mapper";
 import type { Wind } from "~/features/airport/model/wind.model";
 import { AirportService } from "~/features/airport/service";
@@ -84,6 +86,7 @@ function RunwaySources({ wind, letter, hasAtis }: RunwaySourcesProps) {
 export default function AirportPreviewLayout() {
   const { data, weather: reports } = useLoaderData<typeof clientLoader>();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { currentFlight } = useCurrentFlight();
   usePageTitle(`${data.airport.iataCode} | Airports library`);
@@ -99,6 +102,7 @@ export default function AirportPreviewLayout() {
 
   const weather: AirportWeather = reports === null ? { status: "failed" } : { status: "ready", reports };
   const atis = useAtisChoice(weather, null);
+  const notamClosures = useAirportClosures(data.airport.id);
   const stands = flightStandsAt(currentFlight, data.airport.id);
   const flightRunways = flightRunwaysAt(currentFlight, data.airport.id);
   const wind = metarWind(reports ?? [], resolveWeatherSource(user?.defaultWeatherSource));
@@ -106,16 +110,21 @@ export default function AirportPreviewLayout() {
     arrival: atis.reports.flatMap((report) => report.arrivalRunways),
     departure: atis.reports.flatMap((report) => report.departureRunways),
   };
-  const closedRunways = closedRunwayIds(
-    atis.reports.map(({ content }) => content),
-    data.runways,
-  );
+  const closures = toReportedClosures(atis.reports, notamClosures);
+  const openSource = ({ kind, id }: ClosureSource) => {
+    clearFilter();
+    const tab = kind === ClosureSourceKind.Notam ? "notams" : "atis";
+    navigate(`${AIRPORT_LIBRARY_BASE}/${data.airport.id}/${tab}#${encodeURIComponent(id)}`, {
+      preventScrollReset: true,
+    });
+  };
   const firstAtis = atis.reports[0] ?? null;
 
   const visible = useMemo(() => filterAirportSection(section, data, filter), [section, data, filter]);
   const context: AirportPreviewContext = {
     ...visible,
     weather,
+    notamClosures,
     isFiltered: filter !== "",
     clearFilter,
     wind,
@@ -149,12 +158,13 @@ export default function AirportPreviewLayout() {
             groundMap={groundMap}
             runwaysInUse={runwaysInUse}
             hasAtis={atis.reports.length > 0}
-            closedRunwayIds={closedRunways}
+            closures={closures}
             wind={wind}
             standNote={null}
             assignedStand={stands[0] ?? null}
             flightRunways={flightRunways}
             coveredStart={isOverlaid ? PANEL_COVERS : 0}
+            onOpenSource={openSource}
             renderStandActions={
               currentFlight === null || stands.length === 0
                 ? undefined

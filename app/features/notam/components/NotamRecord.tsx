@@ -6,13 +6,18 @@ import { toNotamSegments } from "~/features/notam/model/mapper/notamEmphasis.map
 import { decodeQcode } from "~/features/notam/model/mapper/notamQcode.mapper";
 import { formatRawNotam } from "~/features/notam/model/mapper/notamRaw.mapper";
 import { type Notam, NotamSeverity } from "~/features/notam/model/notam.model";
+import { useBroughtIntoView } from "~/shared/hooks/useBroughtIntoView";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 
 type Props = {
   notam: Notam;
+  /** Set when the reader asked for this NOTAM; a new value brings it into view again. */
+  askedFor?: string | null;
 };
+
+type NotamValidityProps = Pick<Props, "notam">;
 
 function severityBadgeColor(severity: NotamSeverity): string {
   switch (severity) {
@@ -25,12 +30,18 @@ function severityBadgeColor(severity: NotamSeverity): string {
   }
 }
 
-export function NotamRecord({ notam }: Props) {
+export function NotamRecord({ notam, askedFor = null }: Props) {
+  const recordRef = useBroughtIntoView(askedFor);
   const [showRaw, setShowRaw] = useState(false);
   const rawId = useId();
 
   return (
-    <article className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+    <article
+      ref={recordRef}
+      tabIndex={-1}
+      aria-label={`NOTAM ${notam.notamId}`}
+      className={`overflow-hidden rounded-xl border bg-white outline-none dark:bg-gray-900 ${askedFor === null ? "border-gray-200 dark:border-gray-800" : "border-indigo-500 ring-1 ring-indigo-500"}`}
+    >
       <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-gray-200 bg-gray-50 px-3 py-1.5 dark:border-gray-800 dark:bg-gray-950">
         <div className="flex min-w-0 items-center gap-2">
           <span className="font-mono text-sm font-bold text-gray-900 dark:text-white">{notam.notamId}</span>
@@ -86,7 +97,7 @@ export function NotamRecord({ notam }: Props) {
   );
 }
 
-function NotamValidity({ notam }: Props) {
+function NotamValidity({ notam }: NotamValidityProps) {
   const effective = new Date(notam.dateEffective);
   const expire = notam.dateExpire ? new Date(notam.dateExpire) : null;
   const amended = new Date(notam.dateModified);

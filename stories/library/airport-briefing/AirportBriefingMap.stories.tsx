@@ -11,6 +11,7 @@ import {
   frankfurtLayoutTerminals,
   frankfurtWithOutline,
 } from "../../fixtures/airportBriefing";
+import { closed, closure, NOTHING_CLOSED } from "../../fixtures/closures";
 
 const frankfurtMap = toAirportMap(NO_GROUND_DETAIL, {
   runways: frankfurtLayoutRunways,
@@ -80,6 +81,11 @@ function doubleClickAt(map: HTMLElement, point: ScreenPoint) {
   );
 }
 
+function middleOf(element: Element | null) {
+  const { x, y, width, height } = (element as Element).getBoundingClientRect();
+  return { clientX: x + width / 2, clientY: y + height / 2 };
+}
+
 const meta = {
   title: "Library/Airport briefing/Briefing map",
   component: AirportBriefingMap,
@@ -97,7 +103,7 @@ const meta = {
     groundMap: frankfurtMap,
     runwaysInUse: { arrival: [byDesignator("25L")], departure: [byDesignator("25C"), byDesignator("18")] },
     hasAtis: true,
-    closedRunwayIds: [byDesignator("25R")],
+    closures: closed(closure("07L", "ATIS K"), closure("25R", "ATIS K")),
     wind: { direction: 240, speed: 8 },
     standNote: "Your stand: V155",
     assignedStand: { end: "departure", parkingPositionId: frankfurtLayoutStands[0]?.id ?? null },
@@ -114,9 +120,8 @@ with their paint: threshold stripes by width, touchdown zone bars and aiming poi
 displaced threshold. Each mark is drawn as stripes once a stripe is wide enough on screen to read, as one block
 before that, and not at all when even the block is too small, so from far out a runway shows its white threshold caps
 and any yellow displaced section. Past each end an oval, turned to point along that end's course, names it and its
-magnetic course: green with a light green outline for a runway the ATIS puts in use, maroon otherwise, grey for
-every end while no ATIS is on hand, and with CLSD for a runway the ATIS calls closed, which is drawn red with a red
-outline. Ovals and lengths grow with the runway; an end out of view keeps its oval on the runway at the map's edge,
+magnetic course: green with a light green outline for a runway the ATIS puts in use, maroon otherwise, and grey for
+every end while no ATIS is on hand. A runway the ATIS or a NOTAM closes has maroon ovals and red pavement. Ovals and lengths grow with the runway; an end out of view keeps its oval on the runway at the map's edge,
 and each length sits on the visible part clear of the other runways and labels. The wind sits in the bottom right
 corner, the pilot's stand on the drawer in the bottom left. Stands and gates show from stand level (zoom 16), because
 an airport like Frankfurt has hundreds; their layer buttons say so until then. Clicking a stand opens its popup, with
@@ -198,7 +203,7 @@ export const FlightRunwayInAtis: Story = {
     docs: {
       description: {
         story:
-          "The pilot departs from 25C, which ATIS K also gives for departures, so the whole runway is tinted green under its paint and keeps the in-use outline.",
+          "The pilot departs from 25C, which ATIS K also gives for departures, so the whole runway is tinted the strongest green under its paint and keeps the in-use outline.",
       },
     },
   },
@@ -209,10 +214,40 @@ export const FlightRunwayInAtis: Story = {
   },
 };
 
+export const FlightRunwayClosed: Story = {
+  args: {
+    flightRunways: [{ end: "departure", runwayId: byDesignator("25C") }],
+    closures: closed(closure("07C", "NOTAM A2841/26"), closure("25C", "NOTAM A2841/26")),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The pilot departs from 25C and ATIS K uses it, but a NOTAM closes it. Closed wins: the runway is red with maroon ovals, without the flight's orange outline. A click anywhere on the red outlines the runway and opens the popup, which names both.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(runwayEnd(canvasElement, "25C")).toHaveClass("map-runway-end--closed"));
+    await expect(canvasElement.querySelectorAll("path.rw-surface--closed")).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll("path.rw-status--flight")).toHaveLength(0);
+    await expect(canvasElement.querySelectorAll("path.chart-closed-outline")).toHaveLength(0);
+    canvasElement
+      .querySelector(".airport-runways-layer path.chart-closed-hit")
+      ?.dispatchEvent(new MouseEvent("click", { bubbles: true, ...middleOf(runwayEnd(canvasElement, "25C")) }));
+    const popup = await within(canvasElement).findByRole("region", { name: "Runway 25C" });
+    await expect(popup).toHaveTextContent("ClosedNOTAM A2841/26");
+    await expect(popup).toHaveTextContent("In use for departures");
+    await expect(canvasElement.querySelectorAll("path.chart-closed-outline")).toHaveLength(1);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(canvasElement.querySelectorAll("path.chart-closed-outline")).toHaveLength(0));
+  },
+};
+
 export const NoAtis: Story = {
   args: {
     runwaysInUse: { arrival: [], departure: [] },
-    closedRunwayIds: [],
+    closures: NOTHING_CLOSED,
     hasAtis: false,
   },
   parameters: {
@@ -243,12 +278,12 @@ export const RunwayEnds: Story = {
     await waitFor(() => expect(runwayEnd(canvasElement, "25C")).toHaveClass("map-runway-end--in-use"));
     await expect(runwayEnd(canvasElement, "18")).toHaveClass("map-runway-end--in-use");
     await expect(runwayEnd(canvasElement, "25R")).toHaveClass("map-runway-end--closed");
-    await expect(runwayEnd(canvasElement, "07L")).toHaveTextContent("CLSD");
+    await expect(runwayEnd(canvasElement, "07L")).toHaveTextContent(/^07L\d{3}°$/);
     await expect(runwayEnd(canvasElement, "07C")).toHaveClass("map-runway-end--idle");
     await expect(runwayEnd(canvasElement, "07C")).toHaveTextContent(/^07C\d{3}°$/);
     await expect(runwayEnd(canvasElement, "07C")?.getAttribute("style")).toMatch(/rotate\(6\d\.\ddeg\)/);
     await expect(runwayEnd(canvasElement, "25C")?.getAttribute("style")).toMatch(/rotate\(24\d\.\ddeg\)/);
-    await waitFor(() => expect(canvasElement.querySelectorAll("path.rw-status--closed")).toHaveLength(1));
+    await waitFor(() => expect(canvasElement.querySelectorAll("path.rw-surface--closed")).toHaveLength(1));
     await expect(canvasElement.querySelectorAll("path.rw-status--in-use")).toHaveLength(3);
   },
 };

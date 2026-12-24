@@ -4,11 +4,13 @@ import { LuMinus, LuPlus } from "react-icons/lu";
 import { MapContainer, Marker } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
 import type { Airport } from "~/features/airport";
+import { useReportedClosures } from "~/features/airport/hooks/useReportedClosures";
 import { AirportChart } from "~/features/airport-map/components/AirportChart";
 import { ChartMovement } from "~/features/airport-map/components/ChartMovement";
 import { ChartRunways } from "~/features/airport-map/components/ChartRunways";
 import { ChartSheets } from "~/features/airport-map/components/ChartSheets";
 import { useAirportMap } from "~/features/airport-map/hooks/useAirportMap";
+import { useClosedGround } from "~/features/airport-map/hooks/useClosedGround";
 import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
 import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
 import { RUNWAYS_PANE, TERMINALS_PANE, YOUR_STAND_PANE } from "~/features/flight/components/Map/Element/airportPanes";
@@ -84,6 +86,8 @@ export function StandPickerMap({
     [runways, terminals, parkingPositions, gates],
   );
   const chart = useAirportMap(airport.id, records);
+  const { closures } = useReportedClosures(airport.id);
+  const closed = useClosedGround(chart, runways, closures);
   const bounds = useMemo(() => {
     const placed = parkingPositions.map(standPosition).filter((position) => position !== null);
     return placed.length === 0
@@ -126,6 +130,7 @@ export function StandPickerMap({
               showsStands={true}
               showsGates={false}
               onSelectStand={onPick}
+              closed={closed}
               namesFromZoom={STANDS_FROM_ZOOM}
             />
           )}
@@ -135,7 +140,7 @@ export function StandPickerMap({
           <AirportPaneLayer pane={RUNWAYS_PANE}>
             <ChartRunways
               runways={runways}
-              closedRunwayIds={NO_RUNWAYS}
+              closedRunwayIds={closed.runwayIds}
               confirmedRunwayIds={NO_RUNWAYS}
               flightRunwayIds={NO_RUNWAYS}
               inUseRunwayIds={NO_RUNWAYS}

@@ -2,12 +2,16 @@ import L from "leaflet";
 import { useEffect, useMemo } from "react";
 import { useMap } from "react-leaflet";
 import type { Airport } from "~/features/airport";
+import { ClosedGroundPopup } from "~/features/airport/components/Briefing/ClosedGroundPopup";
 import { useAirportRecords } from "~/features/airport/hooks/useAirportRecords";
+import { usePickedGround } from "~/features/airport/hooks/usePickedGround";
+import { useReportedClosures } from "~/features/airport/hooks/useReportedClosures";
 import { AirportChart } from "~/features/airport-map/components/AirportChart";
 import { ChartRunways } from "~/features/airport-map/components/ChartRunways";
 import { ChartSheets } from "~/features/airport-map/components/ChartSheets";
 import { OUTLINE_EDGE_PANE } from "~/features/airport-map/components/chartPanes";
 import { useAirportMap } from "~/features/airport-map/hooks/useAirportMap";
+import { useClosedGround } from "~/features/airport-map/hooks/useClosedGround";
 import type { AirportMap, AirportRecords } from "~/features/airport-map/model/airportMap.model";
 import { AirportPaneLayer } from "~/features/flight/components/Map/Element/AirportPaneLayer";
 import { AirportShapePolygon } from "~/features/flight/components/Map/Element/AirportShapePolygon";
@@ -51,6 +55,9 @@ function DrawnChart({ airport, flight, records, chart }: DrawnChartProps) {
   const flightRunways = flightRunwaysAt(flight, airport.id);
   const assigned = flightStandsAt(flight, airport.id)[0] ?? null;
   const stand = chart.stands.find(({ id }) => id === assigned?.parkingPositionId) ?? null;
+  const { closures } = useReportedClosures(airport.id);
+  const closed = useClosedGround(chart, runways, closures);
+  const ground = usePickedGround(closures);
   useDrawWhileDragging();
 
   return (
@@ -67,6 +74,9 @@ function DrawnChart({ airport, flight, records, chart }: DrawnChartProps) {
         showsStands={true}
         showsGates={false}
         onSelectStand={ignoreStand}
+        closed={closed}
+        selectedTaxiway={ground.taxiway}
+        onSelectTaxiway={ground.pickTaxiway}
       />
       <AirportPaneLayer pane={OUTLINE_EDGE_PANE}>
         <AirportShapePolygon airport={airport} />
@@ -77,15 +87,18 @@ function DrawnChart({ airport, flight, records, chart }: DrawnChartProps) {
       <AirportPaneLayer pane={RUNWAYS_PANE}>
         <ChartRunways
           runways={runways}
-          closedRunwayIds={NO_IDS}
+          closedRunwayIds={closed.runwayIds}
           confirmedRunwayIds={NO_IDS}
           flightRunwayIds={assignedRunwayIds(flightRunways)}
           inUseRunwayIds={NO_IDS}
+          selectedRunwayId={ground.runwayId}
+          onSelectClosed={ground.pickRunway}
         />
       </AirportPaneLayer>
       <AirportPaneLayer pane={YOUR_STAND_PANE}>
         {stand !== null && assigned !== null && <YourStandMarker stand={stand} end={assigned.end} />}
       </AirportPaneLayer>
+      <ClosedGroundPopup picked={ground.picked} closures={closures} onClose={ground.drop} />
     </ChartSheets>
   );
 }

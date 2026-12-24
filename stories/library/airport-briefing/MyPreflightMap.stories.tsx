@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AirportBriefingMap } from "~/features/airport/components/Briefing/AirportBriefingMap";
 import { toAirportMap } from "~/features/airport-map/model/mapper/airportMap.mapper";
 import { NO_GROUND_DETAIL } from "~/features/ground-detail/model/groundDetail.model";
+import { between, closed, closure, NOTHING_CLOSED, source } from "../../fixtures/closures";
 import {
   warsawAirport,
   warsawMap,
@@ -89,7 +90,7 @@ const meta = {
     groundMap: warsawMap,
     runwaysInUse: { arrival: [byDesignator("33")], departure: [byDesignator("29")] },
     hasAtis: true,
-    closedRunwayIds: [],
+    closures: NOTHING_CLOSED,
     wind: { direction: 300, speed: 8 },
     standNote: null,
     assignedStand: null,
@@ -127,6 +128,94 @@ export const WholeAirport: Story = {
     await expect(everyElement(canvasElement, ".chart-stand-name")).toHaveLength(0);
     await expect(everyElement(canvasElement, ".chart-far-label")).toHaveLength(1);
     await expect(getComputedStyle(everyElement(canvasElement, ".leaflet-chart-far-label-pane")[0]).opacity).toBe("0");
+  },
+};
+
+export const ClosedGround: Story = {
+  args: {
+    runwaysInUse: { arrival: [byDesignator("33")], departure: [byDesignator("33")] },
+    closures: {
+      closures: [
+        closure("11", "NOTAM A5501/26"),
+        closure("29", "NOTAM A5501/26"),
+        closure("S1", "ATIS K"),
+        closure("S1", "NOTAM A5504/26"),
+        closure("A", "NOTAM A5505/26", between("N3", "S3")),
+        closure("N2", "ATIS K", { isLimited: true, maxWingspan: 36 }),
+        closure("W", "NOTAM A5506/26", { isCertain: false, schedule: "LAST FULL WEEK OF THE MONTH" }),
+      ],
+      unread: [source("NOTAM A5507/26")],
+      isMissingNotams: false,
+    },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Runway 11/29 and taxiway S1 are closed, so their pavement is red under the paint and the letters, which stay. What the map can't colour is counted under the layers and listed on demand: a stretch of a taxiway the map doesn't have, a closure for wide wings only, one whose hours nobody can read, and a NOTAM the rules couldn't read. A click on closed pavement, or on its letter, outlines what is closed and opens a popup that names who closes it.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await chartDrawn(canvasElement);
+    await expect(everyElement(canvasElement, "path.rw-surface--closed")).toHaveLength(1);
+    await expect(everyElement(canvasElement, ".chart-pavement--closed").length).toBeGreaterThan(0);
+    const more = canvas.getByRole("button", { name: "4 closures not on the map" });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(more);
+    const list = canvas.getByRole("region", { name: "Closures not on the map" });
+    await expect(list).toHaveTextContent("Taxiway AClosed between N3 and S3NOTAM A5505/26");
+    await expect(list).toHaveTextContent("Taxiway N2Closed to wingspans over 36 mATIS K");
+    await expect(list).toHaveTextContent("Taxiway WMay be closed, LAST FULL WEEK OF THE MONTHNOTAM A5506/26");
+    await expect(list).toHaveTextContent("NOTAM A5507/26Closes something the map can't show.");
+    await userEvent.click(more);
+    await zoomBy(canvasElement, "Zoom in", 1);
+    const letter = await waitFor(() => {
+      const found = [...canvasElement.querySelectorAll<HTMLElement>(".chart-taxiway-plate")].find(
+        (plate) => plate.textContent === "S1",
+      );
+      expect(found).toBeDefined();
+      return found as HTMLElement;
+    });
+    letter.click();
+    const popup = await canvas.findByRole("region", { name: "Taxiway S1" });
+    await expect(popup).toHaveTextContent("ClosedATIS KNOTAM A5504/26");
+    await expect(everyElement(canvasElement, "path.chart-closed-outline").length).toBeGreaterThan(0);
+    await userEvent.click(within(popup).getByRole("button", { name: "Close taxiway details" }));
+    await waitFor(() => expect(canvas.queryByRole("region", { name: "Taxiway S1" })).toBeNull());
+    await expect(everyElement(canvasElement, "path.chart-closed-outline")).toHaveLength(0);
+    const { x, y, width, height } = letter.getBoundingClientRect();
+    everyElement(canvasElement, ".chart-closed-taxiways-layer path.chart-closed-hit")[0].dispatchEvent(
+      new MouseEvent("click", { bubbles: true, clientX: x + width / 2, clientY: y + height / 2 }),
+    );
+    await waitFor(() => expect(canvas.getByRole("region", { name: "Taxiway S1" })).toBeVisible());
+  },
+};
+
+export const TaxiwayClosedInPart: Story = {
+  args: { closures: closed(closure("S3", "NOTAM A5502/26", between("A3", "D2"))) },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "S3 is closed between A3 and D2. OpenStreetMap holds S3 in two pieces: only the stretch between the two taxiways is red, and S3's letter sits on it.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await chartDrawn(canvasElement);
+    const drawn = (selector: string) =>
+      [...everyElement(canvasElement, selector)].map((shape) => (shape as SVGPathElement).getBBox());
+    await waitFor(() => expect(drawn(".chart-pavement--closed").length).toBeGreaterThan(0));
+    const across = (boxes: DOMRect[]) =>
+      Math.max(...boxes.map(({ x, width }) => x + width)) - Math.min(...boxes.map(({ x }) => x));
+    await expect(across(drawn(".chart-pavement--closed"))).toBeLessThan(across(drawn(".chart-pavement")) / 5);
+    await expect(within(canvasElement).queryByRole("region", { name: "Closures not on the map" })).toBeNull();
+    await zoomBy(canvasElement, "Zoom in", 1);
+    await waitFor(() => expect(everyElement(canvasElement, ".chart-taxiway-plate").length).toBeGreaterThan(0));
+    const letters = [...everyElement(canvasElement, ".chart-taxiway-plate")].map((plate) => plate.textContent);
+    await expect(letters).toContain("S3");
   },
 };
 
@@ -219,15 +308,35 @@ export const ApproachRunway: Story = {
     docs: {
       description: {
         story:
-          "The pilot arrives on 33, which has a localizer, so its barb points along the approach with the course, the identifier and the frequency. It goes away with the Runways layer.",
+          "The pilot arrives on 33, which has a localizer, so its barb points along the approach with the course, the identifier and the frequency. It is green because the ATIS lands on 33. It goes away with the Runways layer.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     await chartDrawn(canvasElement);
-    await waitFor(() => expect(everyElement(canvasElement, "path.chart-ils").length).toBeGreaterThan(0));
+    await waitFor(() => expect(everyElement(canvasElement, "path.chart-ils--in-use")).toHaveLength(2));
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Runways" }));
     await waitFor(() => expect(everyElement(canvasElement, "path.chart-ils")).toHaveLength(0));
+  },
+};
+
+export const ApproachRunwayClosed: Story = {
+  args: {
+    flightRunways: [{ end: "arrival", runwayId: byDesignator("33") }],
+    closures: closed(closure("15", "NOTAM A5501/26"), closure("33", "NOTAM A5501/26")),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The pilot arrives on 33 and the ATIS lands on it, but a NOTAM closes it: the runway and its barb are red.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await chartDrawn(canvasElement);
+    await waitFor(() => expect(everyElement(canvasElement, "path.chart-ils--closed")).toHaveLength(2));
+    await expect(everyElement(canvasElement, "path.rw-surface--closed")).toHaveLength(1);
   },
 };
 

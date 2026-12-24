@@ -3,6 +3,7 @@ import { useAuth } from "~/app-state/useAuth";
 import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
 import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportClosures } from "~/features/airport/model/closure.model";
 import { loadAirportMap } from "~/features/airport-map/infra/loadAirportMap";
 import type { AirportMap } from "~/features/airport-map/model/airportMap.model";
 import type { Notam } from "~/features/notam/model/notam.model";
@@ -12,6 +13,7 @@ import type { Terminal } from "~/features/terminal";
 import { UserRole } from "~/features/user/model/user.model";
 import { useApi } from "~/shared/api/useApi";
 import { MINUTE_MS } from "~/shared/lib/time";
+import type { Refreshed } from "~/shared/models/refreshed";
 
 export const WEATHER_REFRESH_MS = MINUTE_MS;
 export const NOTAMS_REFRESH_MS = 10 * MINUTE_MS;
@@ -26,6 +28,7 @@ export type AirportBriefing = {
   groundMap: AirportMap | null;
   weather: AirportWeather;
   notams: AirportNotams;
+  closures: Refreshed<AirportClosures>;
   refreshedAt: Date | null;
 };
 
@@ -37,6 +40,7 @@ const EMPTY_BRIEFING: AirportBriefing = {
   groundMap: null,
   weather: { status: "loading" },
   notams: { status: "loading" },
+  closures: { status: "loading" },
   refreshedAt: null,
 };
 
@@ -82,6 +86,18 @@ export function AirportBriefingsProvider({ children }: Props) {
               : {
                   ...current,
                   [airportId]: { ...(current[airportId] ?? EMPTY_BRIEFING), weather: { status: "failed" } },
+                },
+          ),
+      );
+      airportService.fetchClosures(airportId).then(
+        (value) => update(airportId, { closures: { status: "ready", value } }),
+        () =>
+          setBriefings((current) =>
+            current[airportId]?.closures.status === "ready"
+              ? current
+              : {
+                  ...current,
+                  [airportId]: { ...(current[airportId] ?? EMPTY_BRIEFING), closures: { status: "failed" } },
                 },
           ),
       );

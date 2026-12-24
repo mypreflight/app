@@ -1,12 +1,15 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import { LuX } from "react-icons/lu";
+import { ClosureLines } from "~/features/airport/components/Briefing/ClosureLines";
 import type { RunwaysInUse } from "~/features/airport/model/atis.model";
+import type { ClosureSource, ReportedClosure } from "~/features/airport/model/closure.model";
 import { LightingType, type Runway, SurfaceType, surfaceTypeOptions } from "~/features/runway";
 import { runwayCourse } from "~/features/runway/model/mapper/runwayCourse.mapper";
 
 type Props = {
   runway: Runway;
-  closed: boolean;
+  closures: ReportedClosure[];
+  onOpenSource?: (source: ClosureSource) => void;
   hasAtis: boolean;
   runwaysInUse: RunwaysInUse;
   actions?: ReactNode;
@@ -18,10 +21,7 @@ type AtisReading = {
   className: string;
 };
 
-function atisReading(runway: Runway, closed: boolean, hasAtis: boolean, runwaysInUse: RunwaysInUse): AtisReading {
-  if (closed) {
-    return { text: "Closed in the ATIS", className: "text-red-700 dark:text-red-400" };
-  }
+function atisReading(runway: Runway, hasAtis: boolean, runwaysInUse: RunwaysInUse): AtisReading {
   if (!hasAtis) {
     return { text: "No ATIS to say whether it is in use", className: "text-gray-500 dark:text-gray-400" };
   }
@@ -48,9 +48,10 @@ function detailsOf(runway: Runway): string {
     .join(" · ");
 }
 
-export function RunwayPopupCard({ runway, closed, hasAtis, runwaysInUse, actions, onClose }: Props) {
+export function RunwayPopupCard({ runway, closures, onOpenSource, hasAtis, runwaysInUse, actions, onClose }: Props) {
   const cardRef = useRef<HTMLElement>(null);
-  const reading = atisReading(runway, closed, hasAtis, runwaysInUse);
+  const isInUse = [...runwaysInUse.arrival, ...runwaysInUse.departure].includes(runway.id);
+  const reading = closures.length > 0 && !isInUse ? null : atisReading(runway, hasAtis, runwaysInUse);
   const details = detailsOf(runway);
 
   useEffect(() => {
@@ -71,7 +72,7 @@ export function RunwayPopupCard({ runway, closed, hasAtis, runwaysInUse, actions
       tabIndex={-1}
       aria-label={`Runway ${runway.designator}`}
       onKeyDown={onKeyDown}
-      className="w-58 text-start outline-none"
+      className={`${closures.length === 0 ? "w-58" : "w-75"} text-start outline-none`}
     >
       <header className="flex items-center gap-2 ps-3 pe-1 pt-1.5">
         <h3 className="font-mono text-base leading-6 font-bold text-gray-900 dark:text-white">{runway.designator}</h3>
@@ -89,7 +90,8 @@ export function RunwayPopupCard({ runway, closed, hasAtis, runwaysInUse, actions
         </button>
       </header>
       <div className="flex flex-col gap-0.5 px-3 pt-0.5 pb-2">
-        <p className={`text-xs ${reading.className}`}>{reading.text}</p>
+        <ClosureLines closures={closures} onOpenSource={onOpenSource} />
+        {reading !== null && <p className={`text-xs ${reading.className}`}>{reading.text}</p>}
         {details !== "" && <p className="text-xs text-gray-700 dark:text-gray-300">{details}</p>}
       </div>
       {actions !== undefined && actions !== null && (

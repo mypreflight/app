@@ -2,18 +2,23 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { AirportNotamsBrief } from "~/features/airport/components/Briefing/AirportNotamsBrief";
 import { frankfurtNotams } from "../../fixtures/airportBriefing";
+import { notamClosures } from "../../fixtures/closures";
 import { atWidth } from "../../support/frames";
 
 const meta = {
   title: "Library/Airport briefing/NOTAMs",
   component: AirportNotamsBrief,
   decorators: [atWidth(440)],
-  args: { icaoCode: "EDDF", notams: { status: "ready", notams: frankfurtNotams } },
+  args: {
+    icaoCode: "EDDF",
+    notams: { status: "ready", notams: frankfurtNotams },
+    closures: { status: "ready", value: notamClosures(null) },
+  },
   parameters: {
     docs: {
       description: {
         component:
-          "The NOTAMs in force at the airport, with their count. The API stores them when a flight plan through the airport is imported, which the header says, so an airport no imported plan used has none.",
+          "The NOTAMs in force at the airport, with their count. The header says how fresh they are: when they were last checked with the FAA or, at an airport not followed there, that they are updated when a flight plan is imported, so an airport no imported plan used has none.",
       },
     },
   },
@@ -28,6 +33,15 @@ export const InForce: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("A2841/26")).toBeVisible();
     await expect(canvas.getByRole("region", { name: "NOTAMs" })).toHaveTextContent("NOTAMs1");
+  },
+};
+
+export const FromTheFaa: Story = {
+  args: { closures: { status: "ready", value: notamClosures("2026-07-08T11:52:00.000Z") } },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("region", { name: "NOTAMs" })).toHaveTextContent(
+      /FAA, checked .*11:52z/,
+    );
   },
 };
 
