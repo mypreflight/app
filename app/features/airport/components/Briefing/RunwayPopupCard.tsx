@@ -23,7 +23,7 @@ type AtisReading = {
 
 function atisReading(runway: Runway, hasAtis: boolean, runwaysInUse: RunwaysInUse): AtisReading {
   if (!hasAtis) {
-    return { text: "No ATIS to say whether it is in use", className: "text-gray-500 dark:text-gray-400" };
+    return { text: "No current ATIS to say whether it is in use", className: "text-gray-500 dark:text-gray-400" };
   }
 
   const arrivals = runwaysInUse.arrival.includes(runway.id);

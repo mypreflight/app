@@ -91,7 +91,7 @@ export const NoAtis: Story = {
   },
   play: async ({ canvasElement }) => {
     const card = within(canvasElement).getByRole("region");
-    await expect(card).toHaveTextContent("No ATIS to say whether it is in use");
+    await expect(card).toHaveTextContent("No current ATIS to say whether it is in use");
     await expect(within(card).getByRole("button", { name: "Set as departure runway" })).toBeVisible();
   },
 };

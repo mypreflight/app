@@ -13,10 +13,10 @@ export function useReportedClosures(airportId: string): ReportedClosures {
   const readWeather = useCallback(() => airportService.fetchWeather(airportId), [airportService, airportId]);
   const weather = useRefreshed(readWeather, MINUTE_MS);
   const notams = useAirportClosures(airportId);
-  const { reports } = useAtisChoice(
+  const { current } = useAtisChoice(
     weather.status === "ready" ? { status: "ready", reports: weather.value } : weather,
     null,
   );
 
-  return useMemo(() => toReportedClosures(reports, notams), [reports, notams]);
+  return useMemo(() => toReportedClosures(current, notams), [current, notams]);
 }

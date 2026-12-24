@@ -3,12 +3,13 @@ import { useAirportPreview } from "~/features/airport/components/Library/airport
 import { useAskedId } from "~/features/airport/components/Library/useAskedId";
 
 export default function AirportAtisTab() {
-  const { weather, runways, notamClosures } = useAirportPreview();
+  const { weather, atis, runways, notamClosures } = useAirportPreview();
   const asked = useAskedId();
 
   return (
     <AirportAtisNow
       weather={weather}
+      choice={atis}
       runways={runways}
       ownRunway={null}
       notams={notamClosures}

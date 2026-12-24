@@ -21,6 +21,7 @@ import {
 } from "~/features/parking-position";
 import { LightingType, type Runway, SurfaceType } from "~/features/runway";
 import type { Terminal } from "~/features/terminal";
+import { justPublished } from "../../../fixtures/airportBriefing";
 import { frankfurtRunways, frankfurtWeather, natFlight, natTrackedFlight } from "../../../fixtures/briefing";
 import { notamClosures } from "../../../fixtures/closures";
 import assignments from "../../../fixtures/frankfurt-departure-assignments.json";
@@ -127,7 +128,8 @@ const failing = () => Promise.reject(new Error("Service unavailable"));
 
 const servedApi: ServiceStubs = {
   airportService: {
-    fetchWeather: async (airportId: string) => (airportId === FRANKFURT_ID ? frankfurtWeather : newYorkWeather),
+    fetchWeather: async (airportId: string) =>
+      justPublished(airportId === FRANKFURT_ID ? frankfurtWeather : newYorkWeather),
     fetchClosures: async () => notamClosures(null),
   },
   runwayService: {
@@ -244,6 +246,30 @@ export const Departure: Story = {
     await expect(canvas.getByRole("button", { name: "Change runway" })).toBeInTheDocument();
     await expect(await canvas.findByText("ATIS K: departure from 18, 25C, not this runway")).toBeInTheDocument();
     await expect(canvas.getByText("Wind: tailwind 8 knots, crosswind 1 from the right")).toBeInTheDocument();
+  },
+};
+
+export const DepartureOldAtis: Story = {
+  decorators: [
+    onFlight({ status: FlightStatus.Ready }),
+    withApi({
+      ...servedApi,
+      airportService: { ...servedApi.airportService, fetchWeather: async () => frankfurtWeather },
+    }),
+  ],
+  parameters: {
+    docs: {
+      description: {
+        story: "ATIS K was last read long ago: its text and time stay, but the runway's chip no longer goes by it.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByText(/Frankfurt information Kilo/)).toBeInTheDocument();
+    await expect(await canvas.findByText(/^Wind: tailwind/)).toBeInTheDocument();
+    await expect(canvas.queryByText(/not this runway/)).not.toBeInTheDocument();
   },
 };
 

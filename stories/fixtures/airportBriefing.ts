@@ -55,6 +55,15 @@ export function recentReports(reports: AirportWeatherReport[], now = new Date())
   }));
 }
 
+/** As if just published, with the times written in the reports left alone. */
+export function justPublished(reports: AirportWeatherReport[], now = new Date()): AirportWeatherReport[] {
+  return reports.map((report) => ({
+    ...report,
+    lastFetched: now.toISOString(),
+    publishedAt: report.publishedAt === null ? null : now.toISOString(),
+  }));
+}
+
 export const frankfurtRecentWeather: AirportWeather = { status: "ready", reports: recentReports(frankfurtWeather) };
 
 export const frankfurtOldWeather: AirportWeather = { status: "ready", reports: frankfurtWeather };
