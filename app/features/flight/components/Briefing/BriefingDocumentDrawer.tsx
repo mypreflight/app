@@ -1,10 +1,8 @@
-import React, { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import React, { type ReactNode, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { LuX } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 
 export type DrawerWidth = "content" | "document" | "split" | "wide";
-
-const EXIT_MS = 200;
 
 const WIDTHS: Record<DrawerWidth, string> = {
   content: "w-max min-w-[min(100%,26rem)] max-w-full",
@@ -42,7 +40,9 @@ export function BriefingDocumentDrawer({
 }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const [closing, setClosing] = useState(false);
+  const closing = useRef(false);
+  const opener = useRef<HTMLElement | null>(null);
+  const [closed, setClosed] = useState(false);
 
   const fallbackRef = useRef(returnFocusTo);
   fallbackRef.current = returnFocusTo;
@@ -50,24 +50,25 @@ export function BriefingDocumentDrawer({
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const close = useCallback(() => setClosing(true), []);
-
-  useEffect(() => {
-    if (!closing) {
+  const close = useCallback(() => {
+    if (closing.current) {
       return;
     }
 
-    const timer = window.setTimeout(() => onCloseRef.current(), EXIT_MS);
+    closing.current = true;
+    focusTarget(opener.current, fallbackRef.current)?.focus({ preventScroll: true });
+    setClosed(true);
+    onCloseRef.current();
+  }, []);
 
-    return () => window.clearTimeout(timer);
-  }, [closing]);
-
-  useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  useLayoutEffect(() => {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     panelRef.current?.focus({ preventScroll: true });
 
     return () => {
-      focusTarget(opener, fallbackRef.current)?.focus({ preventScroll: true });
+      if (!closing.current) {
+        focusTarget(opener.current, fallbackRef.current)?.focus({ preventScroll: true });
+      }
     };
   }, []);
 
@@ -83,45 +84,46 @@ export function BriefingDocumentDrawer({
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [close]);
 
+  if (closed) {
+    return null;
+  }
+
   return (
-    <>
-      <div
-        aria-hidden={true}
-        onClick={close}
-        data-drawer-closing={closing ? "" : undefined}
-        className="modal-scrim drawer-scrim fixed inset-0 z-40"
-      />
+    <div className="modal-scrim fixed inset-0 z-40">
+      <div aria-hidden={true} onClick={close} className="absolute inset-0" />
       <div
         ref={panelRef}
         role="dialog"
-        data-drawer-closing={closing ? "" : undefined}
         aria-modal={true}
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={twMerge(
-          "drawer-panel fixed inset-y-0 end-0 z-40 flex w-full flex-col border-s border-gray-200 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-gray-700 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300",
-          WIDTHS[width],
-          className,
-        )}
+        className={twMerge("drawer-panel modal-shell fixed inset-y-0 end-0 flex w-full", WIDTHS[width])}
       >
-        <header className="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-3 dark:border-gray-800">
-          <div className="min-w-0">
-            <h2 id={titleId} className="text-lg font-bold text-gray-900 dark:text-white">
-              {title}
-            </h2>
-            {summary && <p className="text-xs text-gray-500 dark:text-gray-400">{summary}</p>}
-          </div>
-          <button
-            type="button"
-            onClick={close}
-            aria-label={`Close ${title}`}
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 pointer-coarse:size-11 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
-          >
-            <LuX className="size-4" aria-hidden={true} />
-          </button>
-        </header>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">{children}</div>
+        <div
+          className={twMerge(
+            "modal-panel drawer-sheet flex h-full w-full min-w-0 flex-col border-s border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] text-gray-700 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300",
+            className,
+          )}
+        >
+          <header className="modal-header relative flex flex-none items-center justify-between gap-4 overflow-hidden pt-[calc(1rem+env(safe-area-inset-top))] pb-4 ps-5 pe-3">
+            <div className="min-w-0">
+              <h2 id={titleId} className="text-xl/7 font-bold text-gray-900 dark:text-white">
+                {title}
+              </h2>
+              {summary && <p className="text-xs text-gray-700 dark:text-white/75">{summary}</p>}
+            </div>
+            <button
+              type="button"
+              onClick={close}
+              aria-label={`Close ${title}`}
+              className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-700 transition-colors hover:bg-black/5 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 pointer-coarse:size-11 dark:text-white/85 dark:hover:bg-white/12 dark:hover:text-white dark:focus-visible:ring-white"
+            >
+              <LuX className="size-5" aria-hidden={true} />
+            </button>
+          </header>
+          <div className="modal-body min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">{children}</div>
+        </div>
       </div>
-    </>
+    </div>
   );
 }

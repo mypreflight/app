@@ -1,24 +1,45 @@
-import { type RefObject, type TransitionEvent, useLayoutEffect, useState } from "react";
-import { anchorPanel } from "~/shared/lib/modalEntrance";
+import { type RefObject, useLayoutEffect, useRef, useState } from "react";
+import { foldPanel, growPanel, type PanelMotion, takeOrigin } from "~/shared/lib/modalEntrance";
 
 export function useFloatingPanel(isOpen: boolean, panelRef: RefObject<HTMLElement | null>) {
   const [isRendered, setIsRendered] = useState(isOpen);
+  const motion = useRef<PanelMotion>({ origin: null, opening: [] });
 
   if (isOpen && !isRendered) {
     setIsRendered(true);
   }
 
   useLayoutEffect(() => {
-    if (isRendered && panelRef.current !== null) {
-      anchorPanel(panelRef.current);
-    }
-  }, [isRendered, panelRef]);
+    const panel = panelRef.current;
 
-  const onTransitionEnd = ({ target, currentTarget, propertyName }: TransitionEvent<HTMLElement>) => {
-    if (!isOpen && target === currentTarget && propertyName === "opacity") {
-      setIsRendered(false);
+    if (!isRendered) {
+      return;
     }
-  };
 
-  return { isRendered, panelProps: { "data-closing": isOpen ? undefined : "", onTransitionEnd } };
+    if (panel === null) {
+      if (!isOpen) {
+        setIsRendered(false);
+      }
+      return;
+    }
+
+    if (isOpen) {
+      const origin = takeOrigin();
+      motion.current = { origin, opening: growPanel(panel, origin) };
+      return;
+    }
+
+    let current = true;
+    foldPanel(panel, motion.current).then(() => {
+      if (current) {
+        setIsRendered(false);
+      }
+    });
+
+    return () => {
+      current = false;
+    };
+  }, [isOpen, isRendered, panelRef]);
+
+  return { isRendered, panelProps: { "data-closing": isOpen ? undefined : "" } };
 }

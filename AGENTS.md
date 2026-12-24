@@ -352,16 +352,25 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   never does. The panel grows out of the control pressed last (within 4 s) over 420 ms. This is the motion the design
   rules set for the whole product. When a modal leaves the DOM, an inert, `aria-hidden` copy of it (`.modal-ghost`)
   folds back into that control for about 380 ms, or fades where it stands when the control has gone; under reduced
-  motion both only fade. A copy holds no map, because MapLibre drops its canvas before the copy is made, so a modal that
+  motion both only fade. A modal closed before it has finished growing runs its opening backwards on the copy from
+  where it had got to instead, unless it held a map, which folds as usual. A copy holds no map, because MapLibre drops its canvas before the copy is made, so a modal that
   held a canvas at the last press folds with its body covered from the first frame. The copy has no ids, roles, `for` or
   `name`. Role queries skip it, and Storybook's preview has Testing Library ignore it in text queries, because it can
   outlive its story. Storybook's `ThemeProvider` passes the app's modal props (`initialFocus: -1`, `dismissible`): the
   entrance focuses the panel itself, and floating-ui's own initial focus would otherwise land later, in the middle of a
   test's typing.
+- **Side panel:** `BriefingDocumentDrawer` is built like a modal, backdrop (`.modal-scrim`) › dialog (`.modal-shell`) ›
+  `.modal-panel` › `.modal-header` band, so `installModalEntrance` adopts it: it grows out of the document button, its
+  band takes the same sky, and a copy folds back into the button when it closes. It removes itself on close before
+  calling `onClose` and hands focus back itself, so the fold starts on the keypress and not after the route changes.
+  Focus lands on the dialog element itself, so Escape closes it from anywhere inside.
 - **Floating panels:** the fix card and Map options open and close through `useFloatingPanel` and `.floating-panel`.
-  They grow from the point nearest what opened them and retreat to it (220 ms in, 150 ms out), and only fade under
-  reduced motion. The panel stays mounted until its opacity transition ends, so a test that closes one has to wait for
-  it to leave the DOM.
+  `growPanel` grows the panel out of the control pressed last, or, for the fix card, out of the point clicked on the
+  map, with the modal's motion. `foldPanel` folds it back into that control and fades it out over the control as it
+  lands, fades it where it stands when it opened from a point or from nothing, and reverses an opening still under
+  way. Their buttons stay on the page while they are open, because
+  they toggle them. The panel stays mounted until the fold ends (about 380 ms), so a test that closes one has to wait
+  for it to leave the DOM.
 - **Oceanic crossing panel:** the levels the plan flies on its track (the altitudes of `oceanicFixes`) are marked in the
   track's own Levels row and on its row of the track message, through `FormattedFlightLevels`' `planned`. A mark keeps
   its row's levels in line with the rows around it and reads "360 plan" to screen readers. Levels the track doesn't

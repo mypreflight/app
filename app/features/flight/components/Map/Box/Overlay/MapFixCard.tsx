@@ -75,7 +75,7 @@ export function MapFixCard({ isOpen, topInset, bottomInset, onClose, onFocus }: 
         <div
           {...panelProps}
           ref={panelRef}
-          className="floating-panel pointer-events-auto flex max-h-[60%] w-full max-w-88 flex-col md:max-h-full"
+          className="floating-panel pointer-events-auto relative flex max-h-[60%] w-full max-w-88 flex-col md:max-h-full"
         >
           <FixInfoCard
             insight={insight}

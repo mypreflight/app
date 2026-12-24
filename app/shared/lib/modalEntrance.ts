@@ -1,5 +1,5 @@
 import { isSkyPhase, modalSkyPhase } from "~/shared/lib/modalSky";
-import { hideTrigger, type MorphParts, morphIn, morphOut } from "~/shared/lib/morphDialog";
+import { growsFrom, hideTrigger, type MorphOrigin, type MorphParts, morphIn, morphOut } from "~/shared/lib/morphDialog";
 
 const activatorSelector = "button, a[href], [role='button'], summary";
 const ACTIVATOR_FRESH_MS = 4000;
@@ -16,15 +16,14 @@ type OpenModal = {
   openedAt: number;
 };
 
-let lastActivatorCenter: { x: number; y: number } | null = null;
 let lastActivator: { element: HTMLElement; at: number } | null = null;
+let lastPoint: { x: number; y: number; at: number } | null = null;
 const openModals = new Set<OpenModal>();
 const seenPanels = new WeakSet<HTMLElement>();
 
 function remember(activator: Element): void {
-  const rect = activator.getBoundingClientRect();
-  lastActivatorCenter = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
   lastActivator = activator instanceof HTMLElement ? { element: activator, at: performance.now() } : null;
+  lastPoint = null;
 }
 
 function rememberPointerActivator(event: PointerEvent): void {
@@ -37,8 +36,8 @@ function rememberPointerActivator(event: PointerEvent): void {
     return;
   }
 
-  lastActivatorCenter = { x: event.clientX, y: event.clientY };
   lastActivator = null;
+  lastPoint = { x: event.clientX, y: event.clientY, at: performance.now() };
 }
 
 function rememberKeyboardActivator(event: KeyboardEvent): void {
@@ -65,22 +64,20 @@ function freshActivator(): HTMLElement | null {
   return recent.element;
 }
 
-function percentWithin(center: number, start: number, size: number): number {
-  if (size <= 0) {
-    return 50;
+export function takeOrigin(): MorphOrigin | null {
+  const activator = freshActivator();
+  if (activator) {
+    return activator;
   }
 
-  return Math.min(100, Math.max(0, ((center - start) / size) * 100));
-}
+  const point = lastPoint;
+  lastPoint = null;
 
-export function anchorPanel(panel: HTMLElement): void {
-  if (!lastActivatorCenter) {
-    return;
+  if (!point || performance.now() - point.at > ACTIVATOR_FRESH_MS) {
+    return null;
   }
 
-  const rect = panel.getBoundingClientRect();
-  panel.style.setProperty("--modal-origin-x", `${percentWithin(lastActivatorCenter.x, rect.left, rect.width)}%`);
-  panel.style.setProperty("--modal-origin-y", `${percentWithin(lastActivatorCenter.y, rect.top, rect.height)}%`);
+  return new DOMRect(point.x - 10, point.y - 10, 20, 20);
 }
 
 function veil(panel: HTMLElement, className: string): HTMLElement {
@@ -269,8 +266,96 @@ function ghostOf(modal: OpenModal): { layer: HTMLElement; parts: MorphParts } {
   return { layer, parts: partsOf(panel, scrim, shell) };
 }
 
+export type PanelMotion = {
+  origin: MorphOrigin | null;
+  opening: Animation[];
+};
+
+function scripted(panel: HTMLElement): Animation[] {
+  return panel
+    .getAnimations({ subtree: true })
+    .filter((animation) => !(animation instanceof CSSAnimation || animation instanceof CSSTransition));
+}
+
+export function growPanel(panel: HTMLElement, origin: MorphOrigin | null): Animation[] {
+  for (const animation of scripted(panel)) {
+    animation.cancel();
+  }
+
+  const opening = morphIn(partsOf(panel, null, null), origin);
+  const settle = () => {
+    if (!scripted(panel).some((animation) => animation.playState === "running")) {
+      delete panel.dataset.growing;
+    }
+  };
+
+  panel.dataset.growing = "";
+  Promise.all(opening.map((animation) => animation.finished)).then(settle, settle);
+  return opening;
+}
+
+function growthSoFar(panel: HTMLElement, opening: Animation[]): number | null {
+  const growth = opening.find(
+    (animation) =>
+      animation.effect instanceof KeyframeEffect &&
+      animation.effect.target === panel &&
+      animation.playState === "running",
+  );
+  const elapsed = growth?.currentTime;
+  return typeof elapsed === "number" ? elapsed : null;
+}
+
+const HANDOVER = 120;
+
+function rewind(
+  animations: Animation[],
+  elapsed: number,
+  cover: HTMLElement | null,
+  trigger: HTMLElement | null,
+): Promise<void> {
+  for (const animation of animations) {
+    animation.effect?.updateTiming({ fill: "both" });
+    animation.currentTime = elapsed;
+    animation.reverse();
+  }
+
+  const handover: Animation[] = [];
+
+  if (cover) {
+    const duration = Math.min(HANDOVER, elapsed / 3);
+    const timing = { duration, delay: elapsed - duration, easing: "ease-out" };
+    handover.push(cover.animate([{ opacity: 1 }, { opacity: 0 }], { ...timing, fill: "forwards" }));
+
+    if (trigger) {
+      handover.push(trigger.animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, fill: "backwards" }));
+    }
+  }
+
+  return Promise.all([...animations, ...handover].map((animation) => animation.finished)).then(
+    () => undefined,
+    () => undefined,
+  );
+}
+
+export function foldPanel(panel: HTMLElement, { origin, opening }: PanelMotion): Promise<void> {
+  const elapsed = growthSoFar(panel, opening);
+
+  if (elapsed !== null) {
+    return rewind(opening, elapsed, growsFrom(origin) ? panel : null, null);
+  }
+
+  const target = origin instanceof HTMLElement ? origin : null;
+  const fold = morphOut(partsOf(panel, null, panel), { target, fade: false }, null, null, false);
+
+  return Promise.all([...fold.played, ...fold.landed].map((animation) => animation.finished)).then(
+    () => undefined,
+    () => undefined,
+  );
+}
+
 function closeModal(modal: OpenModal): void {
   openModals.delete(modal);
+  const elapsed = growthSoFar(modal.panel, modal.opening);
 
   for (const animation of modal.opening) {
     animation.cancel();
@@ -282,6 +367,16 @@ function closeModal(modal: OpenModal): void {
   }
 
   const { layer, parts } = ghostOf(modal);
+
+  if (elapsed !== null && !modal.canvas) {
+    const grew = growsFrom(modal.trigger);
+    modal.hidden?.cancel();
+    rewind(morphIn(parts, modal.trigger), elapsed, grew ? parts.shell : null, grew ? modal.trigger : null).then(() =>
+      layer.remove(),
+    );
+    return;
+  }
+
   const fold = morphOut(parts, { target: modal.trigger, fade: false }, modal.trigger, modal.hidden, modal.canvas);
   fold.finished.then(() => layer.remove());
 }

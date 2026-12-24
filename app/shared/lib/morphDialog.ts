@@ -5,7 +5,6 @@ const SPRING =
 const ENTER = "cubic-bezier(0.16, 1, 0.3, 1)";
 const FOLD = "cubic-bezier(0.4, 0, 0.2, 1)";
 const NO_LIFT = "drop-shadow(0 0 0 rgb(0 0 0 / 0)) drop-shadow(0 0 0 rgb(0 0 0 / 0))";
-const FULL = { clipPath: "inset(0px 0px 0px 0px round 12px)", transform: "translate(0px, 0px) scale(1, 1)" };
 
 export type MorphParts = {
   scrim: HTMLElement | null;
@@ -24,10 +23,26 @@ export type MorphLanding = {
 
 type Box = { x: number; y: number; w: number; h: number; r: number };
 
-function box(element: Element): Box {
+export type MorphOrigin = Element | DOMRect;
+
+function box(element: MorphOrigin): Box {
+  if (element instanceof DOMRect) {
+    return {
+      x: element.x,
+      y: element.y,
+      w: element.width,
+      h: element.height,
+      r: Math.min(element.width, element.height) / 2,
+    };
+  }
+
   const rect = element.getBoundingClientRect();
   const radius = Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0;
   return { x: rect.left, y: rect.top, w: rect.width, h: rect.height, r: radius };
+}
+
+function full(panel: Box) {
+  return { clipPath: `inset(0px 0px 0px 0px round ${panel.r}px)`, transform: "translate(0px, 0px) scale(1, 1)" };
 }
 
 function windowOnto(target: Box, panel: Box) {
@@ -46,7 +61,11 @@ function windowOnto(target: Box, panel: Box) {
   };
 }
 
-function surfaceOf(element: Element, paper: string) {
+function surfaceOf(element: MorphOrigin, paper: string) {
+  if (element instanceof DOMRect) {
+    return { backgroundColor: paper, boxShadow: "none" };
+  }
+
   const style = getComputedStyle(element);
   const fill = style.backgroundColor;
   const clear = !fill || fill === "transparent" || fill === "rgba(0, 0, 0, 0)";
@@ -56,7 +75,7 @@ function surfaceOf(element: Element, paper: string) {
 }
 
 function bandBottom(parts: MorphParts): string {
-  return `${parts.band ? parts.band.offsetHeight - 1 : 63}px`;
+  return `${parts.band ? parts.band.offsetHeight - 1 : 0}px`;
 }
 
 function liftOf(shell: HTMLElement | null): string | null {
@@ -72,6 +91,14 @@ function canMorph(element: Element | null): element is HTMLElement {
   return element instanceof HTMLElement && element.isConnected && element.getClientRects().length > 0;
 }
 
+function canGrowFrom(origin: MorphOrigin | null): origin is MorphOrigin {
+  return origin instanceof DOMRect ? origin.width > 0 && origin.height > 0 : canMorph(origin);
+}
+
+export function growsFrom(origin: MorphOrigin | null): boolean {
+  return !prefersReducedMotion() && canGrowFrom(origin);
+}
+
 export function hideTrigger(trigger: Element | null): Animation | null {
   if (!canMorph(trigger) || prefersReducedMotion()) {
     return null;
@@ -80,7 +107,7 @@ export function hideTrigger(trigger: Element | null): Animation | null {
   return trigger.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: "forwards" });
 }
 
-export function morphIn(parts: MorphParts, trigger: Element | null): Animation[] {
+export function morphIn(parts: MorphParts, trigger: MorphOrigin | null): Animation[] {
   const { scrim, shell, panel, footer, veil, bodyVeil } = parts;
   const played: Animation[] = [];
 
@@ -97,7 +124,7 @@ export function morphIn(parts: MorphParts, trigger: Element | null): Animation[]
     );
   }
 
-  if (prefersReducedMotion() || !canMorph(trigger)) {
+  if (prefersReducedMotion() || !canGrowFrom(trigger)) {
     played.push(panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease-out" }));
     return played;
   }
@@ -106,12 +133,13 @@ export function morphIn(parts: MorphParts, trigger: Element | null): Animation[]
   const look = surfaceOf(trigger, paper);
   const top = bandBottom(parts);
   const lift = liftOf(shell);
+  const shape = box(panel);
 
   played.push(
     panel.animate(
       [
-        { ...windowOnto(box(trigger), box(panel)), transformOrigin: "0 0" },
-        { ...FULL, transformOrigin: "0 0" },
+        { ...windowOnto(box(trigger), shape), transformOrigin: "0 0" },
+        { ...full(shape), transformOrigin: "0 0" },
       ],
       { duration: 420, easing: SPRING },
     ),
@@ -221,11 +249,12 @@ export function morphOut(
   const paper = getComputedStyle(panel).backgroundColor;
   const look = surfaceOf(target, paper);
   const lift = liftOf(shell);
+  const shape = box(panel);
 
   const fold = panel.animate(
     [
-      { ...FULL, transformOrigin: "0 0" },
-      { ...windowOnto(box(target), box(panel)), transformOrigin: "0 0" },
+      { ...full(shape), transformOrigin: "0 0" },
+      { ...windowOnto(box(target), shape), transformOrigin: "0 0" },
     ],
     { duration: 320, easing: FOLD, fill: "forwards" },
   );

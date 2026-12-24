@@ -84,7 +84,10 @@ async function openedDialog() {
 
   await waitFor(() => expect(body.getByRole("dialog")).toBeVisible());
 
-  return within(body.getByRole("dialog"));
+  const dialog = within(body.getByRole("dialog"));
+  await waitFor(() => expect(dialog.getByRole("spinbutton", { name: "Fuel on board" })).toHaveFocus());
+
+  return dialog;
 }
 
 const meta = {

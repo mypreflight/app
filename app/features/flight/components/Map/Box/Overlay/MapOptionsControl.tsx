@@ -446,9 +446,9 @@ export function MapOptionsControl({
               bottom: position.bottom,
               maxHeight: position.maxHeight,
             }}
-            className="floating-panel z-[1000] flex w-[22rem] max-w-[calc(100vw-1rem)] flex-col divide-y divide-gray-200 overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-900"
+            className="floating-panel z-[1000] flex w-[22rem] max-w-[calc(100vw-1rem)] flex-col overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900"
           >
-            {blocks}
+            <div className="flex flex-col divide-y divide-gray-200 dark:divide-gray-700">{blocks}</div>
           </div>,
           portalTarget,
         )}
