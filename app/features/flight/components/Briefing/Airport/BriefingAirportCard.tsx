@@ -205,7 +205,7 @@ export function BriefingAirportCard({ end }: Props) {
       chips={runwayChips({
         runway: assignments.status === "ready" ? assignments.runway : null,
         end,
-        report: atis.reports[0] ?? null,
+        report: atis.current[0] ?? null,
         designators,
         wind,
       })}

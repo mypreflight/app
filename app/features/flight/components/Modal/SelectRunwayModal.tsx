@@ -5,6 +5,7 @@ import { useAuth } from "~/app-state/useAuth";
 import { type Airport, type AirportWeatherReport, type AtisSource, resolveWeatherSource } from "~/features/airport";
 import { AtisSourceLabel } from "~/features/airport/components/Library/AtisSourceLabel";
 import { AtisSourceSwitch } from "~/features/airport/components/Library/AtisSourceSwitch";
+import { AtisAge } from "~/features/airport/components/Weather/AtisAge";
 import { useAirportClosures } from "~/features/airport/hooks/useAirportClosures";
 import { type AirportWeather, useAirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { type AtisChoice, useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
@@ -98,11 +99,12 @@ export function SelectRunwayModal({
   const fetchedWeather = useAirportWeather(givenWeather === undefined ? airport.id : null);
   const weather = givenWeather ?? fetchedWeather;
   const atis = useAtisChoice(weather, kind, atisSource);
-  const { closures } = toReportedClosures(atis.reports, useAirportClosures(airport.id));
+  const { closures } = toReportedClosures(atis.current, useAirportClosures(airport.id));
   const [selectedId, setSelectedId] = useState<string | null>(currentSelectionId);
   const ready = state.status === "ready" && state.runways.length > 0;
   const report = atis.reports[0] ?? null;
-  const letter = report === null ? null : atisLetter(report.content);
+  const currentReport = atis.current[0] ?? null;
+  const letter = currentReport === null ? null : atisLetter(currentReport.content);
   const wind =
     weather.status === "ready" ? metarWind(weather.reports, resolveWeatherSource(user?.defaultWeatherSource)) : null;
 
@@ -137,7 +139,7 @@ export function SelectRunwayModal({
                   <RunwayOption
                     key={runway.id}
                     runway={runway}
-                    report={report}
+                    report={currentReport}
                     letter={letter}
                     closedBy={runwayClosers(closures, runway.designator)}
                     wind={wind}
@@ -214,6 +216,7 @@ function AtisAndWind({ weather, atis, report, wind }: AtisAndWindProps) {
             <span className="font-mono text-gray-700 dark:text-gray-300">
               {dateToZuluStamp(new Date(report.publishedAt ?? report.lastFetched))}
             </span>
+            {atis.current.length === 0 && <AtisAge report={report} />}
           </span>
         </>
       )}

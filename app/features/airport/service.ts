@@ -24,6 +24,12 @@ type AirportListFilters = {
   dataQuality?: DataQuality;
 };
 
+/** An API older than the closures sends none, and a map that needs them would fail to draw. */
+const NOTHING_CLOSED: Pick<AirportWeatherReport, "closures" | "hasUnreadClosures"> = {
+  closures: [],
+  hasUnreadClosures: false,
+};
+
 export class AirportService extends AbstractAuthorizedApiService {
   async fetchAll(filters: AirportListFilters = {}) {
     const params = new URLSearchParams({
@@ -46,7 +52,9 @@ export class AirportService extends AbstractAuthorizedApiService {
   }
 
   async fetchWeather(airportId: string) {
-    return this.fetchWithAuth<AirportWeatherReport[]>(`/api/v1/airport/${airportId}/weather?source=all`);
+    const reports = await this.fetchWithAuth<AirportWeatherReport[]>(`/api/v1/airport/${airportId}/weather?source=all`);
+
+    return reports.map((report) => ({ ...NOTHING_CLOSED, ...report }));
   }
 
   async fetchNotams(airportId: string) {

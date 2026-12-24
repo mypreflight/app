@@ -119,10 +119,10 @@ export function DrawerAirportSheet({ airport, flight, onUnpin }: Props) {
   const reports = briefing.weather.status === "ready" ? briefing.weather.reports : [];
   const wind = metarWind(reports, resolveWeatherSource(user?.defaultWeatherSource));
   const runwaysInUse = {
-    arrival: atis.reports.flatMap((report) => report.arrivalRunways),
-    departure: atis.reports.flatMap((report) => report.departureRunways),
+    arrival: atis.current.flatMap((report) => report.arrivalRunways),
+    departure: atis.current.flatMap((report) => report.departureRunways),
   };
-  const closures = toReportedClosures(atis.reports, briefing.closures);
+  const closures = toReportedClosures(atis.current, briefing.closures);
   const openSource = ({ kind, id }: ClosureSource) => {
     setIsMapExpanded(false);
     setAsked({ kind, id, key: String(Date.now()) });
@@ -144,6 +144,7 @@ export function DrawerAirportSheet({ airport, flight, onUnpin }: Props) {
           <div className="flex flex-col gap-6 px-6 py-5 @7xl/drawer:min-h-0 @7xl/drawer:overflow-y-auto @7xl/drawer:ps-0">
             <AirportAtisNow
               weather={briefing.weather}
+              choice={atis}
               runways={briefing.runways}
               ownRunway={ownRunwayOf(briefing, use)}
               notams={briefing.closures}
@@ -174,7 +175,7 @@ export function DrawerAirportSheet({ airport, flight, onUnpin }: Props) {
               terminals={briefing.terminals}
               groundMap={briefing.groundMap}
               runwaysInUse={runwaysInUse}
-              hasAtis={atis.reports.length > 0}
+              hasAtis={atis.current.length > 0}
               closures={closures}
               wind={wind}
               standNote={standNoteOf(briefing, use)}

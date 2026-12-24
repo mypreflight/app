@@ -107,10 +107,10 @@ export default function AirportPreviewLayout() {
   const flightRunways = flightRunwaysAt(currentFlight, data.airport.id);
   const wind = metarWind(reports ?? [], resolveWeatherSource(user?.defaultWeatherSource));
   const runwaysInUse = {
-    arrival: atis.reports.flatMap((report) => report.arrivalRunways),
-    departure: atis.reports.flatMap((report) => report.departureRunways),
+    arrival: atis.current.flatMap((report) => report.arrivalRunways),
+    departure: atis.current.flatMap((report) => report.departureRunways),
   };
-  const closures = toReportedClosures(atis.reports, notamClosures);
+  const closures = toReportedClosures(atis.current, notamClosures);
   const openSource = ({ kind, id }: ClosureSource) => {
     clearFilter();
     const tab = kind === ClosureSourceKind.Notam ? "notams" : "atis";
@@ -118,12 +118,13 @@ export default function AirportPreviewLayout() {
       preventScrollReset: true,
     });
   };
-  const firstAtis = atis.reports[0] ?? null;
+  const firstAtis = atis.current[0] ?? null;
 
   const visible = useMemo(() => filterAirportSection(section, data, filter), [section, data, filter]);
   const context: AirportPreviewContext = {
     ...visible,
     weather,
+    atis,
     notamClosures,
     isFiltered: filter !== "",
     clearFilter,
@@ -157,7 +158,7 @@ export default function AirportPreviewLayout() {
             terminals={data.terminals}
             groundMap={groundMap}
             runwaysInUse={runwaysInUse}
-            hasAtis={atis.reports.length > 0}
+            hasAtis={atis.current.length > 0}
             closures={closures}
             wind={wind}
             standNote={null}

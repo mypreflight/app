@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { AtisSource } from "~/features/airport";
 import { SelectRunwayModal } from "~/features/flight/components/Modal/SelectRunwayModal";
+import { justPublished } from "../../../fixtures/airportBriefing";
 import { frankfurtRunways, frankfurtWeather, natFlight } from "../../../fixtures/briefing";
 import { notamClosures } from "../../../fixtures/closures";
 import assignments from "../../../fixtures/frankfurt-departure-assignments.json";
@@ -22,7 +23,7 @@ const meta = {
   args: {
     airport: frankfurt,
     kind: "departure",
-    weather: { status: "ready", reports: frankfurtWeather },
+    weather: { status: "ready", reports: justPublished(frankfurtWeather) },
     atisSource: null,
     currentSelectionId: assignments.runway.id,
     select: fn(),
@@ -101,6 +102,21 @@ export const ClosedByNotam: Story = {
 
     await expect(await body.findAllByText("Closed by NOTAM A2841/26")).toHaveLength(2);
     await waitFor(() => expect(document.querySelectorAll("path.rw-surface--closed")).toHaveLength(1));
+  },
+};
+
+export const OldAtis: Story = {
+  args: { weather: { status: "ready", reports: frankfurtWeather } },
+  parameters: {
+    docs: {
+      description: { story: "The ATIS is days old, which is said beside its time, so no runway is marked by it." },
+    },
+  },
+  play: async () => {
+    const body = within(document.body);
+
+    await expect(await body.findByText(/days old$/)).toBeInTheDocument();
+    await expect(body.queryByText(/^ATIS .*in use/)).not.toBeInTheDocument();
   },
 };
 

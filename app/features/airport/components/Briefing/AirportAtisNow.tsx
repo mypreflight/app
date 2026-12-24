@@ -1,10 +1,11 @@
-import { useId, useState } from "react";
+import { useEffect, useId } from "react";
 import { LuRadioTower } from "react-icons/lu";
 import { useAuth } from "~/app-state/useAuth";
 import { BriefingSectionHeader, RawReport } from "~/features/airport/components/Briefing/AirportWeatherNow";
 import { AtisSourceSwitch } from "~/features/airport/components/Library/AtisSourceSwitch";
+import { AtisAge } from "~/features/airport/components/Weather/AtisAge";
 import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather";
-import { useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
+import type { AtisChoice } from "~/features/airport/hooks/useAtisChoice";
 import { translateWeatherInformationType, translateWeatherSource } from "~/features/airport/i18n";
 import { type AirportWeatherReport, WeatherInformationType } from "~/features/airport/model/airport.model";
 import type { AtisEnd } from "~/features/airport/model/atis.model";
@@ -36,6 +37,8 @@ export type AskedAtis = {
 
 type Props = {
   weather: AirportWeather;
+  /** Held by the page, because its map shows the same source. */
+  choice: AtisChoice;
   runways: Runway[];
   ownRunway: OwnRunway | null;
   notams: Refreshed<AirportClosures>;
@@ -193,13 +196,14 @@ type AtisBlockProps = {
   notams: Refreshed<AirportClosures>;
   wind: Wind | null;
   titled: boolean;
+  isCurrent: boolean;
   askedFor: string | null;
 };
 
-function AtisBlock({ report, runways, ownRunway, notams, wind, titled, askedFor }: AtisBlockProps) {
+function AtisBlock({ report, runways, ownRunway, notams, wind, titled, isCurrent, askedFor }: AtisBlockProps) {
   const blockRef = useBroughtIntoView(askedFor);
   const letter = atisLetter(report.content);
-  const items = runwaysInUse(report, runways, ownRunway, notams);
+  const items = isCurrent ? runwaysInUse(report, runways, ownRunway, notams) : [];
   const verb = report.publishedAt === null ? "updated" : "published";
   const titleId = useId();
 
@@ -224,9 +228,15 @@ function AtisBlock({ report, runways, ownRunway, notams, wind, titled, askedFor 
             <span className="font-mono text-gray-700 dark:text-gray-300">
               {dateToZuluStamp(new Date(report.publishedAt ?? report.lastFetched))}
             </span>
+            {!isCurrent && <AtisAge report={report} />}
           </span>
         </span>
       </header>
+      {!isCurrent && (
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          Too old to say which runways are in use or closed, so the map leaves it out.
+        </p>
+      )}
       {items.length > 0 && (
         <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
           <h4
@@ -247,20 +257,20 @@ function AtisBlock({ report, runways, ownRunway, notams, wind, titled, askedFor 
   );
 }
 
-export function AirportAtisNow({ weather, runways, ownRunway, notams, asked = null }: Props) {
+export function AirportAtisNow({ weather, choice, runways, ownRunway, notams, asked = null }: Props) {
   const { user } = useAuth();
   const reports = weather.status === "ready" ? weather.reports : [];
-  const choice = useAtisChoice(weather, null);
+  const { select } = choice;
   const askedKey = asked?.key ?? null;
-  const [shownKey, setShownKey] = useState<string | null>(null);
+  const askedSource =
+    choice.sources.find((source) => atisReports(reports, source, null).some(({ id }) => id === asked?.reportId)) ??
+    null;
 
-  if (askedKey !== shownKey) {
-    setShownKey(askedKey);
-    const source = choice.sources.find((each) =>
-      atisReports(reports, each, null).some(({ id }) => id === asked?.reportId),
-    );
-    if (source !== undefined) choice.select(source);
-  }
+  useEffect(() => {
+    if (askedKey !== null && askedSource !== null) {
+      select(askedSource);
+    }
+  }, [askedKey, askedSource, select]);
 
   const wind = metarWind(reports, resolveWeatherSource(user?.defaultWeatherSource));
 
@@ -291,6 +301,7 @@ export function AirportAtisNow({ weather, runways, ownRunway, notams, asked = nu
             notams={notams}
             wind={wind}
             askedFor={report.id === asked?.reportId ? askedKey : null}
+            isCurrent={choice.current.includes(report)}
             titled={report.informationType !== WeatherInformationType.Atis}
           />
         ))

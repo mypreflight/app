@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import React, { type ComponentProps } from "react";
 import { expect, userEvent, within } from "storybook/test";
 import { AirportAtisNow } from "~/features/airport/components/Briefing/AirportAtisNow";
 import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather";
+import { useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
 import { WeatherSource } from "~/features/airport/model/airport.model";
 import { UserRole } from "~/features/user/model/user.model";
-import { frankfurtLayoutRunways, frankfurtRecentWeather } from "../../fixtures/airportBriefing";
+import { frankfurtLayoutRunways, frankfurtOldWeather, frankfurtRecentWeather } from "../../fixtures/airportBriefing";
 import { closure, notamClosures } from "../../fixtures/closures";
 import { signedInAs } from "../../support/auth";
 import { atWidth } from "../../support/frames";
@@ -24,9 +26,13 @@ const closingWeather: AirportWeather =
       }
     : frankfurtRecentWeather;
 
+function AtisNowOnPage(props: Omit<ComponentProps<typeof AirportAtisNow>, "choice">) {
+  return <AirportAtisNow {...props} choice={useAtisChoice(props.weather, null)} />;
+}
+
 const meta = {
   title: "Library/Airport briefing/ATIS now",
-  component: AirportAtisNow,
+  component: AtisNowOnPage,
   decorators: [atWidth(440), signedInAs(UserRole.CabinCrew)],
   args: {
     weather: frankfurtRecentWeather,
@@ -44,12 +50,13 @@ arrow across the runway and as the wind chip the flight briefing uses, with the 
 tailwind is orange. An airport with separate arrival and departure ATIS shows both. On the pinned airports drawer,
 the runway the pilot's flight plans to use is listed too, marked "Not in use" when the ATIS uses another, or
 "Closed by" with the ATIS or the NOTAM that closes it. The switch
-picks the source, starting from the pilot's default ATIS source.
+picks the source, starting from the pilot's default ATIS source, for the page's map too. An ATIS more than 6 hours
+old keeps its text and says its age, but no longer which runways are in use or closed.
 `,
       },
     },
   },
-} satisfies Meta<typeof AirportAtisNow>;
+} satisfies Meta<typeof AtisNowOnPage>;
 
 export default meta;
 
@@ -136,6 +143,26 @@ export const InUseButClosedByNotam: Story = {
       .find((item) => item.textContent?.startsWith("25C"));
     await expect(row).toHaveTextContent("Closed by NOTAM A2841/26");
     await expect(row).toHaveTextContent("Departures");
+  },
+};
+
+export const Old: Story = {
+  args: {
+    weather: frankfurtOldWeather,
+    ownRunway: runway07C === undefined ? null : { runway: runway07C, end: "departure" },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: "Nobody has read Frankfurt's ATIS for days: the text stays, its age beside it, and no runway is listed.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("Information Kilo")).toBeVisible();
+    await expect(canvas.getByText(/days old$/)).toBeVisible();
+    await expect(canvas.queryByRole("list", { name: "Runways in use" })).toBeNull();
   },
 };
 

@@ -6,6 +6,10 @@ import {
 } from "~/features/airport/model/airport.model";
 import type { AtisEnd, RunwayUse } from "~/features/airport/model/atis.model";
 import { allAtisInformationTypes, allAtisSources } from "~/features/airport/model/calculation/airport.calculation";
+import { HOUR_MS } from "~/shared/lib/time";
+
+/** An ATIS is renewed about every hour, so an older one no longer says what is in use or closed. */
+const CURRENT_FOR_MS = 6 * HOUR_MS;
 
 const ATIS_TYPES_FOR: Record<AtisEnd, WeatherInformationType[]> = {
   departure: [WeatherInformationType.AtisDeparture, WeatherInformationType.Atis],
@@ -27,6 +31,14 @@ function providerReports(reports: AirportWeatherReport[], provider: WeatherSourc
 
 function issuedAt(report: AirportWeatherReport): number {
   return new Date(report.publishedAt ?? report.lastFetched).getTime();
+}
+
+export function isCurrentAtis(report: AirportWeatherReport, now: Date): boolean {
+  return now.getTime() - issuedAt(report) < CURRENT_FOR_MS;
+}
+
+export function atisAgeHours(report: AirportWeatherReport, now: Date): number {
+  return Math.floor((now.getTime() - issuedAt(report)) / HOUR_MS);
 }
 
 function newestIssue(reports: AirportWeatherReport[]): number {
