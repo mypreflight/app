@@ -6,7 +6,10 @@ import { twMerge } from "tailwind-merge";
 import { useElementSize } from "~/shared/hooks/useElementSize";
 import { type GroupedRows, groupRows } from "~/shared/lib/rowGroups";
 import { DataTablePager } from "~/shared/ui/DataTable/DataTablePager";
-import type { DataTableColumn, ListOrder, Noun, RowGroup } from "~/shared/ui/DataTable/dataTable.model";
+import { DataTablePlaceholder } from "~/shared/ui/DataTable/DataTablePlaceholder";
+import type { DataTableColumn, EmptyRow, ListOrder, Noun, RowGroup } from "~/shared/ui/DataTable/dataTable.model";
+import { EmptyRowMessage } from "~/shared/ui/DataTable/EmptyRowMessage";
+import { NoMatchIllustration } from "~/shared/ui/DataTable/NoMatchIllustration";
 import { OrderButton } from "~/shared/ui/DataTable/OrderButton";
 import { LinkedTableRow } from "~/shared/ui/Table/LinkedTableRow";
 import { dataTableTheme } from "~/styles/theme";
@@ -16,14 +19,15 @@ const EVERY_COLUMN_FITS_FROM = 1040;
 
 type Props<Row> = {
   columns: DataTableColumn<Row>[];
-  rows: Row[];
+  rows: Row[] | null;
   rowKey: (row: Row) => string;
   rowHref: (row: Row) => string;
   rowLabel: (row: Row) => string;
   stackedRow: (row: Row) => ReactNode;
   groupOf: ((row: Row) => RowGroup) | null;
   noun: Noun;
-  noMatchMessage?: string;
+  emptyRow: EmptyRow;
+  noMatchRow?: EmptyRow;
   total: number;
   matching: number;
   activeFilterCount: number;
@@ -39,6 +43,7 @@ type Props<Row> = {
 
 type RowsProps<Row> = Pick<Props<Row>, "rowKey" | "rowHref"> & {
   groups: GroupedRows<Row>[];
+  standIn: ReactNode;
 };
 
 type WideRowsProps<Row> = RowsProps<Row> & Pick<Props<Row>, "columns">;
@@ -49,12 +54,22 @@ const HEADER_LOOK = "bg-gray-50 dark:bg-gray-800/50";
 const GROUP_LOOK = "bg-gray-50 text-gray-600 dark:bg-gray-950/60 dark:text-gray-300";
 
 function countLabel(noun: Noun, matching: number, total: number, isFiltered: boolean): string {
+  if (total === 0 && !isFiltered) return `No ${noun.many}`;
+
   const counted = `${total.toLocaleString("en-US")} ${total === 1 ? noun.one : noun.many}`;
 
   return isFiltered ? `${matching.toLocaleString("en-US")} of ${counted}` : counted;
 }
 
-function WideRows<Row>({ columns, groups, rowKey, rowHref }: WideRowsProps<Row>) {
+function noMatchRowOf({ one, many }: Noun): EmptyRow {
+  return {
+    illustration: <NoMatchIllustration />,
+    title: `No ${many} match these filters`,
+    text: `Clear them to see every ${one} in this list.`,
+  };
+}
+
+function WideRows<Row>({ columns, groups, standIn, rowKey, rowHref }: WideRowsProps<Row>) {
   const weight = columns.reduce((sum, column) => sum + column.weight, 0);
 
   return (
@@ -93,11 +108,22 @@ function WideRows<Row>({ columns, groups, rowKey, rowHref }: WideRowsProps<Row>)
           ))}
         </TableBody>
       ))}
+      {standIn !== null && (
+        <TableBody>
+          <TableRow>
+            <td colSpan={columns.length} className="p-0">
+              {standIn}
+            </td>
+          </TableRow>
+        </TableBody>
+      )}
     </Table>
   );
 }
 
-function StackedRows<Row>({ groups, rowKey, rowHref, rowLabel, stackedRow }: StackedRowsProps<Row>) {
+function StackedRows<Row>({ groups, standIn, rowKey, rowHref, rowLabel, stackedRow }: StackedRowsProps<Row>) {
+  if (standIn !== null) return <div className="border-t border-gray-200 dark:border-gray-800">{standIn}</div>;
+
   return groups.map(({ key, group, rows }) => (
     <section key={key}>
       {group !== null && (
@@ -125,7 +151,8 @@ export function DataTable<Row>({
   rows,
   groupOf,
   noun,
-  noMatchMessage = `No ${noun.many} match these filters.`,
+  emptyRow,
+  noMatchRow = noMatchRowOf(noun),
   total,
   matching,
   activeFilterCount,
@@ -147,14 +174,26 @@ export function DataTable<Row>({
   const filtersId = useId();
   const isStacked = width > 0 && width < COLUMNS_FIT_FROM;
   const isFiltered = activeFilterCount > 0;
-  const groups = groupRows(rows, groupOf);
+  const groups = groupRows(rows ?? [], groupOf);
   const shownColumns = columns.filter(({ isWideOnly }) => !isWideOnly || width >= EVERY_COLUMN_FITS_FROM);
+  const clearFilters = isFiltered && (
+    <Button color="light" size="xs" onClick={onClearFilters}>
+      Clear filters
+    </Button>
+  );
+  const message = isFiltered ? { ...noMatchRow, action: clearFilters } : emptyRow;
+  const standIn =
+    rows === null ? (
+      <DataTablePlaceholder columns={shownColumns} isGrouped={groupOf !== null} isStacked={isStacked} />
+    ) : rows.length === 0 ? (
+      <EmptyRowMessage row={message} isStacked={isStacked} />
+    ) : null;
 
   return (
     <section
       ref={ref}
       aria-label={noun.many}
-      aria-busy={isLoading}
+      aria-busy={isLoading || rows === null}
       className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
     >
       <div
@@ -165,14 +204,10 @@ export function DataTable<Row>({
         )}
       >
         <span aria-live="polite" className="text-sm font-semibold tabular-nums text-gray-900 dark:text-white">
-          {countLabel(noun, matching, total, isFiltered)}
+          {rows === null ? "Loading…" : countLabel(noun, matching, total, isFiltered)}
         </span>
         <span className="flex flex-wrap items-center gap-1.5">
-          {isFiltered && (
-            <Button color="light" size="xs" onClick={onClearFilters}>
-              Clear filters
-            </Button>
-          )}
+          {clearFilters}
           {isStacked && (
             <Button
               color="light"
@@ -208,28 +243,27 @@ export function DataTable<Row>({
         </div>
       )}
 
-      <div className={twMerge("transition-opacity", isLoading && rows.length > 0 && "opacity-60")}>
+      <div className={twMerge("transition-opacity", isLoading && rows !== null && "opacity-60")}>
         {isStacked ? (
-          <StackedRows groups={groups} rowKey={rowKey} rowHref={rowHref} rowLabel={rowLabel} stackedRow={stackedRow} />
+          <StackedRows
+            groups={groups}
+            standIn={standIn}
+            rowKey={rowKey}
+            rowHref={rowHref}
+            rowLabel={rowLabel}
+            stackedRow={stackedRow}
+          />
         ) : (
-          <WideRows columns={shownColumns} groups={groups} rowKey={rowKey} rowHref={rowHref} />
+          <WideRows columns={shownColumns} groups={groups} standIn={standIn} rowKey={rowKey} rowHref={rowHref} />
         )}
       </div>
 
-      {rows.length === 0 && (
-        <div className="flex flex-col items-center gap-3 border-t border-gray-200 px-4 py-10 dark:border-gray-800">
-          <p className="text-sm font-semibold text-gray-900 dark:text-white">
-            {isLoading ? `Loading ${noun.many}…` : noMatchMessage}
-          </p>
-          {!isLoading && isFiltered && (
-            <Button color="light" size="xs" onClick={onClearFilters}>
-              Clear filters
-            </Button>
-          )}
-        </div>
-      )}
-
-      <DataTablePager page={page} pageSize={pageSize} total={matching} onPageChange={onPageChange} />
+      <DataTablePager
+        page={page}
+        pageSize={pageSize}
+        total={rows === null ? null : matching}
+        onPageChange={onPageChange}
+      />
     </section>
   );
 }

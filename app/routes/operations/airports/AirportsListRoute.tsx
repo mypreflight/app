@@ -12,7 +12,6 @@ import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { LoadFailedState } from "~/shared/ui/Display/LoadFailedState";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
-import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 
 const ENRICH_PARAM = "enrich";
 
@@ -83,10 +82,9 @@ export default function AirportsListRoute() {
         }
       />
 
-      {(airports === null || isUngraded) && !hasFailed && <LoadingData />}
       {hasFailed && <LoadFailedState title="Airports could not be retrieved." onRetry={reload} />}
-      {airports !== null && !isUngraded && !hasFailed && (
-        <AirportTable airports={airports} isLoading={isLoading} onEnrich={openEnrichment} />
+      {!hasFailed && (
+        <AirportTable airports={isUngraded ? null : airports} isLoading={isLoading} onEnrich={openEnrichment} />
       )}
 
       {enriching !== null && <EnrichAirportDataModal airport={enriching} close={closeEnrichment} onApplied={reload} />}

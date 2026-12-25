@@ -10,24 +10,32 @@ import {
 import { decksOf, HOLD_FILTERS } from "~/features/cargo-hold/model/calculation/holdTable.calculation";
 import { type AircraftHoldLayout, HoldDeckName } from "~/features/cargo-hold/model/cargoHold.model";
 import type { NamedHoldLayout } from "~/features/cargo-hold/model/namedHoldLayout.model";
+import { ContainersIllustration } from "~/features/flight/components/FuelAndLoadsheet/ContainersIllustration";
 import { toHuman } from "~/i18n/translate";
 import { useFilteredRows } from "~/shared/hooks/useFilteredRows";
 import { ChoiceColumnFilter } from "~/shared/ui/DataTable/ChoiceColumnFilter";
 import { ColumnHeading } from "~/shared/ui/DataTable/ColumnHeading";
 import { DataTable } from "~/shared/ui/DataTable/DataTable";
-import type { DataTableColumn, FilterOption } from "~/shared/ui/DataTable/dataTable.model";
+import type { DataTableColumn, EmptyRow, FilterOption } from "~/shared/ui/DataTable/dataTable.model";
 import { TextColumnFilter } from "~/shared/ui/DataTable/TextColumnFilter";
 
 const PAGE_SIZE = 25;
 const NOUN = { one: "type", many: "types" };
+const EMPTY_ROW: EmptyRow = {
+  illustration: <ContainersIllustration />,
+  title: "The catalogue is empty",
+  text: "No aircraft type has a hold configuration yet.",
+};
 
 const DECK_OPTIONS: FilterOption[] = Object.values(HoldDeckName).map((deck) => ({
   value: deck,
   label: toHuman.cargoHold.deck(deck),
 }));
 
+const NO_LAYOUTS: AircraftHoldLayout[] = [];
+
 type Props = {
-  layouts: AircraftHoldLayout[];
+  layouts: AircraftHoldLayout[] | null;
   airframes: Airframe[];
 };
 
@@ -41,7 +49,8 @@ function volumeLabel(layout: AircraftHoldLayout): string {
   return variant === null ? "–" : `${(Math.round(volumeOf(variant) * 10) / 10).toLocaleString("en-US")} m³`;
 }
 
-export function HoldTable({ layouts, airframes }: Props) {
+export function HoldTable({ layouts: loaded, airframes }: Props) {
+  const layouts = loaded ?? NO_LAYOUTS;
   const named = useMemo(() => {
     const names = new Map(airframes.map(({ type, name }) => [type, name]));
 
@@ -152,7 +161,7 @@ export function HoldTable({ layouts, airframes }: Props) {
   return (
     <DataTable
       columns={columns}
-      rows={table.rows}
+      rows={loaded === null ? null : table.rows}
       rowKey={({ type }) => type}
       rowHref={pathOf}
       rowLabel={({ type }) => type}
@@ -167,6 +176,7 @@ export function HoldTable({ layouts, airframes }: Props) {
       )}
       groupOf={null}
       noun={NOUN}
+      emptyRow={EMPTY_ROW}
       total={layouts.length}
       matching={table.matching}
       activeFilterCount={table.activeFilterCount}

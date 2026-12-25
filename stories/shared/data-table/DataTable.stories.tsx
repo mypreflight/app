@@ -8,9 +8,11 @@ import { ChoiceColumnFilter } from "~/shared/ui/DataTable/ChoiceColumnFilter";
 import { ColumnHeading } from "~/shared/ui/DataTable/ColumnHeading";
 import { DataTable } from "~/shared/ui/DataTable/DataTable";
 import { DateColumnFilter } from "~/shared/ui/DataTable/DateColumnFilter";
-import type { ListOrder } from "~/shared/ui/DataTable/dataTable.model";
+import type { EmptyRow, ListOrder } from "~/shared/ui/DataTable/dataTable.model";
+import { NoMatchIllustration } from "~/shared/ui/DataTable/NoMatchIllustration";
 import { StatusDot } from "~/shared/ui/DataTable/StatusDot";
 import { TextColumnFilter } from "~/shared/ui/DataTable/TextColumnFilter";
+import { expectEmptyRow } from "../../support/emptyRow";
 import { atWidth, expectPhonePageFits, onPhonePage } from "../../support/frames";
 
 type Movement = {
@@ -43,14 +45,27 @@ const KINDS = [
   { value: "arrival", label: "Arrival", lead: <StatusDot tone="green" /> },
 ];
 
+const EMPTY_ROW: EmptyRow = {
+  illustration: <NoMatchIllustration />,
+  title: "No movements today",
+  text: "A movement appears here when its stand is given out.",
+};
+
 type Props = {
   isGrouped: boolean;
   isLoading: boolean;
+  movements: Movement[] | null;
 };
 
-function Movements({ isGrouped, isLoading }: Props) {
+const NONE: Movement[] = [];
+
+function Movements({ isGrouped, isLoading, movements }: Props) {
   const [order, setOrder] = useState<ListOrder>("newest");
-  const ordered = useMemo(() => (order === "oldest" ? MOVEMENTS : MOVEMENTS.toReversed()), [order]);
+  const ordered = useMemo(() => {
+    const known = movements ?? NONE;
+
+    return order === "oldest" ? known : known.toReversed();
+  }, [movements, order]);
   const table = useFilteredRows(ordered, FILTERS, 10);
   const kindOf = ({ isDeparture }: Movement) => (
     <span className="flex items-center gap-2">
@@ -115,7 +130,7 @@ function Movements({ isGrouped, isLoading }: Props) {
           cell: kindOf,
         },
       ]}
-      rows={table.rows}
+      rows={movements === null ? null : table.rows}
       rowKey={({ id }) => id}
       rowHref={({ id }) => `/${id}`}
       rowLabel={({ callsign }) => callsign}
@@ -127,7 +142,8 @@ function Movements({ isGrouped, isLoading }: Props) {
       )}
       groupOf={isGrouped ? ({ day }) => ({ key: day, label: <span className="font-mono">{day}</span> }) : null}
       noun={{ one: "movement", many: "movements" }}
-      total={MOVEMENTS.length}
+      emptyRow={EMPTY_ROW}
+      total={ordered.length}
       matching={table.matching}
       activeFilterCount={table.activeFilterCount}
       isLoading={isLoading}
@@ -145,10 +161,11 @@ const meta = {
   title: "Shared/Data table/Table",
   component: Movements,
   decorators: [atWidth(1124)],
-  args: { isGrouped: false, isLoading: false },
+  args: { isGrouped: false, isLoading: false, movements: MOVEMENTS },
   argTypes: {
     isGrouped: { description: "Puts rows of one day under a heading row." },
     isLoading: { description: "Dims the rows while the next page is on its way." },
+    movements: { control: false, description: "The whole list, or null until it is first read." },
   },
   parameters: {
     docs: {
@@ -190,9 +207,9 @@ export const FilteredByText: Story = {
 };
 
 export const NothingMatches: Story = {
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await userEvent.type(canvas.getByPlaceholderText("Callsign"), "zzz");
-    await expect(await canvas.findByText("No movements match these filters.")).toBeVisible();
+    await expectEmptyRow(canvasElement, "No movements match these filters");
   },
 };
 
@@ -222,6 +239,41 @@ export const Loading: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("region")).toHaveAttribute("aria-busy", "true");
     await expect(canvas.getByText("DLH122")).toBeInTheDocument();
+  },
+};
+
+export const FirstLoad: Story = {
+  args: { movements: null, isGrouped: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("table")).toBeVisible();
+    await expect(canvas.getByText("Loading…")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Next" })).toBeDisabled();
+  },
+};
+
+export const Empty: Story = {
+  args: { movements: [] },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText("No movements")).toBeVisible();
+    await expectEmptyRow(canvasElement, "No movements today");
+    await expect(canvas.queryByRole("button", { name: "Clear filters" })).toBeNull();
+  },
+};
+
+export const FirstLoadOnPhone: Story = {
+  args: { movements: null },
+  decorators: [onPhonePage(296)],
+  play: async ({ canvasElement }) => {
+    await expectPhonePageFits(canvasElement);
+  },
+};
+
+export const EmptyOnPhone: Story = {
+  args: { movements: [] },
+  decorators: [onPhonePage(296)],
+  play: async ({ canvasElement }) => {
+    await expectEmptyRow(canvasElement, "No movements today");
+    await expectPhonePageFits(canvasElement);
   },
 };
 

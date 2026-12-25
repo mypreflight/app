@@ -6,7 +6,6 @@ import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { LoadFailedState } from "~/shared/ui/Display/LoadFailedState";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
-import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 
 export default function CargoHoldsListRoute() {
   usePageTitle("Cargo hold catalogue");
@@ -47,8 +46,7 @@ export default function CargoHoldsListRoute() {
       </p>
 
       {hasFailed && <LoadFailedState title="The hold catalogue could not be retrieved." onRetry={load} />}
-      {!hasFailed && layouts === null && <LoadingData />}
-      {!hasFailed && layouts !== null && <HoldTable layouts={layouts} airframes={airframes} />}
+      {!hasFailed && <HoldTable layouts={layouts} airframes={airframes} />}
     </>
   );
 }

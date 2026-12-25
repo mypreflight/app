@@ -3,7 +3,6 @@ import { Outlet, useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
 import { useAirportManagement } from "~/features/airport/components/Management/airportManagementContext";
 import type { ParkingPosition } from "~/features/parking-position";
-import { ParkingPositionListEmptyState } from "~/features/parking-position/components/ParkingPositionListEmptyState";
 import { RemoveParkingPositionModal } from "~/features/parking-position/components/RemoveParkingPositionModal";
 import { StandTable } from "~/features/parking-position/components/Table/StandTable";
 import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
@@ -34,11 +33,7 @@ export default function AirportParkingPositionsRoute() {
 
   return (
     <>
-      {parkingPositions.length > 0 ? (
-        <StandTable airport={airport} stands={parkingPositions} terminals={terminals} onRemove={setPendingRemove} />
-      ) : (
-        <ParkingPositionListEmptyState airportId={airport.id} hasTerminals={terminals.length > 0} />
-      )}
+      <StandTable airport={airport} stands={parkingPositions} terminals={terminals} onRemove={setPendingRemove} />
 
       {pendingRemove && (
         <RemoveParkingPositionModal

@@ -9,7 +9,6 @@ import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { LoadFailedState } from "~/shared/ui/Display/LoadFailedState";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
-import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 
 type RefreshState =
   | { status: "idle" }
@@ -82,10 +81,7 @@ export default function CabinLayoutsListRoute() {
       )}
 
       {hasFailed && <LoadFailedState title="Cabin layouts could not be retrieved." onRetry={load} />}
-      {!hasFailed && layouts === null && <LoadingData />}
-      {!hasFailed && layouts !== null && (
-        <CabinLayoutTable layouts={layouts} operators={operators} airframes={airframes} />
-      )}
+      {!hasFailed && <CabinLayoutTable layouts={layouts} operators={operators} airframes={airframes} />}
     </>
   );
 }

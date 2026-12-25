@@ -4,6 +4,7 @@ import { HiPlus } from "react-icons/hi";
 import { Link } from "react-router";
 import { useAirportOptions } from "~/features/airport/hooks/useAirportOptions";
 import { CrewAvatar } from "~/features/flight/components/Crew/CrewAvatar";
+import { OpenRotationIllustration } from "~/features/rotation/components/Table/OpenRotationIllustration";
 import { RotationRouteCell } from "~/features/rotation/components/Table/RotationRouteCell";
 import {
   hasGap,
@@ -22,7 +23,7 @@ import { ChoiceColumnFilter } from "~/shared/ui/DataTable/ChoiceColumnFilter";
 import { ColumnHeading } from "~/shared/ui/DataTable/ColumnHeading";
 import { DataTable } from "~/shared/ui/DataTable/DataTable";
 import { DateColumnFilter } from "~/shared/ui/DataTable/DateColumnFilter";
-import type { DataTableColumn, FilterOption, ListOrder } from "~/shared/ui/DataTable/dataTable.model";
+import type { DataTableColumn, EmptyRow, FilterOption, ListOrder } from "~/shared/ui/DataTable/dataTable.model";
 import { StatusDot } from "~/shared/ui/DataTable/StatusDot";
 import { TextColumnFilter } from "~/shared/ui/DataTable/TextColumnFilter";
 import { dateToIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
@@ -35,6 +36,12 @@ const STATUS_OPTIONS: FilterOption[] = Object.values(RotationStatus).map((status
   label: toHuman.rotation.status(status),
   lead: <StatusDot tone={rotationToneOf(status)} />,
 }));
+
+const EMPTY_ROW: EmptyRow = {
+  illustration: <OpenRotationIllustration />,
+  title: "No rotations",
+  text: "Create a rotation to give one pilot several flights in a row.",
+};
 
 type Props = {
   operatorId: string;
@@ -236,6 +243,7 @@ export function RotationTable({ operatorId, rotations, pilotNames, onCreate }: P
       )}
       groupOf={null}
       noun={NOUN}
+      emptyRow={EMPTY_ROW}
       total={rotations.length}
       matching={table.matching}
       activeFilterCount={table.activeFilterCount}

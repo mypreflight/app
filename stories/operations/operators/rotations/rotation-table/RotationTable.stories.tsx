@@ -5,6 +5,7 @@ import { type Rotation, RotationStatus } from "~/features/rotation/model/rotatio
 import { airportMarker, outlinesOf } from "../../../../fixtures/airports";
 import { alanDoe, americanAirlines, fleetAirports, rotationFixture, shuttleLegs } from "../../../../fixtures/fleet";
 import { withApi } from "../../../../support/api";
+import { expectEmptyRow } from "../../../../support/emptyRow";
 import { atWidth, expectPhonePageFits, onPhonePage } from "../../../../support/frames";
 import { onPage } from "../../../../support/navigation";
 
@@ -94,6 +95,14 @@ export const FilteredByDate: Story = {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("2 of 3 rotations")).toBeVisible();
     await expect(canvas.getByRole("button", { name: /^Dates/ })).toHaveTextContent("16DEC");
+  },
+};
+
+export const NoRotations: Story = {
+  args: { rotations: [] },
+  play: async ({ canvas, canvasElement }) => {
+    await expectEmptyRow(canvasElement, "Create a rotation to give one pilot several flights in a row.");
+    await expect(canvas.getByRole("button", { name: "Create rotation" })).toBeVisible();
   },
 };
 

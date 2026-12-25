@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, fn, screen, userEvent, waitFor } from "storybook/test";
-import { FlightListEmptyState } from "~/features/flight/components/Table/FlightListEmptyState";
 import { FlightTable } from "~/features/flight/components/Table/FlightTable";
 import { type Flight, FlightPhase, FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
 import type { FlightPage } from "~/features/flight/model/flightListQuery.model";
@@ -10,6 +9,7 @@ import { airportMarker, outlinesOf } from "../../../fixtures/airports";
 import { alanDoe, fleetAirports, michaelDoe } from "../../../fixtures/fleet";
 import { type FlightFixtureOptions, flightFixture } from "../../../fixtures/flights";
 import { withApi } from "../../../support/api";
+import { expectEmptyRow } from "../../../support/emptyRow";
 import { atWidth, expectPhonePageFits, onPhonePage } from "../../../support/frames";
 import { withDataRefresh } from "../../../support/refresh";
 
@@ -65,6 +65,9 @@ function lastRequest(): URLSearchParams {
   return call[0];
 }
 
+let heldPage = Promise.withResolvers<FlightPage>();
+const fetchHeldPage = () => heldPage.promise;
+
 const meta = {
   title: "Operations/Flight/Flight table/Table",
   component: FlightTable,
@@ -79,13 +82,12 @@ const meta = {
   ],
   args: {
     phase: FlightPhase.Ongoing,
-    emptyState: <FlightListEmptyState message="No flights are under way." />,
   },
   argTypes: {
     phase: { description: "Which of the three pages it lists: flight plans, current flights or flight history." },
-    emptyState: { control: false, description: "What stands in for the table while the page has no flights at all." },
   },
   beforeEach: () => {
+    heldPage = Promise.withResolvers<FlightPage>();
     fetchFlightPage.mockClear();
   },
   parameters: {
@@ -193,8 +195,60 @@ export const WithoutDayHeadings: Story = {
 
 export const NoFlights: Story = {
   decorators: [withApi({ airportService, flightService: { fetchFlightPage: pageOf([]) } })],
-  play: async ({ canvas }) => {
-    await expect(await canvas.findByText("No flights are under way.")).toBeVisible();
+  play: async ({ canvas, canvasElement }) => {
+    await expectEmptyRow(canvasElement, "No flights under way");
+    await expect(canvas.getByText("No flights")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Open Flight plans" })).toHaveAttribute("href", "/flights");
+    await expect(canvas.getByRole("button", { name: /^Status/ })).toBeVisible();
+  },
+};
+
+export const NoFlightPlans: Story = {
+  args: { phase: FlightPhase.Upcoming },
+  decorators: [withApi({ airportService, flightService: { fetchFlightPage: pageOf([]) } })],
+  play: async ({ canvasElement }) => {
+    await expectEmptyRow(canvasElement, "No flights planned");
+  },
+};
+
+export const NoFinishedFlights: Story = {
+  args: { phase: FlightPhase.Finished },
+  decorators: [withApi({ airportService, flightService: { fetchFlightPage: pageOf([]) } })],
+  play: async ({ canvasElement }) => {
+    await expectEmptyRow(canvasElement, "No finished flights");
+  },
+};
+
+export const EmptyWithoutAJump: Story = {
+  decorators: [withApi({ airportService, flightService: { fetchFlightPage: fetchHeldPage } })],
+  play: async ({ canvas, canvasElement }) => {
+    const region = canvas.getByRole("region");
+    const table = canvas.getByRole("table");
+    const height = region.getBoundingClientRect().height;
+    await expect(region).toHaveAttribute("aria-busy", "true");
+    await expect(canvas.getByText("Loading…")).toBeVisible();
+
+    heldPage.resolve({ flights: [], totalCount: 0 });
+
+    await expectEmptyRow(canvasElement, "No flights under way");
+    await expect(canvas.getByRole("table")).toBe(table);
+    await expect(region.getBoundingClientRect().height).toBe(height);
+  },
+};
+
+export const EmptyWithoutAJumpOnAPhone: Story = {
+  ...EmptyWithoutAJump,
+  decorators: [onPhonePage(366), withApi({ airportService, flightService: { fetchFlightPage: fetchHeldPage } })],
+  play: async ({ canvas, canvasElement }) => {
+    const region = canvas.getByRole("region");
+    await waitFor(() => expect(canvas.queryByRole("table")).toBeNull());
+    const height = region.getBoundingClientRect().height;
+
+    heldPage.resolve({ flights: [], totalCount: 0 });
+
+    await expectEmptyRow(canvasElement, "No flights under way");
+    await expect(region.getBoundingClientRect().height).toBe(height);
+    await expectPhonePageFits(canvasElement);
   },
 };
 
