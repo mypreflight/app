@@ -13,3 +13,5 @@ export const LIBRARY_EMPTY =
   "rounded-xl border border-dashed border-gray-300 bg-gray-50 px-5 py-7 text-center text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-400";
 
 export const LOCAL_TIME_REFRESH_MS = 15_000;
+
+export const LIBRARY_ROW_DIAGRAM = "size-10 rounded-lg @max-[32rem]/row:hidden";

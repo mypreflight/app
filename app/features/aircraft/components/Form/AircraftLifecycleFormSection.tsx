@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { etopsThresholdSelectOptions } from "~/features/aircraft/components/Form/etopsThresholdSelectOptions";
 import type { AircraftLifecycleFormValues } from "~/features/aircraft/schema";
 import { aircraftLifecycleSchema } from "~/features/aircraft/schema";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { airportSelectOptions } from "~/features/airport/components/Airport/airportSelectOptions";
 import { AdvancedSelect } from "~/shared/ui/Form/AdvancedSelect/AdvancedSelect";
 import { FormSection } from "~/shared/ui/Form/FormSection";
@@ -10,7 +10,7 @@ import { ManagedFloatingInputBlock } from "~/shared/ui/Form/Managed/ManagedFloat
 
 type Props = {
   data: AircraftLifecycleFormValues;
-  airports: Airport[];
+  airports: AirportMarker[];
   defaultEditable?: boolean;
   onSubmit: (data: AircraftLifecycleFormValues) => void;
 };

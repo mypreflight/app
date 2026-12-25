@@ -1,9 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { AirportDiagramPlate } from "~/features/airport/components/Library/AirportDiagramPlate";
 import { AirportListRow } from "~/features/airport/components/Library/AirportListRow";
+import { LIBRARY_ROW_DIAGRAM } from "~/features/airport/components/Library/libraryLayout";
+import { DiagramSize } from "~/features/airport/model/airportDiagram.model";
+import type { NearestAirport } from "~/features/airport/model/nearestAirport.model";
 import { kennedy, philadelphia } from "../../fixtures/airportsLibrary";
 import { atWidth, CARD_WIDTHS } from "../../support/frames";
+
+function plateOf({ shape, runways }: Pick<NearestAirport, "shape" | "runways">) {
+  return <AirportDiagramPlate shape={shape} runways={runways} size={DiagramSize.Row} className={LIBRARY_ROW_DIAGRAM} />;
+}
 
 const meta = {
   title: "Library/Airports library/Airport row",
@@ -18,7 +26,7 @@ const meta = {
   ],
   args: {
     airport: philadelphia,
-    runways: philadelphia.runways,
+    diagram: plateOf(philadelphia),
     here: false,
     distanceNm: philadelphia.distanceNm,
     query: "",
@@ -28,7 +36,7 @@ const meta = {
   },
   argTypes: {
     airport: { control: false, description: "The airport the row opens." },
-    runways: { control: false, description: "Its runways, drawn on the plate; a search match passes none." },
+    diagram: { control: false, description: "Its drawing; a search match draws only the outline, read by itself." },
     here: { description: "Whether the pilot is at this airport, which reads as Here instead of a distance." },
     distanceNm: { description: "How far it is from the pilot, in nautical miles; nothing while that is unknown." },
     query: { description: "The search, whose match is highlighted in the codes, name and city." },
@@ -68,7 +76,7 @@ export const Nearby: Story = {
 };
 
 export const Here: Story = {
-  args: { airport: kennedy, runways: kennedy.runways, here: true, distanceNm: 0, pinned: true },
+  args: { airport: kennedy, diagram: plateOf(kennedy), here: true, distanceNm: 0, pinned: true },
   parameters: { docs: { description: { story: "The airport the pilot is at, pinned." } } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -78,7 +86,7 @@ export const Here: Story = {
 };
 
 export const SearchMatch: Story = {
-  args: { airport: kennedy, runways: [], query: "york", distanceNm: null },
+  args: { airport: kennedy, diagram: plateOf({ shape: kennedy.shape, runways: [] }), query: "york", distanceNm: null },
   parameters: {
     docs: {
       description: {

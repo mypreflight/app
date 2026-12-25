@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { airportSelectOptions } from "~/features/airport/components/Airport/airportSelectOptions";
 import { useApi } from "~/shared/api/useApi";
 import { AdvancedSelect } from "~/shared/ui/Form/AdvancedSelect/AdvancedSelect";
@@ -10,10 +10,10 @@ type Props = {
 
 export function TravelDestinationField({ excludeAirportId }: Props) {
   const { airportService } = useApi();
-  const [airports, setAirports] = useState<Airport[]>([]);
+  const [airports, setAirports] = useState<AirportMarker[]>([]);
 
   useEffect(() => {
-    airportService.fetchAll().then(setAirports);
+    airportService.fetchMarkers().then(setAirports);
   }, [airportService]);
 
   const options = useMemo(() => {

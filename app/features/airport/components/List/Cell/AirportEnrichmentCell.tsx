@@ -1,11 +1,11 @@
 import React from "react";
 import { HiCloudDownload } from "react-icons/hi";
 import { AirportOsmImportBadge } from "~/features/airport/components/Import/AirportOsmImportBadge";
-import type { ManagedAirport } from "~/features/airport/model/airport.model";
+import type { ListedAirport } from "~/features/airport/model/airport.model";
 
 type Props = {
-  airport: ManagedAirport;
-  onEnrich: (airport: ManagedAirport) => void;
+  airport: ListedAirport;
+  onEnrich: (airport: ListedAirport) => void;
 };
 
 export function AirportEnrichmentCell({ airport, onEnrich }: Props) {

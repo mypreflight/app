@@ -1,18 +1,13 @@
 import React from "react";
-import { AirportShape } from "~/features/airport/components/Airport/AirportShape";
-import type { Airport } from "~/features/airport/model/airport.model";
+import { AirportOutlineAvatar } from "~/features/airport/components/Airport/AirportOutlineAvatar";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import type { AdvancedSelectOption } from "~/shared/ui/Form/AdvancedSelect/AdvancedSelect";
-import { OptionAvatarFrame } from "~/shared/ui/Form/AdvancedSelect/OptionAvatarFrame";
 
-export function airportSelectOptions(airports: Airport[]): AdvancedSelectOption[] {
+export function airportSelectOptions(airports: AirportMarker[]): AdvancedSelectOption[] {
   return airports.map((airport) => ({
     value: airport.id,
     keywords: [airport.iataCode, airport.icaoCode, airport.city.name, airport.name],
-    avatar: (
-      <OptionAvatarFrame>
-        <AirportShape shape={airport.shape} />
-      </OptionAvatarFrame>
-    ),
+    avatar: <AirportOutlineAvatar airportId={airport.id} />,
     title: airport.name,
     subtitle: `${airport.city.name}, ${airport.country.name}`,
     selectedSubtitle: (

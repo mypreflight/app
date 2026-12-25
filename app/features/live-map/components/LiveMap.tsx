@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { LiveMapStage } from "~/features/live-map/components/LiveMapStage";
 import { useAirportLayouts } from "~/features/live-map/hooks/useAirportLayouts";
 import { useAirportMarkers } from "~/features/live-map/hooks/useAirportMarkers";
@@ -6,7 +7,7 @@ import { useAirportOutlines } from "~/features/live-map/hooks/useAirportOutlines
 import { useLiveFeed } from "~/features/live-map/hooks/useLiveFeed";
 import { useLiveFlightDetail } from "~/features/live-map/hooks/useLiveFlightDetail";
 import { useRecentFlights } from "~/features/live-map/hooks/useRecentFlights";
-import { type AirportMarker, LiveFeedState, type RecentFlight } from "~/features/live-map/model/liveMap.model";
+import { LiveFeedState, type RecentFlight } from "~/features/live-map/model/liveMap.model";
 import { toLiveFeed, toRecentFlights } from "~/features/live-map/model/mapper/liveFlight.mapper";
 
 const NO_AIRPORTS: AirportMarker[] = [];

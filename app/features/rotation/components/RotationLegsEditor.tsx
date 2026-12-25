@@ -1,7 +1,7 @@
 import { Button, Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React, { useState } from "react";
 import { HiPlus } from "react-icons/hi";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { AddLegModal } from "~/features/rotation/components/AddLegModal";
 import { AttachFlightModal } from "~/features/rotation/components/AttachFlightModal";
 import { EditLegModal } from "~/features/rotation/components/EditLegModal";
@@ -18,7 +18,7 @@ import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 type Props = {
   rotation: Rotation;
   operatorId: string;
-  airports: Airport[];
+  airports: AirportMarker[];
   onAddLeg: (data: LegFormData) => Promise<boolean>;
   onUpdateLeg: (legId: string, data: LegFormData) => Promise<boolean>;
   onRemoveLeg: (legId: string) => Promise<boolean>;

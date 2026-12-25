@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { PinnedAirportsSection } from "~/features/airport/components/Library/PinnedAirportsSection";
+import { outlinesOf } from "../../fixtures/airports";
 import {
   gander,
   kennedy,
@@ -18,7 +19,11 @@ import { pinning, storedPins, withPinnedAirports } from "../../support/pins";
 const meta = {
   title: "Library/Airports library/Pinned",
   component: PinnedAirportsSection,
-  decorators: [withPinnedAirports, withApi({ runwayService: { fetchAll: runwaysOf } }), atWidth(1100)],
+  decorators: [
+    withPinnedAirports,
+    withApi({ airportService: { fetchOutline: outlinesOf(libraryAirports) }, runwayService: { fetchAll: runwaysOf } }),
+    atWidth(1100),
+  ],
   beforeEach: pinning([kennedy, philadelphia, gander, orly].map(pinnedSnapshot)),
   args: { airports: libraryAirports },
   argTypes: {
@@ -53,7 +58,7 @@ export const Wall: Story = {
       `/airports-library/${kennedy.id}`,
     );
     await waitFor(() => expect(tiles[0].querySelector(".airport-diagram-asphalt")?.getAttribute("d")).not.toBe(""));
-    await expect(tiles[3].querySelector(".airport-diagram")).toHaveAttribute("data-empty");
+    await waitFor(() => expect(tiles[3].querySelector(".airport-diagram")).toHaveAttribute("data-empty"));
     await userEvent.click(canvas.getByRole("button", { name: "Unpin YQX" }));
     await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
     await expect(storedPins().map(({ iataCode }) => iataCode)).toEqual(["JFK", "PHL", "ORY"]);

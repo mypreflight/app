@@ -326,7 +326,7 @@ const config: StorybookConfig = {
           "Update notice",
         ],
         "Shared",
-        ["Modal", "Quantity", "Zoom controls"],
+        ["Airport outline", "Modal", "Quantity", "Zoom controls"],
       ],
     },
   ],

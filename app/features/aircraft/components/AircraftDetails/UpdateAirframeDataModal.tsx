@@ -6,7 +6,7 @@ import { initAircraftFormValues } from "~/features/aircraft/form";
 import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
 import { type AircraftFormValues, aircraftSchema } from "~/features/aircraft/schema";
 import type { Airframe } from "~/features/airframe";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { airportSelectOptions } from "~/features/airport/components/Airport/airportSelectOptions";
 import { useApi } from "~/shared/api/useApi";
 import { AdvancedSelect } from "~/shared/ui/Form/AdvancedSelect/AdvancedSelect";
@@ -25,11 +25,11 @@ const FORM_ID = "updateAirframeDataForm";
 export function UpdateAirframeDataModal({ aircraft, save, cancel }: Props) {
   const { airframeService, airportService } = useApi();
   const [airframes, setAirframes] = useState<Airframe[]>([]);
-  const [airports, setAirports] = useState<Airport[]>([]);
+  const [airports, setAirports] = useState<AirportMarker[]>([]);
 
   useEffect(() => {
     airframeService.fetchAll().then(setAirframes);
-    airportService.fetchAll().then(setAirports);
+    airportService.fetchMarkers().then(setAirports);
   }, [airframeService, airportService]);
 
   return (

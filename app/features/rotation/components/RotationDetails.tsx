@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { FaCircleCheck } from "react-icons/fa6";
 import { useNavigate } from "react-router";
 import { useToast } from "~/app-state/useToast";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { operatorCrumbs } from "~/features/operator/navigation";
 import { EditRotationModal } from "~/features/rotation/components/EditRotationModal";
 import { RotationCancellationNotice } from "~/features/rotation/components/RotationCancellationNotice";
@@ -28,7 +28,7 @@ import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 
 type Props = {
   initialRotation: Rotation;
-  airports: Airport[];
+  airports: AirportMarker[];
   operatorId: string;
   operatorName: string;
   pilotName: string | null;

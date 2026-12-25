@@ -1,22 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { FaPlaneUp } from "react-icons/fa6";
-import type { Airport } from "~/features/airport";
-import { AirportShape } from "~/features/airport/components/Airport/AirportShape";
+import type { AirportMarker } from "~/features/airport";
+import { AirportOutlineAvatar } from "~/features/airport/components/Airport/AirportOutlineAvatar";
 import type { CityRef } from "~/features/city/model/city.model";
 import type { CountryRef } from "~/features/country/model/country.model";
 import type { Rotation, RotationLeg } from "~/features/rotation/model/rotation.model";
 import { RotationStatus } from "~/features/rotation/model/rotation.model";
 import type { LegAirportResponse } from "~/features/rotation/request";
-import { OptionAvatarFrame } from "~/shared/ui/Form/AdvancedSelect/OptionAvatarFrame";
 
 type LegState = "done" | "active" | "upcoming";
 
 type ResolvedAirport = {
+  id: string;
   iataCode: string;
   name: string;
   city: CityRef | null;
   country: CountryRef | null;
-  shape: Airport["shape"];
 };
 
 type NodeItem = { kind: "node"; key: string; airport: ResolvedAirport };
@@ -37,18 +36,18 @@ function legState(rotation: Rotation, leg: RotationLeg, activeLegId?: string | n
   return "upcoming";
 }
 
-function resolveAirport(airport: LegAirportResponse, byId: Map<string, Airport>): ResolvedAirport {
+function resolveAirport(airport: LegAirportResponse, byId: Map<string, AirportMarker>): ResolvedAirport {
   const full = byId.get(airport.id);
   return {
+    id: airport.id,
     iataCode: airport.iataCode,
     name: full?.name ?? airport.name,
     city: full?.city ?? null,
     country: full?.country ?? null,
-    shape: full?.shape ?? null,
   };
 }
 
-function buildRail(rotation: Rotation, byId: Map<string, Airport>, activeLegId?: string | null): RailItem[] {
+function buildRail(rotation: Rotation, byId: Map<string, AirportMarker>, activeLegId?: string | null): RailItem[] {
   const ordered = rotation.orderedLegs;
   const items: RailItem[] = [];
 
@@ -93,7 +92,7 @@ function planeClass(state: LegState): string {
 
 type Props = {
   rotation: Rotation;
-  airports: Airport[];
+  airports: AirportMarker[];
   activeLegId?: string | null;
 };
 
@@ -159,11 +158,7 @@ export function RotationRouteRibbon({ rotation, airports, activeLegId }: Props) 
             className={`flex max-w-64 flex-none items-center gap-2.5 transition duration-500 ease-out sm:max-w-52 ${enter}`}
             style={style}
           >
-            <span className="shrink-0">
-              <OptionAvatarFrame>
-                <AirportShape shape={item.airport.shape} />
-              </OptionAvatarFrame>
-            </span>
+            <AirportOutlineAvatar airportId={item.airport.id} />
             <div className="min-w-0">
               <div className="flex items-baseline gap-1.5">
                 <span className="shrink-0 font-mono text-sm font-bold text-gray-900 dark:text-white">

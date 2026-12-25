@@ -1,12 +1,12 @@
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import type { AirportSearchResult } from "~/features/airport/model/airportLibrary.model";
 import { keywordRank, matchesKeywords } from "~/shared/lib/keywordSearch";
 
-function keywordsOf(airport: Airport): string[] {
+function keywordsOf(airport: AirportMarker): string[] {
   return [airport.iataCode, airport.icaoCode, airport.name, airport.city.name];
 }
 
-export function searchAirports<T extends Airport>(airports: T[], query: string, limit = 8): T[] {
+export function searchAirports<T extends AirportMarker>(airports: T[], query: string, limit = 8): T[] {
   const normalized = query.trim().toLowerCase();
   if (normalized === "") {
     return [];
@@ -17,7 +17,7 @@ export function searchAirports<T extends Airport>(airports: T[], query: string, 
     .slice(0, limit);
 }
 
-export function matchAirports(airports: Airport[], query: string, limit: number): AirportSearchResult {
+export function matchAirports(airports: AirportMarker[], query: string, limit: number): AirportSearchResult {
   const matches = searchAirports(airports, query, airports.length);
 
   return { airports: matches.slice(0, limit), total: matches.length };

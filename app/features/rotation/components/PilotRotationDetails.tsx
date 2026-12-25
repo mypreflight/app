@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { twMerge } from "tailwind-merge";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import type { Operator } from "~/features/operator";
 import { OperatorFin } from "~/features/operator/components/OperatorFin";
 import { PilotRotationCancellation } from "~/features/rotation/components/PilotRotationCancellation";
@@ -32,7 +32,7 @@ import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 
 type Props = {
   rotation: Rotation;
-  airports: Airport[];
+  airports: AirportMarker[];
   operator: Operator | null;
   flown: FlownLegs;
   inProgress: LegInProgress | null;

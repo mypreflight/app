@@ -2,7 +2,7 @@ import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import React, { useEffect, useState } from "react";
 import type { Aircraft } from "~/features/aircraft/model/aircraft.model";
 import { repositionSchema } from "~/features/aircraft/schema";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { airportSelectOptions } from "~/features/airport/components/Airport/airportSelectOptions";
 import type { CreateRepositionRequest } from "~/features/operator/request";
 import { useApi } from "~/shared/api/useApi";
@@ -18,10 +18,10 @@ type Props = {
 
 export function RepositionAircraftModal({ aircraft, reposition, cancel }: Props) {
   const { airportService } = useApi();
-  const [airports, setAirports] = useState<Airport[]>([]);
+  const [airports, setAirports] = useState<AirportMarker[]>([]);
 
   useEffect(() => {
-    airportService.fetchAll().then(setAirports);
+    airportService.fetchMarkers().then(setAirports);
   }, [airportService]);
 
   const currentAirportId = aircraft.lastAirport?.id;

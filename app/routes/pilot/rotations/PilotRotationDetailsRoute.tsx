@@ -24,7 +24,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   }
 
   const [airports, operator, history] = await Promise.all([
-    new AirportService().fetchAll(),
+    new AirportService().fetchMarkers(),
     new OperatorService().fetchById(rotation.operatorId).catch(() => null),
     new FlightService().fetchMyHistory().catch(() => null),
   ]);

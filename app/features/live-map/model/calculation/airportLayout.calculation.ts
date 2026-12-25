@@ -1,8 +1,8 @@
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { airportInView } from "~/features/flight/model/calculation/airportInView.calculation";
 import {
   type AirportLayout,
   AirportLayoutState,
-  type AirportMarker,
   type ChartedAirport,
   LIVE_CHART_MIN_ZOOM,
   type LiveAirportAnchor,

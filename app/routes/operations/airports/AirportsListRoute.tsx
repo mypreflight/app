@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { HiPlus } from "react-icons/hi";
 import { Outlet, useSearchParams } from "react-router";
 import { useDataRefresh } from "~/app-state/useDataRefresh";
-import { type Airport, allContinents, type Continent, DataQuality, type ManagedAirport } from "~/features/airport";
+import { allContinents, type Continent, DataQuality, type ListedAirport } from "~/features/airport";
 import { EnrichAirportDataModal } from "~/features/airport/components/Enrichment/EnrichAirportDataModal";
 import { AirportContinentPills } from "~/features/airport/components/List/AirportContinentPills";
 import { AirportList } from "~/features/airport/components/List/AirportList";
@@ -37,7 +37,7 @@ export default function AirportsListRoute() {
 
   const { airportService } = useApi();
   const { markRefreshed } = useDataRefresh();
-  const [airports, setAirports] = useState<ManagedAirport[] | null>(null);
+  const [airports, setAirports] = useState<ListedAirport[] | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchParams, setSearchParams] = useSearchParams();
   const [page, setPage] = useState<number>(1);
@@ -117,7 +117,7 @@ export default function AirportsListRoute() {
   }, [applyParams]);
 
   const openEnrichment = useCallback(
-    (airport: Airport) => {
+    (airport: ListedAirport) => {
       const next = new URLSearchParams(searchParams);
       next.set(ENRICH_PARAM, airport.id);
       setSearchParams(next);

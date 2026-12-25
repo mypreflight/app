@@ -1,4 +1,4 @@
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { Airport, AirportMarker } from "~/features/airport/model/airport.model";
 import type { AirportMap } from "~/features/airport-map/model/airportMap.model";
 import type { Flight, FlightPathElement, FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
 import type { Gate } from "~/features/gate";
@@ -58,11 +58,6 @@ export type LiveFlightDetail = {
   flight: Flight | null;
   path: FlightPathElement[];
 };
-
-export type AirportMarker = Pick<
-  Airport,
-  "id" | "icaoCode" | "iataCode" | "name" | "city" | "country" | "timezone" | "location"
->;
 
 export enum LivePhase {
   AtTheGate = "at-the-gate",

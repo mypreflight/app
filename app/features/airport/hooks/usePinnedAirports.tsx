@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useCallback, useContext, useMemo } from "react";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import type { CityRef } from "~/features/city/model/city.model";
 import type { CountryRef } from "~/features/country/model/country.model";
 import { useLocalStorage } from "~/shared/hooks/useLocalStorage";
@@ -11,7 +11,6 @@ export type PinnedAirport = {
   name: string;
   city: CityRef;
   country: CountryRef;
-  shape: Airport["shape"];
 };
 
 type StoredPinnedAirport = Omit<PinnedAirport, "city" | "country"> & {
@@ -27,7 +26,7 @@ function fromStorage(entry: StoredPinnedAirport): PinnedAirport {
   };
 }
 
-function toSnapshot(airport: Airport): PinnedAirport {
+function toSnapshot(airport: AirportMarker): PinnedAirport {
   return {
     id: airport.id,
     iataCode: airport.iataCode,
@@ -35,13 +34,12 @@ function toSnapshot(airport: Airport): PinnedAirport {
     name: airport.name,
     city: airport.city,
     country: airport.country,
-    shape: airport.shape,
   };
 }
 
 type PinnedAirportsContextValue = {
   pinned: PinnedAirport[];
-  pin: (airport: Airport) => void;
+  pin: (airport: AirportMarker) => void;
   unpin: (id: string) => void;
   isPinned: (id: string) => boolean;
 };
@@ -59,7 +57,7 @@ export function PinnedAirportsProvider({ children }: PinnedAirportsProviderProps
   const pinned = useMemo(() => stored.map(fromStorage), [stored]);
 
   const pin = useCallback(
-    (airport: Airport) => {
+    (airport: AirportMarker) => {
       setStored((current) =>
         current.some((entry) => entry.id === airport.id) ? current : [...current, toSnapshot(airport)],
       );

@@ -78,7 +78,6 @@ export function pinnedSnapshot(airport: Airport): PinnedAirport {
     name: airport.name,
     city: airport.city,
     country: airport.country,
-    shape: airport.shape,
   };
 }
 

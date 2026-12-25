@@ -3,11 +3,11 @@ import React, { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { MapSettingsProvider } from "~/app-state/useMapSettings";
 import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { LiveMapStage } from "~/features/live-map/components/LiveMapStage";
 import {
   type AirportLayout,
   AirportLayoutState,
-  type AirportMarker,
   LiveFeedState,
   type LiveFlight,
   type LiveFlightDetail,

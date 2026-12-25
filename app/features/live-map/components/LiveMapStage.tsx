@@ -1,7 +1,7 @@
 import { Button } from "flowbite-react";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { Airport, AirportMarker } from "~/features/airport/model/airport.model";
 import { DiscordButton } from "~/features/flight/components/Map/FullScreen/Element/DiscordButton";
 import { GitHubButton } from "~/features/flight/components/Map/FullScreen/Element/GitHubButton";
 import { ThemeSwitchButton } from "~/features/flight/components/Map/FullScreen/Element/ThemeSwitchButton";
@@ -40,7 +40,6 @@ import {
   AIRPORT_OUTLINES_READ_AT_MOST,
   type AirportLayout,
   AirportLayoutState,
-  type AirportMarker,
   BUSIEST_AIRPORTS_SHOWN,
   EMPTY_LIVE_VIEW,
   type LiveFeed,

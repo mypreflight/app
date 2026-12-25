@@ -1,15 +1,13 @@
 import React, { type ReactNode } from "react";
 import { Link } from "react-router";
-import { AirportDiagramPlate } from "~/features/airport/components/Library/AirportDiagramPlate";
 import { PinToggle } from "~/features/airport/components/Library/PinToggle";
-import type { Airport } from "~/features/airport/model/airport.model";
-import { type DiagramRunway, DiagramSize } from "~/features/airport/model/airportDiagram.model";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { dateToTimezoneTime } from "~/shared/ui/Date/FormattedTimezoneTime";
 import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
 
 type Props = {
-  airport: Airport;
-  runways: DiagramRunway[];
+  airport: AirportMarker;
+  diagram: ReactNode;
   here: boolean;
   distanceNm: number | null;
   query: string;
@@ -59,7 +57,7 @@ function distanceFigure(here: boolean, distanceNm: number | null): ReactNode {
   );
 }
 
-export function AirportListRow({ airport, runways, here, distanceNm, query, now, pinned, onTogglePin }: Props) {
+export function AirportListRow({ airport, diagram, here, distanceNm, query, now, pinned, onTogglePin }: Props) {
   return (
     <li className="group @container/row relative border-t border-gray-200 first:border-t-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/40">
       <Link
@@ -67,12 +65,7 @@ export function AirportListRow({ airport, runways, here, distanceNm, query, now,
         viewTransition
         className="flex min-h-15 items-center gap-3.5 py-2.5 ps-4 pe-14 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 @max-[32rem]/row:gap-2.5 @max-[32rem]/row:ps-3"
       >
-        <AirportDiagramPlate
-          shape={airport.shape}
-          runways={runways}
-          size={DiagramSize.Row}
-          className="size-10 rounded-lg @max-[32rem]/row:hidden"
-        />
+        {diagram}
         <span className="flex w-13 shrink-0 flex-col font-mono">
           <span className="text-base font-bold leading-5 text-gray-900 dark:text-white">
             <MatchedText text={airport.iataCode} query={query} />

@@ -7,14 +7,14 @@ import { AircraftIcon } from "~/features/aircraft/components/Aircraft/AircraftIc
 import { UnconfirmedAircraftBadge } from "~/features/aircraft/components/Aircraft/UnconfirmedAircraftBadge";
 import { aircraftStateColors } from "~/features/aircraft/i18n";
 import { formatWeightCategory } from "~/features/airframe/model/mapper/airframe.mapper";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { toHuman } from "~/i18n/translate";
 import { DataField } from "~/shared/ui/Display/DataField";
 
 type Props = {
   aircraft: Aircraft;
   operatorId: string;
-  baseAirport: Airport | null;
+  baseAirport: AirportMarker | null;
 };
 
 export function AircraftListCard({ aircraft, operatorId, baseAirport }: Props) {

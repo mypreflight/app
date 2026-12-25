@@ -1,23 +1,26 @@
-import React, { useMemo } from "react";
+import React, { type Ref, useMemo } from "react";
 import { twMerge } from "tailwind-merge";
 import { DIAGRAM_FRAMES, type DiagramRunway, type DiagramSize } from "~/features/airport/model/airportDiagram.model";
 import { airportDiagram } from "~/features/airport/model/calculation/airportDiagram.calculation";
 import type { Coordinates } from "~/shared/models/coordinates";
 
 type Props = {
-  shape: Coordinates[] | null;
+  /** Undefined while the outline is still being read. */
+  shape: Coordinates[] | null | undefined;
   runways: DiagramRunway[];
   size: DiagramSize;
   className?: string;
+  ref?: Ref<HTMLSpanElement>;
 };
 
-export function AirportDiagramPlate({ shape, runways, size, className }: Props) {
-  const layers = useMemo(() => airportDiagram({ shape, runways }, size), [shape, runways, size]);
+export function AirportDiagramPlate({ shape, runways, size, className, ref }: Props) {
+  const layers = useMemo(() => airportDiagram({ shape: shape ?? null, runways }, size), [shape, runways, size]);
   const frame = DIAGRAM_FRAMES[size];
 
   return (
     <span
-      data-empty={layers === null ? true : undefined}
+      ref={ref}
+      data-empty={layers === null && shape !== undefined ? true : undefined}
       className={twMerge(
         "airport-diagram flex shrink-0 items-center justify-center overflow-hidden border border-gray-200 dark:border-gray-800",
         className,

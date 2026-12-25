@@ -1,6 +1,6 @@
 import { useThemeMode } from "flowbite-react";
 import React, { useMemo } from "react";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { airportGlobeMarkers } from "~/features/flight/components/Map/Globe/globeMarkers";
 import { routePoints } from "~/features/rotation/model/calculation/rotationRoute.calculation";
 import { rotationRouteOverlay } from "~/features/rotation/model/mapper/rotationRoute.mapper";
@@ -12,7 +12,7 @@ const INSETS: GlobeInsets = { top: 0, bottom: 0 };
 
 type Props = {
   tracks: RouteTrack[];
-  airports: Airport[];
+  airports: AirportMarker[];
   highlightedLegId: string | null;
   onHighlight: (legId: string | null) => void;
   onOpen: (legId: string) => void;

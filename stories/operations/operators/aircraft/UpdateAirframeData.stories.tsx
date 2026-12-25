@@ -1,13 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { UpdateAirframeDataModal } from "~/features/aircraft/components/AircraftDetails/UpdateAirframeDataModal";
-import { settledAirport } from "../../../fixtures/airports";
+import { airportMarker, outlinesOf } from "../../../fixtures/airports";
 import { fleetAirframes, fleetAirports, n117nn, n724an, newYork } from "../../../fixtures/fleet";
 import { withApi } from "../../../support/api";
 import { openedDialog } from "../../../support/modal";
 
+const outlineOf = outlinesOf(fleetAirports);
 const airframesLoaded = fn(async () => fleetAirframes);
-const airportsLoaded = fn(async () => fleetAirports.map(settledAirport));
+const airportsLoaded = fn(async () => fleetAirports.map(airportMarker));
 
 const n724anValues = {
   type: "B77W",
@@ -29,7 +30,10 @@ const meta = {
   title: "Operations/Operators/Aircraft/Update airframe data",
   component: UpdateAirframeDataModal,
   decorators: [
-    withApi({ airframeService: { fetchAll: airframesLoaded }, airportService: { fetchAll: airportsLoaded } }),
+    withApi({
+      airframeService: { fetchAll: airframesLoaded },
+      airportService: { fetchMarkers: airportsLoaded, fetchOutline: outlineOf },
+    }),
   ],
   args: {
     aircraft: n724an,

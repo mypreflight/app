@@ -1,12 +1,12 @@
 import React from "react";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { airportSelectOptions } from "~/features/airport/components/Airport/airportSelectOptions";
 import { AdvancedSelect } from "~/shared/ui/Form/AdvancedSelect/AdvancedSelect";
 import { ManagedDateTimeInputBlock } from "~/shared/ui/Form/Managed/ManagedDateTimeInputBlock";
 import { ManagedInputBlock } from "~/shared/ui/Form/Managed/ManagedInputBlock";
 
 type Props = {
-  airports: Airport[];
+  airports: AirportMarker[];
 };
 
 export function LegFormFields({ airports }: Props) {

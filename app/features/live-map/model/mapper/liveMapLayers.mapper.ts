@@ -1,5 +1,6 @@
 import type { Feature, FeatureCollection, LineString, Point } from "geojson";
 import type { ExpressionSpecification, LayerSpecification } from "maplibre-gl";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import type { MapProjection } from "~/features/flight/hooks/useMapProjection";
 import {
   AIRCRAFT_SIZES,
@@ -8,7 +9,7 @@ import {
 } from "~/features/live-map/model/calculation/aircraftSize.calculation";
 import { isOnGround } from "~/features/live-map/model/calculation/livePhase.calculation";
 import type { TrackPosition } from "~/features/live-map/model/calculation/liveTrack.calculation";
-import { type AirportMarker, GROUND_AIRCRAFT_MIN_ZOOM, type LiveFlight } from "~/features/live-map/model/liveMap.model";
+import { GROUND_AIRCRAFT_MIN_ZOOM, type LiveFlight } from "~/features/live-map/model/liveMap.model";
 import { composeGlobeStyle, type GlobeStyle } from "~/shared/lib/globeStyle";
 import type { BasemapTheme } from "~/shared/lib/versatilesBasemap";
 

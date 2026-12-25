@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Airframe } from "~/features/airframe";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import type { ActivityIndex } from "~/features/stats/model/activityIndex.model";
 import { createActivityIndex } from "~/features/stats/model/calculation/activityIndex.calculation";
 import type { ActivityDay, AircraftTypeStat, PeriodStats, StatsSummary } from "~/features/stats/model/stats.model";
@@ -15,7 +15,7 @@ type StatsState = {
   activity: ActivityDay[];
   aircraftTypes: AircraftTypeStat[];
   airframes: Airframe[];
-  airports: Airport[];
+  airports: AirportMarker[];
 };
 
 export type Stats = {
@@ -27,7 +27,7 @@ export type Stats = {
   activity: ActivityIndex;
   aircraftTypes: AircraftTypeStat[];
   airframesByType: Record<string, Airframe>;
-  airportsByIcao: Record<string, Airport>;
+  airportsByIcao: Record<string, AirportMarker>;
   firstFlightAt: Date | null;
   today: Date;
 };
@@ -57,7 +57,7 @@ export function useStats(): Stats {
           statsService.fetchPeriods(),
           statsService.fetchAircraftTypes(),
           airframeService.fetchAll().catch(() => []),
-          airportService.fetchAll().catch(() => []),
+          airportService.fetchMarkers().catch(() => []),
         ]);
 
         const firstFlightAt = summary.records.firstFlightAt;

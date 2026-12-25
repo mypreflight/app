@@ -1,4 +1,5 @@
 import React, { type ReactNode, useId } from "react";
+import { AirportDiagramPlate } from "~/features/airport/components/Library/AirportDiagramPlate";
 import { AirportListRow } from "~/features/airport/components/Library/AirportListRow";
 import {
   LIBRARY_EMPTY,
@@ -7,10 +8,12 @@ import {
   LIBRARY_HEADING_ROW,
   LIBRARY_LIST,
   LIBRARY_NOTE,
+  LIBRARY_ROW_DIAGRAM,
   LOCAL_TIME_REFRESH_MS,
 } from "~/features/airport/components/Library/libraryLayout";
 import { useNearestAirports } from "~/features/airport/hooks/useNearestAirports";
 import { usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
+import { DiagramSize } from "~/features/airport/model/airportDiagram.model";
 import { isAnchorAirport } from "~/features/airport/model/calculation/nearestAnchor.calculation";
 import { nearestSource } from "~/features/airport/model/mapper/nearestAirport.mapper";
 import type { NearestAnchor } from "~/features/airport/model/nearestAirport.model";
@@ -61,7 +64,14 @@ export function NearestAirportsSection({ anchor, locating }: Props) {
             <AirportListRow
               key={airport.id}
               airport={airport}
-              runways={airport.runways}
+              diagram={
+                <AirportDiagramPlate
+                  shape={airport.shape}
+                  runways={airport.runways}
+                  size={DiagramSize.Row}
+                  className={LIBRARY_ROW_DIAGRAM}
+                />
+              }
               here={isAnchorAirport(measuredFrom, airport.id)}
               distanceNm={airport.distanceNm}
               query=""

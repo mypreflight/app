@@ -2,14 +2,15 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { InitiateTravelModal } from "~/features/travel/components/InitiateTravelModal";
 import { UserRole } from "~/features/user/model/user.model";
-import { settledAirport } from "../../fixtures/airports";
+import { airportMarker, outlinesOf } from "../../fixtures/airports";
 import { boston, fleetAirports, newYork, philadelphia } from "../../fixtures/fleet";
 import { rickDoe } from "../../fixtures/pilot";
 import { withApi } from "../../support/api";
 import { signedInAs } from "../../support/auth";
 import { openedDialog } from "../../support/modal";
 
-const airportsLoaded = fn(async () => fleetAirports.map(settledAirport));
+const outlineOf = outlinesOf(fleetAirports);
+const airportsLoaded = fn(async () => fleetAirports.map(airportMarker));
 const travelled = fn(async () => []);
 
 function refusal(statusCode: number, error: string, message: string, violations?: Record<string, string[]>) {
@@ -28,7 +29,10 @@ const meta = {
   title: "Home/Current location/Initiate travel",
   component: InitiateTravelModal,
   decorators: [
-    withApi({ airportService: { fetchAll: airportsLoaded }, travelService: { requestManualTravel: travelled } }),
+    withApi({
+      airportService: { fetchMarkers: airportsLoaded, fetchOutline: outlineOf },
+      travelService: { requestManualTravel: travelled },
+    }),
     signedInAs(UserRole.CabinCrew, rickDoe.id),
   ],
   args: {
@@ -161,7 +165,7 @@ export const DestinationRequired: Story = {
 export const DestinationRefused: Story = {
   decorators: [
     withApi({
-      airportService: { fetchAll: airportsLoaded },
+      airportService: { fetchMarkers: airportsLoaded, fetchOutline: outlineOf },
       travelService: {
         requestManualTravel: refusal(400, "Bad Request", "Bad Request", {
           destinationAirportId: ["destinationAirportId must be a UUID"],
@@ -193,7 +197,10 @@ const noCurrentAirport = refusal(400, "Bad Request", "User has no current airpor
 export const TravelRefused: Story = {
   args: { currentAirportId: undefined },
   decorators: [
-    withApi({ airportService: { fetchAll: airportsLoaded }, travelService: { requestManualTravel: noCurrentAirport } }),
+    withApi({
+      airportService: { fetchMarkers: airportsLoaded, fetchOutline: outlineOf },
+      travelService: { requestManualTravel: noCurrentAirport },
+    }),
   ],
   parameters: {
     docs: {
