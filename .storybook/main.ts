@@ -357,7 +357,6 @@ const config: StorybookConfig = {
             "Status dot",
           ],
           "Modal",
-          "Quantity",
           "Zoom controls",
         ],
       ],

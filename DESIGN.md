@@ -444,8 +444,6 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press â€
 - **Header:** an optional band in Paper Band (Night Band in dark), carrying the title in Label type and Muted colour.
 - **Internal Padding:** 10px by 12px at the condensed density the dashboard uses; 12px by 14px normal; 14px by 16px
   spacious.
-- **Footer link:** a full-width row with an icon tile, a title and a one-line description, used through
-  `CardFooterLink`. Its focus ring is inset, so the card's rounded clip cannot cut it.
 - **Empty:** a card with nothing to show yet says so through `EmptyState`, centred: a 40px icon tile with 8px corners
   and an inset ring, holding an outline icon (Lucide, 1.75 stroke); a short title in Ink Strong at 14px semibold; one
   line in Muted, balanced and capped near 16rem; and at most one small action. The tile is neutral gray, or Signal
