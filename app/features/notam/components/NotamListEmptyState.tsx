@@ -14,6 +14,14 @@ export function NotamListEmptyState({ icaoCode }: Props) {
   );
 }
 
+export function NotamListUnfollowedState({ icaoCode }: Props) {
+  return (
+    <NotamNotice icon={LuTriangleAlert} title={`No NOTAMs on record for ${icaoCode}.`}>
+      Smaller airports are followed only while a flight uses them. Treat this as unknown, not as clear.
+    </NotamNotice>
+  );
+}
+
 export function NotamListUnavailableState({ icaoCode }: Props) {
   return (
     <NotamNotice icon={LuTriangleAlert} title={`NOTAMs for ${icaoCode} could not be retrieved.`}>
