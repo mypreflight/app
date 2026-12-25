@@ -358,8 +358,21 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   fraction of a level per scroll (on macOS Leaflet divides wheel deltas by three times the pixel ratio, which the
   default whole-level snap used to hide), and it dropped every step that arrived during its 250 ms zoom animation.
   `useMapWheelZoom` (or the `MapWheelZoom` element, and `MapEventsHandler` on maps that follow) applies MapLibre's
-  wheel maths at the globe's rates from `app/shared/lib/wheelZoom.ts`, once per frame and without animation, so both
-  projections zoom alike.
+  wheel maths at the globe's rates from `app/shared/lib/wheelZoom.ts`, so both projections zoom alike.
+- **Zoom inertia:** on every map but Operations' `PointCoordinatesPicker`, `PolygonShapePicker`, `RunwayLocationPicker` and
+  `GroundDetailMap`, which still use Leaflet's scroll-wheel handler, the zoom follows the wheel as a critically damped spring, 120 ms for a mouse wheel and
+  80 ms for a trackpad (`INERTIA_MS` in `wheelZoom.ts`, both chosen by feel). It keeps its speed from one notch to
+  the next and glides on after a pinch. `createWheelGlide` runs it, moves the map by levels still to go and never
+  towards a remembered zoom, so a button or a flight in between cannot pull it back, and stops on a press. It asks for
+  its next frame before it moves the map: a Leaflet map draws its basemap in the same frame (`redraw()` in
+  `leafletVectorBasemap.ts`), and a step that ran after MapLibre's own frame drew it twice. Globes keep MapLibre's own
+  scroll handler: `glideGlobeZoom` takes the wheel events and hands it small, smoothed ones, so it still sends one
+  `zoomstart` and one `moveend` per gesture. With reduced
+  motion a Leaflet map jumps straight to its zoom, and a globe is left to MapLibre's own handler.
+- **Redraws while zooming:** a long zoom redraws the whole airport on the way, so that work has to fit in a frame.
+  `PrecisePolyline` projects each shape once, scales it at every zoom and clips only shapes that cross the edge. Names are
+  placed from `useDeferredValue(zoom)`, in a render of their own that the zoom can interrupt. Line widths follow the zoom
+  at once, or they would jump a frame after the redraw.
 - **Globe content:** `FlightGlobeMap` draws a flight on every flight map. Pure functions turn the same geometry the Leaflet
   layers use (great circles, ETP rings) into GeoJSON layers, and labels, chips and the aircraft into HTML markers with the
   existing CSS classes. Marker headings are computed on screen at the marker's position,

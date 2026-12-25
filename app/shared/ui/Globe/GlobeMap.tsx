@@ -7,11 +7,11 @@ import { twMerge } from "tailwind-merge";
 import { type GlobeInsets, globeCamera, minimumGlobeZoom } from "~/shared/lib/globeCamera";
 import { type ScreenShape, separatePolarShapes } from "~/shared/lib/globePolar";
 import { composeGlobeStyle, type GlobeOverlay } from "~/shared/lib/globeStyle";
+import { glideGlobeZoom } from "~/shared/lib/globeWheelZoom";
 import { destinationPoint } from "~/shared/lib/greatCircle";
 import { type MapCameraView, toLeafletZoom, toMapLibreZoom } from "~/shared/lib/mapCameraView";
 import type { MapFocus } from "~/shared/lib/mapFocus";
 import { loadBasemapStyles, OFFLINE_BASEMAP_STYLES } from "~/shared/lib/versatilesBasemap";
-import { TRACKPAD_ZOOM_RATE, WHEEL_ZOOM_RATE } from "~/shared/lib/wheelZoom";
 import { facesCamera, type Projector, screenPathData } from "~/shared/ui/Globe/screenProjection";
 
 export type GlobeMarker = {
@@ -422,8 +422,7 @@ export function GlobeMap({
       maxZoom,
     });
 
-    instance.scrollZoom.setWheelZoomRate(WHEEL_ZOOM_RATE);
-    instance.scrollZoom.setZoomRate(TRACKPAD_ZOOM_RATE);
+    const stopGliding = glideGlobeZoom(instance);
 
     const shapeElements = screenElements.current;
     const shapeLayer = createScreenLayer(instance);
@@ -575,6 +574,7 @@ export function GlobeMap({
       shapeElements.clear();
       screenLayer.current = null;
       setMap(null);
+      stopGliding();
       instance.remove();
     };
   }, [initialStyle, restoredView, openingEntry, clickableLayer, interactive, maxZoom]);
