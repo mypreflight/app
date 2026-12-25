@@ -22,6 +22,7 @@ export type AirportSection = {
   layers: AirportMapLayer[];
   mapTitle?: string;
   isFullWidth?: boolean;
+  hasOwnToolbar?: boolean;
 };
 
 const historySection: AirportSection = {
@@ -61,6 +62,8 @@ export const airportSections: AirportSection[] = [
     addLabel: "Add parking stand",
     filterPlaceholder: "Filter by name or terminal",
     layers: ["shape", "parkingPositions"],
+    isFullWidth: true,
+    hasOwnToolbar: true,
   },
   {
     key: "gates",

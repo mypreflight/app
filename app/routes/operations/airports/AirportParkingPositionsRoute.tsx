@@ -3,16 +3,15 @@ import { Outlet, useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
 import { useAirportManagement } from "~/features/airport/components/Management/airportManagementContext";
 import type { ParkingPosition } from "~/features/parking-position";
-import { ParkingPositionList } from "~/features/parking-position/components/ParkingPositionList";
 import { ParkingPositionListEmptyState } from "~/features/parking-position/components/ParkingPositionListEmptyState";
 import { RemoveParkingPositionModal } from "~/features/parking-position/components/RemoveParkingPositionModal";
+import { StandTable } from "~/features/parking-position/components/Table/StandTable";
 import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import { useApi } from "~/shared/api/useApi";
-import { NoFilterMatchesState } from "~/shared/ui/Filter/NoFilterMatchesState";
 
 export default function AirportParkingPositionsRoute() {
   const context = useAirportManagement();
-  const { airport, parkingPositions, terminals, isFiltered, clearFilter } = context;
+  const { airport, parkingPositions, terminals } = context;
   const [pendingRemove, setPendingRemove] = useState<ParkingPosition | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
   const { parkingPositionService } = useApi();
@@ -35,21 +34,11 @@ export default function AirportParkingPositionsRoute() {
 
   return (
     <>
-      {parkingPositions.length > 0 && (
-        <ParkingPositionList
-          airportId={airport.id}
-          parkingPositions={parkingPositions}
-          terminals={terminals}
-          onDelete={setPendingRemove}
-          isFiltered={isFiltered}
-        />
+      {parkingPositions.length > 0 ? (
+        <StandTable airport={airport} stands={parkingPositions} terminals={terminals} onRemove={setPendingRemove} />
+      ) : (
+        <ParkingPositionListEmptyState airportId={airport.id} hasTerminals={terminals.length > 0} />
       )}
-      {parkingPositions.length === 0 &&
-        (isFiltered ? (
-          <NoFilterMatchesState subject="parking stands" onClear={clearFilter} />
-        ) : (
-          <ParkingPositionListEmptyState airportId={airport.id} hasTerminals={terminals.length > 0} />
-        ))}
 
       {pendingRemove && (
         <RemoveParkingPositionModal

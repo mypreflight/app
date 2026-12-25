@@ -19,6 +19,7 @@ import {
   type Tracking,
 } from "~/features/flight/model/flight.model";
 import type { ApiHistoryFlight } from "~/features/flight/model/flightHistory.model";
+import type { FlightPage } from "~/features/flight/model/flightListQuery.model";
 import type { FlightPlanRevisions } from "~/features/flight/model/flightPlanRevision.model";
 import { parseFlightCancellation } from "~/features/flight/model/mapper/cancellation.mapper";
 import { parseFlightPlanRevisions } from "~/features/flight/model/mapper/flightPlanRevision.mapper";
@@ -69,6 +70,17 @@ export class FlightService extends AbstractAuthorizedApiService {
     return {
       flights: data.map((flight) => new Flight(flight)),
       totalCount,
+    };
+  }
+
+  async fetchFlightPage(params: URLSearchParams): Promise<FlightPage> {
+    const { data, headers } = await this.requestWithAuthAndHeaders<ApiFlightResponse[]>(
+      `/api/v2/flight?${params.toString()}`,
+    );
+
+    return {
+      flights: data.map((flight) => new Flight(flight)),
+      totalCount: Number.parseInt(headers.get("X-Total-Count") ?? "0", 10),
     };
   }
 

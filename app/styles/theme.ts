@@ -15,6 +15,16 @@ export const denseTableTheme = {
   },
 };
 
+export const dataTableTheme = {
+  root: { base: "w-full table-fixed text-left text-sm text-gray-700 dark:text-gray-200" },
+  head: {
+    cell: {
+      base: "h-14 border-b border-l border-gray-200 bg-gray-50 p-0 align-middle first:border-l-0 sm:px-0 dark:border-gray-800 dark:bg-gray-800/50",
+    },
+  },
+  body: { cell: { base: "h-15 px-3 py-1.5 align-middle sm:px-3 sm:py-1.5" } },
+};
+
 export default function theme(): DeepPartial<FlowbiteTheme> {
   return createTheme({
     drawer: {
