@@ -357,7 +357,8 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   default whole-level snap used to hide), and it dropped every step that arrived during its 250 ms zoom animation.
   `useMapWheelZoom` (or the `MapWheelZoom` element, and `MapEventsHandler` on maps that follow) applies MapLibre's
   wheel maths at the globe's rates from `app/shared/lib/wheelZoom.ts`, so both projections zoom alike.
-- **Zoom inertia:** on every map the zoom follows the wheel as a critically damped spring, 120 ms for a mouse wheel and
+- **Zoom inertia:** on every map but Operations' `PointCoordinatesPicker`, `PolygonShapePicker`, `RunwayLocationPicker` and
+  `GroundDetailMap`, which still use Leaflet's scroll-wheel handler, the zoom follows the wheel as a critically damped spring, 120 ms for a mouse wheel and
   80 ms for a trackpad (`INERTIA_MS` in `wheelZoom.ts`, both chosen by feel). It keeps its speed from one notch to
   the next and glides on after a pinch. `createWheelGlide` runs it, moves the map by levels still to go and never
   towards a remembered zoom, so a button or a flight in between cannot pull it back, and stops on a press. It asks for
