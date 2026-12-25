@@ -6,6 +6,7 @@ import { outlinesOf, settledAirport } from "../../../fixtures/airports";
 import { boston, fleetAirports, newYork, philadelphia } from "../../../fixtures/fleet";
 import { frankfurt } from "../../../fixtures/frankfurt";
 import { withApi } from "../../../support/api";
+import { expectEmptyRow } from "../../../support/emptyRow";
 import { atWidth, expectPhonePageFits, onPhonePage } from "../../../support/frames";
 
 const failure = { reason: OsmPullFailureReason.Unavailable, failedAt: "2026-12-03T09:00:00.000Z" };
@@ -84,10 +85,10 @@ export const SearchLeavesTheBacklog: Story = {
 
 export const EveryAirportEnriched: Story = {
   args: { airports: airports.slice(0, 1) },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole("button", { name: /^Data quality/ }));
     await userEvent.click(await screen.findByRole("checkbox", { name: /^Low/ }));
-    await expect(await canvas.findByText("Every airport is enriched.")).toBeVisible();
+    await expectEmptyRow(canvasElement, "Every airport is enriched");
   },
 };
 
@@ -98,6 +99,13 @@ export const FoundByCode: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Enrich FRA" }));
     await expect(onEnrich).toHaveBeenCalledTimes(1);
     await expect(onEnrich).toHaveBeenCalledWith(airports[3]);
+  },
+};
+
+export const NoAirports: Story = {
+  args: { airports: [] },
+  play: async ({ canvasElement }) => {
+    await expectEmptyRow(canvasElement, "Create the first one to plan flights to and from it.");
   },
 };
 

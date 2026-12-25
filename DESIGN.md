@@ -448,6 +448,11 @@ Precise and tactile: familiar affordances, quiet at rest, with a slight press �
   and an inset ring, holding an outline icon (Lucide, 1.75 stroke); a short title in Ink Strong at 14px semibold; one
   line in Muted, balanced and capped near 16rem; and at most one small action. The tile is neutral gray, or Signal
   Indigo Tint when the card asks for an action, which is then the view's one filled button. No dashed well around it.
+- **Empty table:** an Operations list with no rows keeps its bar, headers and pager, and one row spanning the table says
+  so: a small flat illustration (see Illustrations) to the left of a 16px semibold title, one line in Muted saying what
+  will appear or what to do, and at most one small action, never one the bar or page header already has. On a phone the
+  drawing stands above the centred text. While the list is first read, gray placeholder rows fill the same height, so
+  nothing moves when the answer is empty.
 - **Load failure:** a card whose data failed to load says so through `TilePlaceholder` — "Your recent flights could not
   be loaded. Reload the page to try again." — never an empty state.
 - **Between flights:** a dashboard card with real data to show keeps its working shape instead of falling back to a
@@ -893,6 +898,11 @@ kinds of one thing. Both are decoration: `aria-hidden`, and never the only place
   `--body-*`, `--box-*`, `--shade`, `--shade-deep`, `--ink`, `--hub`, `--lamp` and `--plate`): a domed tank with seams,
   a stripe, manlids, a top rail and a hazard diamond, a hose-reel cabinet at the rear, a pump cabinet, a cab with a dark
   window, and three wheels, on one Plate. It is drawn whenever the card has a loadsheet, the same at every figure.
+- **Empty tables:** each Operations list has one drawing, 120px tall on a ground line over its Plate
+  (`EmptyRowIllustration`, colours in `--pale`, `--wall`, `--trim`, `--frame`, `--ink`, `--paper`, `--rule`,
+  `--missing`, `--mark` and `--plate`): a stand, a route, a logbook, a hangar, a rotation, a reviewed clock, and rows
+  under a magnifier for filters that match nothing. What is missing is a dashed indigo outline, such as the aircraft
+  absent from its stand. Airports, cargo holds and cabin layouts reuse the tower, the containers and the seat.
 - **Containers:** the Loadsheet card draws two lower-deck containers on a dolly train from the side
   (`ContainersIllustration`, colours in `--box-*`, `--door-*`, `--shade`, `--shade-deep`, `--ink`, `--hub`, `--tag` and
   `--plate`): the cut lower corner, a netted door, a tag and the tow bar, on one Plate, the same at every figure.

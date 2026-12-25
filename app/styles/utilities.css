@@ -1197,6 +1197,30 @@ button:not(:disabled),
   }
 }
 
+.table-placeholder {
+  animation: table-stand-in-appear 200ms ease-out 200ms both;
+}
+
+.table-stand-in {
+  animation: table-stand-in-appear 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-placeholder {
+    animation: table-stand-in-appear 1ms linear 200ms both;
+  }
+
+  .table-stand-in {
+    animation: none;
+  }
+}
+
+@keyframes table-stand-in-appear {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes toast-fade-in {
   from {
     opacity: 0;

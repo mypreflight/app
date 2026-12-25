@@ -5,6 +5,7 @@ import { FleetTable } from "~/features/operator/components/Table/FleetTable";
 import { outlinesOf } from "../../../fixtures/airports";
 import { americanAirlines, fleetAirports, n117nn, n724an } from "../../../fixtures/fleet";
 import { withApi } from "../../../support/api";
+import { expectEmptyRow } from "../../../support/emptyRow";
 import { atWidth, expectPhonePageFits, onPhonePage } from "../../../support/frames";
 
 const mismatched: Aircraft = {
@@ -58,6 +59,14 @@ export const FoundUnconfirmed: Story = {
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByPlaceholderText("Registration, livery, SELCAL"), "unconf");
     await expect(await canvas.findByText("1 of 3 aircraft")).toBeVisible();
+  },
+};
+
+export const NoAircraft: Story = {
+  args: { aircraft: [] },
+  play: async ({ canvas, canvasElement }) => {
+    await expectEmptyRow(canvasElement, "No aircraft in this fleet");
+    await expect(canvas.getByRole("link", { name: "Add aircraft" })).toBeVisible();
   },
 };
 

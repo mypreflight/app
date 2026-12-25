@@ -43,6 +43,8 @@ export enum FlightPhase {
   Closed = "closed",
 }
 
+export type ListedFlightPhase = FlightPhase.Upcoming | FlightPhase.Ongoing | FlightPhase.Finished;
+
 export enum FlightListSort {
   CreatedAt = "createdAt",
   ScheduledOffBlockTime = "scheduledOffBlockTime",

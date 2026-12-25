@@ -1,4 +1,4 @@
-import React, { type ReactNode, useCallback, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 import { useAirportOptions } from "~/features/airport/hooks/useAirportOptions";
 import { operationsLinks } from "~/features/flight/components/List/FlightListLinks";
 import { FlightBlockCell } from "~/features/flight/components/Table/Cell/FlightBlockCell";
@@ -7,6 +7,7 @@ import { FlightCell } from "~/features/flight/components/Table/Cell/FlightCell";
 import { FlightDateCell } from "~/features/flight/components/Table/Cell/FlightDateCell";
 import { FlightEndCell } from "~/features/flight/components/Table/Cell/FlightEndCell";
 import { FlightStateCell } from "~/features/flight/components/Table/Cell/FlightStateCell";
+import { FLIGHT_EMPTY_ROWS } from "~/features/flight/components/Table/EmptyRow/flightEmptyRows";
 import { StackedFlight } from "~/features/flight/components/Table/StackedFlight";
 import { useCaptainOptions } from "~/features/flight/hooks/useCaptainOptions";
 import { useFlightPage } from "~/features/flight/hooks/useFlightPage";
@@ -17,7 +18,7 @@ import {
   statusToneOf,
   statusValuesOf,
 } from "~/features/flight/model/calculation/flightTable.calculation";
-import type { Flight, FlightPhase } from "~/features/flight/model/flight.model";
+import type { Flight, FlightPhase, ListedFlightPhase } from "~/features/flight/model/flight.model";
 import { FlightFlag } from "~/features/flight/model/flightListQuery.model";
 import {
   countFlightFilters,
@@ -46,8 +47,7 @@ const FILTER_PARAMS = ["search", "departure", "arrival", "captain", "status", "s
 const NOUN = { one: "flight", many: "flights" };
 
 type Props = {
-  phase: FlightPhase;
-  emptyState: ReactNode;
+  phase: ListedFlightPhase;
 };
 
 function statusOptionsOf(phase: FlightPhase): FilterOptionGroup[] {
@@ -91,7 +91,7 @@ function rowLabelOf(flight: Flight): string {
   return `${flightNumber}, ${departureAirport.iataCode} to ${destinationAirport.iataCode}, ${translateStatus(status, serviceType)}`;
 }
 
-export function FlightTable({ phase, emptyState }: Props) {
+export function FlightTable({ phase }: Props) {
   const { params, page, setPage, setParams } = useTableParams();
   const query = useMemo(() => toFlightListQuery(params, statusValuesOf(phase)), [params, phase]);
   const { result, total, isLoading, hasFailed, retry } = useFlightPage(phase, query, page);
@@ -110,12 +110,12 @@ export function FlightTable({ phase, emptyState }: Props) {
   const search = useCallback((value: string) => setParams({ search: value === "" ? [] : [value] }), [setParams]);
 
   if (hasFailed) return <LoadFailedState title="Flights could not be retrieved." onRetry={retry} />;
-  if (!isLoading && total === 0 && activeFilterCount === 0) return emptyState;
 
   const columns: DataTableColumn<Flight>[] = [
     {
       key: "flight",
       weight: 172,
+      placeholder: "tile",
       isFilter: true,
       header: (
         <TextColumnFilter
@@ -157,6 +157,7 @@ export function FlightTable({ phase, emptyState }: Props) {
     {
       key: "from",
       weight: 180,
+      placeholder: "ends",
       isFilter: true,
       header: (
         <ChoiceColumnFilter
@@ -173,6 +174,7 @@ export function FlightTable({ phase, emptyState }: Props) {
     {
       key: "block",
       weight: 108,
+      placeholder: "bar",
       isWideOnly: true,
       header: <ColumnHeading label="Block" />,
       cell: (flight) => <FlightBlockCell flight={flight} />,
@@ -180,6 +182,7 @@ export function FlightTable({ phase, emptyState }: Props) {
     {
       key: "to",
       weight: 180,
+      placeholder: "ends",
       isFilter: true,
       header: (
         <ChoiceColumnFilter
@@ -196,6 +199,7 @@ export function FlightTable({ phase, emptyState }: Props) {
     {
       key: "captain",
       weight: 162,
+      placeholder: "face",
       isFilter: true,
       header: (
         <ChoiceColumnFilter
@@ -214,6 +218,7 @@ export function FlightTable({ phase, emptyState }: Props) {
     {
       key: "status",
       weight: 210,
+      placeholder: "status",
       isFilter: true,
       header: (
         <GroupedChoiceColumnFilter
@@ -231,13 +236,14 @@ export function FlightTable({ phase, emptyState }: Props) {
   return (
     <DataTable
       columns={columns}
-      rows={flights}
+      rows={result === null || page > lastPage ? null : flights}
       rowKey={({ id }) => id}
       rowHref={operationsLinks.flight}
       rowLabel={rowLabelOf}
       stackedRow={(flight) => <StackedFlight flight={flight} links={operationsLinks} isUnderItsDay={query.isGrouped} />}
       groupOf={query.isGrouped ? dayOf : null}
       noun={NOUN}
+      emptyRow={FLIGHT_EMPTY_ROWS[phase]}
       total={total}
       matching={matching}
       activeFilterCount={activeFilterCount}

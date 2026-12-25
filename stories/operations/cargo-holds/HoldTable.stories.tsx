@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, screen, userEvent } from "storybook/test";
 import { HoldTable } from "~/features/cargo-hold/components/Table/HoldTable";
 import { a321HoldVariants, airbusA321, b77wHoldVariants, boeing777300er } from "../../fixtures/fleet";
+import { expectEmptyRow } from "../../support/emptyRow";
 import { atWidth, expectPhonePageFits, onPhonePage } from "../../support/frames";
 
 const meta = {
@@ -51,6 +52,13 @@ export const NoMainDeck: Story = {
     await userEvent.click(canvas.getByRole("button", { name: /^Decks/ }));
     await userEvent.click(await screen.findByRole("checkbox", { name: "Main deck" }));
     await expect(await canvas.findByText("0 of 2 types")).toBeVisible();
+  },
+};
+
+export const EmptyCatalogue: Story = {
+  args: { layouts: [] },
+  play: async ({ canvasElement }) => {
+    await expectEmptyRow(canvasElement, "The catalogue is empty");
   },
 };
 
