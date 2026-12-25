@@ -52,6 +52,29 @@ async function zoomToTerminal(canvasElement: HTMLElement, steps: number) {
   }
 }
 
+function scrollIn(canvasElement: HTMLElement, notches: number) {
+  const map = canvasElement.querySelector<HTMLElement>(".leaflet-container") as HTMLElement;
+  const { left, top, width, height } = map.getBoundingClientRect();
+  for (let notch = 0; notch < notches; notch += 1) {
+    map.dispatchEvent(
+      new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaY: -100,
+        clientX: left + width / 2,
+        clientY: top + height / 2,
+      }),
+    );
+  }
+}
+
+const runwayWidth = (canvasElement: HTMLElement) =>
+  everyElement(canvasElement, "path.rw-surface")[0].getBoundingClientRect().width;
+
+const framesPassed = async (count: number) => {
+  for (let frame = 0; frame < count; frame += 1) await new Promise(requestAnimationFrame);
+};
+
 async function chartDrawn(canvasElement: HTMLElement) {
   await waitFor(() => expect(everyElement(canvasElement, ".chart-pavement").length).toBeGreaterThan(0));
 }
@@ -128,6 +151,49 @@ export const WholeAirport: Story = {
     await expect(everyElement(canvasElement, ".chart-stand-name")).toHaveLength(0);
     await expect(everyElement(canvasElement, ".chart-far-label")).toHaveLength(1);
     await expect(getComputedStyle(everyElement(canvasElement, ".leaflet-chart-far-label-pane")[0]).opacity).toBe("0");
+  },
+};
+
+export const WheelGlidesToRest: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "A scroll starts the zoom gently and it glides on for a moment, then stays where it came to rest.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await chartDrawn(canvasElement);
+    const start = runwayWidth(canvasElement);
+    scrollIn(canvasElement, 4);
+    await framesPassed(3);
+    const underWay = runwayWidth(canvasElement);
+    await expect(underWay).toBeGreaterThan(start);
+    await waitFor(() => expect(runwayWidth(canvasElement)).toBeGreaterThan(underWay * 1.05));
+    await framesPassed(60);
+    const atRest = runwayWidth(canvasElement);
+    await framesPassed(10);
+    await expect(runwayWidth(canvasElement)).toBeCloseTo(atRest, 1);
+  },
+};
+
+export const PressStopsTheGlide: Story = {
+  parameters: {
+    docs: {
+      description: { story: "Pressing the map takes hold of it: the zoom stops at once, wherever it has got to." },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await chartDrawn(canvasElement);
+    const map = canvasElement.querySelector(".leaflet-container") as HTMLElement;
+    const start = runwayWidth(canvasElement);
+    scrollIn(canvasElement, 8);
+    await framesPassed(3);
+    map.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    const held = runwayWidth(canvasElement);
+    await expect(held).toBeGreaterThan(start);
+    await framesPassed(5);
+    await expect(runwayWidth(canvasElement)).toBeCloseTo(held, 1);
   },
 };
 
