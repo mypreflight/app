@@ -1,6 +1,19 @@
 import type { CreateAirportFormData } from "~/features/airport/form";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { ManagedAirport } from "~/features/airport/model/airport.model";
+import { formatPassengerCount, parsePassengerCount } from "~/features/airport/model/mapper/passengerCount.mapper";
 import type { CreateAirportRequest } from "~/features/airport/request";
+
+type PassengerFields = Pick<CreateAirportFormData, "passengerCount" | "passengerYear" | "passengerSource">;
+
+function annualPassengersFrom({
+  passengerCount,
+  passengerYear,
+  passengerSource,
+}: PassengerFields): ManagedAirport["annualPassengers"] {
+  const count = parsePassengerCount(passengerCount);
+
+  return count === null ? null : { count, year: Number(passengerYear), source: passengerSource.trim() };
+}
 
 export function formDataToApiFormat(input: CreateAirportFormData): CreateAirportRequest {
   return {
@@ -12,6 +25,8 @@ export function formDataToApiFormat(input: CreateAirportFormData): CreateAirport
     timezone: input.timezone.trim(),
     continent: input.continent,
     dataQuality: input.dataQuality,
+    aerodromeType: input.aerodromeType === "" ? null : input.aerodromeType,
+    annualPassengers: annualPassengersFrom(input),
     location: {
       latitude: Number(input.latitude),
       longitude: Number(input.longitude),
@@ -20,7 +35,7 @@ export function formDataToApiFormat(input: CreateAirportFormData): CreateAirport
   };
 }
 
-export function airportToFormData(input: Airport): CreateAirportFormData {
+export function airportToFormData(input: ManagedAirport): CreateAirportFormData {
   return {
     icaoCode: input.icaoCode,
     iataCode: input.iataCode,
@@ -30,6 +45,10 @@ export function airportToFormData(input: Airport): CreateAirportFormData {
     timezone: input.timezone,
     continent: input.continent,
     dataQuality: input.dataQuality,
+    aerodromeType: input.aerodromeType ?? "",
+    passengerCount: input.annualPassengers ? formatPassengerCount(input.annualPassengers.count) : "",
+    passengerYear: input.annualPassengers ? String(input.annualPassengers.year) : "",
+    passengerSource: input.annualPassengers?.source ?? "",
     latitude: input.location.latitude,
     longitude: input.location.longitude,
     shape: input.shape ?? null,

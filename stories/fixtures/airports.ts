@@ -2,7 +2,14 @@ import type { Airport, AirportMarker, ManagedAirport } from "~/features/airport/
 import type { Coordinates } from "~/shared/models/coordinates";
 
 export function settledAirport(airport: Airport): ManagedAirport {
-  return { ...airport, awaitsOsmUpdate: false, osmUpdateFailure: null, lastDataUpdate: null };
+  return {
+    aerodromeType: null,
+    annualPassengers: null,
+    ...airport,
+    awaitsOsmUpdate: false,
+    osmUpdateFailure: null,
+    lastDataUpdate: null,
+  };
 }
 
 /** An airport as the light list holds it: no outline, continent or grade. */
