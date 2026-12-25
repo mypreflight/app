@@ -18,7 +18,7 @@ const stairsText: Record<StairsBoarding, string> = {
   [StairsBoarding.WithBusOrPassengerWalking]: "Stairs with bus or walk",
 };
 
-const positionText: Record<ParkingPositionType, string> = {
+export const positionText: Record<ParkingPositionType, string> = {
   [ParkingPositionType.Angled]: "Angled",
   [ParkingPositionType.StraightIn]: "Straight-in",
   [ParkingPositionType.AngledTaxiThrough]: "Angled taxi-through",

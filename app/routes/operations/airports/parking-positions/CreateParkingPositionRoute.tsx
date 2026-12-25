@@ -12,7 +12,14 @@ export default function CreateParkingPositionRoute({ params }: Route.ComponentPr
   const duplicateFrom = searchParams.get("duplicateFrom");
   const duplicateOf = parkingPositions.find((candidate) => candidate.id === duplicateFrom) ?? null;
 
-  const close = () => navigate(`/airports/${params.id}/parking-positions`, { viewTransition: true });
+  const close = () => {
+    const listParams = new URLSearchParams(searchParams);
+    listParams.delete("duplicateFrom");
+    navigate(
+      { pathname: `/airports/${params.id}/parking-positions`, search: listParams.toString() },
+      { viewTransition: true },
+    );
+  };
 
   return <CreateParkingPositionModal airport={airport} terminals={terminals} duplicateOf={duplicateOf} close={close} />;
 }

@@ -207,6 +207,7 @@ export class Flight {
   arrivalParkingPositionId: string | null;
   arrivalRunwayId: string | null;
   hasActiveEmergency: boolean;
+  isOffBlockDelayed: boolean;
   isFlightDiverted: boolean;
   hasFlightPath: boolean;
   isPlannedByOperations: boolean;
@@ -230,7 +231,8 @@ export class Flight {
     this.departureRunwayId = flight.departureRunwayId;
     this.arrivalParkingPositionId = flight.arrivalParkingPositionId;
     this.arrivalRunwayId = flight.arrivalRunwayId;
-    this.hasActiveEmergency = flight.hasActiveEmergency ?? false;
+    this.hasActiveEmergency = flight.isEmergencyDeclared ?? false;
+    this.isOffBlockDelayed = flight.isOffBlockDelayed ?? false;
     this.isFlightDiverted = flight.isFlightDiverted ?? false;
     this.hasFlightPath = flight.hasFlightPath;
     this.isPlannedByOperations = flight.isPlannedByOperations;
