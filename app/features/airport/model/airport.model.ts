@@ -19,6 +19,20 @@ export enum DataQuality {
   Flagship = "flagship",
 }
 
+/** What kind of airport it is, by how much it matters to traffic and not by how complete its data is. */
+export enum AerodromeType {
+  InternationalHub = "international_hub",
+  Commercial = "commercial",
+  Local = "local",
+  Business = "business",
+}
+
+export type AnnualPassengers = {
+  count: number;
+  year: number;
+  source: string;
+};
+
 export type Airport = {
   id: string;
   icaoCode: string;
@@ -161,7 +175,10 @@ export type AirportOsmUpdateFailure = {
   failedAt: string;
 };
 
+/** The type and the passengers come with an airport's own read and the lists, never with a flight's airports. */
 export type ManagedAirport = Airport & {
+  aerodromeType: AerodromeType | null;
+  annualPassengers: AnnualPassengers | null;
   awaitsOsmUpdate: boolean;
   osmUpdateFailure: AirportOsmUpdateFailure | null;
   lastDataUpdate: string | null;

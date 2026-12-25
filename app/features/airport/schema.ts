@@ -1,6 +1,7 @@
-import { number, type ObjectSchema, object, string } from "yup";
+import { number, type ObjectSchema, object, string, type TestContext } from "yup";
 import type { CreateAirportFormData, ImportAirportFormData } from "~/features/airport/form";
-import { Continent, DataQuality } from "~/features/airport/model/airport.model";
+import { AerodromeType, Continent, DataQuality } from "~/features/airport/model/airport.model";
+import { parsePassengerCount } from "~/features/airport/model/mapper/passengerCount.mapper";
 import { polygonSchema } from "~/shared/validator/coordinates.schema";
 
 const timezoneSchema = string().test("is-valid-timezone", "Invalid timezone", (value) => {
@@ -11,6 +12,44 @@ const timezoneSchema = string().test("is-valid-timezone", "Invalid timezone", (v
     return false;
   }
 });
+
+const MOST_PASSENGERS = 1_000_000_000;
+const FIRST_PASSENGER_YEAR = 1950;
+
+/** The count, its year and its source are stored together or not at all. Formik hands an empty field over as undefined. */
+function isLeftOut({ parent }: TestContext): boolean {
+  return [parent.passengerCount, parent.passengerYear, parent.passengerSource].every((value) => !value?.trim());
+}
+
+const passengerCountSchema = string()
+  .default("")
+  .test("count-given", "Enter the count, or clear its year and source", (value, context) => {
+    return isLeftOut(context) || value.trim() !== "";
+  })
+  .test("whole-number", "Enter a whole number, such as 63,100,559", (value) => {
+    return value.trim() === "" || parsePassengerCount(value) !== null;
+  })
+  .test("possible-count", "Must be at most 1,000,000,000", (value) => {
+    return (parsePassengerCount(value) ?? 0) <= MOST_PASSENGERS;
+  });
+
+const passengerYearSchema = string()
+  .default("")
+  .test("year-given", "Enter the year of the count", (value, context) => isLeftOut(context) || value.trim() !== "")
+  .test("possible-year", "Enter a year from 1950 to this one", (value) => {
+    const year = value.trim();
+    return (
+      year === "" ||
+      (/^\d{4}$/.test(year) && Number(year) >= FIRST_PASSENGER_YEAR && Number(year) <= new Date().getUTCFullYear())
+    );
+  });
+
+const passengerSourceSchema = string()
+  .default("")
+  .max(100, "Must be at most 100 characters")
+  .test("source-given", "Enter who published the count", (value, context) => {
+    return isLeftOut(context) || value.trim() !== "";
+  });
 
 export const createAirportSchema: ObjectSchema<CreateAirportFormData> = object().shape({
   iataCode: string()
@@ -34,6 +73,12 @@ export const createAirportSchema: ObjectSchema<CreateAirportFormData> = object()
   latitude: number().required("Latitude is required").min(-90).max(90),
   continent: string().required("Continent is required").oneOf(Object.values(Continent)),
   dataQuality: string().required("Data quality is required").oneOf(Object.values(DataQuality)),
+  aerodromeType: string()
+    .default("")
+    .oneOf(["" as const, ...Object.values(AerodromeType)]),
+  passengerCount: passengerCountSchema,
+  passengerYear: passengerYearSchema,
+  passengerSource: passengerSourceSchema,
   timezone: timezoneSchema.required(),
   shape: polygonSchema,
 });
