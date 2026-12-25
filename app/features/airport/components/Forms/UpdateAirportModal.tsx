@@ -4,7 +4,7 @@ import { useRevalidator } from "react-router";
 import { useToast } from "~/app-state/useToast";
 import { AirportFormFields } from "~/features/airport/components/Forms/AirportFormFields";
 import type { CreateAirportFormData } from "~/features/airport/form";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { ManagedAirport } from "~/features/airport/model/airport.model";
 import { airportToFormData, formDataToApiFormat } from "~/features/airport/model/mapper/airportForm.mapper";
 import { createAirportSchema } from "~/features/airport/schema";
 import { useApi } from "~/shared/api/useApi";
@@ -12,7 +12,7 @@ import { handleFormikApiError } from "~/shared/lib/handleFormikApiError";
 import { FormModal } from "~/shared/ui/Form/FormModal";
 
 type Props = {
-  airport: Airport;
+  airport: ManagedAirport;
   close: () => void;
 };
 

@@ -1,4 +1,5 @@
 import {
+  AerodromeType,
   AtisSource,
   Continent,
   DataQuality,
@@ -36,6 +37,19 @@ export function translateDataQuality(quality: DataQuality): string {
       return "High";
     case DataQuality.Flagship:
       return "Flagship";
+  }
+}
+
+export function translateAerodromeType(type: AerodromeType): string {
+  switch (type) {
+    case AerodromeType.InternationalHub:
+      return "International hub";
+    case AerodromeType.Commercial:
+      return "Commercial";
+    case AerodromeType.Local:
+      return "Local";
+    case AerodromeType.Business:
+      return "Business jets";
   }
 }
 

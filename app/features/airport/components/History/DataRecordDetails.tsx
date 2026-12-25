@@ -11,6 +11,7 @@ import {
 } from "~/features/airport/model/dataChange.model";
 import {
   dataFieldLabel,
+  dataFieldValue,
   dataRecordName,
   dataResourceName,
   describeOutcome,
@@ -32,9 +33,9 @@ function FieldChange({ change }: FieldProps) {
           <span className="text-gray-700 dark:text-gray-200">Changed</span>
         ) : (
           <>
-            <OsmValue field={field} value={before} />
+            <OsmValue field={field} value={dataFieldValue(field, before)} />
             <HiArrowNarrowRight className="size-3.5 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden={true} />
-            <OsmValue field={field} value={after} />
+            <OsmValue field={field} value={dataFieldValue(field, after)} />
           </>
         )}
       </span>
