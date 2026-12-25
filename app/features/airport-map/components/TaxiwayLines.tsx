@@ -1,5 +1,5 @@
 import L, { type LatLngTuple } from "leaflet";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { Marker, useMap, useMapEvents } from "react-leaflet";
 import {
   CLOSED_TAXIWAYS_PANE,
@@ -122,13 +122,15 @@ export function TaxiwayLines({
     [closedTaxiways, openTaxiways, runways, selectedRef, isClosedSelected],
   );
   const scale = metersPerPixel(taxiways[0].path[0][0], zoom);
-  const hasLimits = zoom >= LIMITS_ZOOM_THRESHOLD;
+  const namesZoom = useDeferredValue(zoom);
+  const namesScale = metersPerPixel(taxiways[0].path[0][0], namesZoom);
+  const hasLimits = namesZoom >= LIMITS_ZOOM_THRESHOLD;
   const lettered = useMemo(() => (hasLimits ? withWingspanLimits(taxiways) : taxiways), [hasLimits, taxiways]);
   const letteredClosed = useMemo(() => {
     if (openTaxiways.length === 0) return [];
     return hasLimits ? withWingspanLimits(closedTaxiways) : closedTaxiways;
   }, [hasLimits, closedTaxiways, openTaxiways]);
-  const hasPlates = zoom >= NAMES_ZOOM_THRESHOLD || selectedRef !== null;
+  const hasPlates = namesZoom >= NAMES_ZOOM_THRESHOLD || selectedRef !== null;
   const plates = useMemo(
     () =>
       hasPlates
@@ -136,26 +138,26 @@ export function TaxiwayLines({
             lettered,
             holdingPoints,
             runways,
-            zoom,
-            scale,
-            zoom >= STOP_NAME_ZOOM_THRESHOLD,
+            namesZoom,
+            namesScale,
+            namesZoom >= STOP_NAME_ZOOM_THRESHOLD,
             reserved,
             letteredClosed,
           )
         : NO_PLATES,
-    [hasPlates, lettered, holdingPoints, runways, reserved, letteredClosed, scale, zoom],
+    [hasPlates, lettered, holdingPoints, runways, reserved, letteredClosed, namesScale, namesZoom],
   );
   const roomyPlates = useMemo(
     () =>
       labelsWithRoom(
         plates.filter(
           ({ length, isOnClosed }) =>
-            zoom >= EVERY_NAME_ZOOM_THRESHOLD ||
-            (zoom >= NAMES_ZOOM_THRESHOLD && (isOnClosed || length >= MAJOR_TAXIWAY_M)),
+            namesZoom >= EVERY_NAME_ZOOM_THRESHOLD ||
+            (namesZoom >= NAMES_ZOOM_THRESHOLD && (isOnClosed || length >= MAJOR_TAXIWAY_M)),
         ),
-        scale,
+        namesScale,
       ),
-    [plates, scale, zoom],
+    [plates, namesScale, namesZoom],
   );
   const drawnPlates = useMemo(() => {
     const roomy = new Set(roomyPlates);

@@ -54,8 +54,8 @@ import { operatorFinUrl } from "~/features/operator/components/OperatorFin";
 import { SHELL_BARS_QUERY } from "~/shared/hooks/useMediaQuery";
 import { globeCamera, minimumGlobeZoom } from "~/shared/lib/globeCamera";
 import type { GlobeStyle } from "~/shared/lib/globeStyle";
+import { glideGlobeZoom } from "~/shared/lib/globeWheelZoom";
 import { type BasemapTheme, loadBasemapStyles, OFFLINE_BASEMAP_STYLES } from "~/shared/lib/versatilesBasemap";
-import { TRACKPAD_ZOOM_RATE, WHEEL_ZOOM_RATE } from "~/shared/lib/wheelZoom";
 import { facesCamera } from "~/shared/ui/Globe/screenProjection";
 import { CompactMapAttribution } from "~/shared/ui/Map/CompactMapAttribution";
 import { MapAttribution } from "~/shared/ui/Map/MapAttribution";
@@ -335,8 +335,7 @@ export function LiveMapCanvas(props: Props) {
     });
     instance.touchZoomRotate.disableRotation();
     instance.keyboard.disableRotation();
-    instance.scrollZoom.setWheelZoomRate(WHEEL_ZOOM_RATE);
-    instance.scrollZoom.setZoomRate(TRACKPAD_ZOOM_RATE);
+    const stopGliding = glideGlobeZoom(instance);
 
     // Over the map's canvas and under the flights' labels, which MapLibre adds after it.
     const host = document.createElement("div");
@@ -581,6 +580,7 @@ export function LiveMapCanvas(props: Props) {
       markers.clear();
       setMap(null);
       setChartHost(null);
+      stopGliding();
       instance.remove();
     };
   }, []);
