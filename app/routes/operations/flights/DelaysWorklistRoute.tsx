@@ -1,183 +1,47 @@
-import {
-  Spinner,
-  TabItem,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeadCell,
-  TableRow,
-  Tabs,
-} from "flowbite-react";
-import React, { useEffect, useState } from "react";
-import { FaArrowRight } from "react-icons/fa";
-import { Link, useNavigate, useSearchParams } from "react-router";
-import { useDataRefresh } from "~/app-state/useDataRefresh";
-import type { DelayRequest } from "~/features/delay";
+import { TabItem, Tabs } from "flowbite-react";
+import React from "react";
+import { useSearchParams } from "react-router";
+import { DelayTable } from "~/features/delay/components/Table/DelayTable";
+import { useDelayReviews } from "~/features/delay/hooks/useDelayReviews";
 import type { DelayRequestStatusFilter } from "~/features/delay/request";
-import type { Flight } from "~/features/flight";
-import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
-import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
-import { FormattedIcaoTime } from "~/shared/ui/Date/FormattedIcaoTime";
 import { LoadFailedState } from "~/shared/ui/Display/LoadFailedState";
-import { TransparentContainer } from "~/shared/ui/Layout/TransparentContainer";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
-import { LinkedTableRow } from "~/shared/ui/Table/LinkedTableRow";
-import { denseTableTheme } from "~/styles/theme";
+import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 
-const TABS: { status: DelayRequestStatusFilter; label: string }[] = [
-  { status: "pending", label: "To review" },
-  { status: "settled", label: "Reviewed" },
-];
-
-type WorklistEntry = {
-  delayRequest: DelayRequest;
-  flight: Flight;
+type ReviewTab = {
+  status: DelayRequestStatusFilter;
+  label: string;
+  emptyMessage: string;
 };
+
+const TABS: ReviewTab[] = [
+  { status: "pending", label: "To review", emptyMessage: "No delay reports are awaiting review." },
+  { status: "settled", label: "Reviewed", emptyMessage: "No reviewed delays yet." },
+];
 
 export default function DelaysWorklistRoute() {
   usePageTitle("Delay reviews");
 
-  const { delayService, flightService } = useApi();
-  const { markRefreshed } = useDataRefresh();
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const status: DelayRequestStatusFilter = searchParams.get("status") === "settled" ? "settled" : "pending";
-
-  const [loading, setLoading] = useState(true);
-  const [entries, setEntries] = useState<WorklistEntry[]>([]);
-  const [loadFailed, setLoadFailed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setLoadFailed(false);
-    delayService
-      .list(status)
-      .then(async (delayRequests) => {
-        const actionable =
-          status === "pending" ? delayRequests.filter((request) => request.hasPendingReports) : delayRequests;
-        const resolved = await Promise.all(
-          actionable.map(async (delayRequest) => ({
-            delayRequest,
-            flight: await flightService.fetchById(delayRequest.flightId),
-          })),
-        );
-        if (cancelled) return;
-        setEntries(resolved);
-        markRefreshed();
-      })
-      .catch((error) => {
-        console.error("Failed to load delay reviews", error);
-        if (!cancelled) setLoadFailed(true);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [delayService, flightService, markRefreshed, status]);
-
-  const activeIndex = TABS.findIndex((tab) => tab.status === status);
-  const handleTabChange = (index: number) => {
-    const newParams = new URLSearchParams(searchParams);
-    newParams.set("status", TABS[index].status);
-    navigate({ search: newParams.toString() });
-  };
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = TABS.find(({ status }) => status === searchParams.get("status")) ?? TABS[0];
+  const { reviews, hasFailed, retry } = useDelayReviews(tab.status);
 
   return (
     <>
       <PageHeader title="Delay reviews" />
-      <Tabs key={status} variant="underline" onActiveTabChange={handleTabChange}>
-        {TABS.map((tab, i) => (
-          <TabItem key={tab.status} active={activeIndex === i} title={tab.label} />
+      <Tabs
+        key={tab.status}
+        variant="underline"
+        onActiveTabChange={(index) => setSearchParams({ status: TABS[index].status })}
+      >
+        {TABS.map(({ status, label }) => (
+          <TabItem key={status} active={status === tab.status} title={label} />
         ))}
       </Tabs>
-      {loading ? (
-        <div className="flex justify-center py-12">
-          <Spinner color="indigo" size="xl" />
-        </div>
-      ) : loadFailed ? (
-        <LoadFailedState title="Delay reviews could not be retrieved." />
-      ) : entries.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-gray-50 p-8 text-center text-sm text-gray-500 dark:border-gray-800 dark:bg-gray-800/40 dark:text-gray-400">
-          {status === "pending" ? "No delay reports are awaiting review." : "No reviewed delays yet."}
-        </div>
-      ) : (
-        <TransparentContainer>
-          <div className="rounded-2xl overflow-x-auto">
-            <Table theme={denseTableTheme}>
-              <TableHead>
-                <TableRow>
-                  <TableHeadCell>Flight no</TableHeadCell>
-                  <TableHeadCell>Route</TableHeadCell>
-                  <TableHeadCell>Departure (UTC)</TableHeadCell>
-                  <TableHeadCell>Total delay</TableHeadCell>
-                  <TableHeadCell>{status === "pending" ? "Unallocated" : "Allocated"}</TableHeadCell>
-                  <TableHeadCell>{status === "pending" ? "Pending" : "Status"}</TableHeadCell>
-                  <TableHeadCell>
-                    <span className="sr-only">Actions</span>
-                  </TableHeadCell>
-                </TableRow>
-              </TableHead>
-              <TableBody className="divide-y divide-gray-200 dark:divide-gray-800">
-                {entries.map(({ delayRequest, flight }) => (
-                  <LinkedTableRow key={delayRequest.id} to={`/flights/${flight.id}/delays`}>
-                    <TableCell className="font-mono font-bold text-gray-900 dark:text-white">
-                      {flight.flightNumberWithoutSpaces}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1">
-                        {flight.departureAirport.iataCode}
-                        <FaArrowRight size="12" className="text-gray-800 dark:text-white" />
-                        {flight.destinationAirport.iataCode}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <FormattedIcaoDate date={flight.timesheet.scheduled.takeoffTime} />{" "}
-                      <FormattedIcaoTime date={flight.timesheet.scheduled.takeoffTime} />
-                    </TableCell>
-                    <TableCell className="font-mono">{delayRequest.totalDelayMinutes} min</TableCell>
-                    {status === "pending" ? (
-                      <TableCell
-                        className={`font-mono ${
-                          delayRequest.unallocatedMinutes > 0 ? "font-semibold text-amber-700 dark:text-amber-500" : ""
-                        }`}
-                      >
-                        {delayRequest.unallocatedMinutes} min
-                      </TableCell>
-                    ) : (
-                      <TableCell className="font-mono">{delayRequest.allocatedMinutes} min</TableCell>
-                    )}
-                    <TableCell>
-                      {status === "pending" ? (
-                        <span className="inline-flex min-w-8 justify-center rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800 dark:bg-amber-900/40 dark:text-amber-400">
-                          {delayRequest.pendingReports.length}
-                        </span>
-                      ) : (
-                        <span className="inline-flex justify-center rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-green-800 dark:bg-green-900/40 dark:text-green-300">
-                          Settled
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Link
-                        className="block font-bold text-indigo-600 dark:text-indigo-400"
-                        to={`/flights/${flight.id}/delays`}
-                        viewTransition
-                      >
-                        {status === "pending" ? "Review" : "View"}
-                      </Link>
-                    </TableCell>
-                  </LinkedTableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </TransparentContainer>
-      )}
+      {hasFailed && <LoadFailedState title="Delay reviews could not be retrieved." onRetry={retry} />}
+      {!hasFailed && reviews === null && <LoadingData />}
+      {!hasFailed && reviews !== null && <DelayTable reviews={reviews} emptyMessage={tab.emptyMessage} />}
     </>
   );
 }
