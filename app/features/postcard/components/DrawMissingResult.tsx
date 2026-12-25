@@ -16,7 +16,9 @@ export function DrawMissingResult({ result }: Props) {
             The generator could not be reached, so nothing was queued.
           </p>
         ) : result.queued === 0 ? (
-          <p className="text-sm font-semibold text-gray-900 dark:text-white">Every city already has art.</p>
+          <p className="text-sm font-semibold text-gray-900 dark:text-white">
+            Nothing to draw: every city a flight was planned to has its art.
+          </p>
         ) : (
           <>
             <p className="text-sm font-semibold text-gray-900 dark:text-white">

@@ -1,15 +1,12 @@
 import React from "react";
 import type { IconType } from "react-icons";
-import { LuCircleAlert, LuCircleDashed, LuLoaderCircle } from "react-icons/lu";
+import { LuCircleAlert, LuLoaderCircle } from "react-icons/lu";
 import { type PlacedPostcard, PostcardStatus } from "~/features/postcard/model/postcard.model";
 
 type Props = {
   postcards: PlacedPostcard[];
-  citiesWithoutPostcard: number;
   statuses: PostcardStatus[];
-  showingCitiesWithoutPostcard: boolean;
   onToggleStatus: (status: PostcardStatus) => void;
-  onToggleCitiesWithoutPostcard: () => void;
 };
 
 type ChipProps = {
@@ -47,14 +44,7 @@ function Chip({ icon: Icon, label, value, tone, active, onClick }: ChipProps) {
   );
 }
 
-export function PostcardAttentionStrip({
-  postcards,
-  citiesWithoutPostcard,
-  statuses,
-  showingCitiesWithoutPostcard,
-  onToggleStatus,
-  onToggleCitiesWithoutPostcard,
-}: Props) {
+export function PostcardAttentionStrip({ postcards, statuses, onToggleStatus }: Props) {
   const count = (status: PostcardStatus) => postcards.filter((postcard) => postcard.status === status).length;
 
   return (
@@ -74,14 +64,6 @@ export function PostcardAttentionStrip({
         tone="text-sky-700 dark:text-sky-400"
         active={statuses.includes(PostcardStatus.Pending)}
         onClick={() => onToggleStatus(PostcardStatus.Pending)}
-      />
-      <Chip
-        icon={LuCircleDashed}
-        label="cities with no postcard"
-        value={citiesWithoutPostcard}
-        tone="text-gray-500 dark:text-gray-400"
-        active={showingCitiesWithoutPostcard}
-        onClick={onToggleCitiesWithoutPostcard}
       />
     </div>
   );
