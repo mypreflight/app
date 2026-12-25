@@ -19,7 +19,7 @@ export function StackedFlight({ flight, links, isUnderItsDay }: Props) {
     <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
       <FlightCell flight={flight} links={links} />
       <FlightStateCell flight={flight} />
-      <div className="col-span-2 grid grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,1fr)] items-center gap-3">
+      <div className="col-span-2 grid grid-cols-[minmax(0,1fr)_3.5rem_minmax(0,1fr)] items-start gap-3">
         <FlightEndCell flight={flight} end="departure" links={links} />
         <FlightBlockCell flight={flight} />
         <FlightEndCell flight={flight} end="arrival" links={links} />

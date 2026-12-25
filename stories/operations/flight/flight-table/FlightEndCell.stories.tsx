@@ -4,6 +4,7 @@ import type { FlightListLinks } from "~/features/flight/components/List/FlightLi
 import { FlightEndCell } from "~/features/flight/components/Table/Cell/FlightEndCell";
 import { FlightStatus } from "~/features/flight/model/flight.model";
 import { flightFixture } from "../../../fixtures/flights";
+import { nextDayArrival } from "../../../fixtures/nextDayArrival";
 import { atWidth, onCard } from "../../../support/frames";
 
 const links: FlightListLinks = {
@@ -55,5 +56,13 @@ export const ArrivedEarly: Story = {
   args: { end: "arrival", flight: flightFixture({ status: FlightStatus.OnBlock, blockDeltaMinutes: -7 }) },
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/−7/)).toBeVisible();
+  },
+};
+
+export const ArrivingTheNextDay: Story = {
+  args: { end: "arrival", flight: nextDayArrival() },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("26DEC")).toBeVisible();
+    await expect(canvas.getByText(/\+10/)).toBeVisible();
   },
 };
