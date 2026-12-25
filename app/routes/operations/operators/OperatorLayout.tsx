@@ -3,6 +3,7 @@ import { Button } from "flowbite-react";
 import React from "react";
 import { HiPencil } from "react-icons/hi";
 import { Link, Outlet, useLoaderData, useLocation, useNavigate, useSearchParams } from "react-router";
+import { FLEET_FILTERS } from "~/features/aircraft/model/calculation/fleetTable.calculation";
 import { UpdateOperatorModal } from "~/features/operator/components/Forms/UpdateOperatorModal";
 import { OperatorHeader } from "~/features/operator/components/Header/OperatorHeader";
 import { OperatorTabs } from "~/features/operator/components/Table/Tabs/OperatorTabs";
@@ -13,13 +14,17 @@ import {
   operatorEditPath,
 } from "~/features/operator/navigation";
 import { OperatorService } from "~/features/operator/service";
+import { ROTATION_FILTERS } from "~/features/rotation/model/calculation/rotationTable.calculation";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
+import { paramsOf, revalidatesBeyond } from "~/shared/lib/tableFilters";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const operator = await new OperatorService().fetchById(params.operatorId);
   return { operator };
 }
+
+export const shouldRevalidate = revalidatesBeyond([...paramsOf(FLEET_FILTERS), ...paramsOf(ROTATION_FILTERS)]);
 
 export default function OperatorLayout() {
   const { operator } = useLoaderData<typeof clientLoader>();

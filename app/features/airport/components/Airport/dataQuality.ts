@@ -13,9 +13,3 @@ export const DATA_QUALITY_TONE: Record<DataQuality, string> = {
   [DataQuality.High]: "text-sky-600 dark:text-sky-400",
   [DataQuality.Flagship]: "text-indigo-500",
 };
-
-export const DATA_QUALITY_CHIP_LABEL: Record<DataQuality, string> = {
-  [DataQuality.Low]: "low quality",
-  [DataQuality.High]: "high quality",
-  [DataQuality.Flagship]: "flagship",
-};
