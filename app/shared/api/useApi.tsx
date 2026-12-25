@@ -7,7 +7,6 @@ import { CabinLayoutService } from "~/features/cabin-layout/service";
 import { CargoHoldService } from "~/features/cargo-hold/service";
 import { CargoManifestService } from "~/features/cargo-manifest/service";
 import { ChangeRequestService } from "~/features/change-request/service";
-import { CityService } from "~/features/city/service";
 import { CountryService } from "~/features/country/service";
 import { DebriefService } from "~/features/debrief/service";
 import { DelayService } from "~/features/delay/service";
@@ -38,7 +37,6 @@ export type ApiServices = {
   notocService: NotocService;
   operatorService: OperatorService;
   airportService: AirportService;
-  cityService: CityService;
   countryService: CountryService;
   runwayService: RunwayService;
   terminalService: TerminalService;
@@ -78,7 +76,6 @@ export function ApiProvider({ children }: ApiProviderProps) {
       notocService: new NotocService(),
       operatorService: new OperatorService(),
       airportService: new AirportService(),
-      cityService: new CityService(),
       countryService: new CountryService(),
       runwayService: new RunwayService(),
       terminalService: new TerminalService(),

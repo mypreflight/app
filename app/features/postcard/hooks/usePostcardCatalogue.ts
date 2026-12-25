@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { City } from "~/features/city/model/city.model";
 import { useCountries } from "~/features/country";
 import { placePostcards } from "~/features/postcard/model/calculation/place.calculation";
 import { type PlacedPostcard, type PostcardCatalogue, PostcardStatus } from "~/features/postcard/model/postcard.model";
@@ -11,16 +10,14 @@ const EMPTY: PostcardCatalogue = { postcards: [] };
 
 export type PostcardCatalogueState = {
   postcards: PlacedPostcard[] | null;
-  citiesWithoutPostcard: City[];
   isDrawing: boolean;
   reload: () => void;
 };
 
 export function usePostcardCatalogue(): PostcardCatalogueState {
-  const { postcardService, cityService } = useApi();
+  const { postcardService } = useApi();
   const countries = useCountries();
   const [catalogue, setCatalogue] = useState<PostcardCatalogue | null>(null);
-  const [citiesWithoutPostcard, setCitiesWithoutPostcard] = useState<City[]>([]);
   const latestRequest = useRef(0);
 
   const reload = useCallback(() => {
@@ -37,16 +34,7 @@ export function usePostcardCatalogue(): PostcardCatalogueState {
           setCatalogue(next);
         }
       });
-
-    cityService
-      .fetchWithoutPostcard()
-      .catch((): City[] => [])
-      .then((cities) => {
-        if (isLatest()) {
-          setCitiesWithoutPostcard(cities);
-        }
-      });
-  }, [postcardService, cityService]);
+  }, [postcardService]);
 
   useEffect(reload, [reload]);
 
@@ -69,7 +57,6 @@ export function usePostcardCatalogue(): PostcardCatalogueState {
 
   return {
     postcards,
-    citiesWithoutPostcard,
     isDrawing,
     reload,
   };

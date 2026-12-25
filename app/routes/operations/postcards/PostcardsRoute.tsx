@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { CitiesWithoutPostcard } from "~/features/postcard/components/CitiesWithoutPostcard";
 import { ContinentSelector } from "~/features/postcard/components/ContinentSelector";
 import { DrawMissingResult } from "~/features/postcard/components/DrawMissingResult";
 import { PostcardArtModal } from "~/features/postcard/components/PostcardArtModal";
@@ -30,8 +29,6 @@ import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
 
 const FILTER_PARAMS = { search: "q", continent: "continent", country: "country", status: "status" } as const;
 
-const MISSING_PARAM = "missing";
-
 type DrawState =
   | { status: "idle" }
   | { status: "running" }
@@ -42,7 +39,7 @@ export default function PostcardsRoute() {
   usePageTitle("Postcards");
 
   const { postcardService } = useApi();
-  const { postcards, citiesWithoutPostcard, reload } = usePostcardCatalogue();
+  const { postcards, reload } = usePostcardCatalogue();
   const [searchParams, setSearchParams] = useSearchParams();
   const [draw, setDraw] = useState<DrawState>({ status: "idle" });
   const [replacing, setReplacing] = useState<PlacedPostcard | null>(null);
@@ -51,7 +48,6 @@ export default function PostcardsRoute() {
   const search = searchParams.get(FILTER_PARAMS.search) ?? "";
   const continent = searchParams.get(FILTER_PARAMS.continent) ?? "";
   const country = searchParams.get(FILTER_PARAMS.country) ?? "";
-  const showingCitiesWithoutPostcard = searchParams.has(MISSING_PARAM);
   const chosen = searchParams.get(FILTER_PARAMS.status);
   const statuses = useMemo(() => {
     if (chosen === null) {
@@ -89,18 +85,6 @@ export default function PostcardsRoute() {
     },
     [searchParams, setSearchParams],
   );
-
-  const toggleCitiesWithoutPostcard = useCallback(() => {
-    const next = new URLSearchParams(searchParams);
-
-    if (showingCitiesWithoutPostcard) {
-      next.delete(MISSING_PARAM);
-    } else {
-      next.set(MISSING_PARAM, "");
-    }
-
-    setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams, showingCitiesWithoutPostcard]);
 
   const showEverything = useCallback(() => {
     setSearchParams({ [FILTER_PARAMS.status]: "" }, { replace: true });
@@ -147,8 +131,8 @@ export default function PostcardsRoute() {
       />
 
       <p className="mb-4 max-w-prose text-sm text-gray-500 dark:text-gray-400">
-        Every city’s postcard and the art drawn for it. Drawing the missing art also retries the postcards whose art
-        failed, so a city that has never been drawn and one that could not be drawn are both picked up.
+        A city gets its postcard once a flight is planned to it. Drawing the missing art retries the postcards whose art
+        failed, and draws any city with a planned flight that still has none.
       </p>
 
       {draw.status !== "idle" && draw.status !== "running" && (
@@ -161,68 +145,55 @@ export default function PostcardsRoute() {
 
       {postcards !== null && (
         <>
-          <PostcardAttentionStrip
-            postcards={postcards}
-            citiesWithoutPostcard={citiesWithoutPostcard.length}
-            statuses={statuses}
-            showingCitiesWithoutPostcard={showingCitiesWithoutPostcard}
-            onToggleStatus={toggleStatus}
-            onToggleCitiesWithoutPostcard={toggleCitiesWithoutPostcard}
+          <PostcardAttentionStrip postcards={postcards} statuses={statuses} onToggleStatus={toggleStatus} />
+
+          <ContinentSelector
+            continents={continents}
+            selected={selected?.key ?? ""}
+            onSelect={(key) => setFilter("continent", key)}
           />
 
-          {showingCitiesWithoutPostcard ? (
-            <CitiesWithoutPostcard cities={citiesWithoutPostcard} />
-          ) : (
-            <>
-              <ContinentSelector
-                continents={continents}
-                selected={selected?.key ?? ""}
-                onSelect={(key) => setFilter("continent", key)}
-              />
+          <PostcardToolbar
+            filters={filters}
+            postcards={postcards}
+            isFiltering={isFiltering(filters)}
+            onChange={setFilter}
+            onClear={showEverything}
+          />
 
-              <PostcardToolbar
-                filters={filters}
-                postcards={postcards}
-                isFiltering={isFiltering(filters)}
-                onChange={setFilter}
-                onClear={showEverything}
-              />
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <FieldLabel>
+              {isFiltering(filters) ? "Matching postcards" : "All postcards"}
+              <span className="ms-2 font-mono tracking-normal tabular-nums text-gray-500 dark:text-gray-400">
+                {onContinent.length}
+              </span>
+            </FieldLabel>
+            <span className="font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">
+              {groups.length} {groups.length === 1 ? "country" : "countries"} · {matching.length} matching ·{" "}
+              {postcards.length} in total
+            </span>
+          </div>
 
-              <div className="mb-3 flex items-baseline justify-between gap-3">
-                <FieldLabel>
-                  {isFiltering(filters) ? "Matching postcards" : "All postcards"}
-                  <span className="ms-2 font-mono tracking-normal tabular-nums text-gray-500 dark:text-gray-400">
-                    {onContinent.length}
-                  </span>
-                </FieldLabel>
-                <span className="font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">
-                  {groups.length} {groups.length === 1 ? "country" : "countries"} · {matching.length} matching ·{" "}
-                  {postcards.length} in total
-                </span>
-              </div>
+          {groups.length === 0 && (
+            <ContainerEmptyState>
+              {isFiltering(filters)
+                ? "No postcard here matches. Try another continent, city, country or state of the art."
+                : "This continent holds no postcard at all."}
+            </ContainerEmptyState>
+          )}
 
-              {groups.length === 0 && (
-                <ContainerEmptyState>
-                  {isFiltering(filters)
-                    ? "No postcard here matches. Try another continent, city, country or state of the art."
-                    : "This continent holds no postcard at all."}
-                </ContainerEmptyState>
-              )}
-
-              {groups.length > 0 && (
-                <div className="flex flex-col gap-3">
-                  {groups.map((group, index) => (
-                    <PostcardCountryGroup
-                      key={`${signature}:${group.code}`}
-                      group={group}
-                      defaultOpen={index === 0}
-                      onZoom={setZoomed}
-                      onReplace={setReplacing}
-                    />
-                  ))}
-                </div>
-              )}
-            </>
+          {groups.length > 0 && (
+            <div className="flex flex-col gap-3">
+              {groups.map((group, index) => (
+                <PostcardCountryGroup
+                  key={`${signature}:${group.code}`}
+                  group={group}
+                  defaultOpen={index === 0}
+                  onZoom={setZoomed}
+                  onReplace={setReplacing}
+                />
+              ))}
+            </div>
           )}
         </>
       )}
