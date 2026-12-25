@@ -18,7 +18,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The NOTAMs in force at the airport, with their count. The header says how fresh they are: when they were last checked with the FAA or, at an airport not followed there, that they are updated when a flight plan is imported. A small airport no flight uses has none on record, which the list calls unknown, never clear.",
+          "The NOTAMs in force at the airport, with their count. The header says how fresh they are: when they were last checked with the FAA or, at an airport not followed there, that they are updated when a flight plan is imported. An empty list at an airport not checked with the FAA, such as a small one no flight uses, is called unknown, never clear.",
       },
     },
   },
