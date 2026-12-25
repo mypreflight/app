@@ -1,8 +1,10 @@
-import { OsmPullFailureReason, OsmResource } from "~/features/airport/model/airport.model";
+import { translateAerodromeType } from "~/features/airport/i18n";
+import { AerodromeType, OsmPullFailureReason, OsmResource } from "~/features/airport/model/airport.model";
 import { groupRecords, isImport } from "~/features/airport/model/calculation/dataChange.calculation";
 import {
   type AirportDataChange,
   DataChangeKind,
+  type DataFieldValue,
   type DataRecordChange,
   type DataRecordGroup,
   DataRecordOutcome,
@@ -11,6 +13,10 @@ import { formatOsmFieldName } from "~/features/airport/model/mapper/osmProposal.
 import { translateGroundSection } from "~/features/ground-detail/i18n";
 
 const FIELD_LABELS: Record<string, string> = {
+  aerodromeType: "Airport type",
+  annualPassengers: "Passengers a year",
+  annualPassengersSource: "Passenger count source",
+  annualPassengersYear: "Passenger count year",
   coordinates: "Position",
   operatorCodes: "Operators",
   parkingPositionId: "Parking stand",
@@ -20,6 +26,19 @@ const FIELD_LABELS: Record<string, string> = {
 
 export function dataFieldLabel(field: string): string {
   return FIELD_LABELS[field] ?? formatOsmFieldName(field);
+}
+
+function isAerodromeType(value: DataFieldValue): value is AerodromeType {
+  return Object.values<DataFieldValue>(AerodromeType).includes(value);
+}
+
+/** The value as the history shows it: a type by its name, and a year without a thousands separator. */
+export function dataFieldValue(field: string, value: DataFieldValue): DataFieldValue {
+  if (field === "aerodromeType" && isAerodromeType(value)) {
+    return translateAerodromeType(value);
+  }
+
+  return field === "annualPassengersYear" && value !== null ? String(value) : value;
 }
 
 export function describeOutcome(outcome: DataRecordOutcome): string {

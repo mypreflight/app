@@ -15,6 +15,8 @@ const sylt: ManagedAirport = {
   timezone: "Europe/Berlin",
   continent: Continent.Europe,
   dataQuality: DataQuality.Low,
+  aerodromeType: null,
+  annualPassengers: null,
   location: { latitude: 54.9132, longitude: 8.3405 },
   shape: null,
   awaitsOsmUpdate: true,

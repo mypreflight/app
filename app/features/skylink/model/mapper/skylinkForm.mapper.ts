@@ -1,5 +1,5 @@
 import { Continent, DataQuality } from "~/features/airport";
-import type { CreateAirportFormData } from "~/features/airport/form";
+import { type CreateAirportFormData, NO_SIGNIFICANCE } from "~/features/airport/form";
 import type { Country } from "~/features/country/model/country.model";
 import type { SkyLinkAirportResponse } from "~/features/skylink/request";
 
@@ -20,6 +20,7 @@ export function skyLinkToFormData(input: SkyLinkAirportResponse, countries: Coun
     timezone: input.timezone,
     continent: Continent.Europe,
     dataQuality: DataQuality.Low,
+    ...NO_SIGNIFICANCE,
     latitude: Number.parseFloat(input.latitude),
     longitude: Number.parseFloat(input.longitude),
     shape: null,
