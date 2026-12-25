@@ -65,7 +65,7 @@ schema.ts              Yup validation schemas
 form.ts                Formik initial values / form types
 request.ts             request payload types
 i18n.ts                enum-to-human-label translators
-index.ts               barrel export
+index.ts               barrel export, only where another slice imports through it
 ```
 
 A file under `model/` is named `<concept>.<kind>.ts` and keeps its private helpers; anything else goes to the folder for its kind. Inside a slice, import from the file that declares a symbol, never through the slice's own `index.ts`: a round trip through the barrel makes an import cycle, and a module that reads an enum while it loads (`new Set([FlightStatus.InCruise])`) then sees it undefined although typecheck and build pass.
