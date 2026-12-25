@@ -1,7 +1,7 @@
 import type { LatLngTuple } from "leaflet";
 import { useMemo } from "react";
 import ReactDOMServer from "react-dom/server";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { airportGlobeMarkers } from "~/features/flight/components/Map/Globe/globeMarkers";
 import type { LegPath } from "~/features/rotation/model/legPath.model";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
@@ -12,7 +12,7 @@ import { type GlobeCameraTarget, GlobeMap, type GlobeMarker } from "~/shared/ui/
 
 type Props = {
   legPaths: LegPath[];
-  airports: Airport[];
+  airports: AirportMarker[];
   insets: GlobeInsets;
   initialView: MapCameraView | null;
   onViewChange: (view: MapCameraView) => void;

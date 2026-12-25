@@ -7,7 +7,7 @@ import { CabinCoverageBadge } from "~/features/aircraft/components/Aircraft/Cabi
 import { UnconfirmedAircraftBadge } from "~/features/aircraft/components/Aircraft/UnconfirmedAircraftBadge";
 import { aircraftStateColors } from "~/features/aircraft/i18n";
 import { formatCruiseSpeed, formatWeightCategory } from "~/features/airframe/model/mapper/airframe.mapper";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { AircraftListCard } from "~/features/operator/components/Table/AircraftListCard";
 import { toHuman } from "~/i18n/translate";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
@@ -17,7 +17,7 @@ import { denseTableTheme } from "~/styles/theme";
 type Props = {
   operatorId: string;
   aircraft: Aircraft[];
-  airports: Airport[];
+  airports: AirportMarker[];
 };
 
 export function AircraftListTable({ operatorId, aircraft, airports }: Props) {

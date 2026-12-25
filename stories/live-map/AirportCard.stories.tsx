@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { AirportCard } from "~/features/live-map/components/AirportCard";
 import { airportTraffic } from "~/features/live-map/model/calculation/liveTraffic.calculation";
-import { AirportLayoutState, type AirportMarker } from "~/features/live-map/model/liveMap.model";
+import { AirportLayoutState } from "~/features/live-map/model/liveMap.model";
 import {
   busyLiveFlights,
   EMPTY_AIRPORT_LAYOUT,

@@ -1,5 +1,6 @@
 import type { KeyboardEvent, Ref } from "react";
 import { twMerge } from "tailwind-merge";
+import { AirportOutlineAvatar } from "~/features/airport/components/Airport/AirportOutlineAvatar";
 import { AirportShapeFrame } from "~/features/airport/components/Airport/AirportShapeFrame";
 import type { PinnedAirport } from "~/features/airport/hooks/usePinnedAirports";
 
@@ -70,7 +71,7 @@ type AirportTabFaceProps = Pick<Props, "airport" | "flightRole">;
 function AirportTabFace({ airport, flightRole }: AirportTabFaceProps) {
   return (
     <>
-      <AirportShapeFrame shape={airport.shape} />
+      <AirportOutlineAvatar airportId={airport.id} fallback={<AirportShapeFrame shape={null} />} />
       <span aria-hidden className="flex flex-col gap-0.5">
         <span className="flex items-center gap-1.5">
           <span className="font-mono text-sm font-bold text-gray-900 dark:text-white">{airport.iataCode}</span>

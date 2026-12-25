@@ -4,11 +4,11 @@ import { FlightAirportsSection } from "~/features/airport/components/Library/Fli
 import { LibrarySearchBand } from "~/features/airport/components/Library/LibrarySearchBand";
 import { NearestAirportsSection } from "~/features/airport/components/Library/NearestAirportsSection";
 import { PinnedAirportsSection } from "~/features/airport/components/Library/PinnedAirportsSection";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import type { LibraryPlace } from "~/features/airport/model/airportLibrary.model";
 
 type Props = {
-  airports: Airport[];
+  airports: AirportMarker[];
   place: LibraryPlace;
   query: string;
   onQueryChange: (query: string) => void;

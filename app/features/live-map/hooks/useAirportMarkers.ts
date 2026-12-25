@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { AirportMarker } from "~/features/live-map/model/liveMap.model";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { usePublicApi } from "~/shared/api/usePublicApi";
 
 const NO_AIRPORTS: AirportMarker[] = [];

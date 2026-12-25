@@ -1,4 +1,5 @@
 import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import type { AirportRecords } from "~/features/airport-map/model/airportMap.model";
 import { toAirportMap } from "~/features/airport-map/model/mapper/airportMap.mapper";
 import { FlightServiceType, FlightStatus } from "~/features/flight/model/flight.model";
@@ -7,7 +8,6 @@ import { NO_GROUND_DETAIL } from "~/features/ground-detail/model/groundDetail.mo
 import {
   type AirportLayout,
   AirportLayoutState,
-  type AirportMarker,
   type LiveFlight,
   type LiveFlightDetail,
   LiveFlightDetailState,

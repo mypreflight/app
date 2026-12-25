@@ -1,5 +1,5 @@
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import type {
-  AirportMarker,
   ApiLiveFeed,
   ApiLiveFlight,
   ApiRecentFlight,

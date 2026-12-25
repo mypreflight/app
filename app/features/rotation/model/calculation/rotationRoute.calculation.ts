@@ -1,13 +1,13 @@
 import type { LatLngTuple } from "leaflet";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { airportRoute } from "~/features/flight/model/calculation/flightMapBounds.calculation";
 import type { RouteTrack } from "~/features/rotation/model/rotationRoute.model";
 import type { TimedLeg } from "~/features/rotation/model/rotationTimeline.model";
 import { distanceInNauticalMiles } from "~/shared/lib/greatCircle";
 
-type AirportsById = ReadonlyMap<string, Airport>;
+type AirportsById = ReadonlyMap<string, AirportMarker>;
 
-function legAirports(leg: TimedLeg, airports: AirportsById): [Airport, Airport] | null {
+function legAirports(leg: TimedLeg, airports: AirportsById): [AirportMarker, AirportMarker] | null {
   const departure = airports.get(leg.leg.departure.id);
   const arrival = airports.get(leg.leg.arrival.id);
 
@@ -26,8 +26,8 @@ export function routeTracks(legs: TimedLeg[], airports: AirportsById): RouteTrac
   });
 }
 
-export function routeAirports(legs: TimedLeg[], airports: AirportsById): Airport[] {
-  const collected = new Map<string, Airport>();
+export function routeAirports(legs: TimedLeg[], airports: AirportsById): AirportMarker[] {
+  const collected = new Map<string, AirportMarker>();
 
   for (const leg of legs) {
     for (const airport of legAirports(leg, airports) ?? []) {

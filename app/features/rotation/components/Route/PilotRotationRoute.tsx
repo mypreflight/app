@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
 import { twMerge } from "tailwind-merge";
 import { MapSettingsProvider } from "~/app-state/useMapSettings";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import type { RouteTrack } from "~/features/rotation/model/rotationRoute.model";
 import { TintedCard } from "~/shared/ui/Layout/TintedCard";
 import { TINTED_MUTED } from "~/shared/ui/Layout/tintedCardLayout";
@@ -15,7 +15,7 @@ const PilotRotationRouteGlobe = React.lazy(() =>
 
 type Props = {
   tracks: RouteTrack[];
-  airports: Airport[];
+  airports: AirportMarker[];
   highlightedLegId: string | null;
   onHighlight: (legId: string | null) => void;
   onOpen: (legId: string) => void;

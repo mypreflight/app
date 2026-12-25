@@ -5,6 +5,7 @@ import { type GeoJSONSource, type MapGeoJSONFeature, Map as MapLibreMap, Marker 
 import { type ReactNode, use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LuMinus, LuPlus } from "react-icons/lu";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { MapProjectionSwitch } from "~/features/flight/components/Map/Element/MapProjectionSwitch";
 import type { MapProjection } from "~/features/flight/hooks/useMapProjection";
 import { AIRCRAFT_PATH } from "~/features/live-map/components/Map/aircraftGlyph";
@@ -15,7 +16,6 @@ import { placeLabels } from "~/features/live-map/model/calculation/labelPlacemen
 import { isDrawn } from "~/features/live-map/model/calculation/livePhase.calculation";
 import type { TrackPosition } from "~/features/live-map/model/calculation/liveTrack.calculation";
 import {
-  type AirportMarker,
   type ChartedAirport,
   type LabelCandidate,
   type LiveAirportAnchor,

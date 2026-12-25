@@ -1,7 +1,7 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import { Form, Formik } from "formik";
 import React from "react";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { LegFormFields } from "~/features/rotation/components/LegFormFields";
 import { type LegFormData, legToFormData } from "~/features/rotation/form";
 import type { RotationLeg } from "~/features/rotation/model/rotation.model";
@@ -11,7 +11,7 @@ import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 
 type Props = {
   leg: RotationLeg;
-  airports: Airport[];
+  airports: AirportMarker[];
   onSave: (data: LegFormData) => Promise<boolean>;
   onClose: () => void;
 };

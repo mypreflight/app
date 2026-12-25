@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { AirportLibrary } from "~/features/airport/components/Library/AirportLibrary";
 import { LibraryFlightRole } from "~/features/airport/model/airportLibrary.model";
+import { outlinesOf } from "../../fixtures/airports";
 import {
   betweenFlightsAtNewYork,
   cruisingOverTheAtlantic,
@@ -24,7 +25,7 @@ const meta = {
   decorators: [
     withPinnedAirports,
     withApi({
-      airportService: { fetchNearest: nearestTo },
+      airportService: { fetchNearest: nearestTo, fetchOutline: outlinesOf(libraryAirports) },
       runwayService: { fetchAll: runwaysOf },
       parkingPositionService: { fetchAllCached: standsOf },
     }),

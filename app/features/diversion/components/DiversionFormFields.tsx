@@ -1,7 +1,7 @@
 import { Checkbox, Label } from "flowbite-react";
 import { useField } from "formik";
 import React, { useEffect, useMemo, useState } from "react";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { airportSelectOptions } from "~/features/airport/components/Airport/airportSelectOptions";
 import { diversionReasonOptions, diversionSeverityOptions } from "~/features/diversion/form";
 import { type AirportOnFlight, AirportOnFlightType } from "~/features/flight";
@@ -76,7 +76,7 @@ function flightAirportOptions(flightAirports: AirportOnFlight[]): AdvancedSelect
 
 type DiversionAirportFieldProps = {
   flightAirports: AirportOnFlight[];
-  allAirports: Airport[];
+  allAirports: AirportMarker[];
 };
 
 function DiversionAirportField({ flightAirports, allAirports }: DiversionAirportFieldProps) {
@@ -110,10 +110,10 @@ function DiversionAirportField({ flightAirports, allAirports }: DiversionAirport
 export function DiversionFormFields() {
   const { airportService } = useApi();
   const { flight } = useTrackedFlight();
-  const [airports, setAirports] = useState<Airport[]>([]);
+  const [airports, setAirports] = useState<AirportMarker[]>([]);
 
   useEffect(() => {
-    airportService.fetchAll().then(setAirports);
+    airportService.fetchMarkers().then(setAirports);
   }, [airportService]);
 
   return (

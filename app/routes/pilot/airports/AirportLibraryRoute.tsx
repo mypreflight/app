@@ -4,7 +4,7 @@ import { useLoaderData } from "react-router";
 import { AdsbProvider } from "~/features/adsb/hooks/useAdsbData";
 import { AirportLibrary } from "~/features/airport/components/Library/AirportLibrary";
 import { useBetweenFlightsPlace, useCurrentFlightPlace } from "~/features/airport/hooks/useLibraryPlace";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { LibraryFlightRole, type LibraryPlace } from "~/features/airport/model/airportLibrary.model";
 import { AirportService } from "~/features/airport/service";
 import { useCurrentFlight } from "~/features/flight/hooks/useCurrentFlight";
@@ -13,7 +13,7 @@ import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 
 export async function clientLoader(_: Route.ClientLoaderArgs) {
-  const airports = await new AirportService().fetchAll();
+  const airports = await new AirportService().fetchMarkers();
   return { airports };
 }
 
@@ -28,7 +28,7 @@ const SETTLING: LibraryPlace = {
 };
 
 type LibraryProps = {
-  airports: Airport[];
+  airports: AirportMarker[];
   query: string;
   onQueryChange: (query: string) => void;
 };

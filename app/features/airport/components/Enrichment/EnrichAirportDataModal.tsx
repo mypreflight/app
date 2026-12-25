@@ -25,7 +25,7 @@ import { useApi } from "~/shared/api/useApi";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 
 type Props = {
-  airport: Airport;
+  airport: Pick<Airport, "id" | "icaoCode">;
   close: () => void;
   onApplied?: () => void;
 };

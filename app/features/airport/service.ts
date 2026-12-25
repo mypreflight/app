@@ -1,11 +1,14 @@
 import type {
+  AirportMarker,
   AirportOsmProposal,
   AirportOsmPullState,
   AirportOsmPushResult,
   AirportWeatherReport,
   Continent,
   DataQuality,
+  ListedAirport,
 } from "~/features/airport/model/airport.model";
+import { hasOutline } from "~/features/airport/model/calculation/outline.calculation";
 import type { AirportClosures } from "~/features/airport/model/closure.model";
 import type { AirportDataChange } from "~/features/airport/model/dataChange.model";
 import { NEAREST_AIRPORTS_LIMIT, type NearestAirport } from "~/features/airport/model/nearestAirport.model";
@@ -31,11 +34,36 @@ const NOTHING_CLOSED: Pick<AirportWeatherReport, "closures" | "hasUnreadClosures
 };
 
 export class AirportService extends AbstractAuthorizedApiService {
+  private readonly outlines = new Map<string, Coordinates[]>();
+
   async fetchAll(filters: AirportListFilters = {}) {
     const params = new URLSearchParams({
       ...filters,
     });
-    return this.fetchWithAuth<GetAirportResponse[]>(`/api/v1/airport?${params.toString()}`);
+    return this.fetchWithAuth<ListedAirport[]>(`/api/v1/airport?${params.toString()}`);
+  }
+
+  /** Every airport without its outline, for pickers and pages that look airports up in the whole list. */
+  async fetchMarkers() {
+    return this.fetchWithAuth<AirportMarker[]>("/api/v1/airport/marker");
+  }
+
+  /**
+   * One airport's outline, read once a visit. Only an outline is kept: a failed read is tried again, and so is an
+   * airport without one, because an import may bring it.
+   */
+  async fetchOutline(id: string) {
+    const kept = this.outlines.get(id);
+    if (kept) {
+      return kept;
+    }
+
+    const { shape } = await this.fetchById(id);
+    if (hasOutline(shape)) {
+      this.outlines.set(id, shape);
+    }
+
+    return shape;
   }
 
   async fetchNearest(point: Coordinates, limit: number = NEAREST_AIRPORTS_LIMIT) {
@@ -84,6 +112,8 @@ export class AirportService extends AbstractAuthorizedApiService {
   }
 
   async update(id: string, airport: EditAirportRequest) {
+    this.outlines.delete(id);
+
     return this.fetchWithAuth<GetAirportResponse>(`/api/v1/airport/${id}`, {
       body: JSON.stringify(airport),
       method: "PATCH",
@@ -103,6 +133,8 @@ export class AirportService extends AbstractAuthorizedApiService {
   }
 
   async pushOpenStreetMapProposal(airportId: string, items: string[]) {
+    this.outlines.delete(airportId);
+
     return this.fetchWithAuth<AirportOsmPushResult>(`/api/v1/airport/${airportId}/enrich`, {
       body: JSON.stringify({ items }),
       method: "POST",

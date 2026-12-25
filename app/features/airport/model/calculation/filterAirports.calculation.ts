@@ -1,4 +1,4 @@
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { ListedAirport } from "~/features/airport/model/airport.model";
 import { searchAirports } from "~/features/airport/model/calculation/searchAirports.calculation";
 import type { AirportFilters } from "~/features/airport/model/filterAirports.model";
 
@@ -10,7 +10,7 @@ export function isFiltering(filters: AirportFilters): boolean {
   return isSearching(filters) || filters.qualities.length > 0 || filters.continent !== "" || filters.country !== "";
 }
 
-export function filterAirports<T extends Airport>(airports: T[], filters: AirportFilters): T[] {
+export function filterAirports<T extends ListedAirport>(airports: T[], filters: AirportFilters): T[] {
   const searching = isSearching(filters);
   const matched = searching ? searchAirports(airports, filters.search, airports.length) : airports;
 
@@ -22,7 +22,7 @@ export function filterAirports<T extends Airport>(airports: T[], filters: Airpor
   );
 }
 
-export function sortAirports<T extends Airport>(airports: T[]): T[] {
+export function sortAirports<T extends ListedAirport>(airports: T[]): T[] {
   return [...airports].sort(
     (left, right) => left.country.name.localeCompare(right.country.name) || left.iataCode.localeCompare(right.iataCode),
   );

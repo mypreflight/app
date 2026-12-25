@@ -1,7 +1,7 @@
 import { Modal, ModalBody, ModalHeader } from "flowbite-react";
 import { Form, Formik } from "formik";
 import React from "react";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { LegFormFields } from "~/features/rotation/components/LegFormFields";
 import { initLegFormData, type LegFormData } from "~/features/rotation/form";
 import { legSchema } from "~/features/rotation/schema";
@@ -9,7 +9,7 @@ import { FocusFirstError } from "~/shared/ui/Form/FocusFirstError";
 import { ModalActions } from "~/shared/ui/Modal/ModalActions";
 
 type Props = {
-  airports: Airport[];
+  airports: AirportMarker[];
   defaultDepartureId: string;
   onAdd: (data: LegFormData) => Promise<boolean>;
   onClose: () => void;

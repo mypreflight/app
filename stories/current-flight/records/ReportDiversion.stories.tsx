@@ -8,7 +8,7 @@ import { type Flight, FlightStatus } from "~/features/flight";
 import { TrackedFlightContext } from "~/features/flight/hooks/useTrackedFlight";
 import { formatDate } from "~/shared/lib/time";
 import { allAirports, newark, newYork, philadelphia, wholeMinutesFromNow } from "../../fixtures/abnormal";
-import { settledAirport } from "../../fixtures/airports";
+import { airportMarker, outlinesOf } from "../../fixtures/airports";
 import { flightFixture, recordedTrack, trackedFlight } from "../../fixtures/flights";
 import { withApi } from "../../support/api";
 import { openedDialog } from "../../support/modal";
@@ -19,11 +19,12 @@ type ReportArgs = {
   close: () => void;
 };
 
-const airportsServed = fn(async () => allAirports.map(settledAirport));
-const airportsForTheSearch = fn(async () => allAirports.map(settledAirport));
-const airportsForValidation = fn(async () => allAirports.map(settledAirport));
-const airportsForTheRefusal = fn(async () => allAirports.map(settledAirport));
-const airportsWhileCancelling = fn(async () => allAirports.map(settledAirport));
+const outlineOf = outlinesOf(allAirports);
+const airportsServed = fn(async () => allAirports.map(airportMarker));
+const airportsForTheSearch = fn(async () => allAirports.map(airportMarker));
+const airportsForValidation = fn(async () => allAirports.map(airportMarker));
+const airportsForTheRefusal = fn(async () => allAirports.map(airportMarker));
+const airportsWhileCancelling = fn(async () => allAirports.map(airportMarker));
 
 const lastPosition = recordedTrack[recordedTrack.length - 1];
 
@@ -47,7 +48,7 @@ const meta = {
       <ReportDiversionModal close={close} />
     </TrackedFlightContext.Provider>
   ),
-  decorators: [withApi({ airportService: { fetchAll: airportsServed } })],
+  decorators: [withApi({ airportService: { fetchMarkers: airportsServed, fetchOutline: outlineOf } })],
   args: {
     flight: flightFixture({ status: FlightStatus.InCruise }),
     reportDiversion: fn(async () => {}),
@@ -150,7 +151,7 @@ export const ToTheAlternate: Story = {
 };
 
 export const SearchingEveryAirport: Story = {
-  decorators: [withApi({ airportService: { fetchAll: airportsForTheSearch } })],
+  decorators: [withApi({ airportService: { fetchMarkers: airportsForTheSearch, fetchOutline: outlineOf } })],
   parameters: {
     adsbTrack: [],
     docs: {
@@ -204,7 +205,7 @@ export const SearchingEveryAirport: Story = {
 };
 
 export const MissingDetails: Story = {
-  decorators: [withApi({ airportService: { fetchAll: airportsForValidation } })],
+  decorators: [withApi({ airportService: { fetchMarkers: airportsForValidation, fetchOutline: outlineOf } })],
   parameters: {
     docs: {
       description: {
@@ -227,7 +228,7 @@ export const MissingDetails: Story = {
 };
 
 export const AlreadyDiverted: Story = {
-  decorators: [withApi({ airportService: { fetchAll: airportsForTheRefusal } })],
+  decorators: [withApi({ airportService: { fetchMarkers: airportsForTheRefusal, fetchOutline: outlineOf } })],
   args: {
     reportDiversion: fn(async () => {
       throw alreadyDiverted;
@@ -260,7 +261,7 @@ export const AlreadyDiverted: Story = {
 };
 
 export const NotDiverting: Story = {
-  decorators: [withApi({ airportService: { fetchAll: airportsWhileCancelling } })],
+  decorators: [withApi({ airportService: { fetchMarkers: airportsWhileCancelling, fetchOutline: outlineOf } })],
   parameters: {
     docs: {
       description: { story: "The pilot changed their mind: Cancel and Escape both close it without reporting." },

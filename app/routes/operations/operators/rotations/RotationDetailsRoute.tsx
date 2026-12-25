@@ -11,7 +11,7 @@ import { usePageTitle } from "~/shared/hooks/usePageTitle";
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const [rotation, airports, operator] = await Promise.all([
     new RotationService().fetchById(params.rotationId),
-    new AirportService().fetchAll(),
+    new AirportService().fetchMarkers(),
     new OperatorService().fetchById(params.operatorId),
   ]);
   const pilot = await new UserService().fetchUserById(rotation.pilotId).catch(() => null);

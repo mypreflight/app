@@ -1,5 +1,5 @@
-import type { Airport } from "~/features/airport/model/airport.model";
-import type { AirportMarker, ApiLiveFlight, ApiRecentFlight } from "~/features/live-map/model/liveMap.model";
+import type { Airport, AirportMarker } from "~/features/airport/model/airport.model";
+import type { ApiLiveFlight, ApiRecentFlight } from "~/features/live-map/model/liveMap.model";
 import { AbstractApiService } from "~/shared/api/api.service";
 
 export class PublicLiveMapService extends AbstractApiService {

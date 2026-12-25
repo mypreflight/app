@@ -2,7 +2,7 @@ import L, { type LatLngTuple } from "leaflet";
 import { useState } from "react";
 import ReactDOMServer from "react-dom/server";
 import { Marker, useMap, useMapEvents } from "react-leaflet";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { AirportHaloLabel } from "~/features/flight/components/Map/Element/AirportHaloLabel";
 import {
   AIRPORT_STRUCTURE_ZOOM_THRESHOLD,
@@ -11,11 +11,11 @@ import {
 import { shiftPoint, WORLD_COPIES } from "~/shared/lib/worldCopies";
 
 type MapAirportLabelProps = {
-  airport: Airport;
+  airport: AirportMarker;
   variant?: "primary" | "diversion";
 };
 
-function labelIcon(airport: Airport, variant: "primary" | "diversion", expanded: boolean) {
+function labelIcon(airport: AirportMarker, variant: "primary" | "diversion", expanded: boolean) {
   const content = ReactDOMServer.renderToString(
     <AirportHaloLabel airport={airport} variant={variant} expanded={expanded} />,
   );

@@ -1,5 +1,6 @@
 import React, { useId, useMemo } from "react";
 import { AirportListRow } from "~/features/airport/components/Library/AirportListRow";
+import { LoadedAirportDiagramPlate } from "~/features/airport/components/Library/LoadedAirportDiagramPlate";
 import {
   LIBRARY_EMPTY,
   LIBRARY_HEADING,
@@ -7,11 +8,12 @@ import {
   LIBRARY_HEADING_ROW,
   LIBRARY_LIST,
   LIBRARY_NOTE,
+  LIBRARY_ROW_DIAGRAM,
   LOCAL_TIME_REFRESH_MS,
 } from "~/features/airport/components/Library/libraryLayout";
 import { usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
-import type { Airport } from "~/features/airport/model/airport.model";
-import type { DiagramRunway } from "~/features/airport/model/airportDiagram.model";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
+import { type DiagramRunway, DiagramSize } from "~/features/airport/model/airportDiagram.model";
 import { AIRPORT_MATCH_LIMIT } from "~/features/airport/model/airportLibrary.model";
 import { distanceFromAnchor, isAnchorAirport } from "~/features/airport/model/calculation/nearestAnchor.calculation";
 import { matchAirports } from "~/features/airport/model/calculation/searchAirports.calculation";
@@ -19,7 +21,7 @@ import type { NearestAnchor } from "~/features/airport/model/nearestAirport.mode
 import { useNow } from "~/shared/hooks/useNow";
 
 type Props = {
-  airports: Airport[];
+  airports: AirportMarker[];
   query: string;
   anchor: NearestAnchor | null;
 };
@@ -57,7 +59,14 @@ export function AirportMatchesSection({ airports, query, anchor }: Props) {
               <AirportListRow
                 key={airport.id}
                 airport={airport}
-                runways={BOUNDARY_ONLY}
+                diagram={
+                  <LoadedAirportDiagramPlate
+                    airportId={airport.id}
+                    runways={BOUNDARY_ONLY}
+                    size={DiagramSize.Row}
+                    className={LIBRARY_ROW_DIAGRAM}
+                  />
+                }
                 here={isAnchorAirport(anchor, airport.id)}
                 distanceNm={anchor ? distanceFromAnchor(anchor, airport) : null}
                 query={query}

@@ -1,19 +1,19 @@
 import { Select } from "flowbite-react";
 import React from "react";
 import { LuX } from "react-icons/lu";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { ListedAirport } from "~/features/airport/model/airport.model";
 import type { AirportFilters } from "~/features/airport/model/filterAirports.model";
 import { FilterInput } from "~/shared/ui/Filter/FilterInput";
 
 type Props = {
   filters: AirportFilters;
-  airports: Airport[];
+  airports: ListedAirport[];
   isFiltering: boolean;
   onChange: (name: "search" | "country", value: string) => void;
   onClear: () => void;
 };
 
-function countriesIn(airports: Airport[]) {
+function countriesIn(airports: ListedAirport[]) {
   const named = new Map<string, string>();
 
   for (const airport of airports) {

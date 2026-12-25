@@ -2,7 +2,7 @@ import { Badge } from "flowbite-react";
 import React, { useState } from "react";
 import { FaMapLocationDot } from "react-icons/fa6";
 import type { Airframe } from "~/features/airframe";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { AircraftTypeCard } from "~/features/stats/components/Activity/AircraftTypeCard";
 import { AirportVisitCard } from "~/features/stats/components/Activity/AirportVisitCard";
 import type { AircraftTypeStat, UnlockedAirport } from "~/features/stats/model/stats.model";
@@ -15,7 +15,7 @@ type Props = {
   airports: UnlockedAirport[];
   aircraftTypes: AircraftTypeStat[];
   airframesByType: Record<string, Airframe>;
-  airportsByIcao: Record<string, Airport>;
+  airportsByIcao: Record<string, AirportMarker>;
   airportsUnavailable: boolean;
 };
 

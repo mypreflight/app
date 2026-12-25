@@ -3,7 +3,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef } from "react"
 import { MapContainer, Marker, Polyline, useMap } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
 import { MapSettingsProvider } from "~/app-state/useMapSettings";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { MapTopBar } from "~/features/flight/components/Map/Box/Overlay/MapTopBar";
 import { MapAirportLabel } from "~/features/flight/components/Map/Element/MapAirportLabel";
 import { MapProjectionSwitch } from "~/features/flight/components/Map/Element/MapProjectionSwitch";
@@ -36,7 +36,7 @@ const RotationGlobeMap = React.lazy(() =>
 
 type Props = {
   rotation: Rotation;
-  airports: Airport[];
+  airports: AirportMarker[];
 };
 
 function legNumberIcon(order: number): L.DivIcon {
@@ -80,7 +80,7 @@ export function RotationMap({ rotation, airports }: Props) {
   const legPaths = useMemo(() => buildLegPaths(segments), [segments]);
 
   const uniqueAirports = useMemo(() => {
-    const collected = new Map<string, Airport>();
+    const collected = new Map<string, AirportMarker>();
     for (const { start, end } of segments) {
       collected.set(start.id, start);
       collected.set(end.id, end);

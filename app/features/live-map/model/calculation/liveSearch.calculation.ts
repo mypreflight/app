@@ -1,5 +1,6 @@
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { compareLiveFlights } from "~/features/live-map/model/calculation/livePhase.calculation";
-import type { AirportMarker, LiveFlight, LiveSearchResults } from "~/features/live-map/model/liveMap.model";
+import type { LiveFlight, LiveSearchResults } from "~/features/live-map/model/liveMap.model";
 
 const FLIGHT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const AIRPORTS_FOUND_AT_MOST = 5;

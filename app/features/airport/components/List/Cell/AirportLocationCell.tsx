@@ -1,11 +1,11 @@
 import React from "react";
 import { AirportQualityIcon } from "~/features/airport/components/Airport/AirportQualityIcon";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { ListedAirport } from "~/features/airport/model/airport.model";
 import { dateToTimezoneTime } from "~/shared/ui/Date/FormattedTimezoneTime";
 import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
 
 type Props = {
-  airport: Airport;
+  airport: ListedAirport;
 };
 
 export function AirportLocationCell({ airport }: Props) {

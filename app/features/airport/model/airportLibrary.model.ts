@@ -1,4 +1,4 @@
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import type { NearestAnchor } from "~/features/airport/model/nearestAirport.model";
 import { type Flight, FlightStatus, type StatusWindow } from "~/features/flight/model/flight.model";
 
@@ -20,7 +20,7 @@ export type LibraryPlace = {
 export const AIRPORT_MATCH_LIMIT = 50;
 
 export type AirportSearchResult = {
-  airports: Airport[];
+  airports: AirportMarker[];
   total: number;
 };
 

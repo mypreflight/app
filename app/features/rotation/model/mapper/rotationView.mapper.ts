@@ -1,4 +1,4 @@
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import type { TimeProvenance } from "~/features/flight/model/blockEvents.model";
 import { combinedProvenance } from "~/features/rotation/model/calculation/rotationTimeline.calculation";
 import { CERTAINTY_PREFIX, type NextBlockEvent, type TimedLeg } from "~/features/rotation/model/rotationTimeline.model";
@@ -67,7 +67,7 @@ export function outToInLabel(legs: TimedLeg[]): string {
 
 type Station = TimedLeg["leg"]["departure"];
 
-function cityOf(station: Station, airports: ReadonlyMap<string, Airport>): string {
+function cityOf(station: Station, airports: ReadonlyMap<string, AirportMarker>): string {
   return airports.get(station.id)?.city.name ?? station.name;
 }
 
@@ -75,7 +75,7 @@ function listed(names: string[]): string {
   return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
 
-export function rotationJourney(legs: TimedLeg[], airports: ReadonlyMap<string, Airport>): string {
+export function rotationJourney(legs: TimedLeg[], airports: ReadonlyMap<string, AirportMarker>): string {
   const flying = legs.filter((leg) => leg.stage !== "cancelled");
   const first = flying.at(0) ?? legs.at(0);
   const last = flying.at(-1) ?? legs.at(-1);

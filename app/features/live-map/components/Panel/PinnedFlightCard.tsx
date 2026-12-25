@@ -4,10 +4,10 @@ import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 import { hasAircraftImage } from "~/features/aircraft/components/Aircraft/AircraftImage";
 import { AircraftProfile } from "~/features/aircraft/components/Aircraft/AircraftProfile";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { LiveOperatorMark } from "~/features/live-map/components/Panel/LiveOperatorMark";
 import { isOnGround, livePhaseOf } from "~/features/live-map/model/calculation/livePhase.calculation";
 import {
-  type AirportMarker,
   type LiveFlight,
   type LiveFlightDetail,
   LiveFlightDetailState,

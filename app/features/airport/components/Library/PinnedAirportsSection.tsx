@@ -1,7 +1,7 @@
 import React, { useId, useMemo } from "react";
 import { LuPin } from "react-icons/lu";
 import { Link } from "react-router";
-import { AirportDiagramPlate } from "~/features/airport/components/Library/AirportDiagramPlate";
+import { LoadedAirportDiagramPlate } from "~/features/airport/components/Library/LoadedAirportDiagramPlate";
 import {
   LIBRARY_HEADING,
   LIBRARY_HEADING_ASIDE,
@@ -11,7 +11,7 @@ import {
 import { PinToggle } from "~/features/airport/components/Library/PinToggle";
 import { useAirportRunways } from "~/features/airport/hooks/useAirportRunways";
 import { type PinnedAirport, usePinnedAirports } from "~/features/airport/hooks/usePinnedAirports";
-import type { Airport } from "~/features/airport/model/airport.model";
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { type DiagramRunway, DiagramSize } from "~/features/airport/model/airportDiagram.model";
 import { useNow } from "~/shared/hooks/useNow";
 import { dateToTimezoneTime } from "~/shared/ui/Date/FormattedTimezoneTime";
@@ -20,7 +20,7 @@ import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
 const NO_RUNWAYS: DiagramRunway[] = [];
 
 type Props = {
-  airports: Airport[];
+  airports: AirportMarker[];
 };
 
 type PinnedAirportTileProps = {
@@ -34,8 +34,8 @@ type PinnedAirportTileProps = {
 function PinnedAirportTile({ airport, timezone, runways, now, onUnpin }: PinnedAirportTileProps) {
   return (
     <li className="group relative flex flex-col rounded-xl border border-gray-200 bg-white transition-colors hover:border-gray-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-gray-700">
-      <AirportDiagramPlate
-        shape={airport.shape}
+      <LoadedAirportDiagramPlate
+        airportId={airport.id}
         runways={runways}
         size={DiagramSize.Tile}
         className="h-30 w-full rounded-t-[11px] border-0 border-b data-[empty]:border-b"

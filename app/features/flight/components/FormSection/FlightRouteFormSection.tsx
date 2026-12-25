@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import type { Airport } from "~/features/airport";
+import type { AirportMarker } from "~/features/airport";
 import { airportSelectOptions } from "~/features/airport/components/Airport/airportSelectOptions";
 import { FlightAlternateAirportsFields } from "~/features/flight/components/FormSection/FlightAlternateAirportsFields";
 import type { CreateFlightFormData } from "~/features/flight/form";
@@ -18,7 +18,7 @@ type Props = {
 export function FlightRouteFormSection({ data, onSubmit }: Props) {
   const [initialValues, setInitialValues] = useState<FlightRouteFormData>(data);
   const [isEditable, setIsEditable] = useState<boolean>(true);
-  const [airports, setAirports] = useState<Airport[]>([]);
+  const [airports, setAirports] = useState<AirportMarker[]>([]);
   const { airportService } = useApi();
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export function FlightRouteFormSection({ data, onSubmit }: Props) {
   }, [data]);
 
   useEffect(() => {
-    airportService.fetchAll().then(setAirports);
+    airportService.fetchMarkers().then(setAirports);
   }, [airportService]);
 
   const options = airportSelectOptions(airports);

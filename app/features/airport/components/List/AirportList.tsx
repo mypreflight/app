@@ -1,16 +1,16 @@
 import React from "react";
 import { AirportListRow } from "~/features/airport/components/List/AirportListRow";
 import { airportListLayout } from "~/features/airport/components/List/airportListLayout";
-import type { ManagedAirport } from "~/features/airport/model/airport.model";
+import type { ListedAirport } from "~/features/airport/model/airport.model";
 import { RecordList } from "~/shared/ui/List/RecordList";
 
 type Props = {
-  airports: ManagedAirport[];
+  airports: ListedAirport[];
   loading: boolean;
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
-  onEnrich: (airport: ManagedAirport) => void;
+  onEnrich: (airport: ListedAirport) => void;
 };
 
 export function AirportList({ airports, loading, page, totalPages, onPageChange, onEnrich }: Props) {

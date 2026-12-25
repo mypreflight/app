@@ -23,7 +23,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const [operator, airframes, airports] = await Promise.all([
     new OperatorService().fetchById(params.operatorId),
     new AirframeService().fetchAll(),
-    new AirportService().fetchAll(),
+    new AirportService().fetchMarkers(),
   ]);
   return { operator, airframes, airports };
 }

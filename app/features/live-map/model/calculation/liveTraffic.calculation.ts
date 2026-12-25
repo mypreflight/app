@@ -1,10 +1,6 @@
+import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { compareLiveFlights } from "~/features/live-map/model/calculation/livePhase.calculation";
-import type {
-  AirlineTraffic,
-  AirportMarker,
-  AirportTraffic,
-  LiveFlight,
-} from "~/features/live-map/model/liveMap.model";
+import type { AirlineTraffic, AirportTraffic, LiveFlight } from "~/features/live-map/model/liveMap.model";
 
 export function airportTraffic(airport: AirportMarker, flights: LiveFlight[]): AirportTraffic {
   const departing = flights.filter((flight) => flight.departure.icaoCode === airport.icaoCode);

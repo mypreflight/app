@@ -36,6 +36,12 @@ export type Airport = {
   shape: Coordinates[] | null;
 };
 
+/** What the light list of every airport holds: enough to find, name and place one, but not its outline. */
+export type AirportMarker = Pick<
+  Airport,
+  "id" | "icaoCode" | "iataCode" | "name" | "city" | "country" | "timezone" | "location"
+>;
+
 export enum WeatherSource {
   AviationWeatherGov = "aviation_weather_gov",
   SayIntentions = "say_intentions",
@@ -160,6 +166,9 @@ export type ManagedAirport = Airport & {
   osmUpdateFailure: AirportOsmUpdateFailure | null;
   lastDataUpdate: string | null;
 };
+
+/** An airport as the Operations list holds it, without its outline. */
+export type ListedAirport = Omit<ManagedAirport, "shape">;
 
 export type OsmPullProgress = {
   airportId: string;

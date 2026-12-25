@@ -13,7 +13,7 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const [aircrafts, operator, airports] = await Promise.all([
     new AircraftService().fetchAll(params.operatorId),
     new OperatorService().fetchById(params.operatorId),
-    new AirportService().fetchAll(),
+    new AirportService().fetchMarkers(),
   ]);
 
   aircrafts.sort((a, b) => a.airframe.type.localeCompare(b.airframe.type));
