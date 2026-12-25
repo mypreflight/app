@@ -25,8 +25,8 @@ export function FlightEndCell({ flight, end, links }: Props) {
   const isOnAnotherDay = !isSameUtcDay(time, flight.timesheet.scheduled.offBlockTime);
 
   return (
-    <span className="flex min-w-0 items-center justify-between gap-2">
-      <span className="min-w-0 flex-1">
+    <span className="flex min-w-0 items-start justify-between gap-1.5">
+      <span className="min-w-8 flex-1">
         <Link
           to={links.airport(airport.id)}
           viewTransition
@@ -36,30 +36,28 @@ export function FlightEndCell({ flight, end, links }: Props) {
         </Link>
         <span className="block truncate text-xs/4 text-gray-500 dark:text-gray-400">{airport.city.name}</span>
       </span>
-      <span className="shrink-0 text-right tabular-nums">
+      <span className="min-w-0 text-right tabular-nums">
         <span className="block text-gray-900 dark:text-white">
-          {isOnAnotherDay && (
-            <span className="me-1 font-mono text-xs/4 text-gray-500 dark:text-gray-400">
-              {dateToIcaoDate(time).slice(0, 5)}
-            </span>
-          )}
           <FormattedIcaoTime date={time} />
         </span>
-        <span className="block text-xs/4 text-gray-500 dark:text-gray-400">
-          {PROVENANCE[provenance]}
-          {late !== 0 && (
-            <span
-              className={
-                late > 0
-                  ? "font-bold text-amber-700 dark:text-amber-400"
-                  : "font-bold text-green-700 dark:text-green-400"
-              }
-            >
-              {" "}
-              {late > 0 ? `+${late}` : `−${-late}`}
-              <span className="sr-only"> minutes</span>
-            </span>
-          )}
+        <span className="flex flex-wrap justify-end gap-x-1.5 text-xs/4 text-gray-500 dark:text-gray-400">
+          {isOnAnotherDay && <span className="font-mono">{dateToIcaoDate(time).slice(0, 5)}</span>}
+          <span className="whitespace-nowrap">
+            {PROVENANCE[provenance]}
+            {late !== 0 && (
+              <span
+                className={
+                  late > 0
+                    ? "font-bold text-amber-700 dark:text-amber-400"
+                    : "font-bold text-green-700 dark:text-green-400"
+                }
+              >
+                {" "}
+                {late > 0 ? `+${late}` : `−${-late}`}
+                <span className="sr-only"> minutes</span>
+              </span>
+            )}
+          </span>
         </span>
       </span>
     </span>

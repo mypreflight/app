@@ -3,6 +3,7 @@ import { expect } from "storybook/test";
 import type { FlightListLinks } from "~/features/flight/components/List/FlightListLinks";
 import { StackedFlight } from "~/features/flight/components/Table/StackedFlight";
 import { flightFixture } from "../../../fixtures/flights";
+import { nextDayArrival } from "../../../fixtures/nextDayArrival";
 import { expectPhonePageFits, onPhonePage } from "../../../support/frames";
 
 const links: FlightListLinks = {
@@ -39,4 +40,21 @@ export const OnAPhone: Story = {
     }
     await expectPhonePageFits(canvasElement);
   },
+};
+
+export const ArrivingTheNextDay: Story = {
+  args: { flight: nextDayArrival() },
+  play: async ({ canvas, canvasElement }) => {
+    const code = canvas.getByRole("link", { name: "JFK" }).getBoundingClientRect();
+    const day = canvas.getByText("26DEC").getBoundingClientRect();
+    const time = canvas.getByText(/^06:38/).getBoundingClientRect();
+    await expect(day.top).toBeGreaterThanOrEqual(code.bottom);
+    await expect(time.left).toBeGreaterThan(code.right);
+    await expectPhonePageFits(canvasElement);
+  },
+};
+
+export const ArrivingTheNextDayOnASmallPhone: Story = {
+  ...ArrivingTheNextDay,
+  decorators: [onPhonePage(296)],
 };

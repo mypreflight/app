@@ -8,6 +8,8 @@ import type {
 } from "~/features/cabin-layout/model/cabinLayout.model";
 import { AbstractAuthorizedApiService } from "~/shared/api/api.service";
 
+const MOST_PER_REQUEST = 200;
+
 function listQuery(filters: CabinLayoutFilters): string {
   const params = new URLSearchParams();
 
@@ -34,6 +36,17 @@ function listQuery(filters: CabinLayoutFilters): string {
 export class CabinLayoutService extends AbstractAuthorizedApiService {
   async list(filters: CabinLayoutFilters = {}) {
     return this.fetchWithAuth<CabinLayoutList>(`/api/v1/cabin-layout${listQuery(filters)}`);
+  }
+
+  async fetchCatalogue(): Promise<CabinLayout[]> {
+    const first = await this.list({ limit: MOST_PER_REQUEST });
+    const offsets = Array.from(
+      { length: Math.max(0, Math.ceil(first.total / MOST_PER_REQUEST) - 1) },
+      (_, index) => (index + 1) * MOST_PER_REQUEST,
+    );
+    const rest = await Promise.all(offsets.map((offset) => this.list({ limit: MOST_PER_REQUEST, offset })));
+
+    return [first, ...rest].flatMap(({ items }) => items);
   }
 
   async fetchById(id: string) {
