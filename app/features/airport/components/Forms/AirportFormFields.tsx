@@ -1,8 +1,9 @@
+import { HelperText } from "flowbite-react";
 import React from "react";
 import { AirportCountryField } from "~/features/airport/components/Forms/AirportCountryField";
 import { AirportTimezoneField } from "~/features/airport/components/Forms/AirportTimezoneField";
 import { continentOptions } from "~/features/airport/components/Forms/continentOptions";
-import { dataQualityOptions } from "~/features/airport/form";
+import { aerodromeTypeOptions, dataQualityOptions } from "~/features/airport/form";
 import { FormFieldGroup } from "~/shared/ui/Form/FormFieldGroup";
 import { ManagedFloatingInputBlock } from "~/shared/ui/Form/Managed/ManagedFloatingInputBlock";
 import { ManagedFloatingSelectBlock } from "~/shared/ui/Form/Managed/ManagedFloatingSelectBlock";
@@ -32,6 +33,42 @@ export function AirportFormFields({ autofill }: Props) {
               options={dataQualityOptions}
             />
           </div>
+        </FormFieldGroup>
+
+        <FormFieldGroup label="Type and passengers">
+          <div className="grid grid-cols-12 gap-4">
+            <ManagedFloatingSelectBlock
+              className="col-span-12 sm:col-span-6"
+              field="aerodromeType"
+              label="Airport type"
+              options={aerodromeTypeOptions}
+              required={false}
+            />
+            <ManagedFloatingInputBlock
+              className="col-span-12 sm:col-span-6"
+              field="passengerCount"
+              label="Passengers a year"
+              inputMode="numeric"
+              required={false}
+            />
+            <ManagedFloatingInputBlock
+              className="col-span-12 sm:col-span-4"
+              field="passengerYear"
+              label="Year counted"
+              inputMode="numeric"
+              required={false}
+            />
+            <ManagedFloatingInputBlock
+              className="col-span-12 sm:col-span-8"
+              field="passengerSource"
+              label="Source"
+              required={false}
+            />
+          </div>
+          <HelperText className="mt-0 px-1 text-xs">
+            Count passengers both arriving and departing. The FAA counts boardings only, so double its figure. Leave all
+            three empty when no count is published.
+          </HelperText>
         </FormFieldGroup>
 
         <FormFieldGroup label="Location">

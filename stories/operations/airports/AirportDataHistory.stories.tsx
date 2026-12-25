@@ -114,6 +114,21 @@ const olderImport = change("older-import", {
   records: [record({ label: "11", outcome: DataRecordOutcome.Added })],
 });
 
+const newCount = change("new-count", {
+  changedAt: "2026-12-25T21:40:00.000Z",
+  records: [
+    record({
+      resource: OsmResource.Airport,
+      fields: [
+        { field: "aerodromeType", before: null, after: "international_hub" },
+        { field: "annualPassengers", before: 61564957, after: 63100559 },
+        { field: "annualPassengersYear", before: 2024, after: 2025 },
+        { field: "annualPassengersSource", before: "Wikidata", after: "Eurostat" },
+      ],
+    }),
+  ],
+});
+
 const failedImport = change("failed-import", {
   kind: DataChangeKind.OsmImport,
   changedAt: "2026-12-04T09:14:00.000Z",
@@ -184,6 +199,22 @@ export const Opened: Story = {
     await expect(canvas.getByText("Changed")).toBeVisible();
     await expect(canvas.getByText(/and 8 more/)).toBeVisible();
     await expect(canvas.getByText("Gate not written")).toBeVisible();
+  },
+};
+
+export const TypeAndPassengers: Story = {
+  args: { changes: [newCount] },
+  parameters: {
+    docs: { description: { story: "Operations gave the airport a type and a newer passenger count by hand." } },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: /Edited by hand/ }));
+
+    await expect(canvas.getByText("International hub")).toBeVisible();
+    await expect(canvas.getByText("63,100,559")).toBeVisible();
+    await expect(canvas.getByText("2025")).toBeVisible();
+    await expect(canvas.getByText("Passenger count source")).toBeVisible();
   },
 };
 

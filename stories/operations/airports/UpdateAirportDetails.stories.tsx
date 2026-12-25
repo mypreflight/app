@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor } from "storybook/test";
 import { UpdateAirportModal } from "~/features/airport/components/Forms/UpdateAirportModal";
-import { Continent, DataQuality } from "~/features/airport/model/airport.model";
+import { AerodromeType, Continent, DataQuality, type ManagedAirport } from "~/features/airport/model/airport.model";
 import type { Country } from "~/features/country/model/country.model";
 import { settledAirport } from "../../fixtures/airports";
 import { frankfurt } from "../../fixtures/frankfurt";
@@ -16,8 +16,14 @@ const countries: Country[] = [
   { code: "PL", name: "Poland", flag: "🇵🇱", continent: Continent.Europe },
 ];
 
+const typedFrankfurt: ManagedAirport = {
+  ...settledAirport(frankfurt),
+  aerodromeType: AerodromeType.InternationalHub,
+  annualPassengers: { count: 63_100_559, year: 2025, source: "Eurostat" },
+};
+
 const loadedCountries = async () => countries;
-const saved = fn(async () => settledAirport(frankfurt));
+const saved = fn(async () => typedFrankfurt);
 const refused = fn(async () => {
   throw {
     statusCode: 400,
@@ -36,7 +42,7 @@ const meta = {
   component: UpdateAirportModal,
   decorators: [withApi({ countryService: { fetchAll: loadedCountries }, airportService: { update: saved } })],
   args: {
-    airport: frankfurt,
+    airport: typedFrankfurt,
     close: fn(),
   },
   argTypes: {
@@ -47,7 +53,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Opens from Update airport data in an airport's header, for Operations. It holds the airport's codes, city and name, its data quality grade, country, timezone and continent, its position and the boundary drawn on the map, and saves them all at once. The grade is set here by hand; only a reviewed OpenStreetMap upgrade raises it on its own.",
+          "Opens from Update airport data in an airport's header, for Operations. It holds the airport's codes, city and name, its data quality grade, its type and passengers a year, country, timezone and continent, its position and the boundary drawn on the map, and saves them all at once. The grade is set here by hand; only a reviewed OpenStreetMap upgrade raises it on its own.",
       },
     },
   },
@@ -73,6 +79,8 @@ export const Saving: Story = {
     await expect(dialog.getByRole("combobox", { name: /Country/ })).toHaveValue("DE");
     await expect(dialog.getByRole("combobox", { name: /Timezone/ })).toHaveValue("Europe/Berlin");
     await expect(dialog.getByRole("combobox", { name: /Data quality/ })).toHaveValue(DataQuality.Flagship);
+    await expect(dialog.getByRole("combobox", { name: /Airport type/ })).toHaveValue(AerodromeType.InternationalHub);
+    await expect(dialog.getByRole("textbox", { name: "Passengers a year" })).toHaveValue("63,100,559");
 
     const name = dialog.getByRole("textbox", { name: /^Airport name/ });
     await userEvent.clear(name);
@@ -89,6 +97,8 @@ export const Saving: Story = {
         timezone: "Europe/Berlin",
         continent: Continent.Europe,
         dataQuality: DataQuality.Flagship,
+        aerodromeType: AerodromeType.InternationalHub,
+        annualPassengers: { count: 63_100_559, year: 2025, source: "Eurostat" },
         location: { latitude: 50.0333, longitude: 8.5706 },
         shape: null,
       }),
@@ -116,6 +126,109 @@ export const SavingWithTheKeyboard: Story = {
       expect(saved).toHaveBeenCalledWith(
         frankfurt.id,
         expect.objectContaining({ icaoCode: "EDDF", country: "DE", dataQuality: DataQuality.High }),
+      ),
+    );
+  },
+};
+
+export const NewCount: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A new year's count is pasted in with spaces between the thousands, the way many sources print it, and the airport becomes a commercial one.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Update airport details");
+    await countriesLoaded(dialog);
+    await userEvent.selectOptions(dialog.getByRole("combobox", { name: /Airport type/ }), AerodromeType.Commercial);
+    const count = dialog.getByRole("textbox", { name: "Passengers a year" });
+    await userEvent.clear(count);
+    await userEvent.type(count, "64 250 000");
+    await userEvent.click(dialog.getByRole("button", { name: /Save changes/ }));
+
+    await waitFor(() =>
+      expect(saved).toHaveBeenCalledWith(
+        frankfurt.id,
+        expect.objectContaining({
+          aerodromeType: AerodromeType.Commercial,
+          annualPassengers: { count: 64_250_000, year: 2025, source: "Eurostat" },
+        }),
+      ),
+    );
+  },
+};
+
+export const CountCleared: Story = {
+  parameters: {
+    docs: {
+      description: { story: "All three passenger fields are emptied, so the airport is saved without a count." },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Update airport details");
+    await countriesLoaded(dialog);
+    for (const name of ["Passengers a year", "Year counted", "Source"]) {
+      await userEvent.clear(dialog.getByRole("textbox", { name }));
+    }
+    await userEvent.click(dialog.getByRole("button", { name: /Save changes/ }));
+
+    await waitFor(() =>
+      expect(saved).toHaveBeenCalledWith(frankfurt.id, expect.objectContaining({ annualPassengers: null })),
+    );
+  },
+};
+
+export const CountIncomplete: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "A count is saved only with its year and its source. Here the count isn't a whole number, the year is still to come and the source is missing, so each field says so and nothing is sent.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Update airport details");
+    await countriesLoaded(dialog);
+    const count = dialog.getByRole("textbox", { name: "Passengers a year" });
+    await userEvent.clear(count);
+    await userEvent.type(count, "63.1 million");
+    const year = dialog.getByRole("textbox", { name: "Year counted" });
+    await userEvent.clear(year);
+    await userEvent.type(year, "2090");
+    await userEvent.clear(dialog.getByRole("textbox", { name: "Source" }));
+    await userEvent.click(dialog.getByRole("button", { name: /Save changes/ }));
+
+    await waitFor(() => expect(dialog.getByText("Enter a whole number, such as 63,100,559")).toBeVisible());
+    await expect(dialog.getByText("Enter a year from 1950 to this one")).toBeVisible();
+    await expect(dialog.getByText("Enter who published the count")).toBeVisible();
+    await expect(saved).not.toHaveBeenCalled();
+  },
+};
+
+export const WithoutType: Story = {
+  args: { airport: settledAirport(frankfurt) },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "An airport that was just imported has no type and no count. Saving something else leaves it that way instead of picking a type for it.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const dialog = await openedDialog(canvasElement, "Update airport details");
+    await countriesLoaded(dialog);
+    await expect(dialog.getByRole("combobox", { name: /Airport type/ })).toHaveDisplayValue("Not set");
+    await userEvent.click(dialog.getByRole("button", { name: /Save changes/ }));
+
+    await waitFor(() =>
+      expect(saved).toHaveBeenCalledWith(
+        frankfurt.id,
+        expect.objectContaining({ aerodromeType: null, annualPassengers: null }),
       ),
     );
   },
