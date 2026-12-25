@@ -1,7 +1,11 @@
 import React from "react";
 import { LuInfo } from "react-icons/lu";
 import { NotamList } from "~/features/notam/components/NotamList";
-import { NotamListEmptyState, NotamListUnavailableState } from "~/features/notam/components/NotamListEmptyState";
+import {
+  NotamListEmptyState,
+  NotamListUnavailableState,
+  NotamListUnfollowedState,
+} from "~/features/notam/components/NotamListEmptyState";
 import type { Notam } from "~/features/notam/model/notam.model";
 import { NoFilterMatchesState } from "~/shared/ui/Filter/NoFilterMatchesState";
 
@@ -20,6 +24,10 @@ export function NotamsPanel({ icaoCode, notams, comesWithFlightPlans, isFiltered
 
   if (notams.length === 0 && isFiltered) {
     return <NoFilterMatchesState subject="NOTAMs" onClear={clearFilter} />;
+  }
+
+  if (notams.length === 0 && comesWithFlightPlans) {
+    return <NotamListUnfollowedState icaoCode={icaoCode} />;
   }
 
   return (
