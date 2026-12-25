@@ -2,238 +2,124 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>MyPreflight update slides</title>
+<title>MyPreflight release slides</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Roboto+Mono:wght@400;700&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=block" rel="stylesheet">
 <style>
+  /* Discord shows a 1920 px slide about 550 px wide, so 76 px reads as 22 px in the channel, 40 px as 11 px. */
   :root {
-    --page: #030712;
-    --ink-strong: #ffffff;
-    --ink: #d1d5db;
+    --page: #111827;
+    --title: #ffffff;
+    --text: #d1d5db;
     --muted: #9ca3af;
-    --hairline: #1f2937;
-    --accent: #8da2fb;
-    --mark: #6875f5;
-    --before-fill: #1f2937;
-    --before-text: #d1d5db;
-    --after-fill: rgb(104 117 245 / 0.18);
-    --after-text: #8da2fb;
-    --panel-edge: #1f2937;
-    --bar-fill: #111827;
-    --bar-text: #9ca3af;
-    --world-land: #111a31;
-    --world-continent: #222c47;
-    --world-edge: #1f2a48;
-    --world-sea: #0a1024;
-    --world-grid: #111a33;
-    --world-label: #4f5b78;
-    --world-strip: #2b3550;
-    --world-line: #a5b4fc;
-    --world-mark: #8da2fb;
-    --world-ink: #e5e7eb;
-    --world-text: #46526e;
-    --world-night: rgb(2 4 12 / 0.55);
-    --world-streak: rgb(255 255 255 / 0.07);
+    --brand: #8da2fb;
+    --maps: #ffffff;
+    --edge: #374151;
   }
   body.light {
-    --page: #f3f4f6;
-    --ink-strong: #111827;
-    --ink: #374151;
+    --page: #e8eaf0;
+    --title: #111827;
+    --text: #374151;
     --muted: #4b5563;
-    --hairline: #e5e7eb;
-    --accent: #5850ec;
-    --mark: #6875f5;
-    --before-fill: #e5e7eb;
-    --before-text: #374151;
-    --after-fill: #e5edff;
-    --after-text: #5850ec;
-    --panel-edge: #e5e7eb;
-    --bar-fill: #ffffff;
-    --bar-text: #4b5563;
-    --world-land: #e7eaf1;
-    --world-continent: #dde1ea;
-    --world-edge: #d4d9e4;
-    --world-sea: #eceff6;
-    --world-grid: #e2e5ec;
-    --world-label: #9aa2b5;
-    --world-strip: #b6bdcc;
-    --world-line: #5850ec;
-    --world-mark: #5850ec;
-    --world-ink: #1f2937;
-    --world-text: #9aa2b5;
-    --world-night: rgb(30 41 59 / 0.07);
-    --world-streak: rgb(17 24 39 / 0.07);
+    --brand: #6875f5;
+    --maps: #374151;
+    --edge: #d1d5db;
+  }
+  body.colour {
+    --page: var(--colour);
+    --title: #ffffff;
+    --text: #ffffff;
+    --muted: #ffffff;
+    --brand: #ffffff;
+    --maps: #ffffff;
+    --edge: transparent;
   }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1920px; height: 1080px; overflow: hidden; }
-  body {
-    background: var(--page);
-    color: var(--ink);
-    font-family: "Noto Sans", sans-serif;
-    position: relative;
+  body { position: relative; background: var(--page); color: var(--text); font-family: "Noto Sans", sans-serif; }
+  header {
+    position: absolute; left: 96px; right: 96px; top: 60px; height: 64px;
+    display: flex; justify-content: space-between; align-items: center; line-height: 1;
   }
-  .brand { position: absolute; left: 104px; top: 78px; display: flex; align-items: center; gap: 18px; }
+  .brand { display: flex; align-items: center; gap: 18px; font-size: 40px; color: var(--brand); }
   .brand img { height: 46px; }
-  .brand span { font-size: 40px; color: var(--accent); line-height: 1; }
-  .brand b { font-weight: 700; }
-  .eyebrow {
-    position: absolute; right: 104px; top: 90px;
-    font-size: 20px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
-  }
-  h1 {
-    position: absolute; left: 104px; right: 104px; top: 160px;
-    font-size: 72px; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; color: var(--ink-strong);
-  }
-  h1 em { font-style: normal; color: var(--accent); }
-  .copy { position: absolute; left: 104px; top: 284px; width: 476px; }
-  .lede { font-size: 28px; line-height: 1.43; color: var(--ink); }
-  .rule { height: 1px; background: var(--hairline); margin: 40px 0 36px; }
-  .pair { display: grid; grid-template-columns: 118px 1fr; column-gap: 18px; row-gap: 26px; align-items: start; }
-  .pair p { font-size: 24px; line-height: 1.38; color: var(--ink); }
-  .pill {
-    display: inline-flex; align-items: center; justify-content: center; height: 36px; padding: 0 16px;
-    border-radius: 999px; font-size: 19px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-    width: fit-content;
-  }
-  .pill.before { background: var(--before-fill); color: var(--before-text); }
-  .pill.after { background: var(--after-fill); color: var(--after-text); }
-  .stage { position: absolute; left: 640px; right: 104px; top: 300px; bottom: 136px; display: flex; flex-direction: column; justify-content: center; }
-  .columns { display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; align-items: start; }
-  .column { display: flex; flex-direction: column; gap: 18px; }
-  .shot {
-    border-radius: 14px; border: 1px solid var(--panel-edge); overflow: hidden;
-    background-repeat: no-repeat; position: relative;
-  }
-  .caption { font-size: 18px; color: var(--muted); line-height: 1.4; }
-  .browser { border-radius: 14px; border: 1px solid var(--panel-edge); overflow: hidden; background: var(--bar-fill); }
-  .browser .bar {
-    height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 14px;
-    border-bottom: 1px solid var(--panel-edge);
-    font-family: "Roboto Mono", monospace; font-size: 16px; color: var(--bar-text); white-space: nowrap;
-  }
-  .browser .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--panel-edge); flex: none; }
-  .browser .bar strong { color: var(--accent); font-weight: 700; }
-  .browser .shot { border: 0; border-radius: 0; }
-  .rows { display: flex; flex-direction: column; gap: 34px; }
-  .row { display: flex; flex-direction: column; gap: 14px; }
-  .row .columns { column-gap: 40px; }
-  .ring { position: absolute; border-radius: 12px; pointer-events: none; }
-  .ring.after { border: 3px solid var(--mark); }
-  .ring.before { border: 3px dashed #d97706; }
-  footer {
-    position: absolute; left: 104px; right: 104px; bottom: 64px; display: flex; justify-content: space-between;
-    font-size: 22px; color: var(--muted);
-  }
-  /* The world (worlds.js): what the update delivered, drawn behind the slide. A "detail" layer
-     fades to a quarter under the headline and the copy column, so the words always read first. */
-  .world { position: absolute; inset: 0; overflow: hidden; }
-  .world > div { position: absolute; inset: 0; }
-  .world svg { position: absolute; inset: 0; overflow: visible; }
-  .world .detail, .world .w-clouds {
-    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.25) 600px, #000 780px),
-      linear-gradient(180deg, #000 52px, rgb(0 0 0 / 0.25) 76px 260px, #000 340px);
-    mask-composite: intersect;
-  }
-  .world text { font-family: "Roboto Mono", monospace; font-weight: 700; }
-  /* Over a chart, a profile or a globe, a stage caption sits on a plate of the page colour, so no line runs through it. */
-  body:has(.world .detail) .caption {
-    width: fit-content; margin-inline: -10px; padding: 2px 10px; border-radius: 6px; background: var(--page);
-  }
-  .w-land { fill: var(--world-land); stroke: var(--world-edge); stroke-width: 2; stroke-linejoin: round; }
-  .w-sea { fill: var(--world-sea); }
-  .w-grid { fill: none; stroke: var(--world-grid); stroke-width: 1.5; }
-  .w-grid-label { fill: var(--world-label); font-size: 15px; }
-  .w-runway { fill: none; stroke: var(--world-strip); stroke-linecap: butt; }
-  .w-arrival { stroke: var(--world-mark); }
-  .w-departure { stroke: var(--world-ink); }
-  .w-runway-label { fill: var(--world-mark); font-size: 20px; text-anchor: middle; dominant-baseline: middle; }
-  .w-streak { fill: none; stroke: var(--world-streak); stroke-width: 2; stroke-linecap: round; }
-  .w-line { fill: none; stroke: var(--world-line); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
-  .w-floor { fill: none; stroke: var(--world-line); stroke-opacity: 0.45; stroke-width: 2; stroke-dasharray: 8 8; }
-  .w-tick { stroke: var(--world-label); stroke-width: 2; }
-  .w-end { fill: var(--mark); stroke: var(--page); stroke-width: 3; }
-  .w-end-label { fill: var(--world-mark); font-size: 20px; }
-  .w-route { fill: none; stroke: var(--world-line); stroke-opacity: 0.4; stroke-width: 2; }
-  .w-globe-land { fill: var(--world-continent); stroke-width: 0.8; }
-  .w-night { fill: var(--world-night); }
-  .w-rim { fill: none; stroke: var(--world-edge); stroke-width: 2; }
-  .w-text { fill: var(--world-text); font-weight: 400; white-space: pre; }
-  .w-text .w-text-mark { font-weight: 700; }
-  .w-text-mark { fill: var(--world-mark); }
-  .w-sky { --sky-a: #302d6e; --sky-b: #293b74; background: linear-gradient(180deg, var(--sky-a), var(--sky-b)); }
-  .w-sky[data-sky="dawn"] { --sky-a: #2c2b66; --sky-b: #583856; }
-  .w-sky[data-sky="dusk"] { --sky-a: #332c6c; --sky-b: #4f2e62; }
-  .w-sky[data-sky="night"] { --sky-a: #1e2352; --sky-b: #252d5a; }
-  body.light .w-sky { --sky-a: #b4c6fc; --sky-b: #c0e3ff; }
-  body.light .w-sky[data-sky="dawn"] { --sky-a: #c4c6f5; --sky-b: #fcd3c1; }
-  body.light .w-sky[data-sky="dusk"] { --sky-a: #b9b8f2; --sky-b: #f1c3d6; }
-  body.light .w-sky[data-sky="night"] { --sky-a: #a8b2e2; --sky-b: #c2c8e8; }
-  .w-cloud-far { fill: #ffffff; fill-opacity: 0.05; }
-  .w-cloud-near { fill: #ffffff; fill-opacity: 0.09; }
-  .w-plane { fill: rgb(255 255 255 / 0.16); }
-  .w-star { fill: #ffffff; fill-opacity: 0.7; }
-  body.light .w-cloud-far { fill-opacity: 0.5; }
-  body.light .w-cloud-near { fill-opacity: 0.85; }
-  body.light .w-plane { fill: #6875f5; }
-  body.light .w-star { fill-opacity: 0.9; }
+  .brand.maps { color: var(--maps); }
+  .brand.maps img { height: 64px; }
+  .brand i { font-style: normal; color: var(--muted); }
+  .colour .brand img { filter: brightness(0) invert(1); }
+  /* The pin keeps its cut-out mark: white on black, and the black gives way to the page colour. */
+  .colour .brand.maps img { filter: grayscale(1) invert(1) brightness(3); mix-blend-mode: lighten; }
+  .release { display: flex; gap: 36px; font-size: 34px; color: var(--muted); }
+  .copy { position: absolute; left: 96px; top: 232px; width: 620px; }
+  h1 { font-size: 76px; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; color: var(--title); }
+  .copy p { margin-top: 32px; font-size: 40px; line-height: 1.42; text-wrap: pretty; }
+  .shot { position: absolute; left: 790px; overflow: hidden; background-repeat: no-repeat; }
+  .window { top: 180px; right: 0; bottom: 0; border: 1px solid var(--edge); border-width: 1px 0 0 1px; border-top-left-radius: 28px; }
+  footer { position: absolute; left: 96px; bottom: 60px; width: 620px; font-size: 22px; line-height: 1.45; color: var(--muted); }
 </style>
 </head>
 <body>
-<div class="world" id="world" aria-hidden="true"></div>
-<div class="brand"><img src="logo.svg" alt=""><span>my<b>preflight</b></span></div>
-<div class="eyebrow">Flight tracking</div>
-<h1 id="headline"></h1>
-<div class="copy">
-  <p class="lede" id="lede"></p>
-  <div class="rule"></div>
-  <div class="pair">
-    <span class="pill before">Before</span><p id="before"></p>
-    <span class="pill after">After</span><p id="after"></p>
-  </div>
-</div>
-<div class="stage" id="stage"></div>
-<footer><span>Seeded demo flights, shown on the day they fly. Times in UTC.</span><span>app.mypreflight.io</span></footer>
+<header>
+  <div class="brand" id="brand"></div>
+  <div class="release"><span id="version"></span><span id="date"></span></div>
+</header>
+<div class="copy"><h1 id="title"></h1><p id="sentence"></p></div>
+<div id="stage"></div>
+<footer id="footer"></footer>
 <script>
-  const PAGE_WIDTH = 1440;
+  const COLUMN = 1034;
+  const position = (region, scale, page) =>
+    `background-size:${page * scale}px auto;background-position:${-region.x * scale}px ${-region.y * scale}px`;
 
-  function crop(file, region, width, extraClass = "") {
-    const scale = width / region.w;
-    const height = Math.round(region.h * scale);
-    return `<div class="shot ${extraClass}" style="width:${width}px;height:${height}px;background-image:url(shots/${file});background-size:${PAGE_WIDTH * scale}px auto;background-position:${-region.x * scale}px ${-region.y * scale}px"></div>`;
+  /** One card or popup on its own, whole, cut at its own rounded corner. `region` is in the capture's CSS pixels. */
+  function piece(file, region, { page = 1440, radius = 0 } = {}) {
+    const scale = Math.min(COLUMN / region.w, 780 / region.h);
+    const height = region.h * scale;
+    const top = Math.max(180, 602 - height / 2);
+    return `<div class="shot" style="top:${top}px;width:${region.w * scale}px;height:${height}px;border-radius:${radius * scale}px;background-image:url(shots/${file});${position(region, scale, page)}"></div>`;
   }
 
-  function browser(url, file, region, width) {
-    return `<div class="browser" style="width:${width}px"><div class="bar"><i></i><i></i><i></i><span>${url}</span></div>${crop(file, region, width)}</div>`;
+  /** The new part with the screen around it, running off the right and bottom edges. `region` is 1130 by 900 in shape. */
+  function closeUp(file, region, { page = 1440 } = {}) {
+    return `<div class="shot window" style="background-image:url(shots/${file});${position(region, 1130 / region.w, page)}"></div>`;
   }
-
-  const CONTENT = { x: 296, y: 0, w: 1144, h: 900 };
-  const TOP_OF_PAGE = { x: 296, y: 0, w: 1144, h: 372 };
-
 </script>
-<script src="worlds.js"></script>
-<script src="data.js"></script>
 <script src="slides.js"></script>
 <script>
+  const BRANDS = {
+    app: `<img src="logo.svg" alt=""><span>my<b>preflight</b></span>`,
+    maps: `<img src="pin.svg" alt=""><span>my<b>preflight</b> <i>Maps</i></span>`,
+    transponder: `<img src="logo.svg" alt=""><span>my<b>preflight</b> <i>Transponder</i></span>`,
+  };
   const slide = window.SLIDES[new URLSearchParams(location.search).get("slide")];
+  const put = (id, text) => { document.getElementById(id).textContent = text; };
   document.body.classList.toggle("light", slide.theme === "light");
-  document.getElementById("headline").innerHTML = slide.headline;
-  document.getElementById("lede").textContent = slide.lede;
-  document.getElementById("before").textContent = slide.before;
-  document.getElementById("after").textContent = slide.after;
+  if (slide.colour) {
+    document.body.classList.add("colour");
+    document.body.style.setProperty("--colour", slide.colour);
+  }
+  const brand = document.getElementById("brand");
+  brand.innerHTML = BRANDS[slide.product];
+  brand.classList.toggle("maps", slide.product === "maps");
+  put("version", `Version ${slide.version}`);
+  put("date", slide.date);
+  put("title", slide.title);
+  put("sentence", slide.sentence);
+  document.getElementById("footer").innerHTML = [slide.note, "For flight simulation only.", slide.credit].filter(Boolean).join("<br>");
   document.getElementById("stage").innerHTML = slide.stage();
-  Promise.resolve()
-    .then(() => Promise.all([slide.world?.() ?? []].flat()))
-    .then(
-      (layers) => {
-        document.getElementById("world").innerHTML = layers.join("");
-        document.title = "ready";
-      },
-      (error) => {
-        document.title = `world failed: ${error.message}`;
-        throw error;
-      },
-    );
+
+  const files = [...document.querySelectorAll(".shot")].map((shot) => /url\("?(.+?)"?\)/.exec(shot.style.backgroundImage)[1]);
+  const load = (src) => new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = resolve;
+    image.onerror = () => reject(new Error(`${src} is missing`));
+    image.src = src;
+  });
+  const images = [...document.images].map((image) => image.getAttribute("src"));
+  Promise.all([...files, ...images].map(load))
+    .then(() => document.fonts.ready)
+    .then(() => { document.title = "ready"; }, (error) => { document.title = `failed: ${error.message}`; });
 </script>
 </body>
 </html>
