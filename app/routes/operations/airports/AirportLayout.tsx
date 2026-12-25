@@ -27,10 +27,12 @@ import { AirportService } from "~/features/airport/service";
 import { GateService } from "~/features/gate/service";
 import type { Notam } from "~/features/notam";
 import { NotamsImportedAt } from "~/features/notam/components/NotamsImportedAt";
+import { STAND_FILTERS } from "~/features/parking-position/model/calculation/standTable.calculation";
 import { ParkingPositionService } from "~/features/parking-position/service";
 import { RunwayService } from "~/features/runway/service";
 import { TerminalService } from "~/features/terminal/service";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
+import { paramsOf, revalidatesBeyond } from "~/shared/lib/tableFilters";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
@@ -44,6 +46,8 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   ]);
   return { airport, runways, terminals, parkingPositions, gates, notams };
 }
+
+export const shouldRevalidate = revalidatesBeyond(paramsOf(STAND_FILTERS));
 
 export default function AirportLayout() {
   const data = useLoaderData<typeof clientLoader>();
@@ -87,7 +91,7 @@ export default function AirportLayout() {
             activeSection={section}
             counts={{ notams: data.notams?.length }}
           />
-          {sectionItemCount(section, data) > 0 && (
+          {!section.hasOwnToolbar && sectionItemCount(section, data) > 0 && (
             <AirportSectionToolbar
               airportId={data.airport.id}
               section={section}

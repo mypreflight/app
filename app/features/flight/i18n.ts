@@ -8,6 +8,7 @@ import {
   PassengerStatus,
   SpecialServiceRequest,
 } from "~/features/flight/model/flight.model";
+import { FlightFlag } from "~/features/flight/model/flightListQuery.model";
 import {
   TurnaroundService,
   type TurnaroundServiceChange,
@@ -182,6 +183,16 @@ export function translateStatus(
   };
 
   return statuses[status];
+}
+
+export function translateFlightFlag(flag: FlightFlag): string {
+  const flags: Record<FlightFlag, string> = {
+    [FlightFlag.Emergency]: "Emergency",
+    [FlightFlag.Diverted]: "Diverted",
+    [FlightFlag.Delayed]: "Delayed",
+  };
+
+  return flags[flag];
 }
 
 export function translatePhase(

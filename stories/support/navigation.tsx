@@ -10,9 +10,10 @@ type OnPageProps = {
 function OnPage({ path, children }: OnPageProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const [target] = path.split("?");
   const [arrived, setArrived] = useState(false);
 
-  if (!arrived && pathname === path) {
+  if (!arrived && pathname === target) {
     setArrived(true);
   }
 
@@ -22,7 +23,7 @@ function OnPage({ path, children }: OnPageProps) {
     }
   }, [arrived, navigate, path]);
 
-  return arrived || pathname === path ? children : null;
+  return arrived || pathname === target ? children : null;
 }
 
 export function onPage(path: string): Decorator {

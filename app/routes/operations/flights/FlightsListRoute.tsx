@@ -1,23 +1,21 @@
 import React from "react";
 import { FlightPhase } from "~/features/flight";
-import { PlanFlightOptions } from "~/features/flight/components/PlanFlightOptions";
-import { FlightListView } from "~/features/flight/components/Table/FlightListView";
-import { FlightListProvider } from "~/features/flight/hooks/useFlightList";
+import { PlanFlightActions } from "~/features/flight/components/PlanFlightActions";
+import { FlightListEmptyState } from "~/features/flight/components/Table/FlightListEmptyState";
+import { FlightTable } from "~/features/flight/components/Table/FlightTable";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
-
-const PHASES = [FlightPhase.Upcoming];
 
 export default function FlightsListRoute() {
   usePageTitle("Flight plans");
 
   return (
     <>
-      <PageHeader title="Flight plans" />
-      <FlightListProvider>
-        <PlanFlightOptions />
-        <FlightListView phases={PHASES} emptyMessage="No upcoming flights found." />
-      </FlightListProvider>
+      <PageHeader title="Flight plans" actions={<PlanFlightActions />} />
+      <FlightTable
+        phase={FlightPhase.Upcoming}
+        emptyState={<FlightListEmptyState message="No upcoming flights found." />}
+      />
     </>
   );
 }

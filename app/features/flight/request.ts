@@ -199,7 +199,8 @@ export type ApiFlightResponse = {
   departureRunwayId: string | null;
   arrivalParkingPositionId: string | null;
   arrivalRunwayId: string | null;
-  hasActiveEmergency?: boolean;
+  isEmergencyDeclared?: boolean;
+  isOffBlockDelayed?: boolean;
   isFlightDiverted?: boolean;
   hasFlightPath: boolean;
   isPlannedByOperations: boolean;
