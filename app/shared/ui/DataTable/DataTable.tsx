@@ -45,6 +45,7 @@ type WideRowsProps<Row> = RowsProps<Row> & Pick<Props<Row>, "columns">;
 
 type StackedRowsProps<Row> = RowsProps<Row> & Pick<Props<Row>, "rowLabel" | "stackedRow">;
 
+const HEADER_LOOK = "bg-gray-50 dark:bg-gray-800/50";
 const GROUP_LOOK = "bg-gray-50 text-gray-600 dark:bg-gray-950/60 dark:text-gray-300";
 
 function countLabel(noun: Noun, matching: number, total: number, isFiltered: boolean): string {
@@ -156,7 +157,13 @@ export function DataTable<Row>({
       aria-busy={isLoading}
       className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900"
     >
-      <div className="flex min-h-13 flex-wrap items-center justify-between gap-2 px-3 py-2">
+      <div
+        className={twMerge(
+          "flex min-h-13 flex-wrap items-center justify-between gap-2 px-3 py-2",
+          HEADER_LOOK,
+          !isStacked && "border-b border-gray-200 dark:border-gray-800",
+        )}
+      >
         <span aria-live="polite" className="text-sm font-semibold tabular-nums text-gray-900 dark:text-white">
           {countLabel(noun, matching, total, isFiltered)}
         </span>
@@ -194,8 +201,8 @@ export function DataTable<Row>({
           {columns
             .filter(({ isFilter }) => isFilter)
             .map(({ key, header }) => (
-              <div key={key} className="min-w-0 bg-gray-50 dark:bg-gray-900">
-                {header}
+              <div key={key} className="min-w-0 bg-white dark:bg-gray-900">
+                <div className={HEADER_LOOK}>{header}</div>
               </div>
             ))}
         </div>
