@@ -12,6 +12,7 @@ import {
 } from "~/features/parking-position/model/parkingPosition.model";
 import { boston } from "../../../../fixtures/fleet";
 import { frankfurtStand, frankfurtTerminals } from "../../../../fixtures/frankfurt";
+import { expectEmptyRow } from "../../../../support/emptyRow";
 import { atWidth, expectPhonePageFits, onPhonePage } from "../../../../support/frames";
 
 const bare: ParkingPosition = {
@@ -107,6 +108,23 @@ export const Removes: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Remove parking stand C9" }));
     await expect(onRemove).toHaveBeenCalledTimes(1);
     await expect(onRemove).toHaveBeenCalledWith(powered);
+  },
+};
+
+export const NoStands: Story = {
+  args: { stands: [] },
+  play: async ({ canvas, canvasElement }) => {
+    await expectEmptyRow(canvasElement, "No parking stands");
+    await expect(canvas.getByRole("link", { name: "Add parking stand" })).toBeVisible();
+  },
+};
+
+export const NoTerminals: Story = {
+  args: { stands: [], terminals: [] },
+  play: async ({ canvas, canvasElement }) => {
+    await expectEmptyRow(canvasElement, "No terminals to add stands to");
+    await expect(canvas.getByRole("link", { name: "Open Terminals" })).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: "Add parking stand" })).toBeNull();
   },
 };
 

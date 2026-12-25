@@ -19,7 +19,7 @@ import { ChoiceColumnFilter } from "~/shared/ui/DataTable/ChoiceColumnFilter";
 import { ColumnHeading } from "~/shared/ui/DataTable/ColumnHeading";
 import { DataTable } from "~/shared/ui/DataTable/DataTable";
 import { DateColumnFilter } from "~/shared/ui/DataTable/DateColumnFilter";
-import type { DataTableColumn, FilterOption, ListOrder } from "~/shared/ui/DataTable/dataTable.model";
+import type { DataTableColumn, EmptyRow, FilterOption, ListOrder } from "~/shared/ui/DataTable/dataTable.model";
 import { TextColumnFilter } from "~/shared/ui/DataTable/TextColumnFilter";
 
 const PAGE_SIZE = 25;
@@ -27,9 +27,11 @@ const NOUN = { one: "delay", many: "delays" };
 
 const LINKS: FlightListLinks = { ...operationsLinks, flight: ({ id }) => `/flights/${id}/delays` };
 
+const NO_REVIEWS: DelayReview[] = [];
+
 type Props = {
-  reviews: DelayReview[];
-  emptyMessage: string;
+  reviews: DelayReview[] | null;
+  emptyRow: EmptyRow;
 };
 
 function captainOptionsOf(reviews: DelayReview[]): FilterOption[] {
@@ -53,7 +55,8 @@ function reasonOptionsOf(reviews: DelayReview[]): FilterOption[] {
     .sort((left, right) => left.label.localeCompare(right.label));
 }
 
-export function DelayTable({ reviews, emptyMessage }: Props) {
+export function DelayTable({ reviews: loaded, emptyRow }: Props) {
+  const reviews = loaded ?? NO_REVIEWS;
   const { params } = useTableParams();
   const order: ListOrder = params.get("order") === "oldest" ? "oldest" : "newest";
   const sorted = useMemo(() => byOffBlock(reviews, order), [reviews, order]);
@@ -71,6 +74,7 @@ export function DelayTable({ reviews, emptyMessage }: Props) {
     {
       key: "flight",
       weight: 172,
+      placeholder: "tile",
       isFilter: true,
       header: (
         <TextColumnFilter
@@ -101,6 +105,7 @@ export function DelayTable({ reviews, emptyMessage }: Props) {
     {
       key: "departure",
       weight: 180,
+      placeholder: "ends",
       isFilter: true,
       header: (
         <ChoiceColumnFilter
@@ -117,6 +122,7 @@ export function DelayTable({ reviews, emptyMessage }: Props) {
     {
       key: "arrival",
       weight: 180,
+      placeholder: "ends",
       isFilter: true,
       isWideOnly: true,
       header: (
@@ -134,6 +140,7 @@ export function DelayTable({ reviews, emptyMessage }: Props) {
     {
       key: "captain",
       weight: 162,
+      placeholder: "face",
       isFilter: true,
       header: (
         <ChoiceColumnFilter
@@ -172,7 +179,7 @@ export function DelayTable({ reviews, emptyMessage }: Props) {
   return (
     <DataTable
       columns={columns}
-      rows={table.rows}
+      rows={loaded === null ? null : table.rows}
       rowKey={({ delayRequest }) => delayRequest.id}
       rowHref={({ flight }) => LINKS.flight(flight)}
       rowLabel={({ flight, delayRequest }) => `${flight.flightNumber}, ${delayRequest.totalDelayMinutes} minutes late`}
@@ -191,7 +198,7 @@ export function DelayTable({ reviews, emptyMessage }: Props) {
       )}
       groupOf={null}
       noun={NOUN}
-      noMatchMessage={reviews.length === 0 ? emptyMessage : undefined}
+      emptyRow={emptyRow}
       total={reviews.length}
       matching={table.matching}
       activeFilterCount={table.activeFilterCount}

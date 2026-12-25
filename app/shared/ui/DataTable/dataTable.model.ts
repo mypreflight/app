@@ -1,11 +1,21 @@
 import type { ReactNode } from "react";
 
+export type CellPlaceholder = "lines" | "tile" | "face" | "ends" | "bar" | "status";
+
+export type EmptyRow = {
+  illustration: ReactNode;
+  title: string;
+  text: string;
+  action?: ReactNode;
+};
+
 export type DataTableColumn<Row> = {
   key: string;
   header: ReactNode;
   weight: number;
   isWideOnly?: boolean;
   isFilter?: boolean;
+  placeholder?: CellPlaceholder;
   cell: (row: Row) => ReactNode;
 };
 

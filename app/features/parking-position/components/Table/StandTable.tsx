@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import type { Airport } from "~/features/airport/model/airport.model";
 import { hasOutline } from "~/features/airport/model/calculation/outline.calculation";
 import { fitOutline } from "~/features/airport/model/calculation/outlineFit.calculation";
+import { EmptyStandIllustration } from "~/features/parking-position/components/Table/EmptyStandIllustration";
 import { EQUIPMENT_LABELS, StandEquipmentCell } from "~/features/parking-position/components/Table/StandEquipmentCell";
 import { LOCATOR_HEIGHT, LOCATOR_WIDTH, StandLocator } from "~/features/parking-position/components/Table/StandLocator";
 import { positionText } from "~/features/parking-position/model/calculation/standFacts.calculation";
@@ -19,7 +20,7 @@ import { RowActionButton, RowActionLink } from "~/shared/ui/Button/RowAction";
 import { ChoiceColumnFilter } from "~/shared/ui/DataTable/ChoiceColumnFilter";
 import { ColumnHeading } from "~/shared/ui/DataTable/ColumnHeading";
 import { DataTable } from "~/shared/ui/DataTable/DataTable";
-import type { DataTableColumn, FilterOption } from "~/shared/ui/DataTable/dataTable.model";
+import type { DataTableColumn, EmptyRow, FilterOption } from "~/shared/ui/DataTable/dataTable.model";
 import { TextColumnFilter } from "~/shared/ui/DataTable/TextColumnFilter";
 
 const PAGE_SIZE = 25;
@@ -48,6 +49,12 @@ const EQUIPMENT_OPTIONS: FilterOption[] = Object.values(StandEquipment).map((val
   shortLabel: EQUIPMENT_LABELS[value],
 }));
 
+const EMPTY_ROW: EmptyRow = {
+  illustration: <EmptyStandIllustration />,
+  title: "No parking stands",
+  text: "Add a stand to choose it for a flight at this airport.",
+};
+
 type Props = {
   airport: Pick<Airport, "id" | "shape">;
   stands: ParkingPosition[];
@@ -72,6 +79,17 @@ export function StandTable({ airport, stands, terminals, onRemove }: Props) {
     params.set("duplicateFrom", id);
 
     return `${listPath}/new?${params.toString()}`;
+  };
+
+  const needsTerminalRow: EmptyRow = {
+    illustration: <EmptyStandIllustration />,
+    title: "No terminals to add stands to",
+    text: "Every stand belongs to a terminal, so add a terminal first.",
+    action: (
+      <Button as={Link} to={`/airports/${airport.id}/terminals`} viewTransition color="light" size="xs">
+        Open Terminals
+      </Button>
+    ),
   };
 
   const terminalOptions = terminals
@@ -238,23 +256,26 @@ export function StandTable({ airport, stands, terminals, onRemove }: Props) {
       )}
       groupOf={null}
       noun={NOUN}
+      emptyRow={terminals.length > 0 ? EMPTY_ROW : needsTerminalRow}
       total={stands.length}
       matching={table.matching}
       activeFilterCount={table.activeFilterCount}
       isLoading={false}
       onClearFilters={() => table.clearFilters()}
       action={
-        <Button
-          as={Link}
-          to={`${listPath}/new${search === "" ? "" : `?${search}`}`}
-          viewTransition
-          color="indigo"
-          size="xs"
-          className="space-x-1.5"
-        >
-          <HiPlus aria-hidden={true} />
-          <span>Add parking stand</span>
-        </Button>
+        terminals.length > 0 && (
+          <Button
+            as={Link}
+            to={`${listPath}/new${search === "" ? "" : `?${search}`}`}
+            viewTransition
+            color="indigo"
+            size="xs"
+            className="space-x-1.5"
+          >
+            <HiPlus aria-hidden={true} />
+            <span>Add parking stand</span>
+          </Button>
+        )
       }
       page={table.page}
       pageSize={PAGE_SIZE}

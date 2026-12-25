@@ -13,6 +13,7 @@ import {
   cx77w,
   kl77w,
 } from "../../fixtures/fleet";
+import { expectEmptyRow } from "../../support/emptyRow";
 import { atWidth, expectPhonePageFits, onPhonePage } from "../../support/frames";
 
 const meta = {
@@ -68,8 +69,8 @@ export const Withdrawn: Story = {
 
 export const EmptyCatalogue: Story = {
   args: { layouts: [] },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText(/^The catalogue is empty/)).toBeVisible();
+  play: async ({ canvasElement }) => {
+    await expectEmptyRow(canvasElement, "The catalogue is empty");
   },
 };
 

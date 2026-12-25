@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, screen, userEvent } from "storybook/test";
 import { DelayTable } from "~/features/delay/components/Table/DelayTable";
+import { ReviewedClockIllustration } from "~/features/delay/components/Table/ReviewedClockIllustration";
 import { airportMarker, outlinesOf } from "../../../fixtures/airports";
 import { acceptedDelay, allocatedDelay, partlyAllocatedDelay } from "../../../fixtures/delays";
 import { fleetAirports } from "../../../fixtures/fleet";
 import { withApi } from "../../../support/api";
+import { expectEmptyRow } from "../../../support/emptyRow";
 import { atWidth, expectPhonePageFits, onPhonePage } from "../../../support/frames";
 import { onPage } from "../../../support/navigation";
 
@@ -19,9 +21,13 @@ const meta = {
   decorators: [withApi({ airportService }), atWidth(1124)],
   args: {
     reviews: [partlyAllocatedDelay, allocatedDelay],
-    emptyMessage: "No delay reports are awaiting review.",
+    emptyRow: {
+      illustration: <ReviewedClockIllustration />,
+      title: "Nothing to review",
+      text: "A late flight waits here until every late minute has a reason you accepted.",
+    },
   },
-  argTypes: { reviews: { control: false } },
+  argTypes: { reviews: { control: false }, emptyRow: { control: false } },
   parameters: {
     docs: {
       description: {
@@ -64,7 +70,7 @@ export const FilteredByCaptain: Story = {
 };
 
 export const Reviewed: Story = {
-  args: { reviews: [acceptedDelay], emptyMessage: "No reviewed delays yet." },
+  args: { reviews: [acceptedDelay] },
   decorators: [onPage("/delays?status=settled")],
   play: async ({ canvas }) => {
     await expect(canvas.getByText("1 delay")).toBeVisible();
@@ -74,8 +80,8 @@ export const Reviewed: Story = {
 
 export const NothingToReview: Story = {
   args: { reviews: [] },
-  play: async ({ canvas }) => {
-    await expect(canvas.getByText("No delay reports are awaiting review.")).toBeVisible();
+  play: async ({ canvasElement }) => {
+    await expectEmptyRow(canvasElement, "Nothing to review");
   },
 };
 

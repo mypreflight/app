@@ -1,5 +1,6 @@
 import { Button } from "flowbite-react";
 import React, { useMemo } from "react";
+import { ControlTowerIllustration } from "~/features/airport/components/Airport/ControlTowerIllustration";
 import { DATA_QUALITY_ICON, DATA_QUALITY_TONE } from "~/features/airport/components/Airport/dataQuality";
 import { AirportImportCell } from "~/features/airport/components/Table/AirportImportCell";
 import { AirportNameCell } from "~/features/airport/components/Table/AirportNameCell";
@@ -19,7 +20,7 @@ import { useFilteredRows } from "~/shared/hooks/useFilteredRows";
 import { ChoiceColumnFilter } from "~/shared/ui/DataTable/ChoiceColumnFilter";
 import { ColumnHeading } from "~/shared/ui/DataTable/ColumnHeading";
 import { DataTable } from "~/shared/ui/DataTable/DataTable";
-import type { DataTableColumn, FilterOption } from "~/shared/ui/DataTable/dataTable.model";
+import type { DataTableColumn, EmptyRow, FilterOption } from "~/shared/ui/DataTable/dataTable.model";
 import { StatusDot } from "~/shared/ui/DataTable/StatusDot";
 import { TextColumnFilter } from "~/shared/ui/DataTable/TextColumnFilter";
 import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
@@ -38,8 +39,20 @@ const IMPORT_OPTIONS: FilterOption[] = [
   lead: <StatusDot tone={IMPORT_LOOKS[state].tone} />,
 }));
 
+const EMPTY_ROW: EmptyRow = {
+  illustration: <ControlTowerIllustration />,
+  title: "No airports",
+  text: "Create the first one to plan flights to and from it.",
+};
+const BACKLOG_DONE_ROW: EmptyRow = {
+  illustration: <ControlTowerIllustration />,
+  title: "Every airport is enriched",
+  text: "Clear the filter to see them all.",
+};
+const NO_AIRPORTS: ListedAirport[] = [];
+
 type Props = {
-  airports: ListedAirport[];
+  airports: ListedAirport[] | null;
   isLoading: boolean;
   onEnrich: (airport: ListedAirport) => void;
 };
@@ -66,7 +79,8 @@ function qualityOptionsOf(airports: ListedAirport[]): FilterOption[] {
   });
 }
 
-export function AirportTable({ airports, isLoading, onEnrich }: Props) {
+export function AirportTable({ airports: loaded, isLoading, onEnrich }: Props) {
+  const airports = loaded ?? NO_AIRPORTS;
   const sorted = useMemo(() => airports.toSorted((left, right) => left.name.localeCompare(right.name)), [airports]);
   const countries = useMemo(() => countryOptionsOf(airports), [airports]);
   const qualities = useMemo(() => qualityOptionsOf(airports), [airports]);
@@ -159,7 +173,7 @@ export function AirportTable({ airports, isLoading, onEnrich }: Props) {
   return (
     <DataTable
       columns={columns}
-      rows={table.rows}
+      rows={loaded === null ? null : table.rows}
       rowKey={({ id }) => id}
       rowHref={({ id }) => `/airports/${id}`}
       rowLabel={({ iataCode, name }) => `${iataCode}, ${name}`}
@@ -180,7 +194,8 @@ export function AirportTable({ airports, isLoading, onEnrich }: Props) {
       )}
       groupOf={null}
       noun={NOUN}
-      noMatchMessage={isBacklogDone ? "Every airport is enriched." : undefined}
+      emptyRow={EMPTY_ROW}
+      noMatchRow={isBacklogDone ? BACKLOG_DONE_ROW : undefined}
       total={airports.length}
       matching={table.matching}
       activeFilterCount={table.activeFilterCount}

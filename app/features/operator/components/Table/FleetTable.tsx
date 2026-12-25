@@ -14,6 +14,7 @@ import {
 } from "~/features/aircraft/model/calculation/fleetTable.calculation";
 import { AirportOutlineAvatar } from "~/features/airport/components/Airport/AirportOutlineAvatar";
 import { OperatorFin } from "~/features/operator/components/OperatorFin";
+import { EmptyHangarIllustration } from "~/features/operator/components/Table/EmptyHangarIllustration";
 import type { Operator } from "~/features/operator/model/operator.model";
 import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
 import { toHuman } from "~/i18n/translate";
@@ -21,7 +22,7 @@ import { useFilteredRows } from "~/shared/hooks/useFilteredRows";
 import { ChoiceColumnFilter } from "~/shared/ui/DataTable/ChoiceColumnFilter";
 import { ColumnHeading } from "~/shared/ui/DataTable/ColumnHeading";
 import { DataTable } from "~/shared/ui/DataTable/DataTable";
-import type { DataTableColumn, FilterOption } from "~/shared/ui/DataTable/dataTable.model";
+import type { DataTableColumn, EmptyRow, FilterOption } from "~/shared/ui/DataTable/dataTable.model";
 import { StatusDot } from "~/shared/ui/DataTable/StatusDot";
 import { TextColumnFilter } from "~/shared/ui/DataTable/TextColumnFilter";
 
@@ -39,6 +40,12 @@ const CABIN_OPTIONS: FilterOption[] = [
   { value: CabinFit.OtherType, label: "Drawn for another type", lead: <StatusDot tone="amber" /> },
   { value: CabinFit.None, label: "No layout", lead: <StatusDot tone="hollow" /> },
 ];
+
+const EMPTY_ROW: EmptyRow = {
+  illustration: <EmptyHangarIllustration />,
+  title: "No aircraft in this fleet",
+  text: "Add an aircraft before you plan a flight for this operator.",
+};
 
 type Props = {
   operator: Operator;
@@ -244,6 +251,7 @@ export function FleetTable({ operator, aircraft }: Props) {
       )}
       groupOf={null}
       noun={NOUN}
+      emptyRow={EMPTY_ROW}
       total={aircraft.length}
       matching={table.matching}
       activeFilterCount={table.activeFilterCount}

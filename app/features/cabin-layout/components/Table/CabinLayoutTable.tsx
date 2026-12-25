@@ -1,12 +1,13 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router";
 import type { Airframe } from "~/features/airframe/model/airframe.model";
-import type { CabinLayout } from "~/features/cabin-layout/model/cabinLayout.model";
+import { CabinClass, type CabinLayout } from "~/features/cabin-layout/model/cabinLayout.model";
 import {
   CABIN_LAYOUT_FILTERS,
   layoutStateOf,
 } from "~/features/cabin-layout/model/calculation/cabinLayoutTable.calculation";
 import { LayoutState } from "~/features/cabin-layout/model/layoutState.model";
+import { CabinSeatIllustration } from "~/features/flight/components/Briefing/PassengersIllustration";
 import { OperatorFin } from "~/features/operator/components/OperatorFin";
 import type { Operator } from "~/features/operator/model/operator.model";
 import { useFilteredRows } from "~/shared/hooks/useFilteredRows";
@@ -15,22 +16,28 @@ import { ChoiceColumnFilter } from "~/shared/ui/DataTable/ChoiceColumnFilter";
 import { ColumnHeading } from "~/shared/ui/DataTable/ColumnHeading";
 import { DataTable } from "~/shared/ui/DataTable/DataTable";
 import { DateColumnFilter } from "~/shared/ui/DataTable/DateColumnFilter";
-import type { DataTableColumn, FilterOption } from "~/shared/ui/DataTable/dataTable.model";
+import type { DataTableColumn, EmptyRow, FilterOption } from "~/shared/ui/DataTable/dataTable.model";
 import { StatusDot } from "~/shared/ui/DataTable/StatusDot";
 import { TextColumnFilter } from "~/shared/ui/DataTable/TextColumnFilter";
 import { FormattedIcaoDate } from "~/shared/ui/Date/FormattedIcaoDate";
 
 const PAGE_SIZE = 25;
 const NOUN = { one: "layout", many: "layouts" };
-const EMPTY_CATALOGUE = "The catalogue is empty. Refresh it to read the layouts LOPA publishes.";
+const EMPTY_ROW: EmptyRow = {
+  illustration: <CabinSeatIllustration cabin={CabinClass.Business} />,
+  title: "The catalogue is empty",
+  text: "Refresh it to read the layouts LOPA publishes.",
+};
 
 const STATE_OPTIONS: FilterOption[] = [
   { value: LayoutState.InUse, label: "In use", lead: <StatusDot tone="green" /> },
   { value: LayoutState.Withdrawn, label: "Withdrawn", lead: <StatusDot tone="amber" /> },
 ];
 
+const NO_LAYOUTS: CabinLayout[] = [];
+
 type Props = {
-  layouts: CabinLayout[];
+  layouts: CabinLayout[] | null;
   operators: Operator[];
   airframes: Airframe[];
 };
@@ -45,7 +52,8 @@ function optionsOf(codes: string[], nameOf: (code: string) => string | undefined
     .map((code) => ({ value: code, label: nameOf(code) ?? code, shortLabel: code, detail: code }));
 }
 
-export function CabinLayoutTable({ layouts, operators, airframes }: Props) {
+export function CabinLayoutTable({ layouts: loaded, operators, airframes }: Props) {
+  const layouts = loaded ?? NO_LAYOUTS;
   const table = useFilteredRows(layouts, CABIN_LAYOUT_FILTERS, PAGE_SIZE);
   const airlines = useMemo(() => new Map(operators.map((operator) => [operator.iataCode, operator])), [operators]);
   const types = useMemo(() => new Map(airframes.map(({ iataType, name }) => [iataType, name])), [airframes]);
@@ -216,7 +224,7 @@ export function CabinLayoutTable({ layouts, operators, airframes }: Props) {
   return (
     <DataTable
       columns={columns}
-      rows={table.rows}
+      rows={loaded === null ? null : table.rows}
       rowKey={({ id }) => id}
       rowHref={pathOf}
       rowLabel={({ id }) => id}
@@ -230,7 +238,7 @@ export function CabinLayoutTable({ layouts, operators, airframes }: Props) {
       )}
       groupOf={null}
       noun={NOUN}
-      noMatchMessage={layouts.length === 0 ? EMPTY_CATALOGUE : undefined}
+      emptyRow={EMPTY_ROW}
       total={layouts.length}
       matching={table.matching}
       activeFilterCount={table.activeFilterCount}
