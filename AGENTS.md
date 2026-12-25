@@ -366,6 +366,10 @@ MapLibre loads lazily (`LazyFlightGlobeMap`, `LazyGlobeMap` and the per-map `Rea
   scroll handler: `glideGlobeZoom` takes the wheel events and hands it small, smoothed ones, so it still sends one
   `zoomstart` and one `moveend` per gesture. With reduced
   motion a Leaflet map jumps straight to its zoom, and a globe is left to MapLibre's own handler.
+- **Redraws while zooming:** a long zoom redraws the whole airport on the way, so that work has to fit in a frame.
+  `PrecisePolyline` projects each shape once, scales it at every zoom and clips only shapes that cross the edge. Names are
+  placed from `useDeferredValue(zoom)`, in a render of their own that the zoom can interrupt. Line widths follow the zoom
+  at once, or they would jump a frame after the redraw.
 - **Globe content:** `FlightGlobeMap` draws a flight on every flight map. Pure functions turn the same geometry the Leaflet
   layers use (great circles, ETP rings) into GeoJSON layers, and labels, chips and the aircraft into HTML markers with the
   existing CSS classes. Marker headings are computed on screen at the marker's position,

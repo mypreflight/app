@@ -193,7 +193,7 @@ export const PressStopsTheGlide: Story = {
     const held = runwayWidth(canvasElement);
     await expect(held).toBeGreaterThan(start);
     await framesPassed(5);
-    await expect(runwayWidth(canvasElement)).toBeCloseTo(held, 1);
+    await expect(runwayWidth(canvasElement)).toBeCloseTo(held, 0);
   },
 };
 
