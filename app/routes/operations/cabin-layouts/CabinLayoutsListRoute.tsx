@@ -1,26 +1,15 @@
-import { Button, Pagination } from "flowbite-react";
+import { Button } from "flowbite-react";
 import React, { useCallback, useEffect, useState } from "react";
-import { FaCircleInfo } from "react-icons/fa6";
-import { useSearchParams } from "react-router";
-import { CabinLayoutListTable } from "~/features/cabin-layout/components/Catalogue/CabinLayoutListTable";
+import type { Airframe } from "~/features/airframe/model/airframe.model";
 import { CatalogueRefreshResult } from "~/features/cabin-layout/components/Catalogue/CatalogueRefreshResult";
-import { CatalogueToolbar } from "~/features/cabin-layout/components/Catalogue/CatalogueToolbar";
-import type { CabinLayoutList, CabinLayoutSyncResult } from "~/features/cabin-layout/model/cabinLayout.model";
+import { CabinLayoutTable } from "~/features/cabin-layout/components/Table/CabinLayoutTable";
+import type { CabinLayout, CabinLayoutSyncResult } from "~/features/cabin-layout/model/cabinLayout.model";
+import type { Operator } from "~/features/operator/model/operator.model";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
-import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
-import { TransparentContainer } from "~/shared/ui/Layout/TransparentContainer";
-import { SectionHeaderWithButton } from "~/shared/ui/Section/SectionHeaderWithButton";
-import { EmptyStateIcon } from "~/shared/ui/Table/LoadingStates/EmptyStateIcon";
-import { EmptyStateText } from "~/shared/ui/Table/LoadingStates/EmptyStateText";
+import { LoadFailedState } from "~/shared/ui/Display/LoadFailedState";
+import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
-import { TableEmptyState } from "~/shared/ui/Table/LoadingStates/TableEmptyState";
-
-const PAGE_SIZE = 25;
-const AIRLINE_LENGTH = 2;
-const MIN_AIRCRAFT_TYPE_LENGTH = 2;
-
-const FILTER_PARAMS = { airline: "airline", aircraftType: "type", status: "status" } as const;
 
 type RefreshState =
   | { status: "idle" }
@@ -31,106 +20,54 @@ type RefreshState =
 export default function CabinLayoutsListRoute() {
   usePageTitle("Cabin layout catalogue");
 
-  const { cabinLayoutService } = useApi();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [layouts, setLayouts] = useState<CabinLayoutList | null>(null);
+  const { airframeService, cabinLayoutService, operatorService } = useApi();
+  const [layouts, setLayouts] = useState<CabinLayout[] | null>(null);
+  const [operators, setOperators] = useState<Operator[]>([]);
+  const [airframes, setAirframes] = useState<Airframe[]>([]);
+  const [hasFailed, setHasFailed] = useState(false);
   const [refresh, setRefresh] = useState<RefreshState>({ status: "idle" });
 
-  const filters = {
-    airline: searchParams.get(FILTER_PARAMS.airline) ?? "",
-    aircraftType: searchParams.get(FILTER_PARAMS.aircraftType) ?? "",
-    status: searchParams.get(FILTER_PARAMS.status) ?? "",
-  };
-  const page = Number(searchParams.get("page") ?? 1);
-  const offset = (page - 1) * PAGE_SIZE;
-
-  const isFiltering = filters.airline !== "" || filters.aircraftType !== "" || filters.status !== "";
-
-  const setFilter = useCallback(
-    (name: keyof typeof FILTER_PARAMS, value: string) => {
-      const next = new URLSearchParams(searchParams);
-      if (value === "") {
-        next.delete(FILTER_PARAMS[name]);
-      } else {
-        next.set(FILTER_PARAMS[name], value);
-      }
-      next.delete("page");
-      setSearchParams(next, { replace: true });
-    },
-    [searchParams, setSearchParams],
-  );
-
-  const goToPage = useCallback(
-    (value: number) => {
-      const next = new URLSearchParams(searchParams);
-      if (value === 1) {
-        next.delete("page");
-      } else {
-        next.set("page", String(value));
-      }
-      setSearchParams(next);
-    },
-    [searchParams, setSearchParams],
-  );
-
-  const load = useCallback(() => {
-    let cancelled = false;
-    setLayouts(null);
-
-    const airline = filters.airline.trim();
-    const aircraftType = filters.aircraftType.trim();
-
-    cabinLayoutService
-      .list({
-        airlineIata: airline.length === AIRLINE_LENGTH ? airline : undefined,
-        aircraftIata: aircraftType.length >= MIN_AIRCRAFT_TYPE_LENGTH ? aircraftType : undefined,
-        retired: filters.status === "" ? undefined : filters.status === "true",
-        limit: PAGE_SIZE,
-        offset,
-      })
-      .then((response) => {
-        if (!cancelled) {
-          setLayouts(response);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setLayouts({ items: [], total: 0, limit: PAGE_SIZE, offset });
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [cabinLayoutService, filters.airline, filters.aircraftType, filters.status, offset]);
-
-  useEffect(load, [load]);
-
-  async function refreshCatalogue() {
-    setRefresh({ status: "running" });
-
+  const load = useCallback(async () => {
+    setHasFailed(false);
     try {
-      const result = await cabinLayoutService.sync();
-      setRefresh({ status: "done", result });
-      goToPage(1);
-      load();
-    } catch {
-      setRefresh({ status: "failed" });
+      setLayouts(await cabinLayoutService.fetchCatalogue());
+    } catch (error) {
+      console.error("Failed to load the cabin layouts", error);
+      setHasFailed(true);
     }
-  }
+  }, [cabinLayoutService]);
 
-  const totalPages = layouts === null ? 1 : Math.max(1, Math.ceil(layouts.total / PAGE_SIZE));
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  useEffect(() => {
+    const report = (error: unknown) => console.error("Failed to load the names for the cabin layouts", error);
+    operatorService.fetchAll().then(setOperators).catch(report);
+    airframeService.fetchAll().then(setAirframes).catch(report);
+  }, [operatorService, airframeService]);
+
+  const refreshCatalogue = async () => {
+    setRefresh({ status: "running" });
+    try {
+      setRefresh({ status: "done", result: await cabinLayoutService.sync() });
+    } catch (error) {
+      console.error("Failed to refresh the cabin layouts", error);
+      setRefresh({ status: "failed" });
+      return;
+    }
+    await load();
+  };
 
   return (
     <>
-      <SectionHeaderWithButton
-        sectionTitle="Cabin layouts"
-        primaryButton={{
-          text: refresh.status === "running" ? "Refreshing…" : "Refresh catalogue",
-          color: "indigo",
-          disabled: refresh.status === "running",
-          onClick: refreshCatalogue,
-        }}
+      <PageHeader
+        title="Cabin layouts"
+        actions={
+          <Button size="xs" color="indigo" disabled={refresh.status === "running"} onClick={refreshCatalogue}>
+            {refresh.status === "running" ? "Refreshing…" : "Refresh catalogue"}
+          </Button>
+        }
       />
 
       <p className="mb-4 max-w-prose text-sm text-gray-500 dark:text-gray-400">
@@ -144,70 +81,10 @@ export default function CabinLayoutsListRoute() {
         </div>
       )}
 
-      <CatalogueToolbar
-        filters={filters}
-        isFiltering={isFiltering}
-        onChange={setFilter}
-        onClear={() => setSearchParams({}, { replace: true })}
-      />
-
-      {layouts === null && <LoadingData />}
-
-      {layouts !== null && (
-        <>
-          <div className="mb-3 flex items-baseline justify-between gap-3">
-            <FieldLabel>
-              {isFiltering ? "Matching layouts" : "All layouts"}
-              <span className="ms-2 font-mono tracking-normal tabular-nums text-gray-500 dark:text-gray-400">
-                {layouts.total}
-              </span>
-            </FieldLabel>
-            {totalPages > 1 && (
-              <span className="font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">
-                Showing {offset + 1}–{Math.min(offset + PAGE_SIZE, layouts.total)} of {layouts.total}
-              </span>
-            )}
-          </div>
-
-          {layouts.total === 0 && isFiltering && (
-            <TableEmptyState>
-              <EmptyStateIcon icon={FaCircleInfo} color="blue" />
-              <EmptyStateText
-                title="No cabin layouts match your filters"
-                paragraph="Try a different airline code, aircraft type or status."
-              />
-              <Button
-                color="light"
-                className="mx-auto w-fit cursor-pointer"
-                onClick={() => setSearchParams({}, { replace: true })}
-              >
-                Clear filters
-              </Button>
-            </TableEmptyState>
-          )}
-
-          {layouts.total === 0 && !isFiltering && (
-            <TableEmptyState>
-              <EmptyStateIcon icon={FaCircleInfo} color="blue" />
-              <EmptyStateText
-                title="The catalogue is empty"
-                paragraph="Refresh it against LOPA to read the layouts it publishes."
-              />
-            </TableEmptyState>
-          )}
-
-          {layouts.items.length > 0 && (
-            <TransparentContainer className="overflow-x-auto">
-              <CabinLayoutListTable layouts={layouts.items} />
-            </TransparentContainer>
-          )}
-
-          {totalPages > 1 && (
-            <div className="mt-6 flex justify-center">
-              <Pagination currentPage={page} totalPages={totalPages} onPageChange={goToPage} showIcons />
-            </div>
-          )}
-        </>
+      {hasFailed && <LoadFailedState title="Cabin layouts could not be retrieved." onRetry={load} />}
+      {!hasFailed && layouts === null && <LoadingData />}
+      {!hasFailed && layouts !== null && (
+        <CabinLayoutTable layouts={layouts} operators={operators} airframes={airframes} />
       )}
     </>
   );

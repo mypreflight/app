@@ -1,106 +1,54 @@
-import React, { useEffect, useState } from "react";
-import { LuContainer } from "react-icons/lu";
-import { useSearchParams } from "react-router";
-import { HoldCatalogueTable } from "~/features/cargo-hold/components/Catalogue/HoldCatalogueTable";
+import React, { useCallback, useEffect, useState } from "react";
+import type { Airframe } from "~/features/airframe/model/airframe.model";
+import { HoldTable } from "~/features/cargo-hold/components/Table/HoldTable";
 import type { AircraftHoldLayout } from "~/features/cargo-hold/model/cargoHold.model";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
-import { FilterInput } from "~/shared/ui/Filter/FilterInput";
-import { SectionHeaderWithButton } from "~/shared/ui/Section/SectionHeaderWithButton";
-import { EmptyStateIcon } from "~/shared/ui/Table/LoadingStates/EmptyStateIcon";
-import { EmptyStateText } from "~/shared/ui/Table/LoadingStates/EmptyStateText";
+import { LoadFailedState } from "~/shared/ui/Display/LoadFailedState";
+import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 import { LoadingData } from "~/shared/ui/Table/LoadingStates/LoadingData";
-import { TableEmptyState } from "~/shared/ui/Table/LoadingStates/TableEmptyState";
-
-type CatalogueState = { status: "loading" } | { status: "failed" } | { status: "ready"; layouts: AircraftHoldLayout[] };
 
 export default function CargoHoldsListRoute() {
   usePageTitle("Cargo hold catalogue");
 
-  const { cargoHoldService } = useApi();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [state, setState] = useState<CatalogueState>({ status: "loading" });
+  const { airframeService, cargoHoldService } = useApi();
+  const [layouts, setLayouts] = useState<AircraftHoldLayout[] | null>(null);
+  const [airframes, setAirframes] = useState<Airframe[]>([]);
+  const [hasFailed, setHasFailed] = useState(false);
 
-  const filter = searchParams.get("type") ?? "";
-
-  useEffect(() => {
-    let cancelled = false;
-    setState({ status: "loading" });
-
-    cargoHoldService
-      .fetchCatalogue()
-      .then((layouts) => {
-        if (!cancelled) {
-          setState({ status: "ready", layouts });
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setState({ status: "failed" });
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
+  const load = useCallback(async () => {
+    setHasFailed(false);
+    try {
+      setLayouts(await cargoHoldService.fetchCatalogue());
+    } catch (error) {
+      console.error("Failed to load the cargo holds", error);
+      setHasFailed(true);
+    }
   }, [cargoHoldService]);
 
-  const setFilter = (value: string) => {
-    const next = new URLSearchParams(searchParams);
-    if (value === "") {
-      next.delete("type");
-    } else {
-      next.set("type", value.toUpperCase());
-    }
-    setSearchParams(next, { replace: true });
-  };
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const matching =
-    state.status === "ready" ? state.layouts.filter((layout) => layout.type.includes(filter.toUpperCase())) : [];
+  useEffect(() => {
+    airframeService
+      .fetchAll()
+      .then(setAirframes)
+      .catch((error: unknown) => console.error("Failed to load the names for the cargo holds", error));
+  }, [airframeService]);
 
   return (
     <>
-      <SectionHeaderWithButton sectionTitle="Cargo hold catalogue" />
+      <PageHeader title="Cargo hold catalogue" />
 
       <p className="mb-4 max-w-prose text-sm text-gray-500 dark:text-gray-400">
         Hold configurations for every curated airframe type. Volumes and device counts follow published airframe
         figures; compartment limits are derived from the positions each compartment holds.
       </p>
 
-      <div className="mb-4">
-        <FilterInput className="w-56" placeholder="Filter by ICAO type" value={filter} onChange={setFilter} />
-      </div>
-
-      {state.status === "loading" && <LoadingData />}
-
-      {state.status === "failed" && (
-        <TableEmptyState>
-          <EmptyStateIcon icon={LuContainer} color="blue" />
-          <EmptyStateText
-            title="Catalogue unavailable"
-            paragraph="The hold catalogue did not load. Reload to try again."
-          />
-        </TableEmptyState>
-      )}
-
-      {state.status === "ready" && matching.length === 0 && (
-        <TableEmptyState>
-          <EmptyStateIcon icon={LuContainer} color="blue" />
-          <EmptyStateText
-            title="No type matches that filter"
-            paragraph="Filter by ICAO designator — B77W, B74F, A320."
-          />
-          <button
-            type="button"
-            onClick={() => setFilter("")}
-            className="mx-auto block cursor-pointer text-sm text-indigo-600 underline dark:text-indigo-400"
-          >
-            Clear filter
-          </button>
-        </TableEmptyState>
-      )}
-
-      {state.status === "ready" && matching.length > 0 && <HoldCatalogueTable layouts={matching} />}
+      {hasFailed && <LoadFailedState title="The hold catalogue could not be retrieved." onRetry={load} />}
+      {!hasFailed && layouts === null && <LoadingData />}
+      {!hasFailed && layouts !== null && <HoldTable layouts={layouts} airframes={airframes} />}
     </>
   );
 }
