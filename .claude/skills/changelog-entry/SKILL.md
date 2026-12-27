@@ -96,7 +96,7 @@ Voice rules that apply everywhere:
 
 ## 4. Screenshots
 
-Use the `app-screenshots` skill in this repo. Its Discord graphics and this entry share the same captures; the slide's headline, lede and Before and After lines map to the title, summary and captions. When the change gets a Discord post, its folder (`discord/YYYY-MM-DD-<slug>/`, slides and `post.md`) goes in this same landing PR; that skill's section 6 covers it.
+Use the `app-screenshots` skill in this repo. The before and after pair belongs here only: a Discord slide shows just the new part, close up. When the change gets a Discord post, its folder (`discord/YYYY-MM-DD-<slug>/`, slides and `post.md`) goes in this same landing PR; that skill's section 6 covers it.
 
 - **Before** from `main` (or the release before the change), **after** from the branch, against the same seeded flight, clock, theme, viewport (1440x900) and crop, at `CDP_SCALE=2`.
 - Crop to the component that changed. The changelog column is about 850 px wide and images render at half their pixel size, so a whole 1440 px view shrinks; keep whole views for layout changes.
