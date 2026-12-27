@@ -1,52 +1,54 @@
 import L, { type LatLngTuple } from "leaflet";
-import { useState } from "react";
+import { useMemo } from "react";
 import ReactDOMServer from "react-dom/server";
-import { Marker, useMap, useMapEvents } from "react-leaflet";
+import { Marker } from "react-leaflet";
 import type { AirportMarker } from "~/features/airport";
-import { AirportHaloLabel } from "~/features/flight/components/Map/Element/AirportHaloLabel";
-import {
-  AIRPORT_STRUCTURE_ZOOM_THRESHOLD,
-  RUNWAY_ZOOM_THRESHOLD,
-} from "~/features/flight/components/Map/Element/zoomThresholds";
+import { AirportDot, type AirportDotTone } from "~/features/flight/components/Map/Element/AirportDot";
 import { shiftPoint, WORLD_COPIES } from "~/shared/lib/worldCopies";
 
-type MapAirportLabelProps = {
-  airport: AirportMarker;
-  variant?: "primary" | "diversion";
+type Props = {
+  airport: Pick<AirportMarker, "icaoCode" | "location">;
+  tone?: AirportDotTone;
+  hasAircraft?: boolean;
+  isOpen?: boolean;
+  onClick?: () => void;
 };
 
-function labelIcon(airport: AirportMarker, variant: "primary" | "diversion", expanded: boolean) {
-  const content = ReactDOMServer.renderToString(
-    <AirportHaloLabel airport={airport} variant={variant} expanded={expanded} />,
+export function MapAirportLabel({ airport, tone = "flight", hasAircraft = false, isOpen = false, onClick }: Props) {
+  const { icaoCode, location } = airport;
+  const position: LatLngTuple = [location.latitude, location.longitude];
+  const isClickable = onClick !== undefined;
+  const icon = useMemo(
+    () =>
+      new L.DivIcon({
+        html: ReactDOMServer.renderToString(
+          <AirportDot
+            icaoCode={icaoCode}
+            tone={tone}
+            hasAircraft={hasAircraft}
+            isOpen={isOpen}
+            isClickable={isClickable}
+          />,
+        ),
+        className: "map-marker",
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      }),
+    [icaoCode, tone, hasAircraft, isOpen, isClickable],
   );
-
-  return new L.DivIcon({
-    html: content,
-    className: "map-marker",
-    iconSize: [0, 0],
-    iconAnchor: [0, 0],
-  });
-}
-
-export function MapAirportLabel({ airport, variant = "primary" }: MapAirportLabelProps) {
-  const map = useMap();
-  const [zoom, setZoom] = useState(map.getZoom());
-
-  useMapEvents({
-    zoomend: () => setZoom(map.getZoom()),
-  });
-
-  const expanded = zoom >= AIRPORT_STRUCTURE_ZOOM_THRESHOLD && zoom < RUNWAY_ZOOM_THRESHOLD;
-  const position: LatLngTuple = [airport.location.latitude, airport.location.longitude];
 
   return (
     <>
       {WORLD_COPIES.map((offset) => (
         <Marker
-          key={offset}
+          // Leaflet reads whether a marker takes a click only when it makes one.
+          key={`${offset}-${isClickable}`}
           position={shiftPoint(position, offset)}
-          icon={labelIcon(airport, variant, expanded)}
-          zIndexOffset={variant === "diversion" ? 1100 : 1000}
+          icon={icon}
+          interactive={isClickable}
+          title={isClickable ? icaoCode : undefined}
+          eventHandlers={onClick === undefined ? undefined : { click: onClick }}
+          zIndexOffset={tone === "diversion" ? 1100 : 1000}
         />
       ))}
     </>

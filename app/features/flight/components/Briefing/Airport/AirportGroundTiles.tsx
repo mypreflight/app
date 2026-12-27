@@ -56,6 +56,21 @@ function GroundTile<T>({ title, assigned, action, lock, children }: GroundTilePr
   );
 }
 
+type AssignedNameProps = {
+  name: string;
+  about: string;
+};
+
+/** The stand or the runway is what the tile is read for, so it leads in large type. */
+function AssignedName({ name, about }: AssignedNameProps) {
+  return (
+    <div>
+      <p className={twMerge(TINTED_FIGURE, "text-3xl/8 wrap-anywhere")}>{name}</p>
+      <p className={TINTED_MUTED}>{about}</p>
+    </div>
+  );
+}
+
 type StandTileProps = {
   stand: Loadable<ParkingPosition>;
   terminal: Terminal | null;
@@ -111,9 +126,7 @@ function StandDetails({ stand, terminal, aircraft }: StandDetailsProps) {
       <div className="flex items-center gap-4">
         <StandIllustration stand={stand} aircraft={aircraft} className={ILLUSTRATION} />
         <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <p className={TINTED_MUTED}>
-            Stand <span className={TINTED_FIGURE}>{standName(stand.name)}</span> · {place}
-          </p>
+          <AssignedName name={standName(stand.name)} about={place} />
           <dl className={FACTS}>
             {facts.map(({ label, value }) => (
               <div key={label} className="flex min-w-0 flex-col">
@@ -229,9 +242,7 @@ function RunwayDetails({ runway, chips }: RunwayDetailsProps) {
       <div className="flex items-center gap-4">
         <RunwayThresholdIllustration runway={runway} className={ILLUSTRATION} />
         <div className="flex min-w-0 flex-1 flex-col gap-2.5">
-          <p className={TINTED_MUTED}>
-            Runway <span className={TINTED_FIGURE}>{runway.designator}</span> · {runwayCaption(runway)}
-          </p>
+          <AssignedName name={runway.designator} about={runwayCaption(runway)} />
           <dl className={FACTS}>
             <Stat label="Heading">
               <Figure value={formatDegrees(runway.magneticHeading)} unit="M" />

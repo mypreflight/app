@@ -8,7 +8,7 @@ import { BriefingFuelCard } from "~/features/flight/components/Fuel/FuelCard";
 import { FuelAndLoadsheetPanel } from "~/features/flight/components/FuelAndLoadsheet/FuelAndLoadsheetPanel";
 import { type FlightCabin, useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument } from "~/features/flight/model/briefingDocument.model";
 import { manifestVersion } from "~/features/flight/model/calculation/manifest.calculation";
 import {
   type Flight,

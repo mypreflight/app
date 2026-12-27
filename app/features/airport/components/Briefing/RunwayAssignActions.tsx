@@ -22,7 +22,7 @@ const KIND: Record<AtisEnd, string> = {
 };
 
 const LOCKED_AFTER: Record<AtisEnd, string> = {
-  departure: "off-block",
+  departure: "takeoff",
   arrival: "landing",
 };
 

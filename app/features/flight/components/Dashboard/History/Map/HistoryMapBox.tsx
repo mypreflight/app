@@ -3,8 +3,8 @@ import { twMerge } from "tailwind-merge";
 import { MapSettingsProvider } from "~/app-state/useMapSettings";
 import { FlightRouteMap } from "~/features/flight/components/Map/Box/FlightRouteMap";
 import { MapFixCard } from "~/features/flight/components/Map/Box/Overlay/MapFixCard";
-import { MapOptionsControl } from "~/features/flight/components/Map/Box/Overlay/MapOptionsControl";
 import { MapShareLinks } from "~/features/flight/components/Map/Box/Overlay/MapShareLinks";
+import { RouteMapFilters } from "~/features/flight/components/Map/Box/Overlay/RouteMapFilters";
 import { FlightProfilePanel } from "~/features/flight/components/Profile/FlightProfilePanel";
 import { ProfileReadout } from "~/features/flight/components/Profile/ProfileReadout";
 import { useFlightHistoryEntry } from "~/features/flight/hooks/useFlightHistoryStage";
@@ -23,6 +23,7 @@ import { GLOBE_GLIDE_MS } from "~/shared/ui/Globe/GlobeMap";
 
 const REVEAL_MS = 220;
 const REVEAL_FALLBACK_MS = 2500;
+const CONTROLS_GAP_PX = 12;
 
 const loadFlightRouteGlobeMap = () => import("~/features/flight/components/Map/Box/FlightRouteGlobeMap");
 const FlightRouteGlobeMap = React.lazy(() =>
@@ -158,13 +159,29 @@ export function HistoryMapBox({ ref, className, topInset }: Props) {
           ) : (
             <FlightRouteMap {...mapProps} />
           )}
-          <MapFixCard
-            isOpen={isFixCardOpen}
-            topInset={topInset}
-            bottomInset={strip.coveredHeight}
-            onClose={() => setIsFixCardOpen(false)}
-            onFocus={setFixFocus}
-          />
+          <div
+            style={{ top: topInset, bottom: strip.coveredHeight }}
+            className="pointer-events-none absolute inset-x-0 z-20 md:overflow-hidden md:[scrollbar-gutter:stable]"
+          >
+            <div className="mx-auto flex h-full max-w-7xl flex-col items-start px-3 pt-3 md:px-6">
+              <MapFixCard
+                isOpen={isFixCardOpen}
+                mapRef={strip.coverRef}
+                bottomInset={strip.coveredHeight}
+                onClose={() => setIsFixCardOpen(false)}
+                onFocus={setFixFocus}
+              />
+            </div>
+          </div>
+          <div style={{ bottom: strip.coveredHeight + CONTROLS_GAP_PX }} className="absolute end-3 z-10 md:end-6">
+            <RouteMapFilters
+              className="relative"
+              projection={projection}
+              onProjectionChange={setProjection}
+              hasFiledRoute={hasFiledWaypoints(plannedRoute?.briefing)}
+              hasEtopsRings={hasEtopsRings(plannedRoute?.briefing)}
+            />
+          </div>
         </div>
         <div
           ref={strip.targetRef}
@@ -174,16 +191,6 @@ export function HistoryMapBox({ ref, className, topInset }: Props) {
         >
           <div className="md:mx-auto md:max-w-7xl md:px-6">
             <FlightProfilePanel
-              controls={
-                <MapOptionsControl
-                  size="sm"
-                  triggerClassName="relative"
-                  projection={projection}
-                  onProjectionChange={setProjection}
-                  hasFiledRoute={hasFiledWaypoints(plannedRoute?.briefing)}
-                  hasEtopsRings={hasEtopsRings(plannedRoute?.briefing)}
-                />
-              }
               readout={
                 <ProfileReadout path={flightPath} point={cursorIndex === null ? null : flightPath[cursorIndex]} />
               }

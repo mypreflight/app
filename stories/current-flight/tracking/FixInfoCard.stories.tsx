@@ -107,7 +107,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Opens at the top right of the Tracking map when a fix's dot or name is clicked, and shows that fix's figures in four sections. It stays open until closed or until another fix is clicked. The header and close button stay in place while the figures scroll.",
+          "Opens at the top left of the Tracking map, under the search and styled like an airport's window, when a fix's dot or name is clicked, and shows that fix's figures in four sections. It stays open until closed or until another fix is clicked. The header and close button stay in place while the figures scroll.",
       },
     },
   },
@@ -131,7 +131,7 @@ export const FullPlan: Story = {
     await expect(canvas.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual([
       "Meta",
       "Flight fix",
-      "Fuel · Flight plan",
+      "Fuel, from the flight plan",
       "Wind and environment",
     ]);
     await expect(canvas.getByRole("button", { name: "Meta" })).toHaveAttribute("aria-expanded", "true");
@@ -272,10 +272,13 @@ export const FoldingSections: Story = {
 
     await expect(canvas.queryAllByRole("rowheader")).toEqual([]);
 
-    await userEvent.click(canvas.getByRole("button", { name: "Fuel · Flight plan" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Fuel, from the flight plan" }));
 
     await expect(canvas.queryByText("EFOB")).toBeNull();
-    await expect(canvas.getByRole("button", { name: "Fuel · Flight plan" })).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.getByRole("button", { name: "Fuel, from the flight plan" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
   },
 };
 
@@ -499,7 +502,7 @@ export const ReportedFuelInCruise: Story = {
     const canvas = within(canvasElement);
     const body = within(document.body);
     const section = within(
-      canvas.getByRole("button", { name: "Fuel · Flight plan" }).closest("section") as HTMLElement,
+      canvas.getByRole("button", { name: "Fuel, from the flight plan" }).closest("section") as HTMLElement,
     );
     const edit = canvas.getByRole("button", { name: "Update actual fuel at 5620N" });
 

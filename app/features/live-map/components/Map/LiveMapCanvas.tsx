@@ -4,7 +4,6 @@ import type { LatLngTuple } from "leaflet";
 import { type GeoJSONSource, type MapGeoJSONFeature, Map as MapLibreMap, Marker } from "maplibre-gl";
 import { type ReactNode, use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { LuMinus, LuPlus } from "react-icons/lu";
 import type { AirportMarker } from "~/features/airport/model/airport.model";
 import { MapProjectionSwitch } from "~/features/flight/components/Map/Element/MapProjectionSwitch";
 import type { MapProjection } from "~/features/flight/hooks/useMapProjection";
@@ -59,6 +58,7 @@ import { type BasemapTheme, loadBasemapStyles, OFFLINE_BASEMAP_STYLES } from "~/
 import { facesCamera } from "~/shared/ui/Globe/screenProjection";
 import { CompactMapAttribution } from "~/shared/ui/Map/CompactMapAttribution";
 import { MapAttribution } from "~/shared/ui/Map/MapAttribution";
+import { MapZoomControl } from "~/shared/ui/Map/MapControl";
 
 const AIRCRAFT_IMAGE_SIZE = 64;
 const MAX_ZOOM = 17;
@@ -802,28 +802,14 @@ export function LiveMapCanvas(props: Props) {
         className="pointer-events-none absolute right-4 z-10 flex flex-col items-end gap-2"
         style={{ bottom: insets.bottom + CONTROLS_BOTTOM }}
       >
-        <div className="pointer-events-auto rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+        <div className="pointer-events-auto">
           <MapProjectionSwitch value={projection} onChange={onProjectionChange} globeFirst />
         </div>
-        <div className="pointer-events-auto hidden flex-col overflow-hidden rounded-lg border border-gray-200 bg-white md:flex dark:border-gray-700 dark:bg-gray-900">
-          <button
-            type="button"
-            aria-label="Zoom in"
-            onClick={() => map?.zoomIn()}
-            className="flex size-9 items-center justify-center text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 dark:text-gray-200 dark:hover:bg-gray-800"
-          >
-            <LuPlus aria-hidden />
-          </button>
-          <span className="h-px bg-gray-200 dark:bg-gray-700" />
-          <button
-            type="button"
-            aria-label="Zoom out"
-            onClick={() => map?.zoomOut()}
-            className="flex size-9 items-center justify-center text-gray-700 hover:bg-gray-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 dark:text-gray-200 dark:hover:bg-gray-800"
-          >
-            <LuMinus aria-hidden />
-          </button>
-        </div>
+        <MapZoomControl
+          onZoomIn={() => map?.zoomIn()}
+          onZoomOut={() => map?.zoomOut()}
+          className="pointer-events-auto hidden md:flex"
+        />
       </div>
       <MapAttribution className="z-10 hidden md:block" />
       <CompactMapAttribution className="top-1 right-1 z-10 md:hidden" />

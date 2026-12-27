@@ -1,20 +1,22 @@
 import { useThemeMode } from "flowbite-react";
 import type { LatLngTuple } from "leaflet";
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import ReactDOMServer from "react-dom/server";
 import { type MapSettings, useMapSettings } from "~/app-state/useMapSettings";
 import type { Airport } from "~/features/airport";
 import { useFirPolarLines } from "~/features/airspace/hooks/useFirPolarLines";
 import { firBoundaryOverlay } from "~/features/airspace/model/mapper/firBoundaryOverlay.mapper";
 import type { Diversion } from "~/features/diversion";
-import { AIRPORT_ZOOM } from "~/features/flight/components/Map/Element/MapEventsHandler";
+import type { AirportDotTone } from "~/features/flight/components/Map/Element/AirportDot";
+import { AIRPORT_ZOOM, FLOWN_CLOSEST_ZOOM } from "~/features/flight/components/Map/Element/MapEventsHandler";
 import {
   aircraftGlobeMarker,
   aircraftLabelGlobeMarker,
   airportGlobeMarkers,
 } from "~/features/flight/components/Map/Globe/globeMarkers";
+import { isAircraftAt } from "~/features/flight/model/calculation/aircraftAtAirport.calculation";
 import { globeZoom } from "~/features/flight/model/calculation/globeAirportOverlay.calculation";
-import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
+import { type Flight, type FlightPathElement, FlightStatus } from "~/features/flight/model/flight.model";
 import {
   directRouteOverlay,
   diversionOverlay,
@@ -27,6 +29,7 @@ import { oceanicTrackOverlay } from "~/features/oceanic-track/model/mapper/ocean
 import {
   fixGlobeMarkers,
   hoveredFixKey,
+  ringAirportGlobeMarkers,
   ringTitleGlobeMarkers,
   selectableFixOrdinal,
 } from "~/features/route/components/Chart/routeGlobeMarkers";
@@ -47,6 +50,8 @@ import {
   type GlobeMarker,
 } from "~/shared/ui/Globe/GlobeMap";
 
+const NO_MARKERS: GlobeMarker[] = [];
+
 type Props = {
   flight: Flight;
   diversion?: Diversion | null;
@@ -63,9 +68,17 @@ type Props = {
   entryCamera?: GlobeEntryCamera | null;
   onCameraChange?: (camera: GlobeCameraState) => void;
   onReady?: () => void;
+  /** Marks the page adds to the map, such as the airports it lists. */
+  pageMarkers?: GlobeMarker[];
+  /** Left to the page when it marks the ETOPS airports itself. */
+  marksEtopsAirports?: boolean;
+  openAirportId?: string | null;
+  /** Left out where the flight's own airports open nothing. */
+  onAirportClick?: (airportId: string) => void;
   // Classes for the globe's container, for a page that lays its own background behind it
   className?: string;
 };
+
 const NO_OVERLAY: GlobeOverlay = { sources: {}, layers: [] };
 
 function airportPosition(airport: Airport): LatLngTuple {
@@ -84,6 +97,15 @@ function followTarget(
   switch (settings.centerOn) {
     case "route":
       return { key: "route", kind: "fit", points: routePoints };
+    case "flown":
+      return aircraft === undefined
+        ? { key: "route", kind: "fit", points: routePoints }
+        : {
+            key: "flown",
+            kind: "fit",
+            points: [airportPosition(departure), [aircraft.latitude, aircraft.longitude]],
+            maxZoom: globeZoom(FLOWN_CLOSEST_ZOOM),
+          };
     case "aircraft":
       return aircraft === undefined
         ? { key: "route", kind: "fit", points: routePoints }
@@ -116,10 +138,14 @@ export function FlightGlobeMap({
   entryCamera = null,
   onCameraChange,
   onReady,
+  pageMarkers = NO_MARKERS,
+  marksEtopsAirports = true,
+  openAirportId = null,
+  onAirportClick,
   className,
 }: Props) {
   const { computedMode } = useThemeMode();
-  const { mapSettings, updateMapSettings, intent } = useMapSettings();
+  const { mapSettings, stopFollowing } = useMapSettings();
   const [hoveredFix, setHoveredFix] = useState<string | null>(null);
   const { departureAirport, destinationAirport } = flight;
   const diversionAirport = diversion?.airport ?? null;
@@ -135,6 +161,7 @@ export function FlightGlobeMap({
   const runways = plannedRoute?.runways;
   const selectedOrdinal = plannedRoute?.selectedOrdinal ?? null;
   const lastPoint = flightPath.at(-1);
+  const isInAir = flight.status === FlightStatus.InCruise;
   const firDisplay = withAirspace ? mapSettings.firDisplay : "hide";
   const firPolarLines = useFirPolarLines(firDisplay !== "hide");
   const trackDisplays = useOceanicTrackDisplays(withAirspace);
@@ -146,8 +173,15 @@ export function FlightGlobeMap({
       return null;
     }
 
-    return globeRouteScene({ briefing, airports: routeAirports, insights, runways, selectedOrdinal });
-  }, [showsRoute, showsEtopsRings, briefing, routeAirports, insights, runways, selectedOrdinal]);
+    return globeRouteScene({
+      briefing,
+      airports: routeAirports,
+      insights,
+      runways,
+      selectedOrdinal,
+      aircraft: isInAir && lastPoint !== undefined ? [lastPoint.latitude, lastPoint.longitude] : null,
+    });
+  }, [showsRoute, showsEtopsRings, briefing, routeAirports, insights, runways, selectedOrdinal, isInAir, lastPoint]);
 
   const overlay = useMemo(
     () =>
@@ -160,7 +194,7 @@ export function FlightGlobeMap({
         scene === null || !showsEtopsRings ? NO_OVERLAY : globeEtopsRingsOverlay(scene, computedMode, ringsEmphasis),
         scene === null || !showsRoute ? NO_OVERLAY : globeRouteOverlay(scene, computedMode, routeEmphasis),
         diversionAirport === null ? NO_OVERLAY : diversionOverlay(departureAirport, diversionAirport),
-        flightPathOverlay(flightPath),
+        flightPathOverlay(flightPath, computedMode),
       ),
     [
       firDisplay,
@@ -187,17 +221,29 @@ export function FlightGlobeMap({
   );
 
   const markers = useMemo(() => {
+    const at = aircraftPath.at(-1);
     const aircraft = aircraftGlobeMarker(aircraftPath);
     const label = aircraftLabelHtml === null ? null : aircraftLabelGlobeMarker(aircraftPath, aircraftLabelHtml);
 
+    const airportMarkers = (airport: Airport, tone: AirportDotTone) =>
+      airportGlobeMarkers(
+        airport,
+        tone,
+        isAircraftAt(airport, at),
+        airport.id === openAirportId,
+        onAirportClick && (() => onAirportClick(airport.id)),
+      );
+
     return [
-      ...airportGlobeMarkers(departureAirport),
-      ...airportGlobeMarkers(destinationAirport),
-      ...(diversionAirport === null ? [] : airportGlobeMarkers(diversionAirport, "diversion")),
+      ...airportMarkers(departureAirport, "flight"),
+      ...airportMarkers(destinationAirport, "flight"),
+      ...(diversionAirport === null ? [] : airportMarkers(diversionAirport, "diversion")),
       ...(showsRoute && scene !== null ? fixGlobeMarkers(scene, routeEmphasis, hoveredFix, onFixClick) : []),
+      ...(showsEtopsRings && scene !== null && marksEtopsAirports ? ringAirportGlobeMarkers(scene, ringsEmphasis) : []),
       ...(showsEtopsRings && scene !== null ? ringTitleGlobeMarkers(scene, ringsEmphasis) : []),
       ...(aircraft === null ? [] : [aircraft]),
       ...(label === null ? [] : [label]),
+      ...pageMarkers,
     ] satisfies GlobeMarker[];
   }, [
     departureAirport,
@@ -212,6 +258,10 @@ export function FlightGlobeMap({
     aircraftLabelHtml,
     hoveredFix,
     onFixClick,
+    pageMarkers,
+    marksEtopsAirports,
+    openAirportId,
+    onAirportClick,
   ]);
 
   const routePoints = useMemo(
@@ -233,11 +283,6 @@ export function FlightGlobeMap({
     (): GlobeCameraTarget => ({ key: "route", kind: "fit", points: routePoints }),
     [routePoints],
   );
-
-  const stopFollowing = useCallback(() => {
-    if (!mapSettings.autoCenter) return;
-    updateMapSettings({ ...mapSettings, mode: intent === null ? mapSettings.mode : "manual", autoCenter: false });
-  }, [mapSettings, updateMapSettings, intent]);
 
   return (
     <GlobeMap

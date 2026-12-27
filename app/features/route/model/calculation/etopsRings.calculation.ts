@@ -1,12 +1,17 @@
 import type { LatLngTuple } from "leaflet";
 import type { Airport } from "~/features/airport/model/airport.model";
 import { nauticalMilesToMetres } from "~/features/route/model/calculation/routeFigures.calculation";
-import type { EtopsRing, EtopsRingSpec } from "~/features/route/model/etopsRings.model";
+import type { EtopsRing, EtopsRingSpec, RingAirport } from "~/features/route/model/etopsRings.model";
 import type { EtopsPlan } from "~/features/route/model/route.model";
-import { destinationPoint, EARTH_RADIUS_METRES, geodesicCircle } from "~/shared/lib/greatCircle";
+import { distanceInNauticalMiles, EARTH_RADIUS_METRES, geodesicCircle } from "~/shared/lib/greatCircle";
 
-function ringTitle(minutes: number | null, radiusNm: number): string {
-  return minutes === null ? `${Math.round(radiusNm)} nm` : `${minutes} min`;
+/** A runway may start this far from the point its airport stands for. */
+const SAME_AIRPORT_NM = 5;
+
+function ringSpec(kind: EtopsRingSpec["kind"], minutes: number | null, radiusNm: number): EtopsRingSpec {
+  return minutes === null
+    ? { kind, radiusNm, value: Math.round(radiusNm), unit: "nm" }
+    : { kind, radiusNm, value: minutes, unit: "min" };
 }
 
 export function etopsRingSpecs(plan: EtopsPlan | null): EtopsRingSpec[] {
@@ -15,14 +20,10 @@ export function etopsRingSpecs(plan: EtopsPlan | null): EtopsRingSpec[] {
   const specs: EtopsRingSpec[] = [];
 
   if (plan.ruleRadiusNm !== null) {
-    specs.push({ kind: "rule", radiusNm: plan.ruleRadiusNm, title: ringTitle(plan.ruleMinutes, plan.ruleRadiusNm) });
+    specs.push(ringSpec("rule", plan.ruleMinutes, plan.ruleRadiusNm));
   }
   if (plan.thresholdRadiusNm !== null) {
-    specs.push({
-      kind: "threshold",
-      radiusNm: plan.thresholdRadiusNm,
-      title: ringTitle(plan.thresholdMinutes, plan.thresholdRadiusNm),
-    });
+    specs.push(ringSpec("threshold", plan.thresholdMinutes, plan.thresholdRadiusNm));
   }
 
   return specs;
@@ -45,8 +46,26 @@ export function etopsRings(plan: EtopsPlan | null, airports: Map<string, Airport
       key: `${airport.id}-${spec.kind}`,
       kind: spec.kind,
       path: geodesicCircle(centre, angularRadius(spec.radiusNm)),
-      title: `${spec.title} (${airport.icaoCode})`,
-      titlePosition: destinationPoint(centre, 0, angularRadius(spec.radiusNm)),
+      airport: airport.icaoCode,
+      centre,
+      value: spec.value,
+      unit: spec.unit,
     }));
   });
+}
+
+function distance(a: LatLngTuple, b: LatLngTuple): number {
+  return distanceInNauticalMiles({ latitude: a[0], longitude: a[1] }, { latitude: b[0], longitude: b[1] });
+}
+
+/** Every airport with a ring, once, without the route's own ends: their marks are on the map already. */
+export function ringAirports(rings: EtopsRing[], route: LatLngTuple[]): RingAirport[] {
+  const ends = route.length === 0 ? [] : [route[0], route[route.length - 1]];
+  const airports = new Map(
+    rings
+      .filter(({ centre }) => ends.every((end) => distance(centre, end) > SAME_AIRPORT_NM))
+      .map(({ airport, centre }): [string, RingAirport] => [airport, { icaoCode: airport, position: centre }]),
+  );
+
+  return [...airports.values()];
 }

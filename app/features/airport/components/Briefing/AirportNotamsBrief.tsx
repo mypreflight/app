@@ -19,7 +19,7 @@ type Props = {
 
 type NotamsAgeProps = Pick<Props, "closures">;
 
-function NotamsAge({ closures }: NotamsAgeProps) {
+export function NotamsAge({ closures }: NotamsAgeProps) {
   if (closures.status === "loading") {
     return null;
   }
@@ -40,6 +40,23 @@ function NotamsAge({ closures }: NotamsAgeProps) {
   );
 }
 
+/** An airport's NOTAMs, or why there are none to read. */
+export function AirportNotamList({ icaoCode, notams, closures, asked = null }: Props) {
+  const isUnfollowed = closures.status === "ready" && closures.value.checkedAt === null;
+
+  if (notams.status === "loading") {
+    return <span aria-busy="true" className="h-20 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800" />;
+  }
+  if (notams.notams === null) {
+    return <NotamListUnavailableState icaoCode={icaoCode} />;
+  }
+  if (notams.notams.length > 0) {
+    return <NotamList notams={notams.notams} asked={asked} />;
+  }
+
+  return isUnfollowed ? <NotamListUnfollowedState icaoCode={icaoCode} /> : <NotamListEmptyState icaoCode={icaoCode} />;
+}
+
 export function AirportNotamsBrief({ icaoCode, notams, closures, asked = null }: Props) {
   const isUnfollowed = closures.status === "ready" && closures.value.checkedAt === null;
   const count = notams.status === "ready" && notams.notams !== null ? notams.notams.length : null;
@@ -55,17 +72,7 @@ export function AirportNotamsBrief({ icaoCode, notams, closures, asked = null }:
         }
         aside={<NotamsAge closures={closures} />}
       />
-      {notams.status === "loading" ? (
-        <span aria-busy="true" className="h-20 animate-pulse rounded-xl bg-gray-100 dark:bg-gray-800" />
-      ) : notams.notams === null ? (
-        <NotamListUnavailableState icaoCode={icaoCode} />
-      ) : notams.notams.length === 0 && isUnfollowed ? (
-        <NotamListUnfollowedState icaoCode={icaoCode} />
-      ) : notams.notams.length === 0 ? (
-        <NotamListEmptyState icaoCode={icaoCode} />
-      ) : (
-        <NotamList notams={notams.notams} asked={asked} />
-      )}
+      <AirportNotamList icaoCode={icaoCode} notams={notams} closures={closures} asked={asked} />
     </section>
   );
 }

@@ -15,7 +15,7 @@ import { FlightTimesheets } from "~/features/flight/components/Overview/FlightTi
 import { useFlightCabin } from "~/features/flight/hooks/useFlightCabin";
 import { useFlightCrew } from "~/features/flight/hooks/useFlightCrew";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument } from "~/features/flight/model/briefingDocument.model";
 import { loadsheetPassengers } from "~/features/flight/model/calculation/loadsheets.calculation";
 import { layoutMismatch, manifestVersion } from "~/features/flight/model/calculation/manifest.calculation";
 import type { Flight, SpecialServiceRequest } from "~/features/flight/model/flight.model";

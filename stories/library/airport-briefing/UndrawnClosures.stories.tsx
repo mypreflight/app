@@ -10,17 +10,17 @@ const meta = {
   component: UndrawnClosures,
   decorators: [
     (Story) => (
-      <div className="relative h-96 w-96 bg-gray-100 dark:bg-gray-800">
+      <div className="h-96 w-96 p-3 bg-gray-100 dark:bg-gray-800">
         <Story />
       </div>
     ),
   ],
-  args: { undrawn: [], unread: [], isMissingNotams: false, insetStart: 12 },
+  args: { undrawn: [], unread: [], isMissingNotams: false },
   parameters: {
     docs: {
       description: {
         component:
-          "Sits under the layer buttons of the airport map while something is closed that the map can't colour red: a part it can't place, a closure for some traffic only, one whose hours can't be read, a stand or an apron, a name the map doesn't have, and an ATIS or a NOTAM that closes something in words nobody could read. It also says when the NOTAMs could not be loaded. With nothing to say it isn't there.",
+          "Sits at the top of the airport map while something is closed that the map can't colour red: a part it can't place, a closure for some traffic only, one whose hours can't be read, a stand or an apron, a name the map doesn't have, and an ATIS or a NOTAM that closes something in words nobody could read. It also says when the NOTAMs could not be loaded. With nothing to say it isn't there.",
       },
     },
   },

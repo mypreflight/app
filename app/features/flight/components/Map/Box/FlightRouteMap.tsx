@@ -1,5 +1,5 @@
 import L, { type LatLngTuple } from "leaflet";
-import { useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { MapContainer } from "react-leaflet";
 import { useMapSettings } from "~/app-state/useMapSettings";
 import type { Airport } from "~/features/airport";
@@ -19,8 +19,9 @@ import { MapWorldConstraint } from "~/features/flight/components/Map/Element/Map
 import { TrackingAirportChart } from "~/features/flight/components/Map/Element/TrackingAirportChart";
 import { useAirportInView } from "~/features/flight/hooks/useAirportInView";
 import type { MapType } from "~/features/flight/hooks/useMapType";
+import { isAircraftAt } from "~/features/flight/model/calculation/aircraftAtAirport.calculation";
 import { flightMapPositions } from "~/features/flight/model/calculation/flightMapBounds.calculation";
-import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
+import { type Flight, type FlightPathElement, FlightStatus } from "~/features/flight/model/flight.model";
 import { PlannedEtopsRingsLayer, PlannedRouteLayer } from "~/features/route/components/Chart/RouteOverlay";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import { emphasisOf, hasEtopsRings, hasFiledWaypoints } from "~/shared/lib/flightData";
@@ -41,15 +42,29 @@ type Props = {
   onFixClick: (ordinal: number) => void;
   focus: MapFocus | null;
   mapType?: MapType;
+  /** Left to the page when it marks the ETOPS airports itself. */
+  marksEtopsAirports?: boolean;
+  openAirportId?: string | null;
+  /** Left out where the flight's own airports open nothing. */
+  onAirportClick?: (airportId: string) => void;
+  children?: ReactNode;
 };
 
 type FlightAirportsProps = {
   flight: Flight;
   diversion: Diversion | null;
   drawsCharts: boolean;
-};
+  aircraft: FlightPathElement | undefined;
+} & Pick<Props, "openAirportId" | "onAirportClick">;
 
-function FlightAirports({ flight, diversion, drawsCharts }: FlightAirportsProps) {
+function FlightAirports({
+  flight,
+  diversion,
+  drawsCharts,
+  aircraft,
+  openAirportId,
+  onAirportClick,
+}: FlightAirportsProps) {
   const { departureAirport, destinationAirport } = flight;
   const airports: Airport[] = [departureAirport, destinationAirport, ...(diversion ? [diversion.airport] : [])];
   const inView = useAirportInView(airports, drawsCharts);
@@ -57,8 +72,17 @@ function FlightAirports({ flight, diversion, drawsCharts }: FlightAirportsProps)
 
   return (
     <>
-      {drawnId !== departureAirport.id && <MapAirportLabel airport={departureAirport} />}
-      {drawnId !== destinationAirport.id && <MapAirportLabel airport={destinationAirport} />}
+      {[departureAirport, destinationAirport]
+        .filter(({ id }) => id !== drawnId)
+        .map((airport) => (
+          <MapAirportLabel
+            key={airport.id}
+            airport={airport}
+            hasAircraft={isAircraftAt(airport, aircraft)}
+            isOpen={airport.id === openAirportId}
+            onClick={onAirportClick && (() => onAirportClick(airport.id))}
+          />
+        ))}
       {inView !== null && (
         <TrackingAirportChart key={inView.id} airport={inView} flight={flight} onDrawn={setDrawnId} />
       )}
@@ -77,6 +101,10 @@ export function FlightRouteMap({
   onFixClick,
   focus,
   mapType = "basic",
+  marksEtopsAirports = true,
+  openAirportId = null,
+  onAirportClick,
+  children,
 }: Props) {
   const topInset = insets.top;
   const plannedRoute = usePlannedRoute();
@@ -92,6 +120,13 @@ export function FlightRouteMap({
   } as L.FitBoundsOptions;
 
   const lastPathPoint = flightPath.length > 0 ? flightPath[flightPath.length - 1] : undefined;
+
+  const isInAir = flight.status === FlightStatus.InCruise;
+  const aircraft = useMemo(
+    (): LatLngTuple | null =>
+      isInAir && lastPathPoint !== undefined ? [lastPathPoint.latitude, lastPathPoint.longitude] : null,
+    [isInAir, lastPathPoint],
+  );
 
   const { departurePosition, destinationPosition, boundsPoints } = flightMapPositions(flight, diversion);
   const routePoints = greatCirclePath(
@@ -125,18 +160,31 @@ export function FlightRouteMap({
       )}
       {showsRoute && (
         <DimmablePane name="planned-route" emphasis={emphasisOf(mapSettings.routeDisplay)}>
-          <PlannedRouteLayer state={plannedRoute} showRings={false} onSelect={onFixClick} />
+          <PlannedRouteLayer state={plannedRoute} showRings={false} onSelect={onFixClick} aircraft={aircraft} />
         </DimmablePane>
       )}
       {showsEtopsRings && (
         <DimmablePane name="etops-rings" emphasis={emphasisOf(mapSettings.etopsDisplay)}>
-          <PlannedEtopsRingsLayer state={plannedRoute} />
+          <PlannedEtopsRingsLayer state={plannedRoute} marksAirports={marksEtopsAirports} />
         </DimmablePane>
       )}
-      <DiversionRoute origin={flight.departureAirport} diversion={diversion} />
+      <DiversionRoute
+        origin={flight.departureAirport}
+        diversion={diversion}
+        hasAircraft={diversion !== null && isAircraftAt(diversion.airport, aircraftPath.at(-1))}
+        isOpen={diversion !== null && diversion.airport.id === openAirportId}
+        onClick={diversion === null ? undefined : onAirportClick && (() => onAirportClick(diversion.airport.id))}
+      />
       <FlightPath path={flightPath} />
 
-      <FlightAirports flight={flight} diversion={diversion} drawsCharts={mapType === "professional"} />
+      <FlightAirports
+        flight={flight}
+        diversion={diversion}
+        drawsCharts={mapType === "professional"}
+        aircraft={aircraftPath.at(-1)}
+        openAirportId={openAirportId}
+        onAirportClick={onAirportClick}
+      />
 
       {aircraftPath.length > 0 && <MapAircraftMarker path={aircraftPath} />}
 
@@ -156,6 +204,8 @@ export function FlightRouteMap({
       <MapFocusHandler focus={focus} />
 
       <MapResizeHandler />
+
+      {children}
     </MapContainer>
   );
 }

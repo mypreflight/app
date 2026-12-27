@@ -40,22 +40,26 @@ export function NotamRecord({ notam, askedFor = null }: Props) {
       ref={recordRef}
       tabIndex={-1}
       aria-label={`NOTAM ${notam.notamId}`}
-      className={`overflow-hidden rounded-xl border bg-white outline-none dark:bg-gray-900 ${askedFor === null ? "border-gray-200 dark:border-gray-800" : "border-indigo-500 ring-1 ring-indigo-500"}`}
+      className={`@container overflow-hidden rounded-xl border bg-white outline-none dark:bg-gray-900 ${askedFor === null ? "border-gray-200 dark:border-gray-800" : "border-indigo-500 ring-1 ring-indigo-500"}`}
     >
-      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-gray-200 bg-gray-50 px-3 py-1.5 dark:border-gray-800 dark:bg-gray-950">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-gray-200 bg-gray-50 px-3 py-1 @md:py-1.5 dark:border-gray-800 dark:bg-gray-950">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="font-mono text-sm font-bold text-gray-900 dark:text-white">{notam.notamId}</span>
-          <span aria-hidden className="text-gray-500 dark:text-gray-400">
+          <span className="font-mono text-xs font-bold text-gray-900 @md:text-sm dark:text-white">{notam.notamId}</span>
+          <span aria-hidden className="hidden text-gray-500 @md:inline dark:text-gray-400">
             ·
           </span>
-          <FieldLabel className="truncate">{notam.nrc}</FieldLabel>
+          <FieldLabel className="hidden truncate @md:block">{notam.nrc}</FieldLabel>
         </div>
-        <Badge color={severityBadgeColor(notamSeverity(notam.qcode))} size="xs" className="shrink-0">
+        <Badge
+          color={severityBadgeColor(notamSeverity(notam.qcode))}
+          size="xs"
+          className="max-w-full whitespace-normal px-1.5 text-2xs @md:px-2 @md:text-xs"
+        >
           {decodeQcode(notam.qcodeSubject, notam.qcodeStatus)}
         </Badge>
       </header>
 
-      <p className="break-words px-3 py-2 font-mono text-sm leading-relaxed text-gray-800 dark:text-gray-200">
+      <p className="break-words px-3 py-1.5 font-mono text-xs leading-normal text-gray-800 @md:py-2 @md:text-sm @md:leading-relaxed dark:text-gray-200">
         {toNotamSegments(notam.html, notam.text).map((segment) =>
           segment.emphasized ? (
             <strong key={segment.offset} className="font-bold text-gray-900 dark:text-white">
@@ -67,7 +71,7 @@ export function NotamRecord({ notam, askedFor = null }: Props) {
         )}
       </p>
 
-      <footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-gray-200 px-3 py-1.5 dark:border-gray-800">
+      <footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-gray-200 px-3 py-0.5 @md:py-1.5 dark:border-gray-800">
         <NotamValidity notam={notam} />
         <button
           type="button"
@@ -75,7 +79,7 @@ export function NotamRecord({ notam, askedFor = null }: Props) {
           aria-expanded={showRaw}
           aria-controls={rawId}
           aria-label={`Raw NOTAM ${notam.notamId}`}
-          className="flex cursor-pointer items-center gap-1 rounded-md px-1 py-0.5 text-xs font-bold uppercase tracking-wider text-gray-500 transition-colors hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-gray-400 dark:hover:text-indigo-400"
+          className="-me-1.75 flex cursor-pointer items-center gap-1 rounded-md px-1 py-0.5 text-2xs font-bold uppercase @md:text-xs tracking-wider text-gray-500 transition-colors hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-gray-400 dark:hover:text-indigo-400"
         >
           Raw
           <LuChevronDown
@@ -104,7 +108,7 @@ function NotamValidity({ notam }: NotamValidityProps) {
   const isAmended = amended.getTime() > new Date(notam.dateCreated).getTime();
 
   return (
-    <span className="flex flex-wrap items-center gap-x-1.5 text-xs text-gray-500 dark:text-gray-400">
+    <span className="flex flex-wrap items-center gap-x-1.5 text-2xs text-gray-500 @md:text-xs dark:text-gray-400">
       <IcaoTimestamp date={effective} />
       <LuArrowRight aria-hidden className="size-3 shrink-0" />
       {expire ? (

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router";
 import type { BriefingDocumentEntry } from "~/features/flight/components/Briefing/BriefingDocumentLink";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
-import { BriefingDocument, NO_PASSENGERS, SIMBRIEF_ONLY } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument, NO_PASSENGERS, SIMBRIEF_ONLY } from "~/features/flight/model/briefingDocument.model";
 import { findSpecialServiceRequest } from "~/features/flight/model/calculation/passengerInformation.calculation";
 import { FlightServiceType, FlightSource, type SpecialServiceRequest } from "~/features/flight/model/flight.model";
 import { occupantsLabel } from "~/features/flight/model/mapper/occupants.mapper";
@@ -28,7 +28,7 @@ export type FlightDocuments = {
   changePilRequest: (request: SpecialServiceRequest | null) => void;
 };
 
-export function useFlightDocuments({ view, phase }: TrackingViewState): FlightDocuments {
+export function useFlightDocuments({ view }: TrackingViewState): FlightDocuments {
   const { flight, emergencies, diversion } = useTrackedFlight();
   const navigate = useNavigate();
   const location = useLocation();
@@ -38,11 +38,11 @@ export function useFlightDocuments({ view, phase }: TrackingViewState): FlightDo
 
   const documentHref = useCallback(
     (document: BriefingDocument, request: SpecialServiceRequest | null = null) => {
-      const path = trackFlightPath(flightId, view, phase, document);
+      const path = trackFlightPath(flightId, view, document);
 
       return request === null ? path : `${path}&${REQUEST_PARAM}=${request}`;
     },
-    [flightId, view, phase],
+    [flightId, view],
   );
 
   const entry = useCallback(
@@ -61,8 +61,8 @@ export function useFlightDocuments({ view, phase }: TrackingViewState): FlightDo
       return;
     }
 
-    navigate(trackFlightPath(flightId, view, phase), { replace: true });
-  }, [openedHere, navigate, flightId, view, phase]);
+    navigate(trackFlightPath(flightId, view), { replace: true });
+  }, [openedHere, navigate, flightId, view]);
 
   const changePilRequest = useCallback(
     (request: SpecialServiceRequest | null) =>

@@ -1,6 +1,8 @@
 import L from "leaflet";
 import { type ReactNode, useMemo, useState } from "react";
+import ReactDOMServer from "react-dom/server";
 import { Marker, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { AIRCRAFT_ICON_PX, AircraftIcon } from "~/features/flight/components/Map/Element/AircraftIcon";
 import { RUNWAY_ZOOM_THRESHOLD } from "~/features/flight/components/Map/Element/zoomThresholds";
 import { calculateLastBearing } from "~/features/flight/model/calculation/smooth.calculation";
 import type { FlightPathElement } from "~/features/flight/model/flight.model";
@@ -32,14 +34,10 @@ export function MapAircraftMarker({ path, label }: MapAircraftMarkerProps) {
   const planeIcon = useMemo(
     () =>
       new L.DivIcon({
-        html: `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="map-aircraft-icon" width="36px" height="36px" style="transform: rotate(${bearing}deg);">
-          <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-        </svg>
-      `,
+        html: ReactDOMServer.renderToString(<AircraftIcon bearing={bearing} />),
         className: "",
-        iconSize: [36, 36],
-        iconAnchor: [18, 18],
+        iconSize: [AIRCRAFT_ICON_PX, AIRCRAFT_ICON_PX],
+        iconAnchor: [AIRCRAFT_ICON_PX / 2, AIRCRAFT_ICON_PX / 2],
       }),
     [bearing],
   );

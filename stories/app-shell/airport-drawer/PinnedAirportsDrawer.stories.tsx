@@ -313,6 +313,32 @@ export const ClosingWithEscape: Story = {
   },
 };
 
+export const FiltersOverTheSheet: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "The Filters open above the sheet. Escape closes the panel first and leaves the sheet open.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(barTab(canvasElement, "FRA"));
+    const sheet = await canvas.findByRole("dialog");
+    const trigger = await within(sheet).findByRole("button", { name: "Filters" });
+    await userEvent.click(trigger);
+    const panel = await within(sheet).findByRole("dialog", { name: "Filters" });
+    await userEvent.click(within(panel).getByRole("checkbox", { name: "Terminals" }));
+    await expect(within(panel).getByRole("checkbox", { name: "Terminals" })).not.toBeChecked();
+
+    await userEvent.keyboard("{Escape}");
+
+    await waitFor(() => expect(within(sheet).queryByRole("dialog", { name: "Filters" })).toBeNull());
+    await expect(sheet).toBeVisible();
+    await expect(trigger).toHaveFocus();
+  },
+};
+
 export const ClosingFromTheOpenTab: Story = {
   parameters: {
     docs: { description: { story: "Choosing the open airport's tab again lowers the sheet, like the close button." } },

@@ -8,7 +8,7 @@ import { CrewAvatar, type CrewAvatarTone, EmptyCrewAvatar } from "~/features/fli
 import { CrewIllustration } from "~/features/flight/components/Crew/CrewIllustration";
 import { CrewList } from "~/features/flight/components/Crew/CrewList";
 import { useFlightCrew } from "~/features/flight/hooks/useFlightCrew";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument } from "~/features/flight/model/briefingDocument.model";
 import { crewRoster, rosterEntries } from "~/features/flight/model/calculation/crewRoster.calculation";
 import { CAPTAIN_ROLE, type FlightCrewState, type RosterEntry } from "~/features/flight/model/crewRoster.model";
 import { type Flight, FlightServiceType, type Pilot } from "~/features/flight/model/flight.model";

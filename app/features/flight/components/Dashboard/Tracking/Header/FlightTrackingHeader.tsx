@@ -1,5 +1,6 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
+import { TimeAhead } from "~/features/flight/components/Dashboard/Tracking/Card/TimeAhead";
 import { DiversionBanner } from "~/features/flight/components/Dashboard/Tracking/Header/DiversionBanner";
 import { FlightQuickStatus } from "~/features/flight/components/Dashboard/Tracking/Header/FlightQuickStatus";
 import { TrackingRoute } from "~/features/flight/components/Dashboard/Tracking/Header/TrackingRoute";
@@ -7,14 +8,17 @@ import { TrackingViewSwitch } from "~/features/flight/components/Dashboard/Track
 import { FlightIdentity } from "~/features/flight/components/FlightIdentity";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
+import type { OceanicEntry } from "~/features/flight/model/oceanicEntry.model";
 import { Container } from "~/shared/ui/Layout/Container";
 
 type Props = {
   trackingView: TrackingViewState;
+  entry: OceanicEntry | null;
+  now: Date;
   className?: string;
 };
 
-export function FlightTrackingHeader({ trackingView, className }: Props) {
+export function FlightTrackingHeader({ trackingView, entry, now, className }: Props) {
   const { flight, diversion } = useTrackedFlight();
 
   if (!flight) {
@@ -45,6 +49,11 @@ export function FlightTrackingHeader({ trackingView, className }: Props) {
         <TrackingViewSwitch trackingView={trackingView} flight={flight} className="[grid-area:view] @2xl:w-fit" />
         <FlightQuickStatus className="[grid-area:status] @2xl:justify-self-end" />
       </div>
+      {entry !== null && (
+        <div className="mt-4">
+          <TimeAhead label={`Oceanic entry, ${entry.fix}`} at={entry.at} now={now} />
+        </div>
+      )}
       {diversion && <DiversionBanner diversion={diversion} />}
     </Container>
   );

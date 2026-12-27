@@ -1,7 +1,7 @@
 import { Badge } from "flowbite-react";
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { oceanicFixes } from "~/features/flight/model/calculation/briefingPhase.calculation";
+import { oceanicFixes } from "~/features/flight/model/calculation/routeMilestones.calculation";
 import { translateOceanicDirection, translateOceanicRouting } from "~/features/route/i18n";
 import {
   type OceanicCrossing,

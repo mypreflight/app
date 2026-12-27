@@ -120,7 +120,7 @@ export const CheckedIn: Story = {
     await expect(canvas.getByText("Boston to Philadelphia")).toBeVisible();
     await expect(await canvas.findByRole("link", { name: "Open the tracking map for AA4912" })).toHaveAttribute(
       "href",
-      expect.stringMatching(/^\/track\/.+\/tracking$/),
+      expect.stringMatching(/^\/track\/[\w-]+$/),
     );
     await expect(canvas.getByText("Crew checked in")).toBeVisible();
     await expect(canvas.getByText("Great circle")).toBeVisible();

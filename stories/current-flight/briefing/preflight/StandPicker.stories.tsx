@@ -117,8 +117,10 @@ export const ChangingTheStand: Story = {
     const dialog = await openedDialog(canvasElement, "Select parking stand");
     await expect(await dialog.findByRole("radio", { name: /^B42/ })).toBeChecked();
 
-    const groups = dialog.getAllByRole("group").map((group) => within(group).getByText(/Terminal|Unassigned/));
-    await expect(groups.map((legend) => legend.textContent)).toEqual(["Unassigned", "Terminal 1", "Terminal 2"]);
+    const legends = dialog
+      .getAllByRole("group")
+      .flatMap((group) => within(group).queryAllByText(/^(Terminal|Unassigned)/));
+    await expect(legends.map((legend) => legend.textContent)).toEqual(["Unassigned", "Terminal 1", "Terminal 2"]);
     await expect(dialog.getByRole("radio", { name: /^B42/ })).toHaveAccessibleName(
       "B42 Gate · Air bridge VDGS · Wingspan up to 65 m",
     );

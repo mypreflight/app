@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { FaArrowLeft, FaArrowRight, FaChevronDown, FaLocationCrosshairs, FaXmark } from "react-icons/fa6";
+import { LuArrowLeft, LuArrowRight, LuChevronDown, LuLocateFixed } from "react-icons/lu";
 import { twMerge } from "tailwind-merge";
 import { useFirName } from "~/features/airspace/hooks/useFirName";
 import { FIX_GRID, FixFigure } from "~/features/route/components/Chart/FixFigure";
@@ -20,17 +20,18 @@ import { ABSENT } from "~/features/route/model/routeFigures.model";
 import type { FixInsight } from "~/features/route/model/routeInsights.model";
 import type { AltitudeScale } from "~/shared/lib/altitude";
 import { formatCoordinates } from "~/shared/lib/formatGeo";
+import { FigureLabel } from "~/shared/ui/Display/FigureLabel";
 import { FormattedAltitude } from "~/shared/ui/Display/FormattedAltitude";
+import { MAP_WINDOW_RULE, MapWindow, MapWindowAction } from "~/shared/ui/Map/MapWindow";
 
 type SectionProps = {
   title: string;
-  source?: string;
   defaultOpen?: boolean;
   hidden?: boolean;
   children: React.ReactNode;
 };
 
-function FixSection({ title, source, defaultOpen = true, hidden, children }: SectionProps) {
+function FixSection({ title, defaultOpen = true, hidden, children }: SectionProps) {
   const [choice, setChoice] = useState<boolean | null>(null);
   const isOpen = choice ?? defaultOpen;
   const sectionRef = useRef<HTMLElement>(null);
@@ -48,37 +49,28 @@ function FixSection({ title, source, defaultOpen = true, hidden, children }: Sec
       ref={sectionRef}
       hidden={hidden}
       className={twMerge(
-        "border-t border-gray-200 first:border-t-0 dark:border-gray-800",
-        !isOpen && "last:sticky last:bottom-0",
+        MAP_WINDOW_RULE,
+        !isOpen && "bg-white last:sticky last:-bottom-4.5 last:-mb-4.5 last:pb-4.5 dark:bg-gray-900",
       )}
     >
-      <h3 className="sticky top-0">
+      <h3>
         <button
           type="button"
           aria-expanded={isOpen}
           onClick={toggle}
-          className="flex w-full cursor-pointer items-center justify-between gap-3 bg-gray-50 px-4 py-1 text-xs font-bold uppercase tracking-wider text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 pointer-coarse:min-h-11 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+          className="flex w-full cursor-pointer items-center justify-between gap-3 rounded text-gray-500 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-indigo-500 pointer-coarse:min-h-11 dark:text-gray-400 dark:hover:text-white"
         >
-          <span>
-            {title}
-            {source && (
-              <>
-                {" · "}
-                <span className="font-normal">{source}</span>
-              </>
-            )}
-          </span>
-          <FaChevronDown
-            size={10}
+          <FigureLabel className="text-current dark:text-current">{title}</FigureLabel>
+          <LuChevronDown
             aria-hidden={true}
             className={twMerge(
-              "transition-transform duration-150 motion-reduce:transition-none",
+              "size-4 transition-transform duration-150 motion-reduce:transition-none",
               isOpen && "rotate-180",
             )}
           />
         </button>
       </h3>
-      {isOpen && <div className="px-4 py-1.5">{children}</div>}
+      {isOpen && <div className="mt-2">{children}</div>}
     </section>
   );
 }
@@ -91,27 +83,6 @@ type FixHeightFigureProps = {
 
 function FixHeightFigure({ label, feet, scale }: FixHeightFigureProps) {
   return <FixFigure label={label} value={feet === null ? ABSENT : <FormattedAltitude feet={feet} scale={scale} />} />;
-}
-
-type HeaderButtonProps = {
-  label: string;
-  onClick?: () => void;
-  children: React.ReactNode;
-};
-
-function HeaderButton({ label, onClick, children }: HeaderButtonProps) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={onClick === undefined}
-      onClick={onClick}
-      className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 enabled:hover:bg-gray-100 enabled:hover:text-gray-800 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:size-11 dark:text-gray-400 dark:enabled:hover:bg-gray-800 dark:enabled:hover:text-white"
-    >
-      {children}
-    </button>
-  );
 }
 
 type Props = {
@@ -144,93 +115,78 @@ export function FixInfoCard({
   const firName = useFirName(fix.fir);
 
   return (
-    <section
-      aria-label={`Fix ${name}`}
-      className={twMerge(
-        "flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900",
-        className,
-      )}
+    <MapWindow
+      label={`Fix ${name}`}
+      title={<span className="block truncate font-mono">{name}</span>}
+      subtitle={<span className="block truncate font-mono font-medium text-gray-700 dark:text-gray-200">{leg}</span>}
+      closeLabel={`Close ${name}`}
+      onClose={onClose}
+      actions={
+        <>
+          <MapWindowAction label="Previous fix" icon={LuArrowLeft} onClick={onPrevious} />
+          <MapWindowAction label="Next fix" icon={LuArrowRight} onClick={onNext} />
+          <MapWindowAction label={`Center on ${name}`} icon={LuLocateFixed} onClick={onCenter} />
+        </>
+      }
+      className={className}
     >
-      <header className="flex items-start justify-between gap-3 border-b border-gray-200 py-2.5 pl-4 pr-2.5 dark:border-gray-800">
-        <div className="min-w-0" aria-live="polite">
-          <h2 className="truncate font-mono text-base font-bold text-gray-900 dark:text-white">{name}</h2>
-          <p className="truncate font-mono text-xs text-gray-500 dark:text-gray-400">{leg}</p>
+      <FixSection title="Meta">
+        <dl className={FIX_GRID}>
+          <FixFigure
+            label="Position"
+            value={formatCoordinates(fix.latitude, fix.longitude)}
+            className="col-span-2 min-[360px]:col-span-3"
+          />
+          <FixFigure label="Track mag" value={formatBearing(fix.trackMag)} />
+          <FixFigure
+            label="FIR"
+            value={fix.fir ?? ABSENT}
+            suffix={firName}
+            valueClassName="whitespace-normal"
+            className="col-span-2"
+          />
+          <FixHeightFigure label="MORA" feet={fix.mora} scale="feet" />
+          <FixFigure label="Track true" value={formatBearing(fix.trackTrue)} />
+        </dl>
+      </FixSection>
+
+      <FixSection title="Flight fix">
+        <dl className={FIX_GRID}>
+          <FixHeightFigure label="Tropopause" feet={fix.tropopause} scale="auto" />
+          <FixFigure label="ISA dev" value={formatCelsius(fix.isaDeviation)} suffix="°C" />
+          <FixHeightFigure label="Altitude" feet={fix.altitude} scale="auto" />
+          <FixFigure label="Wind" value={formatWind(fix.wind.direction, fix.wind.speed)} />
+          <FixFigure label="ETE" value={formatElapsed(fix.elapsedSeconds)} />
+          <FixFigure label="From last fix" value={formatDistance(fix.distanceNm)} suffix="nm" />
+          <FixFigure label="From start" value={formatDistance(insight.cumulativeDistanceNm)} suffix="nm" />
+        </dl>
+      </FixSection>
+
+      <FixSection title="Fuel, from the flight plan">
+        <dl className={FIX_GRID}>
+          <FixFigure label="EFOB" value={formatTonnesFromKilograms(fix.fuel.plannedOnBoard)} suffix="t" />
+          <FixFigure label="MFOB" value={formatTonnesFromKilograms(fix.fuel.minimumOnBoard)} suffix="t" />
+          <FixFigure label="Burn to here" value={formatTonnesFromKilograms(fix.fuel.used)} suffix="t" />
+          <FixFigure label="Leg burn" value={formatTonnesFromKilograms(fix.fuel.leg)} suffix="t" />
+        </dl>
+        <div className="mt-2.5 empty:hidden">
+          <FixFuelReport
+            key={fix.ordinal}
+            fix={fix}
+            canReport={canReportFuel}
+            takeoffTime={takeoffTime}
+            onReport={onReportFuel}
+          />
         </div>
-        <div className="flex shrink-0 items-center gap-0.5">
-          <HeaderButton label="Previous fix" onClick={onPrevious}>
-            <FaArrowLeft className="size-3.5" aria-hidden={true} />
-          </HeaderButton>
-          <HeaderButton label="Next fix" onClick={onNext}>
-            <FaArrowRight className="size-3.5" aria-hidden={true} />
-          </HeaderButton>
-          <HeaderButton label={`Center on ${name}`} onClick={onCenter}>
-            <FaLocationCrosshairs className="size-3.5" aria-hidden={true} />
-          </HeaderButton>
-          <HeaderButton label={`Close ${name}`} onClick={onClose}>
-            <FaXmark className="size-4" aria-hidden={true} />
-          </HeaderButton>
-        </div>
-      </header>
+      </FixSection>
 
-      <div className="min-h-0 overflow-y-auto overscroll-contain">
-        <FixSection title="Meta">
-          <dl className={FIX_GRID}>
-            <FixFigure
-              label="Position"
-              value={formatCoordinates(fix.latitude, fix.longitude)}
-              className="col-span-2 min-[360px]:col-span-3"
-            />
-            <FixFigure label="Track mag" value={formatBearing(fix.trackMag)} />
-            <FixFigure
-              label="FIR"
-              value={fix.fir ?? ABSENT}
-              suffix={firName}
-              valueClassName="whitespace-normal"
-              className="col-span-2"
-            />
-            <FixHeightFigure label="MORA" feet={fix.mora} scale="feet" />
-            <FixFigure label="Track true" value={formatBearing(fix.trackTrue)} />
-          </dl>
-        </FixSection>
-
-        <FixSection title="Flight fix">
-          <dl className={FIX_GRID}>
-            <FixHeightFigure label="Tropopause" feet={fix.tropopause} scale="auto" />
-            <FixFigure label="ISA dev" value={formatCelsius(fix.isaDeviation)} suffix="°C" />
-            <FixHeightFigure label="Altitude" feet={fix.altitude} scale="auto" />
-            <FixFigure label="Wind" value={formatWind(fix.wind.direction, fix.wind.speed)} />
-            <FixFigure label="ETE" value={formatElapsed(fix.elapsedSeconds)} />
-            <FixFigure label="From last fix" value={formatDistance(fix.distanceNm)} suffix="nm" />
-            <FixFigure label="From start" value={formatDistance(insight.cumulativeDistanceNm)} suffix="nm" />
-          </dl>
-        </FixSection>
-
-        <FixSection title="Fuel" source="Flight plan">
-          <dl className={FIX_GRID}>
-            <FixFigure label="EFOB" value={formatTonnesFromKilograms(fix.fuel.plannedOnBoard)} suffix="t" />
-            <FixFigure label="MFOB" value={formatTonnesFromKilograms(fix.fuel.minimumOnBoard)} suffix="t" />
-            <FixFigure label="Burn to here" value={formatTonnesFromKilograms(fix.fuel.used)} suffix="t" />
-            <FixFigure label="Leg burn" value={formatTonnesFromKilograms(fix.fuel.leg)} suffix="t" />
-          </dl>
-          <div className="-mx-4 mt-1.5 border-t border-gray-200 px-4 pt-1.5 empty:hidden dark:border-gray-800">
-            <FixFuelReport
-              key={fix.ordinal}
-              fix={fix}
-              canReport={canReportFuel}
-              takeoffTime={takeoffTime}
-              onReport={onReportFuel}
-            />
-          </div>
-        </FixSection>
-
-        <FixSection
-          title="Wind and environment"
-          defaultOpen={levelIsBetweenForecasts}
-          hidden={fix.wind.levels.length === 0}
-        >
-          <WindLevels rows={windRows(fix)} />
-        </FixSection>
-      </div>
-    </section>
+      <FixSection
+        title="Wind and environment"
+        defaultOpen={levelIsBetweenForecasts}
+        hidden={fix.wind.levels.length === 0}
+      >
+        <WindLevels rows={windRows(fix)} />
+      </FixSection>
+    </MapWindow>
   );
 }

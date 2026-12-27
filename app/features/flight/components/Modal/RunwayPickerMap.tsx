@@ -1,6 +1,5 @@
 import L from "leaflet";
 import { useMemo, useState } from "react";
-import { LuMinus, LuPlus } from "react-icons/lu";
 import { MapContainer } from "react-leaflet";
 import type { Airport } from "~/features/airport";
 import type { AtisEnd, RunwaysInUse } from "~/features/airport/model/atis.model";
@@ -23,6 +22,7 @@ import { TerminalPolygons } from "~/features/flight/components/Map/Element/Termi
 import type { Runway } from "~/features/runway";
 import { computeRunwayLines } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import type { Terminal } from "~/features/terminal";
+import { MapZoomControl } from "~/shared/ui/Map/MapControl";
 
 type Props = {
   airport: Airport;
@@ -39,9 +39,6 @@ const NO_RUNWAYS_EXTENT_M = 4000;
 const NO_RUNWAYS: string[] = [];
 const NO_RUNWAYS_IN_USE: RunwaysInUse = { arrival: [], departure: [] };
 const ignoreStand = () => undefined;
-const CONTROL =
-  "flex size-8 cursor-pointer items-center justify-center text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 dark:text-gray-200 dark:hover:bg-gray-800";
-
 export function RunwayPickerMap({ airport, use, runways, terminals, selectedId, closures, onPick }: Props) {
   const [map, setMap] = useState<L.Map | null>(null);
   const records = useMemo(() => ({ runways, terminals, parkingPositions: [], gates: [] }), [runways, terminals]);
@@ -113,14 +110,11 @@ export function RunwayPickerMap({ airport, use, runways, terminals, selectedId, 
         <MapResizeHandler />
       </MapContainer>
 
-      <div className="absolute end-3 top-3 z-10 flex flex-col divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-900">
-        <button type="button" aria-label="Zoom in" className={CONTROL} onClick={() => map?.zoomIn()}>
-          <LuPlus aria-hidden className="size-4" />
-        </button>
-        <button type="button" aria-label="Zoom out" className={CONTROL} onClick={() => map?.zoomOut()}>
-          <LuMinus aria-hidden className="size-4" />
-        </button>
-      </div>
+      <MapZoomControl
+        onZoomIn={() => map?.zoomIn()}
+        onZoomOut={() => map?.zoomOut()}
+        className="absolute end-3 bottom-3 z-10"
+      />
     </div>
   );
 }

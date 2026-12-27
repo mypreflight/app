@@ -198,3 +198,7 @@ export function timeTicks(domain: ProfileWindow, width: number, minSpacing: numb
 
   return ticks;
 }
+
+export function hasFlownProfile(path: FlightPathElement[]): boolean {
+  return path.length > 1 && path.some(({ isOnGround, altitude }) => !isOnGround && (altitude ?? 0) > 0);
+}

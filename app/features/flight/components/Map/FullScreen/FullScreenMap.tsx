@@ -3,7 +3,7 @@ import { useCallback, useRef } from "react";
 import { MapContainer } from "react-leaflet";
 import { useMapSettings } from "~/app-state/useMapSettings";
 import { LazyFlightGlobeMap } from "~/features/flight/components/Map/Box/LazyFlightGlobeMap";
-import { MapOptionsControl } from "~/features/flight/components/Map/Box/Overlay/MapOptionsControl";
+import { RouteMapFilters } from "~/features/flight/components/Map/Box/Overlay/RouteMapFilters";
 import { AircraftIdentityLabel } from "~/features/flight/components/Map/Element/AircraftIdentityLabel";
 import { FlightPath } from "~/features/flight/components/Map/Element/FlightPath";
 import { GreatCirclePath } from "~/features/flight/components/Map/Element/GreatCirclePath";
@@ -15,6 +15,7 @@ import { MapViewMemory } from "~/features/flight/components/Map/Element/MapViewM
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
 import { FlightSummaryCard } from "~/features/flight/components/Map/FullScreen/FlightSummaryCard";
 import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
+import { isAircraftAt } from "~/features/flight/model/calculation/aircraftAtAirport.calculation";
 import { flightMapPositions } from "~/features/flight/model/calculation/flightMapBounds.calculation";
 import type { Flight, FlightPathElement } from "~/features/flight/model/flight.model";
 import { emphasisOf } from "~/shared/lib/flightData";
@@ -83,8 +84,14 @@ export function FullScreenMap({ flight, path }: Props) {
 
           {path.length > 0 && <MapAircraftMarker path={path} label={<AircraftIdentityLabel flight={flight} />} />}
 
-          <MapAirportLabel airport={flight.departureAirport} />
-          <MapAirportLabel airport={flight.destinationAirport} />
+          <MapAirportLabel
+            airport={flight.departureAirport}
+            hasAircraft={isAircraftAt(flight.departureAirport, path.at(-1))}
+          />
+          <MapAirportLabel
+            airport={flight.destinationAirport}
+            hasAircraft={isAircraftAt(flight.destinationAirport, path.at(-1))}
+          />
 
           <MapEventsHandler
             bounds={mapBounds}
@@ -97,9 +104,8 @@ export function FullScreenMap({ flight, path }: Props) {
           <MapViewMemory initialView={view.current} onViewChange={rememberView} />
         </MapContainer>
       )}
-      <MapOptionsControl
-        triggerClassName="top-16 left-4"
-        placement="below"
+      <RouteMapFilters
+        className="absolute end-4 top-16 z-20"
         projection={projection}
         onProjectionChange={setProjection}
       />

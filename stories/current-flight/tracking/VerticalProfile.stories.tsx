@@ -20,7 +20,6 @@ function LiveProfile({ flight, track }: Props) {
 
   return (
     <FlightProfilePanel
-      controls={null}
       readout={<ProfileReadout path={track} point={cursor === null ? null : track[cursor]} idle="latest" />}
       path={track}
       timesheet={flight.timesheet}

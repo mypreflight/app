@@ -15,6 +15,8 @@ type Return = {
   briefing: EtopsBriefing | null;
   airports: Map<string, Airport>;
   loading: boolean;
+  /** Whether this flight's route has been asked for and answered, with a route or without one. */
+  isSettled: boolean;
   error: Error | null;
   reportFixFuel: ReportFixFuel;
 };
@@ -54,6 +56,7 @@ function useRouteBriefing(flightId: string | null): Return {
   const [briefing, setBriefing] = useState<EtopsBriefing | null>(null);
   const [airports, setAirports] = useState<Map<string, Airport>>(NO_AIRPORTS);
   const [loading, setLoading] = useState(false);
+  const [settledFor, setSettledFor] = useState<string | null>(null);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
@@ -77,6 +80,7 @@ function useRouteBriefing(flightId: string | null): Return {
         }
 
         setBriefing(fetched);
+        setSettledFor(flightId);
 
         const ids = referencedAirportIds(fetched);
         const settled = await Promise.allSettled(ids.map((id) => airportService.fetchById(id)));
@@ -100,6 +104,7 @@ function useRouteBriefing(flightId: string | null): Return {
 
         setBriefing(null);
         setAirports(NO_AIRPORTS);
+        setSettledFor(flightId);
 
         if (isNotFound(reason)) {
           setError(null);
@@ -133,7 +138,7 @@ function useRouteBriefing(flightId: string | null): Return {
     [flightId, flightService],
   );
 
-  return { briefing, airports, loading, error, reportFixFuel };
+  return { briefing, airports, loading, isSettled: flightId !== null && settledFor === flightId, error, reportFixFuel };
 }
 
 export const RouteBriefingContext = createContext<RouteBriefingState | null>(null);

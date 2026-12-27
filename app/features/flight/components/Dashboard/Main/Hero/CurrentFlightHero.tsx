@@ -50,6 +50,8 @@ import { lifecycleSteps } from "~/features/flight/model/calculation/lifecycle.ca
 import type { Flight } from "~/features/flight/model/flight.model";
 import type { FlightPhase, FlightProgress } from "~/features/flight/model/flightProgress.model";
 import { blockEventLabel, nextActionCaption } from "~/features/flight/model/mapper/blockEvents.mapper";
+import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
+import { TrackingView } from "~/features/flight/model/trackingView.model";
 import { OperatorFin } from "~/features/operator/components/OperatorFin";
 import { useParkingPosition } from "~/features/parking-position/hooks/useParkingPosition";
 import { standName } from "~/features/parking-position/model/mapper/standName.mapper";
@@ -238,10 +240,10 @@ function CurrentFlightHeroContent({ flight }: Props) {
   );
 
   const shownView = onGround && !orb ? view : "globe";
-  const trackingPath = `/track/${flight.id}/tracking`;
+  const trackingPath = `/track/${flight.id}`;
   const openTracking = (origin: GlobeOrigin | null) => {
-    if (origin !== null && trackingProjection === "globe" && canMorphIntoTracking()) {
-      openTrackingFromGlobe(navigate, trackingPath, flight, origin);
+    if (origin !== null && !onGround && trackingProjection === "globe" && canMorphIntoTracking()) {
+      openTrackingFromGlobe(navigate, trackFlightPath(flight.id, TrackingView.Cruise), flight, origin);
       return;
     }
 

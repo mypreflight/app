@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { BriefingDocumentLink } from "~/features/flight/components/Briefing/BriefingDocumentLink";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument } from "~/features/flight/model/briefingDocument.model";
 
 const meta = {
   title: "Current flight/Records/Document link",

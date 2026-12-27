@@ -24,6 +24,12 @@ export type ResolvedBlockTime = {
   scheduled: Date;
 };
 
+/** A block time under the name its view gives it: "Landed", "On-block". */
+export type FlightMoment = {
+  event: string;
+  moment: ResolvedBlockTime;
+};
+
 export type BlockTimeSummary = {
   minutes: number;
   scheduledMinutes: number;

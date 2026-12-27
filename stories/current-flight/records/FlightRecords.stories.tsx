@@ -3,10 +3,10 @@ import React from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { FlightStatus } from "~/features/flight";
 import { FlightRecords } from "~/features/flight/components/Briefing/FlightRecords";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument } from "~/features/flight/model/briefingDocument.model";
 import { TrackingView } from "~/features/flight/model/trackingView.model";
 import { UserRole } from "~/features/user/model/user.model";
-import { briefingView, natApi, natCaptain, natFlight, trackingMapView } from "../../fixtures/briefing";
+import { natApi, natCaptain, natFlight, openView } from "../../fixtures/briefing";
 import { withApi } from "../../support/api";
 import { signedInAs } from "../../support/auth";
 import { NAT_STATUSES, type NatArgs, onNatFlight } from "../../support/briefing";
@@ -16,10 +16,7 @@ import { withShellSlots } from "../../support/shell";
 type RecordsArgs = NatArgs & { view: TrackingView; document: BriefingDocument | null };
 
 function Records({ status, view, document }: RecordsArgs) {
-  const flight = natFlight(status);
-  const trackingView = view === TrackingView.Tracking ? trackingMapView(flight, document) : briefingView(flight);
-
-  return <FlightRecords trackingView={{ ...trackingView, document }} />;
+  return <FlightRecords trackingView={openView(natFlight(status), view, document)} />;
 }
 
 function menu(canvasElement: HTMLElement) {
@@ -35,7 +32,7 @@ const meta = {
     status: FlightStatus.InCruise,
     reports: 0,
     captain: natCaptain,
-    view: TrackingView.Tracking,
+    view: TrackingView.Cruise,
     document: null,
   },
   argTypes: {
@@ -48,7 +45,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Where the flight page puts its documents and abnormal actions, on both views. From `md` up the documents go to the side menu's flight panel (`FlightMenu`, drawn here on the left) and Declare emergency and Report diversion to the bottom bar (`FlightBottomBar`, below), which the shell sets at the end of a pilot's pinned airports; below `md` everything ends the page as the records strip. A document opens in the side panel over the view the pilot is on, so the Tracking map stays behind the timesheet. LH82, seeded, with the signed-in pilot as its captain.",
+          "Where the flight page puts its documents and abnormal actions, on every view. From `md` up the documents go to the side menu's flight panel (`FlightMenu`, drawn here on the left) and Declare emergency and Report diversion to the bottom bar (`FlightBottomBar`, below), which the shell sets at the end of a pilot's pinned airports; below `md` everything ends the page as the records strip. A document opens in the side panel over the view the pilot is on, so the map stays behind the timesheet. LH82, seeded, with the signed-in pilot as its captain.",
       },
     },
   },
@@ -60,21 +57,21 @@ type Story = StoryObj<typeof meta>;
 
 export const OnTheTrackingMap: Story = {
   parameters: {
-    docs: { description: { story: "In cruise on the Tracking view." } },
+    docs: { description: { story: "In cruise." } },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(menu(canvasElement).getByRole("link", { name: "Tracking" })).toHaveAttribute("aria-current", "page");
+    await expect(menu(canvasElement).getByRole("link", { name: /^In cruise/ })).toHaveAttribute("aria-current", "page");
     await expect(menu(canvasElement).getByRole("link", { name: "Timesheet" })).toHaveAttribute(
       "href",
-      expect.stringMatching(/\/tracking\?document=timesheet$/),
+      expect.stringMatching(/\/cruise\?document=timesheet$/),
     );
     await expect(canvas.getByRole("button", { name: "Declare emergency" })).toBeEnabled();
   },
 };
 
 export const BeforeOffBlock: Story = {
-  args: { status: FlightStatus.CheckedIn },
+  args: { status: FlightStatus.CheckedIn, view: TrackingView.Preflight },
   parameters: { docs: { description: { story: "Checked in: the abnormal actions wait for off-block." } } },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("button", { name: "Declare emergency" })).toBeDisabled();
@@ -93,7 +90,7 @@ export const TimesheetOpenOverTheMap: Story = {
   play: async ({ canvasElement }) => {
     await expect(await within(canvasElement.ownerDocument.body).findByRole("dialog")).toBeVisible();
     await expect(menu(canvasElement).getByRole("link", { name: "Timesheet" })).toHaveAttribute("aria-current", "page");
-    await expect(menu(canvasElement).getByRole("link", { name: "Tracking" })).not.toHaveAttribute("aria-current");
+    await expect(menu(canvasElement).getByRole("link", { name: /^In cruise/ })).not.toHaveAttribute("aria-current");
   },
 };
 
@@ -126,7 +123,7 @@ export const OnAPhone: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const strip = within(canvas.getByRole("region", { name: "On board, records and abnormal situations" }));
+    const strip = within(canvas.getByRole("region", { name: "Plan, on board, records and abnormal situations" }));
     await expect(strip.getByRole("link", { name: "Timesheet" })).toBeVisible();
     await expect(strip.getByRole("button", { name: "Cancel flight" })).toBeVisible();
     await expect(canvas.queryByRole("region", { name: "Abnormal situations" })).toBeNull();

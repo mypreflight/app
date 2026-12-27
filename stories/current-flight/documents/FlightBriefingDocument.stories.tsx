@@ -8,7 +8,7 @@ import {
   type TrackedFlightContextType,
   useTrackedFlight,
 } from "~/features/flight/hooks/useTrackedFlight";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument } from "~/features/flight/model/briefingDocument.model";
 import type { SpecialServiceRequest } from "~/features/flight/model/flight.model";
 import { natManifest } from "../../fixtures/briefing";
 import {

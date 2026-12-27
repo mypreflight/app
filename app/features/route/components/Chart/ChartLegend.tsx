@@ -1,7 +1,8 @@
 import { useThemeMode } from "flowbite-react";
 import type React from "react";
-import { etopsColor } from "~/features/route/model/mapper/chartColors.mapper";
-import { FLIGHT_COLOR, RUNWAY_COLOR } from "~/shared/lib/mapColors";
+import { etopsLineColor, routeLineColor } from "~/features/route/model/mapper/chartColors.mapper";
+import { ETOPS_LIMIT, ETOPS_REACH, ROUTE_AHEAD } from "~/features/route/model/routeStyle.model";
+import { RUNWAY_COLOR } from "~/shared/lib/mapColors";
 
 type Props = {
   hasTrack: boolean;
@@ -31,7 +32,8 @@ function Entry({ swatch, label }: EntryProps) {
 }
 
 export function ChartLegend({ hasTrack, hasRings }: Props) {
-  const ringColor = etopsColor(useThemeMode().computedMode);
+  const { computedMode } = useThemeMode();
+  const ringColor = etopsLineColor(computedMode);
 
   return (
     <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -39,7 +41,7 @@ export function ChartLegend({ hasTrack, hasRings }: Props) {
         label="Filed route"
         swatch={
           <svg viewBox="0 0 24 4" className="w-6" aria-hidden={true}>
-            <line x1="0" y1="2" x2="24" y2="2" stroke={FLIGHT_COLOR} strokeWidth="2.5" />
+            <line x1="0" y1="2" x2="24" y2="2" stroke={routeLineColor(computedMode)} strokeWidth={ROUTE_AHEAD.width} />
           </svg>
         }
       />
@@ -59,7 +61,7 @@ export function ChartLegend({ hasTrack, hasRings }: Props) {
             label="Rule ring"
             swatch={
               <svg viewBox="0 0 24 4" className="w-6" aria-hidden={true}>
-                <line x1="0" y1="2" x2="24" y2="2" stroke={ringColor} strokeWidth="1" />
+                <line x1="0" y1="2" x2="24" y2="2" stroke={ringColor} strokeWidth={ETOPS_LIMIT.width} />
               </svg>
             }
           />
@@ -67,7 +69,15 @@ export function ChartLegend({ hasTrack, hasRings }: Props) {
             label="Threshold ring"
             swatch={
               <svg viewBox="0 0 24 4" className="w-6" aria-hidden={true}>
-                <line x1="0" y1="2" x2="24" y2="2" stroke={ringColor} strokeWidth="1" strokeDasharray="3 4" />
+                <line
+                  x1="0"
+                  y1="2"
+                  x2="24"
+                  y2="2"
+                  stroke={ringColor}
+                  strokeWidth={ETOPS_REACH.width}
+                  strokeDasharray={ETOPS_REACH.dash.join(" ")}
+                />
               </svg>
             }
           />

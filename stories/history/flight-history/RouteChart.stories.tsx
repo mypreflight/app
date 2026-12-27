@@ -3,7 +3,7 @@ import { expect, waitFor } from "storybook/test";
 import { FlightStatus } from "~/features/flight";
 import type { MapProjection } from "~/features/flight/hooks/useMapProjection";
 import { RouteChart } from "~/features/route/components/Chart/RouteChart";
-import { FLIGHT_COLOR } from "~/shared/lib/mapColors";
+import { routeLineColor } from "~/features/route/model/mapper/chartColors.mapper";
 import { flightFixture } from "../../fixtures/flights";
 import {
   polarBriefing,
@@ -24,7 +24,7 @@ function withRenderer(renderer: MapProjection) {
 }
 
 function drawnRuns(canvasElement: HTMLElement): number[][][] {
-  const paths = canvasElement.querySelectorAll(`path[stroke="${FLIGHT_COLOR}"]`);
+  const paths = canvasElement.querySelectorAll(`path[stroke="${routeLineColor("light")}"]`);
 
   return [...paths].flatMap((path) =>
     (path.getAttribute("d") ?? "")
@@ -61,6 +61,8 @@ const meta = {
 The planned route on the Route tab of a closed flight's Documents, and on the Operations flight's Route page.
 
 - **Route:** every leg between two fixes is a great circle, so it curves on the map instead of running straight.
+- **Names:** the airports at both ends are dots with their ICAO codes. A waypoint is dotted and named once its name has
+  room on the map, so zooming in names more of them; pointing at the line where one lies names it at any zoom.
 - **Oceanic track:** the dotted line is drawn the same way.
 - **Antimeridian:** a route that crosses it stays one continuous line, and the view centres on the route.
 - **Projection:** the top bar switches between the Mercator Leaflet map and a MapLibre globe. The choice is remembered
@@ -115,7 +117,7 @@ export const GlobePolarRoute: Story = {
     await waitFor(
       async () => {
         await expect(canvasElement.querySelector(".maplibregl-canvas")).not.toBeNull();
-        const visibleLabels = [...canvasElement.querySelectorAll<HTMLElement>(".map-airport-label")].filter(
+        const visibleLabels = [...canvasElement.querySelectorAll<HTMLElement>(".map-airport-dot")].filter(
           (label) => label.closest<HTMLElement>(".maplibregl-marker")?.style.display !== "none",
         );
         await expect(visibleLabels).toHaveLength(2);
@@ -135,7 +137,7 @@ export const GlobeEtops: Story = {
     docs: {
       description: {
         story:
-          "An ETOPS 180 plan over the Arctic. Rule and threshold rings around each adequate airport are geodesic circles, so they stay round on the globe instead of stretching towards the pole. The 180-minute rings around Resolute Bay and Utqiagvik cross the pole, beyond the 85° edge of the Mercator tiles, so the globe draws their polar parts in its own projected layer. Entry, equal-time, critical and exit points are pseudo-fixes, drawn and named like TOC and TOD: (ETP IN), (ETP), (CP), (ETP OUT).",
+          "An ETOPS 180 plan over the Arctic. The sea within 60 minutes of each adequate airport is lighter; those circles are geodesic, so they stay round on the globe instead of stretching towards the pole. The 180-minute limit is drawn only where the route crosses it, each stretch named with its airport. A name that has no room yet waits until the map is closer. Entry, equal-time, critical and exit points are diamonds in the same blue: (ETP IN), (ETP), (CP), (ETP OUT).",
       },
     },
   },
@@ -144,16 +146,13 @@ export const GlobeEtops: Story = {
       async () => {
         const names = [...canvasElement.querySelectorAll(".map-fix-label")].map((label) => label.textContent);
         await expect(names).toHaveLength(
-          polarEtopsBriefing.route.fixes.length + (polarEtopsBriefing.etops?.points.length ?? 0),
+          polarEtopsBriefing.route.fixes.length - 2 + (polarEtopsBriefing.etops?.points.length ?? 0),
         );
         await expect(names).toEqual(
           expect.arrayContaining(["(TOC)", "(TOD)", "(ETP IN)", "(ETP)", "(CP)", "(ETP OUT)"]),
         );
-        const polarRings = [
-          ...canvasElement.querySelectorAll('.maplibregl-canvas + svg [data-layer="briefing-rule-rings"]'),
-        ];
-        await expect(polarRings.length).toBeGreaterThan(0);
-        await expect(polarRings.every((ring) => (ring.getAttribute("d") ?? "").startsWith("M"))).toBe(true);
+        const rings = [...canvasElement.querySelectorAll(".map-ring-label")].map((label) => label.textContent);
+        await expect(rings).toEqual(expect.arrayContaining(["60 min", "CYRB 180 min", "PABR 180 min"]));
       },
       { timeout: 10_000 },
     );

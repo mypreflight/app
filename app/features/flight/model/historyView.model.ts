@@ -23,4 +23,4 @@ export type HistoryLocation = {
   tab: HistoryTab;
 };
 
-export const HISTORY_MAP_INTENT: MapIntent = { label: "Whole flight", view: WHOLE_ROUTE };
+export const HISTORY_MAP_INTENT: MapIntent = { label: "Whole flight", view: WHOLE_ROUTE.view };

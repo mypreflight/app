@@ -5,13 +5,17 @@ import type { CabinSeatMap } from "~/features/cabin-layout/model/cabinLayout.mod
 import { type Flight, FlightStatus, type ManifestPassenger } from "~/features/flight";
 import type { TrackedFlightContextType } from "~/features/flight/hooks/useTrackedFlight";
 import type { TrackingViewState } from "~/features/flight/hooks/useTrackingView";
-import type { BriefingDocument, BriefingPhase } from "~/features/flight/model/briefingPhase.model";
-import { oceanicFixes } from "~/features/flight/model/calculation/briefingPhase.calculation";
+import type { BriefingDocument } from "~/features/flight/model/briefingDocument.model";
 import { latestLoadsheets } from "~/features/flight/model/calculation/loadsheets.calculation";
+import { oceanicFixes } from "~/features/flight/model/calculation/routeMilestones.calculation";
+import {
+  currentTrackingView,
+  offeredTrackingViews,
+} from "~/features/flight/model/calculation/trackingView.calculation";
 import type { Pilot } from "~/features/flight/model/flight.model";
 import { parseFlightLoadsheet } from "~/features/flight/model/mapper/loadsheets.mapper";
 import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
-import { TrackingView } from "~/features/flight/model/trackingView.model";
+import { NO_ROUTE_MILESTONES, type TrackingView } from "~/features/flight/model/trackingView.model";
 import type { ApiFlightLoadsheetResponse } from "~/features/flight/request";
 import type { RouteBriefingState } from "~/features/route/hooks/useRouteBriefing";
 import type { EtopsBriefing } from "~/features/route/model/route.model";
@@ -137,25 +141,20 @@ export function natTrackedFlight(flight: Flight): TrackedFlightContextType {
   return { ...trackedFlight(flight), loadsheets: natLoadsheets };
 }
 
-export function briefingView(
+/** The flight page on a view: the flight's own by default. */
+export function openView(
   flight: Flight,
-  phase: BriefingPhase | null = null,
+  view: TrackingView | null = null,
   document: BriefingDocument | null = null,
 ): TrackingViewState {
-  return {
-    view: TrackingView.Briefing,
-    phase,
-    document,
-    pathTo: (view) => trackFlightPath(flight.id, view, phase),
-  };
-}
+  const current = currentTrackingView(flight.status, NO_ROUTE_MILESTONES, true, new Date());
 
-export function trackingMapView(flight: Flight, document: BriefingDocument | null = null): TrackingViewState {
   return {
-    view: TrackingView.Tracking,
-    phase: null,
+    view: view ?? current,
+    current,
+    offered: offeredTrackingViews(true),
     document,
-    pathTo: (view) => trackFlightPath(flight.id, view),
+    pathTo: (next) => trackFlightPath(flight.id, next),
   };
 }
 

@@ -18,6 +18,8 @@ export const STAND_NAMES_PANE: AirportPane = { name: "chart-stand-names", zIndex
 export const TERMINAL_NAMES_PANE: AirportPane = { name: "chart-terminal-names", zIndex: 403 };
 export const BUILDING_NAMES_PANE: AirportPane = { name: "chart-building-names", zIndex: 404 };
 export const ILS_PANE: AirportPane = { name: "chart-ils", zIndex: 409 };
+/** Over the pavement and its paint, under every name. */
+export const TRAIL_PANE: AirportPane = { name: "chart-own-trail", zIndex: 410 };
 export const TAXIWAY_PAINT_PANE: AirportPane = { name: "chart-taxiway-paint", zIndex: 411 };
 export const ONEWAY_PANE: AirportPane = { name: "chart-oneway", zIndex: 411 };
 export const NAVAIDS_PANE: AirportPane = { name: "chart-navaids", zIndex: 411 };

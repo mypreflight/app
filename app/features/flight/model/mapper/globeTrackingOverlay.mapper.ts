@@ -1,13 +1,16 @@
+import type { ThemeMode } from "flowbite-react";
 import type { Airport } from "~/features/airport";
 import { airportRoute } from "~/features/flight/model/calculation/flightMapBounds.calculation";
 import { buildColoredSegments } from "~/features/flight/model/calculation/flightPathSegments.calculation";
 import type { FlightPathElement } from "~/features/flight/model/flight.model";
+import { casingColor } from "~/features/route/model/mapper/chartColors.mapper";
+import { FLOWN_PATH, LINE_CASING_OPACITY } from "~/features/route/model/routeStyle.model";
 import { type GlobeOverlay, lineSource } from "~/shared/lib/globeStyle";
 import { FLIGHT_COLOR } from "~/shared/lib/mapColors";
 
 const DIVERSION_COLOR = "#dc2626";
 
-export function flightPathOverlay(path: FlightPathElement[]): GlobeOverlay {
+export function flightPathOverlay(path: FlightPathElement[], mode: ThemeMode): GlobeOverlay {
   return {
     sources: {
       "tracking-path": lineSource(
@@ -19,11 +22,22 @@ export function flightPathOverlay(path: FlightPathElement[]): GlobeOverlay {
     },
     layers: [
       {
+        id: "tracking-path-casing",
+        type: "line",
+        source: "tracking-path",
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": casingColor(mode),
+          "line-width": FLOWN_PATH.casing,
+          "line-opacity": LINE_CASING_OPACITY,
+        },
+      },
+      {
         id: "tracking-path",
         type: "line",
         source: "tracking-path",
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": ["get", "color"], "line-width": 4 },
+        paint: { "line-color": ["get", "color"], "line-width": FLOWN_PATH.width },
       },
     ],
   };

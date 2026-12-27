@@ -9,12 +9,11 @@ type Props = {
   undrawn: ReportedClosure[];
   unread: ClosureSource[];
   isMissingNotams: boolean;
-  insetStart: number;
   onOpenSource?: (source: ClosureSource) => void;
 };
 
 /** What is closed but not red on the map, so nothing the ATIS or a NOTAM closes goes unsaid. */
-export function UndrawnClosures({ undrawn, unread, isMissingNotams, insetStart, onOpenSource }: Props) {
+export function UndrawnClosures({ undrawn, unread, isMissingNotams, onOpenSource }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const listId = useId();
   const lines = closureLines(undrawn);
@@ -25,18 +24,14 @@ export function UndrawnClosures({ undrawn, unread, isMissingNotams, insetStart, 
   }
 
   return (
-    <section
-      aria-label="Closures not on the map"
-      style={{ insetInlineStart: insetStart }}
-      className="absolute top-14 z-10 w-72 max-w-[calc(100%-4.5rem)] text-gray-700 dark:text-gray-200"
-    >
+    <section aria-label="Closures not on the map" className="w-72 max-w-full text-gray-700 dark:text-gray-200">
       <button
         type="button"
         aria-expanded={isOpen}
         aria-controls={listId}
         onClick={() => setIsOpen((value) => !value)}
         className={twMerge(
-          "flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-sm shadow-sm hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800",
+          "flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 text-xs font-medium shadow-sm hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800",
           isOpen && "w-full rounded-b-none",
         )}
       >

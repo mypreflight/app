@@ -95,7 +95,12 @@ function lngLat([latitude, longitude]: LatLngTuple): [number, number] {
 }
 
 function limitZoomOut(map: MapLibreMap) {
-  map.setMinZoom(minimumGlobeZoom(map.getContainer().clientHeight));
+  const height = map.getContainer().clientHeight;
+
+  // A map on its way out of the page has no height, and no zoom that would fit it.
+  if (height > 0) {
+    map.setMinZoom(minimumGlobeZoom(height));
+  }
 }
 
 function applyTarget(
@@ -625,7 +630,10 @@ export function GlobeMap({
     if (state.detached) return;
 
     const glide =
-      (state.lastKey !== null && (switched || target.key === "aircraft")) || state.glideIn || state.gliding || entered;
+      (state.lastKey !== null && (switched || target.key === "aircraft" || target.key === "flown")) ||
+      state.glideIn ||
+      state.gliding ||
+      entered;
     state.lastKey = target.key;
     state.glideIn = false;
     applyTarget(
@@ -650,7 +658,7 @@ export function GlobeMap({
     map.flyTo({
       center: lngLat(position),
       zoom: Math.max(map.getZoom(), zoom === null ? 0 : toMapLibreZoom(zoom)),
-      padding: { top: free.top, right: free.right, bottom: free.bottom, left: 0 },
+      padding: { top: free.top, right: free.right, bottom: free.bottom, left: free.left ?? 0 },
       duration: GLIDE_MS,
       essential: false,
     });

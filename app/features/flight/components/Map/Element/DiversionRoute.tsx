@@ -6,14 +6,23 @@ import { MapAirportLabel } from "~/features/flight/components/Map/Element/MapAir
 type Props = {
   origin: Airport;
   diversion: Diversion | null;
+  hasAircraft?: boolean;
+  isOpen?: boolean;
+  onClick?: () => void;
 };
 
-export function DiversionRoute({ origin, diversion }: Props) {
+export function DiversionRoute({ origin, diversion, hasAircraft, isOpen, onClick }: Props) {
   if (!diversion) return null;
   return (
     <>
       <GreatCirclePath start={origin} end={diversion.airport} variant="diversion" />
-      <MapAirportLabel airport={diversion.airport} variant="diversion" />
+      <MapAirportLabel
+        airport={diversion.airport}
+        tone="diversion"
+        hasAircraft={hasAircraft}
+        isOpen={isOpen}
+        onClick={onClick}
+      />
     </>
   );
 }
