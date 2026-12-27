@@ -6,5 +6,7 @@ export function translateAuthClient(client: AuthClient): string {
       return "Browser";
     case AuthClient.Transponder:
       return "Transponder";
+    case AuthClient.Maps:
+      return "MyPreflight Maps";
   }
 }
