@@ -8,13 +8,17 @@ import { AircraftDetailsHeader } from "~/features/aircraft/components/AircraftDe
 import { AircraftDetailsTabs } from "~/features/aircraft/components/AircraftDetails/AircraftDetailsTabs";
 import type { AircraftDetailsContext } from "~/features/aircraft/components/AircraftDetails/aircraftDetailsContext";
 import { ConfirmAircraftModal } from "~/features/aircraft/components/AircraftDetails/ConfirmAircraftModal";
+import { MOVEMENT_FILTERS } from "~/features/aircraft/model/calculation/movementTable.calculation";
 import { AircraftService } from "~/features/aircraft/service";
 import { operatorCrumbs } from "~/features/operator/navigation";
 import { OperatorService } from "~/features/operator/service";
 import { useApi } from "~/shared/api/useApi";
 import { usePageTitle } from "~/shared/hooks/usePageTitle";
+import { paramsOf, revalidatesBeyond } from "~/shared/lib/tableFilters";
 import { ContainerEmptyState } from "~/shared/ui/Layout/ContainerEmptyState";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
+
+export const shouldRevalidate = revalidatesBeyond(paramsOf(MOVEMENT_FILTERS));
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   const aircraftService = new AircraftService();
