@@ -7,6 +7,7 @@ export default [
     route("confirm-email", "routes/auth/ConfirmEmailRoute.tsx"),
     route("auth/discord/callback", "routes/auth/DiscordCallbackRoute.tsx"),
     route("activate", "routes/auth/ActivateRoute.tsx"),
+    route("sign-in/maps", "routes/auth/MapsSignInRoute.tsx"),
   ]),
   layout("routes/public/MapLayout.tsx", [
     route("map", "routes/public/MapIndexRoute.tsx"),
