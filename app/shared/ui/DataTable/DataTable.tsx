@@ -21,10 +21,11 @@ type Props<Row> = {
   columns: DataTableColumn<Row>[];
   rows: Row[] | null;
   rowKey: (row: Row) => string;
-  rowHref: (row: Row) => string;
+  rowHref: (row: Row) => string | null;
   rowLabel: (row: Row) => string;
   stackedRow: (row: Row) => ReactNode;
   groupOf: ((row: Row) => RowGroup) | null;
+  columnsFitFrom?: number;
   noun: Noun;
   emptyRow: EmptyRow;
   noMatchRow?: EmptyRow;
@@ -132,15 +133,24 @@ function StackedRows<Row>({ groups, standIn, rowKey, rowHref, rowLabel, stackedR
         </h2>
       )}
       <ul>
-        {rows.map((row) => (
-          <li
-            key={rowKey(row)}
-            className="relative border-t border-gray-200 px-3 py-3 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/60"
-          >
-            <Link to={rowHref(row)} viewTransition aria-label={rowLabel(row)} className="absolute inset-0" />
-            {stackedRow(row)}
-          </li>
-        ))}
+        {rows.map((row) => {
+          const href = rowHref(row);
+
+          return (
+            <li
+              key={rowKey(row)}
+              className={twMerge(
+                "relative border-t border-gray-200 px-3 py-3 dark:border-gray-800",
+                href !== null && "transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60",
+              )}
+            >
+              {href !== null && (
+                <Link to={href} viewTransition aria-label={rowLabel(row)} className="absolute inset-0" />
+              )}
+              {stackedRow(row)}
+            </li>
+          );
+        })}
       </ul>
     </section>
   ));
@@ -150,6 +160,7 @@ export function DataTable<Row>({
   columns,
   rows,
   groupOf,
+  columnsFitFrom = COLUMNS_FIT_FROM,
   noun,
   emptyRow,
   noMatchRow = noMatchRowOf(noun),
@@ -172,7 +183,7 @@ export function DataTable<Row>({
   const { ref, width } = useElementSize<HTMLElement>();
   const [showsFilters, setShowsFilters] = useState(false);
   const filtersId = useId();
-  const isStacked = width > 0 && width < COLUMNS_FIT_FROM;
+  const isStacked = width > 0 && width < columnsFitFrom;
   const isFiltered = activeFilterCount > 0;
   const groups = groupRows(rows ?? [], groupOf);
   const shownColumns = columns.filter(({ isWideOnly }) => !isWideOnly || width >= EVERY_COLUMN_FITS_FROM);

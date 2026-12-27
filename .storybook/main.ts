@@ -294,6 +294,8 @@ const config: StorybookConfig = {
             "Aircraft",
             [
               "Fleet table",
+              "Movement table",
+              ["Table", "Flight", "Reposition airport", "Reposition distance"],
               "Confirm aircraft",
               "Update airframe data",
               "Reposition aircraft",

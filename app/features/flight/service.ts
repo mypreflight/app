@@ -50,6 +50,8 @@ function loadsheetUrl(id: string): string {
   return `/api/v1/flight/${id}/loadsheet`;
 }
 
+const MOST_PER_PAGE = 100;
+
 export class FlightService extends AbstractAuthorizedApiService {
   async fetchAllFlights({ phase = undefined, page = 1, limit = 100, sort, order, captain }: FlightListFilters = {}) {
     const params = new URLSearchParams({
@@ -82,6 +84,22 @@ export class FlightService extends AbstractAuthorizedApiService {
       flights: data.map((flight) => new Flight(flight)),
       totalCount: Number.parseInt(headers.get("X-Total-Count") ?? "0", 10),
     };
+  }
+
+  async fetchFlownBy(aircraftId: string): Promise<Flight[]> {
+    const flights: Flight[] = [];
+    let page = 1;
+    let total: number;
+
+    do {
+      const params = new URLSearchParams({ aircraft: aircraftId, page: String(page), limit: String(MOST_PER_PAGE) });
+      const loaded = await this.fetchFlightPage(params);
+      flights.push(...loaded.flights);
+      total = loaded.totalCount;
+      page += 1;
+    } while ((page - 1) * MOST_PER_PAGE < total);
+
+    return flights;
   }
 
   // Every closed flight the signed-in pilot captained, latest off-block first, with its path outlined

@@ -22,6 +22,7 @@ export function FlightEndCell({ flight, end, links }: Props) {
   const key: BlockEventKey = end === "departure" ? "offBlockTime" : "onBlockTime";
   const { time, provenance, scheduled } = resolveBlockTime(key, flight.timesheet);
   const late = provenance === "scheduled" ? 0 : getTimeDifferenceInMinutes(scheduled, time);
+  const isImpliedByDelay = provenance === "actual" && late !== 0;
   const isOnAnotherDay = !isSameUtcDay(time, flight.timesheet.scheduled.offBlockTime);
 
   return (
@@ -43,7 +44,7 @@ export function FlightEndCell({ flight, end, links }: Props) {
         <span className="flex flex-wrap justify-end gap-x-1.5 text-xs/4 text-gray-500 dark:text-gray-400">
           {isOnAnotherDay && <span className="font-mono">{dateToIcaoDate(time).slice(0, 5)}</span>}
           <span className="whitespace-nowrap">
-            {PROVENANCE[provenance]}
+            <span className={isImpliedByDelay ? "max-sm:sr-only" : undefined}>{PROVENANCE[provenance]}</span>
             {late !== 0 && (
               <span
                 className={

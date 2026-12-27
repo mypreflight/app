@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import type { FlightListLinks } from "~/features/flight/components/List/FlightListLinks";
 import { FlightEndCell } from "~/features/flight/components/Table/Cell/FlightEndCell";
-import { FlightStatus } from "~/features/flight/model/flight.model";
+import { type Flight, FlightStatus } from "~/features/flight/model/flight.model";
 import { flightFixture } from "../../../fixtures/flights";
 import { nextDayArrival } from "../../../fixtures/nextDayArrival";
 import { atWidth, onCard } from "../../../support/frames";
@@ -14,6 +14,18 @@ const links: FlightListLinks = {
   airport: (id) => `/airports/${id}`,
 };
 
+const PHONE = { viewport: { value: "mobile1", isRotated: false } };
+
+function arrivedTheNextDay(): Flight {
+  const flight = nextDayArrival();
+  const { scheduled, estimated } = flight.timesheet;
+
+  return Object.assign(flight, {
+    status: FlightStatus.OnBlock,
+    timesheet: { scheduled, estimated, actual: estimated },
+  });
+}
+
 const meta = {
   title: "Operations/Flight/Flight table/Airport and time",
   component: FlightEndCell,
@@ -24,7 +36,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "An airport and the best time known there: actual, estimated or scheduled, with the minutes it differs from the schedule. An arrival on another day than the departure names the day.",
+          "An airport and the best time known there: actual, estimated or scheduled, with the minutes it differs from the schedule. On a phone those minutes stand without the word actual, which stays for screen readers; an estimate keeps its word. An arrival on another day than the departure names the day.",
       },
     },
   },
@@ -64,5 +76,26 @@ export const ArrivingTheNextDay: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("26DEC")).toBeVisible();
     await expect(canvas.getByText(/\+10/)).toBeVisible();
+  },
+};
+
+export const ArrivedTheNextDayOnAPhone: Story = {
+  args: { end: "arrival", flight: arrivedTheNextDay() },
+  decorators: [atWidth(125)],
+  globals: PHONE,
+  play: async ({ canvas }) => {
+    const day = canvas.getByText("26DEC").getBoundingClientRect();
+    const delay = canvas.getByText(/\+10/).getBoundingClientRect();
+
+    await expect(Math.abs(day.top - delay.top)).toBeLessThan(4);
+    await expect(canvas.getByText("actual").getBoundingClientRect().width).toBeLessThanOrEqual(1);
+  },
+};
+
+export const EstimatedOnAPhone: Story = {
+  args: { end: "arrival", flight: nextDayArrival() },
+  globals: PHONE,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("est.").getBoundingClientRect().width).toBeGreaterThan(1);
   },
 };

@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 type Props = {
-  to: string;
+  to: string | null;
   className?: string;
   children: ReactNode;
 };
@@ -18,7 +18,8 @@ export function LinkedTableRow({ to, className, children }: Props) {
   return (
     <TableRow
       className={twMerge(
-        "bg-white transition-colors hover:bg-gray-50 dark:bg-gray-900 dark:hover:bg-gray-800/60",
+        "bg-white dark:bg-gray-900",
+        to !== null && "transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/60",
         className,
       )}
     >
@@ -28,7 +29,9 @@ export function LinkedTableRow({ to, className, children }: Props) {
               className: twMerge("relative", cell.props.className),
               children: (
                 <>
-                  <Link to={to} viewTransition tabIndex={-1} aria-hidden={true} className="absolute inset-0" />
+                  {to !== null && (
+                    <Link to={to} viewTransition tabIndex={-1} aria-hidden={true} className="absolute inset-0" />
+                  )}
                   {cell.props.children}
                 </>
               ),

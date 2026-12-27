@@ -2,10 +2,10 @@ import React, { useState } from "react";
 import { useToast } from "~/app-state/useToast";
 import { AircraftBaseAirportCard } from "~/features/aircraft/components/AircraftDetails/AircraftBaseAirportCard";
 import { AircraftCurrentStatusCard } from "~/features/aircraft/components/AircraftDetails/AircraftCurrentStatusCard";
-import { AircraftFlightHistoryCard } from "~/features/aircraft/components/AircraftDetails/AircraftFlightHistoryCard";
 import { AircraftTechnicalStatusCard } from "~/features/aircraft/components/AircraftDetails/AircraftTechnicalStatusCard";
 import { useAircraftDetails } from "~/features/aircraft/components/AircraftDetails/aircraftDetailsContext";
 import { RepositionAircraftModal } from "~/features/aircraft/components/AircraftDetails/RepositionAircraftModal";
+import { MovementTable } from "~/features/aircraft/components/Table/MovementTable";
 import { useApi } from "~/shared/api/useApi";
 
 export default function AircraftFlightsTab() {
@@ -28,8 +28,8 @@ export default function AircraftFlightsTab() {
   return (
     <>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <AircraftFlightHistoryCard history={history} repositions={repositions} />
+        <div className="min-w-0 lg:col-span-2">
+          <MovementTable aircraftId={aircraft.id} repositions={repositions} />
         </div>
         <div className="flex flex-col gap-3">
           <AircraftBaseAirportCard baseAirport={aircraft.baseAirport} />
