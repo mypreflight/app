@@ -358,6 +358,7 @@ const config: StorybookConfig = {
             "Pager",
             "Status dot",
           ],
+          "Map basemap",
           "Modal",
           "Zoom controls",
         ],
