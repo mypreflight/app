@@ -101,7 +101,10 @@ function FlightViews({ flight, viewSlug, tabSlug }: FlightViewsProps) {
   }
 
   const known = milestones ?? NO_ROUTE_MILESTONES;
-  const isEntryInSight = entry !== null && (known.oceanicExit === null || now <= known.oceanicExit);
+  const hasLanded = (flight.timesheet.actual?.arrivalTime ?? null) !== null;
+  // A flight that has diverted or landed won't make the crossing its plan still has ahead.
+  const isEntryInSight =
+    entry !== null && diversion === null && !hasLanded && (known.oceanicExit === null || now <= known.oceanicExit);
 
   const { view: shown, document } = trackingView;
   const isLifting = lift !== null && shown !== TrackingView.TaxiOut;

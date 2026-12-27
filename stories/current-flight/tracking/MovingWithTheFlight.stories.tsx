@@ -9,7 +9,8 @@ import { TrackedFlightContext } from "~/features/flight/hooks/useTrackedFlight";
 import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
 import { TrackingView } from "~/features/flight/model/trackingView.model";
 import { UserRole } from "~/features/user/model/user.model";
-import { natApi, natCaptain, natFlight, natTrackedFlight } from "../../fixtures/briefing";
+import { natApi, natBriefing, natCaptain, natFlight, natTrackedFlight } from "../../fixtures/briefing";
+import { natDiversion } from "../../fixtures/documents";
 import { withApi } from "../../support/api";
 import { signedInAs } from "../../support/auth";
 import { onPage } from "../../support/navigation";
@@ -17,17 +18,19 @@ import { onPage } from "../../support/navigation";
 const { id } = natFlight();
 
 const OFF_BLOCK = "Leave the stand";
+const DIVERT = "Divert";
 const BACK = "Back to Preflight";
 
 function FlightLeavingTheStand() {
   const [status, setStatus] = useState(FlightStatus.BoardingFinished);
+  const [isDiverted, setIsDiverted] = useState(false);
   const { pathname } = useLocation();
   const tracked = useMemo(() => {
     const flight = natFlight(status);
     flight.pilot = natCaptain;
 
-    return natTrackedFlight(flight);
-  }, [status]);
+    return { ...natTrackedFlight(flight), diversion: isDiverted ? natDiversion() : null };
+  }, [status, isDiverted]);
 
   return (
     <TrackedFlightContext.Provider value={tracked}>
@@ -35,6 +38,9 @@ function FlightLeavingTheStand() {
         <div className="mb-3 flex gap-4 text-sm">
           <button type="button" className="underline" onClick={() => setStatus(FlightStatus.TaxiingOut)}>
             {OFF_BLOCK}
+          </button>
+          <button type="button" className="underline" onClick={() => setIsDiverted(true)}>
+            {DIVERT}
           </button>
           <Link className="underline" to={trackFlightPath(id, TrackingView.Preflight)}>
             {BACK}
@@ -55,7 +61,11 @@ const meta = {
     onPage(trackFlightPath(id, TrackingView.Preflight)),
     withApi({
       ...natApi,
-      airportService: { ...natApi.airportService, fetchNotams: async () => [] },
+      airportService: {
+        ...natApi.airportService,
+        fetchNotams: async () => [],
+      },
+      flightService: { ...natApi.flightService, fetchEtopsBriefingByFlightId: async () => natBriefing },
       parkingPositionService: { ...natApi.parkingPositionService, fetchAll: async () => [] },
       gateService: { fetchAll: async () => [] },
     }),
@@ -101,5 +111,15 @@ export const WhileThePilotIsBusy: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "Open" }));
     await waitFor(() => expect(canvas.getByRole("heading", { name: "Taxi out" })).toBeVisible());
+  },
+};
+
+/** The top bar counts down to the oceanic entry, until the flight turns away from it. */
+export const DivertedBeforeTheOcean: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvas.getAllByText("Oceanic entry, MALOT")).not.toHaveLength(0));
+    canvas.getByRole("button", { name: DIVERT }).click();
+    await waitFor(() => expect(canvas.queryAllByText("Oceanic entry, MALOT")).toHaveLength(0));
   },
 };
