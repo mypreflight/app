@@ -22,6 +22,7 @@ import {
   closedEnd,
   closuresOf,
   countNotamClosures,
+  withoutClosedRunways,
   withoutNotamClosures,
 } from "~/features/airport/model/calculation/groundClosures.calculation";
 import { ClosureFacility, type ClosureSource, type ReportedClosures } from "~/features/airport/model/closure.model";
@@ -209,7 +210,7 @@ export function AirportBriefingMap({
   runways,
   terminals,
   groundMap,
-  runwaysInUse,
+  runwaysInUse: reportedInUse,
   hasAtis,
   closures: reported,
   wind,
@@ -234,6 +235,11 @@ export function AirportBriefingMap({
   const closures = useMemo(
     () => (showsNotamClosures ? reported : withoutNotamClosures(reported)),
     [reported, showsNotamClosures],
+  );
+  const closedRunwayIds = useClosedGround(null, runways, reported.closures).runwayIds;
+  const runwaysInUse = useMemo(
+    () => (showsNotamClosures ? reportedInUse : withoutClosedRunways(reportedInUse, closedRunwayIds)),
+    [reportedInUse, closedRunwayIds, showsNotamClosures],
   );
   const [standsReachable, setStandsReachable] = useState(false);
   const bounds = useMemo(() => fitBounds(airport, runways, terminals), [airport, runways, terminals]);
@@ -372,7 +378,7 @@ export function AirportBriefingMap({
             closures={runwayClosures}
             onOpenSource={onOpenSource}
             hasAtis={hasAtis}
-            runwaysInUse={runwaysInUse}
+            runwaysInUse={reportedInUse}
             actions={renderRunwayActions?.(selectedRunway.runway)}
             onClose={() => setSelectedRunway(null)}
           />

@@ -250,6 +250,24 @@ export const FlightRunwayClosed: Story = {
   },
 };
 
+export const ClosedRunwayHidden: Story = {
+  args: { closures: closed(closure("07C", "NOTAM A2841/26"), closure("25C", "NOTAM A2841/26")) },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "ATIS K uses 25C while a NOTAM closes it. With the NOTAM closures turned off in the Filters the red goes, and the runway stays grey: it never turns green as one in use.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(runwayEnd(canvasElement, "25C")).toHaveClass("map-runway-end--closed"));
+    await turnOffOnMap(canvasElement, ["NOTAM closures"]);
+    await waitFor(() => expect(runwayEnd(canvasElement, "25C")).toHaveClass("map-runway-end--idle"));
+    await expect(runwayEnd(canvasElement, "18")).toHaveClass("map-runway-end--in-use");
+  },
+};
+
 export const NoAtis: Story = {
   args: {
     runwaysInUse: { arrival: [], departure: [] },
