@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { BriefingDocumentButtons } from "~/features/flight/components/Briefing/BriefingDocumentButtons";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument } from "~/features/flight/model/briefingDocument.model";
 
 const SIMBRIEF_ONLY = "Available for flights planned with SimBrief.";
 

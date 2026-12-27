@@ -4,6 +4,7 @@ export type MapFocusInsets = {
   top: number;
   right: number;
   bottom: number;
+  left?: number;
 };
 
 export type MapFocus = {

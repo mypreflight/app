@@ -20,7 +20,7 @@ import { UserRole } from "~/features/user/model/user.model";
 import { AppShellBars } from "~/shared/ui/Shell/AppShellBars";
 import { SideMenu } from "~/shared/ui/SideMenu/SideMenu";
 import { kennedy, pinnedSnapshot } from "../../fixtures/airportsLibrary";
-import { natApi, natCaptain, natFlight, natTrackedFlight, trackingMapView } from "../../fixtures/briefing";
+import { natApi, natCaptain, natFlight, natTrackedFlight, openView } from "../../fixtures/briefing";
 import { crewProposal, gsxProposal } from "../../fixtures/changeRequests";
 import { frankfurt } from "../../fixtures/frankfurt";
 import { withApi } from "../../support/api";
@@ -359,7 +359,7 @@ export const CabinCrewOnTheFlightPage: Story = {
           <ShellSlotPortal slot={ShellSlot.MenuReadings}>
             <FlightQuickStatus />
           </ShellSlotPortal>
-          <FlightRecords trackingView={trackingMapView(flight)} />
+          <FlightRecords trackingView={openView(flight)} />
         </AdsbProvider>
       </TrackedFlightContext.Provider>
     </InTheApp>
@@ -368,7 +368,7 @@ export const CabinCrewOnTheFlightPage: Story = {
     docs: {
       description: {
         story:
-          "A pilot on the Tracking view of the flight they are checked in for. The Flight place is open, and its panel is what the flight page fills: Briefing and Tracking, the plan, on-board and records documents, Cancel flight, and at the foot the flight's readings.",
+          "A pilot in cruise, on the In cruise view of their flight. The Flight place is open, and its panel is what the flight page fills: the flight's views from Preflight to the debrief, the plan, on-board and records documents, Cancel flight, and at the foot the flight's readings.",
       },
     },
   },
@@ -380,7 +380,7 @@ export const CabinCrewOnTheFlightPage: Story = {
     await panelShows(canvasElement, "Flight");
     const links = panelLinks(canvasElement);
 
-    await expect(await links.findByRole("link", { name: "Tracking" })).toHaveAttribute("aria-current", "page");
+    await expect(await links.findByRole("link", { name: /^In cruise/ })).toHaveAttribute("aria-current", "page");
     for (const group of ["Plan", "On board", "Records"]) {
       await expect(links.getByRole("list", { name: group })).toBeVisible();
     }

@@ -11,6 +11,7 @@ import { alanDoe } from "../../fixtures/fleet";
 import { type FlightFixtureOptions, flightFixture, livePositionEvents, trackedFlight } from "../../fixtures/flights";
 import { signedInAs } from "../../support/auth";
 import { atWidth, onCard } from "../../support/frames";
+import { openedDialog } from "../../support/modal";
 
 type NextStepArgs = FlightFixtureOptions & {
   liveSignal: boolean;
@@ -35,6 +36,12 @@ function readyFlightCaptainedBy(captain: Pilot | null) {
       <NextStepPanel />
     </TrackedFlightContext.Provider>
   );
+}
+
+async function troubleshoot(canvasElement: HTMLElement) {
+  await userEvent.click(within(canvasElement).getByRole("button", { name: /^Troubleshoot/ }));
+
+  return openedDialog(canvasElement, /not detected\?$/);
 }
 
 const gsxBothAutomatic: GsxSettingsResponse = {
@@ -88,15 +95,13 @@ the lifecycle track on narrow ones.
 - **A step to take.** A question heading ("Landed?", "Ready to close the flight?"), one line of context, and the action
   button.
 - **Automatic detection watching.** For off-block, takeoff and arrival, when ADS-B is live and the airport is mapped,
-  the heading reads "Watching for …" and the manual report is only a fallback. The panel then shows the heading, one
-  line on how detection works, and a **See details** toggle that reveals the detection conditions and the manual report
-  button.
+  the heading reads "Watching for …" with one line on how detection works and no button. The cog beside it opens a
+  small window for the day something is missed: what the Transponder sees now, and the report by hand.
 - **Detection unavailable.** When a condition fails, the conditions and the warning-toned report button show straight
   away, because the pilot has to report by hand.
 - **GSX starts the phase.** With the GSX integration and the matching automatic setting on, a checked-in flight reads
   "Board passengers" and a flight on block reads "Deboard passengers". There is no button to press. GSX can fail to
-  start the phase and the panel can't tell, so **Didn’t work? Troubleshoot** reveals a manual start and a link to the
-  GSX integration setup.
+  start the phase and the panel can't tell, so the cog offers a manual start and a link to the GSX integration setup.
 - **Released to someone else.** A ready flight can only be checked in to by the captain Operations released it to, so
   any other pilot reads whose flight it is, or that it awaits a captain, and gets no button.
 - **Closure blocked.** Before closing, an unsettled delay report or an active emergency replaces the context line with
@@ -117,8 +122,7 @@ export const WatchingForArrival: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "Automatic detection is watching, so the manual report and its conditions are tucked behind See details.",
+        story: "Automatic detection is watching, so the manual report and its conditions are tucked behind the cog.",
       },
     },
   },
@@ -126,14 +130,14 @@ export const WatchingForArrival: Story = {
 
 export const WatchingForArrivalExpanded: Story = {
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: /see details/i }));
-    await expect(canvas.getByRole("button", { name: /manually report arrival/i })).toBeVisible();
+    await expect(within(canvasElement).queryByRole("button", { name: /report arrival/i })).toBeNull();
+    const menu = await troubleshoot(canvasElement);
+    await expect(menu.getByRole("button", { name: /report arrival/i })).toBeVisible();
   },
   parameters: {
     docs: {
       description: {
-        story: "After See details: the conditions in green and the alternative-toned manual report button.",
+        story: "The cog pressed: the conditions in green and the manual report.",
       },
     },
   },
@@ -188,7 +192,7 @@ export const BoardWithGsx: Story = {
     await expect(canvas.getByRole("heading", { name: "Board passengers" })).toBeVisible();
     await expect(canvas.getByText("GSX will tell us if you started boarding.")).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /start boarding/i })).not.toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "Didn’t work? Troubleshoot" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /^Troubleshoot/ })).toBeVisible();
   },
 };
 
@@ -197,21 +201,14 @@ export const BoardWithGsxExpanded: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "After Troubleshoot: the outlined button that starts boarding by hand, and the GSX integration setup link.",
+        story: "The cog pressed: the button that starts boarding by hand, and the GSX integration setup link.",
       },
     },
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(canvas.getByRole("button", { name: /troubleshoot/i }));
-    await expect(canvas.getByRole("button", { name: "Hide troubleshooting" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Manually start boarding" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "GSX integration setup" })).toHaveAttribute(
-      "href",
-      "/me/account#gsx",
-    );
+    const menu = await troubleshoot(canvasElement);
+    await expect(menu.getByRole("button", { name: /start boarding/i })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "GSX integration setup" })).toHaveAttribute("href", "/me/account#gsx");
   },
 };
 

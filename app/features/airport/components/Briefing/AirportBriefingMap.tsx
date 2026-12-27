@@ -1,6 +1,15 @@
 import L from "leaflet";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { LuArrowUp, LuMaximize2, LuMinimize2, LuMinus, LuPlus } from "react-icons/lu";
+import {
+  LuArrowUp,
+  LuBuilding2,
+  LuConstruction,
+  LuDoorOpen,
+  LuMaximize2,
+  LuMinimize2,
+  LuPlaneLanding,
+  LuSquareParking,
+} from "react-icons/lu";
 import { MapContainer, Popup, useMap, useMapEvents } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
 import { ClosurePopupCard } from "~/features/airport/components/Briefing/ClosurePopupCard";
@@ -9,7 +18,12 @@ import { StandPopupCard } from "~/features/airport/components/Briefing/StandPopu
 import { UndrawnClosures } from "~/features/airport/components/Briefing/UndrawnClosures";
 import type { Airport } from "~/features/airport/model/airport.model";
 import type { RunwaysInUse } from "~/features/airport/model/atis.model";
-import { closedEnd, closuresOf } from "~/features/airport/model/calculation/groundClosures.calculation";
+import {
+  closedEnd,
+  closuresOf,
+  countNotamClosures,
+  withoutNotamClosures,
+} from "~/features/airport/model/calculation/groundClosures.calculation";
 import { ClosureFacility, type ClosureSource, type ReportedClosures } from "~/features/airport/model/closure.model";
 import type { Wind } from "~/features/airport/model/wind.model";
 import { AirportChart } from "~/features/airport-map/components/AirportChart";
@@ -37,19 +51,24 @@ import type { Runway } from "~/features/runway";
 import { computeRunwayLines } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import type { Terminal } from "~/features/terminal";
 import { padZero } from "~/shared/lib/time";
+import { MapControlReading, MapRoundButton, MapZoomControl } from "~/shared/ui/Map/MapControl";
+import { MapFilters } from "~/shared/ui/Map/MapFilters";
+import { type MapFilterTile, MapFilterTiles } from "~/shared/ui/Map/MapFilterTiles";
 
 export type BriefingMapLayer = "runways" | "terminals" | "parkingPositions" | "gates";
 
-const LAYERS: BriefingMapLayer[] = ["runways", "terminals", "parkingPositions", "gates"];
+type GroundFilter = BriefingMapLayer | "notamClosures";
 
-const LAYER_NAMES: Record<BriefingMapLayer, string> = {
-  runways: "Runways",
-  terminals: "Terminals",
-  parkingPositions: "Stands",
-  gates: "Gates",
-};
+const GROUND_FILTERS: MapFilterTile<GroundFilter>[] = [
+  { key: "runways", label: "Runways", icon: LuPlaneLanding },
+  { key: "terminals", label: "Terminals", icon: LuBuilding2 },
+  { key: "parkingPositions", label: "Stands", icon: LuSquareParking },
+  { key: "gates", label: "Gates", icon: LuDoorOpen },
+  { key: "notamClosures", label: "NOTAM closures", icon: LuConstruction },
+];
 
 const DEFAULT_LAYERS: BriefingMapLayer[] = ["runways", "terminals", "parkingPositions"];
+const CLOSE_UP_FILTERS: GroundFilter[] = ["parkingPositions", "gates"];
 const STAND_ZOOM = 16;
 const NO_LOCATION_EXTENT_METERS = 4000;
 const FIT_PADDING = 32;
@@ -57,9 +76,6 @@ const POPUP_PADDING = 16;
 const POPUP_WIDTH = 232;
 const CLOSURE_POPUP_WIDTH = 300;
 const NO_RUNWAYS: string[] = [];
-
-const CONTROL =
-  "flex size-8 cursor-pointer items-center justify-center text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-gray-200 dark:hover:bg-gray-800";
 
 type Props = {
   airport: Airport;
@@ -81,7 +97,13 @@ type Props = {
   onOpenSource?: (source: ClosureSource) => void;
   renderStandActions?: (parkingPosition: ParkingPosition) => ReactNode;
   renderRunwayActions?: (runway: Runway) => ReactNode;
+  /** What the map follows, under its layers in the filters. */
+  follow?: ReactNode;
+  /** A search over the map, above its layers. */
+  search?: ReactNode;
   className?: string;
+  /** Drawn over the chart, inside the map: the aircraft while it taxies. */
+  children?: ReactNode;
 };
 
 function fitBounds(airport: Airport, runways: Runway[], terminals: Terminal[]): L.LatLngBounds {
@@ -155,20 +177,18 @@ function WindBadge({ wind }: WindBadgeProps) {
       : `Wind from ${padZero(wind.direction, 3)} degrees at ${wind.speed} knots`;
 
   return (
-    <p className="flex items-center gap-2 rounded-full border border-gray-200 bg-white py-1 ps-1 pe-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-      <span className="flex size-6 items-center justify-center rounded-full border border-gray-200 dark:border-gray-700">
-        <LuArrowUp
-          aria-hidden
-          className="size-3.5 text-gray-700 dark:text-gray-200"
-          style={wind.direction === null ? undefined : { transform: `rotate(${(wind.direction + 180) % 360}deg)` }}
-        />
-      </span>
-      <span aria-hidden className="font-mono text-sm font-bold text-gray-900 dark:text-white">
+    <MapControlReading>
+      <LuArrowUp
+        aria-hidden
+        className="size-4"
+        style={wind.direction === null ? undefined : { transform: `rotate(${(wind.direction + 180) % 360}deg)` }}
+      />
+      <span aria-hidden className="font-mono font-bold text-gray-900 dark:text-white">
         {wind.direction === null ? "VRB" : `${padZero(wind.direction, 3)}°`} {wind.speed}
-        <span className="text-xs font-medium text-gray-500">kt</span>
+        <span className="font-medium text-gray-500 dark:text-gray-400">kt</span>
       </span>
       <span className="sr-only">{label}</span>
-    </p>
+    </MapControlReading>
   );
 }
 
@@ -191,7 +211,7 @@ export function AirportBriefingMap({
   groundMap,
   runwaysInUse,
   hasAtis,
-  closures,
+  closures: reported,
   wind,
   standNote,
   assignedStand,
@@ -203,10 +223,18 @@ export function AirportBriefingMap({
   onOpenSource,
   renderStandActions,
   renderRunwayActions,
+  follow,
+  search,
   className,
+  children,
 }: Props) {
   const [map, setMap] = useState<L.Map | null>(null);
   const [layers, setLayers] = useState<BriefingMapLayer[]>(initialLayers);
+  const [showsNotamClosures, setShowsNotamClosures] = useState(true);
+  const closures = useMemo(
+    () => (showsNotamClosures ? reported : withoutNotamClosures(reported)),
+    [reported, showsNotamClosures],
+  );
   const [standsReachable, setStandsReachable] = useState(false);
   const bounds = useMemo(() => fitBounds(airport, runways, terminals), [airport, runways, terminals]);
   const padding = useMemo(
@@ -219,8 +247,21 @@ export function AirportBriefingMap({
   const popupCorner: L.PointTuple = [coveredStart + POPUP_PADDING, POPUP_PADDING];
   const shows = (layer: BriefingMapLayer) => layers.includes(layer);
   const confirmedRunwayIds = hasAtis ? runwaysConfirmedByAtis(flightRunways, runwaysInUse) : [];
-  const toggle = (layer: BriefingMapLayer) =>
-    setLayers((current) => (current.includes(layer) ? current.filter((each) => each !== layer) : [...current, layer]));
+  const counts: Record<GroundFilter, number | undefined> = {
+    runways: computeRunwayLines(runways).length,
+    terminals: terminals.length,
+    parkingPositions: groundMap?.stands.length,
+    gates: groundMap?.gateCount,
+    notamClosures: reported.isMissingNotams ? undefined : countNotamClosures(reported),
+  };
+  const isOn = (filter: GroundFilter) => (filter === "notamClosures" ? showsNotamClosures : shows(filter));
+  const setFilter = (filter: GroundFilter, isShown: boolean) => {
+    if (filter === "notamClosures") {
+      setShowsNotamClosures(isShown);
+      return;
+    }
+    setLayers((current) => [...current.filter((each) => each !== filter), ...(isShown ? [filter] : [])]);
+  };
   const expandLabel = isExpanded ? "Narrow the map" : "Widen the map";
   const [selectedStandId, setSelectedStandId] = useState<string | null>(null);
   const [selectedRunway, setSelectedRunway] = useState<SelectedRunway | null>(null);
@@ -413,88 +454,60 @@ export function AirportBriefingMap({
         <ChartMovement />
         <ZoomReached zoom={STAND_ZOOM} onChange={setStandsReachable} />
         {chart}
+        {children}
         <FitOnceSized bounds={bounds} padding={padding} />
         <MapResizeHandler />
       </MapContainer>
 
-      <fieldset
+      <div
         style={{ insetInlineStart: coveredStart + 12 }}
-        className="absolute top-3 z-10 flex rounded-lg border border-gray-200 bg-white p-0.5 shadow-sm dark:border-gray-700 dark:bg-gray-900"
+        className="pointer-events-none absolute top-3 z-20 flex w-88 max-w-[calc(100%-1.5rem)] flex-col items-start gap-2 [&>*]:pointer-events-auto"
       >
-        <legend className="sr-only">Map layers</legend>
-        {LAYERS.map((layer) => (
-          <button
-            key={layer}
-            type="button"
-            aria-pressed={shows(layer)}
-            title={
-              layer === "parkingPositions" || layer === "gates"
-                ? standsReachable
-                  ? undefined
-                  : "Shown once you zoom in"
-                : undefined
-            }
-            onClick={() => toggle(layer)}
-            className={twMerge(
-              "cursor-pointer rounded-md px-2.5 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-indigo-500",
-              shows(layer)
-                ? "bg-gray-100 font-medium text-gray-900 dark:bg-gray-800 dark:text-white"
-                : "text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white",
-            )}
-          >
-            {LAYER_NAMES[layer]}
-          </button>
-        ))}
-      </fieldset>
-
-      {groundMap !== null && (
-        <UndrawnClosures
-          undrawn={closed.undrawn}
-          unread={closures.unread}
-          isMissingNotams={closures.isMissingNotams}
-          insetStart={coveredStart + 12}
-          onOpenSource={onOpenSource}
-        />
-      )}
-
-      <div className="absolute end-3 top-3 z-10">
-        <div className="flex flex-col divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-900">
-          <button type="button" aria-label="Zoom in" className={CONTROL} onClick={() => map?.zoomIn()}>
-            <LuPlus aria-hidden className="size-4" />
-          </button>
-          <button type="button" aria-label="Zoom out" className={CONTROL} onClick={() => map?.zoomOut()}>
-            <LuMinus aria-hidden className="size-4" />
-          </button>
-          {onToggleExpand !== undefined && (
-            <button
-              type="button"
-              aria-label={expandLabel}
-              title={expandLabel}
-              aria-pressed={isExpanded}
-              className={CONTROL}
-              onClick={onToggleExpand}
-            >
-              {isExpanded ? (
-                <LuMinimize2 aria-hidden className="size-4" />
-              ) : (
-                <LuMaximize2 aria-hidden className="size-4" />
-              )}
-            </button>
-          )}
-        </div>
+        {search !== undefined && <div className="w-full">{search}</div>}
+        {groundMap !== null && (
+          <UndrawnClosures
+            undrawn={closed.undrawn}
+            unread={closures.unread}
+            isMissingNotams={closures.isMissingNotams}
+            onOpenSource={onOpenSource}
+          />
+        )}
       </div>
 
-      {wind !== null && (
-        <div className="absolute end-3 bottom-3 z-10">
-          <WindBadge wind={wind} />
-        </div>
-      )}
+      <div
+        style={{ insetInlineStart: coveredStart + 12 }}
+        className="absolute bottom-3 z-10 flex flex-col items-start gap-2"
+      >
+        {standNote !== null && <MapControlReading>{standNote}</MapControlReading>}
+        {wind !== null && <WindBadge wind={wind} />}
+      </div>
 
-      {standNote !== null && (
-        <span className="absolute start-3 bottom-3 z-10 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-sm text-gray-700 shadow-sm dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200">
-          {standNote}
-        </span>
-      )}
+      <div className="absolute end-3 bottom-3 z-10 flex flex-col items-center gap-2">
+        {onToggleExpand !== undefined && (
+          <MapRoundButton
+            aria-label={expandLabel}
+            title={expandLabel}
+            aria-pressed={isExpanded}
+            onClick={onToggleExpand}
+          >
+            {isExpanded ? <LuMinimize2 aria-hidden /> : <LuMaximize2 aria-hidden />}
+          </MapRoundButton>
+        )}
+        <MapFilters zoom={<MapZoomControl onZoomIn={() => map?.zoomIn()} onZoomOut={() => map?.zoomOut()} />}>
+          <MapFilterTiles
+            title="On the map"
+            tiles={GROUND_FILTERS.map((tile) => ({
+              ...tile,
+              count: counts[tile.key],
+              hint: CLOSE_UP_FILTERS.includes(tile.key) && isOn(tile.key) && !standsReachable ? "close up" : undefined,
+            }))}
+            isOn={isOn}
+            onChange={setFilter}
+            className="*:last:odd:col-span-2"
+          />
+          {follow}
+        </MapFilters>
+      </div>
     </div>
   );
 }

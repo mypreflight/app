@@ -331,20 +331,20 @@ export const DepartureNothingAssigned: Story = {
   },
 };
 
-export const DepartureNothingAssignedAfterOffBlock: Story = {
-  decorators: [onFlight({ status: FlightStatus.TaxiingOut, departureAssigned: false })],
+export const DepartureNothingAssignedInTheAir: Story = {
+  decorators: [onFlight({ status: FlightStatus.InCruise, departureAssigned: false })],
   parameters: {
     docs: {
       description: {
         story:
-          "Taxiing out without a stand or runway: neither can be set any more, and each empty slot says since when.",
+          "In the air without a stand or runway on file: neither can be set any more, and each empty slot says since when.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(await canvas.findByText("Cannot assign after off-block")).toBeInTheDocument();
+    await expect(await canvas.findByText("Cannot assign after takeoff")).toBeInTheDocument();
     await expect(canvas.getByText("Cannot assign after boarding starts")).toBeInTheDocument();
     await expect(canvas.queryByRole("button", { name: /^Set / })).not.toBeInTheDocument();
   },

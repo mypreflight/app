@@ -15,7 +15,6 @@ import { FieldLabel } from "~/shared/ui/Display/FieldLabel";
 const BUTTON_ZOOM_FACTOR = 2;
 
 type Props = {
-  controls: ReactNode;
   readout: ReactNode;
   actions?: ReactNode;
   path: FlightPathElement[];
@@ -94,7 +93,6 @@ function ProfileZoom({ domain, view, onViewChange }: ProfileZoomProps) {
 }
 
 export function FlightProfilePanel({
-  controls,
   readout,
   actions,
   path,
@@ -113,7 +111,6 @@ export function FlightProfilePanel({
       className="rounded-2xl border border-gray-200 bg-white px-3 pt-2.5 pb-2 md:pointer-events-auto dark:border-gray-700 dark:bg-gray-900"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        {controls}
         <div className="flex flex-col gap-0.5">
           <FieldLabel>Vertical profile</FieldLabel>
           <Legend hasPlan={planned.length > 0} />

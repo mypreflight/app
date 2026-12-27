@@ -13,6 +13,8 @@ type Props = {
   icon?: IconType;
   code?: string;
   badge?: number;
+  /** One short word at the end of the row, such as "Now". */
+  mark?: string;
   unavailableReason?: string;
   state?: LinkProps["state"];
   replace?: boolean;
@@ -34,6 +36,7 @@ export function SideMenuRow({
   icon: Icon,
   code,
   badge,
+  mark,
   unavailableReason,
   state,
   replace = false,
@@ -43,7 +46,20 @@ export function SideMenuRow({
     <>
       {Icon && <Icon size={18} className="shrink-0" aria-hidden={true} />}
       {code && <span className="w-8 shrink-0 font-mono font-semibold text-gray-900 dark:text-white">{code}</span>}
-      <span className={code === undefined ? "min-w-0" : "min-w-0 truncate"}>{label}</span>
+      <span
+        className={twMerge(
+          "min-w-0",
+          code !== undefined && "truncate",
+          mark !== undefined && "-me-2 whitespace-nowrap",
+        )}
+      >
+        {label}
+      </span>
+      {mark !== undefined && (
+        <span className="-me-1 ms-auto shrink-0 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
+          {mark}
+        </span>
+      )}
       {badge !== undefined && badge > 0 && <CountBadge count={badge} className="ms-auto" />}
     </>
   );

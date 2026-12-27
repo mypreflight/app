@@ -12,7 +12,7 @@ import { formatTons } from "~/features/flight/components/FuelAndLoadsheet/BuildU
 import type { LoadsheetVariant } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import { VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import { type LoadsheetSelection, useLoadsheetVariant } from "~/features/flight/hooks/useLoadsheetVariant";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument } from "~/features/flight/model/briefingDocument.model";
 import { fuelEnduranceMinutes, plannedLandingFuel } from "~/features/flight/model/calculation/fuelSummary.calculation";
 import { finalisedAt, loadsheetIssuer, weightChange } from "~/features/flight/model/calculation/loadsheets.calculation";
 import type { Flight, FuelBreakdown, Loadsheets } from "~/features/flight/model/flight.model";

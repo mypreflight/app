@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import { type RefObject, useRef } from "react";
 import { useMapSettings } from "~/app-state/useMapSettings";
 import { FixInfoCard } from "~/features/route/components/Chart/FixInfoCard";
 import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
@@ -11,26 +11,28 @@ const FIX_ZOOM = 8;
 
 type Props = {
   isOpen: boolean;
-  topInset: number;
+  /** The map the card lies on, to centre a fix in what the card leaves free of it. */
+  mapRef: RefObject<HTMLElement | null>;
   bottomInset: number;
   onClose: () => void;
   onFocus: (focus: MapFocus) => void;
 };
 
-function freeMapArea(area: DOMRect, card: DOMRect, topInset: number, bottomInset: number): MapFocusInsets {
-  const isBesideCard = card.width < area.width / 2;
+function freeMapArea(map: DOMRect, card: DOMRect, bottomInset: number): MapFocusInsets {
+  const isBesideCard = card.width < map.width / 2;
 
   return {
-    top: isBesideCard ? topInset : topInset + card.bottom - area.top,
-    right: isBesideCard ? area.right - card.left : 0,
+    top: isBesideCard ? 0 : card.bottom - map.top,
+    right: 0,
     bottom: bottomInset,
+    left: isBesideCard ? card.right - map.left : 0,
   };
 }
 
-export function MapFixCard({ isOpen, topInset, bottomInset, onClose, onFocus }: Props) {
+/** The selected fix's card, for the column at the map's top left. */
+export function MapFixCard({ isOpen, mapRef, bottomInset, onClose, onFocus }: Props) {
   const plannedRoute = usePlannedRoute();
-  const { mapSettings, updateMapSettings, intent } = useMapSettings();
-  const areaRef = useRef<HTMLDivElement>(null);
+  const { mapSettings, stopFollowing } = useMapSettings();
   const panelRef = useRef<HTMLDivElement>(null);
   const insights = plannedRoute?.insights ?? [];
   const index = insights.findIndex(({ fix }) => fix.ordinal === plannedRoute?.selectedOrdinal);
@@ -42,15 +44,13 @@ export function MapFixCard({ isOpen, topInset, bottomInset, onClose, onFocus }: 
   }
 
   const centerOn = ({ latitude, longitude }: PlannedRouteFix, zoom: number | null) => {
-    if (mapSettings.autoCenter) {
-      updateMapSettings({ ...mapSettings, mode: intent === null ? mapSettings.mode : "manual", autoCenter: false });
-    }
+    stopFollowing();
 
-    const area = areaRef.current?.getBoundingClientRect();
+    const map = mapRef.current?.getBoundingClientRect();
     const card = panelRef.current?.getBoundingClientRect();
 
-    if (area !== undefined && card !== undefined) {
-      onFocus({ position: [latitude, longitude], zoom, insets: freeMapArea(area, card, topInset, bottomInset) });
+    if (map !== undefined && card !== undefined) {
+      onFocus({ position: [latitude, longitude], zoom, insets: freeMapArea(map, card, bottomInset) });
     }
   };
 
@@ -67,29 +67,20 @@ export function MapFixCard({ isOpen, topInset, bottomInset, onClose, onFocus }: 
 
   return (
     <div
-      ref={areaRef}
-      className="pointer-events-none absolute inset-x-0 z-20 md:overflow-hidden md:[scrollbar-gutter:stable]"
-      style={{ top: topInset, bottom: bottomInset }}
+      {...panelProps}
+      ref={panelRef}
+      className="floating-panel pointer-events-auto flex min-h-0 w-full max-w-88 flex-col max-md:max-h-[45dvh]"
     >
-      <div className="mx-auto flex h-full max-w-7xl items-start justify-end px-3 pt-3 md:px-6">
-        <div
-          {...panelProps}
-          ref={panelRef}
-          className="floating-panel pointer-events-auto flex max-h-[60%] w-full max-w-88 flex-col md:max-h-full"
-        >
-          <FixInfoCard
-            insight={insight}
-            onClose={onClose}
-            onPrevious={stepTo(insights[index - 1])}
-            onNext={stepTo(insights[index + 1])}
-            onCenter={() => centerOn(insight.fix, FIX_ZOOM)}
-            canReportFuel={plannedRoute.canReportFuel}
-            takeoffTime={plannedRoute.takeoffTime}
-            onReportFuel={plannedRoute.reportFixFuel}
-            className="min-h-0"
-          />
-        </div>
-      </div>
+      <FixInfoCard
+        insight={insight}
+        onClose={onClose}
+        onPrevious={stepTo(insights[index - 1])}
+        onNext={stepTo(insights[index + 1])}
+        onCenter={() => centerOn(insight.fix, FIX_ZOOM)}
+        canReportFuel={plannedRoute.canReportFuel}
+        takeoffTime={plannedRoute.takeoffTime}
+        onReportFuel={plannedRoute.reportFixFuel}
+      />
     </div>
   );
 }

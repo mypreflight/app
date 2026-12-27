@@ -32,7 +32,7 @@ type Story = StoryObj<typeof meta>;
 export const OnAFlightPage: Story = {
   render: (args) => (
     <AppTopBar {...args}>
-      <FlightTopBar flight={natFlight()} diverted={false} />
+      <FlightTopBar flight={natFlight()} diverted={false} now={new Date()} />
     </AppTopBar>
   ),
   parameters: { docs: { description: { story: "The flight page puts the flight's identity on the left." } } },
@@ -47,7 +47,7 @@ export const OnAFlightPageWithTheMenuHidden: Story = {
   args: { onShowMenu: fn() },
   render: (args) => (
     <AppTopBar {...args}>
-      <FlightTopBar flight={natFlight()} diverted={false} />
+      <FlightTopBar flight={natFlight()} diverted={false} now={new Date()} />
     </AppTopBar>
   ),
   parameters: {

@@ -1,9 +1,11 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
 import { AircraftRegistrationLink } from "~/features/aircraft/components/Aircraft/AircraftRegistrationLink";
+import { TimeAhead } from "~/features/flight/components/Dashboard/Tracking/Card/TimeAhead";
 import { TimeCertaintyMark } from "~/features/flight/components/Dashboard/Tracking/TimeCertaintyMark";
 import { blockTimeSummary } from "~/features/flight/model/calculation/blockEvents.calculation";
 import type { Flight } from "~/features/flight/model/flight.model";
+import type { OceanicEntry } from "~/features/flight/model/oceanicEntry.model";
 import { OperatorFin } from "~/features/operator/components/OperatorFin";
 import { formatDuration } from "~/shared/lib/time";
 
@@ -19,6 +21,9 @@ type Props = {
   flight: Flight;
   diverted: boolean;
   showsCities?: boolean;
+  /** Null outside an ocean crossing and once it is behind. */
+  entry?: OceanicEntry | null;
+  now: Date;
 };
 
 const STRUCK = "text-gray-500 line-through decoration-2 dark:text-gray-400";
@@ -86,10 +91,22 @@ export function FlightTopBarIdentity({
   );
 }
 
-export function FlightTopBar({ flight, diverted, showsCities = true }: Props) {
+export function FlightTopBar({ flight, diverted, showsCities = true, entry = null, now }: Props) {
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3.5 gap-y-1">
-      <FlightTopBarIdentity flight={flight} diverted={diverted} showsCities={showsCities} />
+    <div className="flex min-w-0 flex-1 items-center gap-5">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3.5 gap-y-1">
+        <FlightTopBarIdentity
+          flight={flight}
+          diverted={diverted}
+          showsCities={showsCities}
+          citiesClassName={entry === null ? undefined : "max-xl:hidden"}
+        />
+      </div>
+      {entry !== null && (
+        <div className="shrink-0 whitespace-nowrap">
+          <TimeAhead label={`Oceanic entry, ${entry.fix}`} at={entry.at} now={now} />
+        </div>
+      )}
     </div>
   );
 }

@@ -67,6 +67,7 @@ export function FlightRecords({ trackingView }: Props) {
         </>
       ) : (
         <BriefingRecordsStrip
+          plan={groups.plan}
           onBoard={groups.onBoard}
           records={groups.records}
           canDeclareEmergency={emergencyPossible}

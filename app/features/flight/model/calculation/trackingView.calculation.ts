@@ -1,31 +1,54 @@
-import type { MapIntent, MapView } from "~/app-state/useMapSettings";
 import { isBeforeOffBlock } from "~/features/flight/model/calculation/flightPhase.calculation";
 import { FlightStatus } from "~/features/flight/model/flight.model";
-import { TrackingView, WHOLE_ROUTE } from "~/features/flight/model/trackingView.model";
+import { type RouteMilestones, TrackingView } from "~/features/flight/model/trackingView.model";
+import { MINUTE_MS } from "~/shared/lib/time";
 
-type ActiveEnd = "departure" | "destination";
+/** Oceanic opens this long before the first oceanic fix, while there is still time to prepare for it. */
+const OCEANIC_LEAD_MS = 30 * MINUTE_MS;
 
-function airport(end: ActiveEnd): MapView {
-  return { centerOn: end, autoCenter: true };
+function airborneView({ oceanicEntry, oceanicExit, topOfDescent }: RouteMilestones, now: Date): TrackingView {
+  if (topOfDescent !== null && now >= topOfDescent) {
+    return TrackingView.Approach;
+  }
+
+  const isOceanic =
+    oceanicEntry !== null &&
+    oceanicExit !== null &&
+    now.getTime() >= oceanicEntry.getTime() - OCEANIC_LEAD_MS &&
+    now <= oceanicExit;
+
+  return isOceanic ? TrackingView.Oceanic : TrackingView.Cruise;
 }
 
-export function automaticTrackingView(status: FlightStatus): TrackingView {
-  return isBeforeOffBlock(status) ? TrackingView.Briefing : TrackingView.Tracking;
-}
-
-export function trackingMapIntent(status: FlightStatus): MapIntent {
+/** The view the flight is in now. Taxi in stays until the flight is closed, and the debrief follows for whoever may read it. */
+export function currentTrackingView(
+  status: FlightStatus,
+  milestones: RouteMilestones,
+  readsDebrief: boolean,
+  now: Date,
+): TrackingView {
   if (isBeforeOffBlock(status)) {
-    return { label: "Departure stand", view: airport("departure") };
+    return TrackingView.Preflight;
   }
 
   switch (status) {
     case FlightStatus.TaxiingOut:
-      return { label: "Taxi out", view: airport("departure") };
+      return TrackingView.TaxiOut;
     case FlightStatus.InCruise:
-      return { label: "Cruise", view: WHOLE_ROUTE };
+      return airborneView(milestones, now);
     case FlightStatus.TaxiingIn:
-      return { label: "Taxi in", view: airport("destination") };
+    case FlightStatus.OnBlock:
+    case FlightStatus.OffboardingStarted:
+    case FlightStatus.OffboardingFinished:
+      return TrackingView.TaxiIn;
     default:
-      return { label: "Arrival stand", view: airport("destination") };
+      return readsDebrief ? TrackingView.Debrief : TrackingView.TaxiIn;
   }
+}
+
+const VIEW_ORDER = Object.values(TrackingView);
+
+/** The views this flight has, in the order a crew lives them. */
+export function offeredTrackingViews(hasOceanicSector: boolean): TrackingView[] {
+  return VIEW_ORDER.filter((view) => view !== TrackingView.Oceanic || hasOceanicSector);
 }

@@ -1,5 +1,6 @@
 import type { NavigateFunction } from "react-router";
 import type { GlobeOrigin } from "~/features/flight/components/Dashboard/Main/Hero/LocationGlobeDriver";
+import { FOLLOWS_FLIGHT } from "~/features/flight/hooks/useTrackingView";
 import type { Flight } from "~/features/flight/model/flight.model";
 import { SHELL_BARS_QUERY } from "~/shared/hooks/useMediaQuery";
 import { minimumGlobeZoom, silhouetteAtZoom, zoomShowingSilhouette } from "~/shared/lib/globeCamera";
@@ -226,7 +227,7 @@ export function openTrackingFromGlobe(navigate: NavigateFunction, to: string, fl
   root.dataset.trackingGlobeEntry = "";
 
   const transition = document.startViewTransition(async () => {
-    await navigate(to, { flushSync: true });
+    await navigate(to, { flushSync: true, state: FOLLOWS_FLIGHT });
     await mountedMap(MOUNT_TIMEOUT_MS);
   });
 

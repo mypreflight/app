@@ -1,4 +1,4 @@
-import { type FitBoundsOptions, type LatLngBounds, point } from "leaflet";
+import { type FitBoundsOptions, type LatLngBounds, latLngBounds, point } from "leaflet";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { useMap } from "react-leaflet";
 import { type MapSettings, useMapSettings } from "~/app-state/useMapSettings";
@@ -21,6 +21,10 @@ type MapEventsHandlerProps = {
 type CenterTarget = MapSettings["centerOn"] | null;
 
 export const AIRPORT_ZOOM = 13;
+
+/** Just after takeoff the map still shows the airport with the land around it. */
+export const FLOWN_CLOSEST_ZOOM = 11.5;
+
 const PAN_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 const ZOOM_KEYS = new Set(["+", "-", "=", "_"]);
 
@@ -35,14 +39,14 @@ export function MapEventsHandler({
   redraw = "every-frame",
 }: MapEventsHandlerProps) {
   const map = useMap();
-  const { mapSettings, updateMapSettings, intent } = useMapSettings();
+  const { mapSettings, stopFollowing } = useMapSettings();
   const lastTarget = useRef<CenterTarget | undefined>(undefined);
   const chosenZoom = useRef<number | null>(initialZoom);
-  const latest = useRef({ mapSettings, updateMapSettings, intent, topInset });
+  const latest = useRef({ stopFollowing, topInset, autoCenter: mapSettings.autoCenter });
 
   useLayoutEffect(() => {
-    latest.current = { mapSettings, updateMapSettings, intent, topInset };
-  }, [mapSettings, updateMapSettings, intent, topInset]);
+    latest.current = { stopFollowing, topInset, autoCenter: mapSettings.autoCenter };
+  }, [stopFollowing, topInset, mapSettings.autoCenter]);
 
   const resetView = useCallback(
     (animate: boolean) => {
@@ -56,14 +60,19 @@ export function MapEventsHandler({
 
       if (mapSettings.centerOn === "aircraft" && aircraftPosition) {
         flyBelowInset([aircraftPosition.latitude, aircraftPosition.longitude], map.getZoom());
-      } else if (mapSettings.centerOn === "route") {
+      } else if (mapSettings.centerOn === "route" || mapSettings.centerOn === "flown") {
+        const isFlown = mapSettings.centerOn === "flown" && aircraftPosition !== undefined;
+        const framed = isFlown
+          ? latLngBounds([departurePosition, [aircraftPosition.latitude, aircraftPosition.longitude]])
+          : bounds;
         if (chosenZoom.current === null) {
-          map.flyToBounds(bounds, {
+          map.flyToBounds(framed, {
             ...motion,
+            maxZoom: isFlown ? FLOWN_CLOSEST_ZOOM : options?.maxZoom,
             paddingTopLeft: point(options?.paddingTopLeft ?? options?.padding ?? [0, 0]).add([0, inset]),
           });
         } else {
-          flyBelowInset(bounds.getCenter(), chosenZoom.current);
+          flyBelowInset(framed.getCenter(), chosenZoom.current);
         }
       } else if (mapSettings.centerOn === "departure") {
         flyBelowInset(departurePosition, chosenZoom.current ?? AIRPORT_ZOOM);
@@ -84,18 +93,14 @@ export function MapEventsHandler({
     }
 
     const isFirstView = previous === undefined;
-    const followsAircraft = previous === "aircraft" && target === "aircraft";
+    const followsAircraft = previous === target && (target === "aircraft" || target === "flown");
     resetView(!isFirstView && (previous !== target || followsAircraft));
   }, [resetView, mapSettings.autoCenter, mapSettings.centerOn]);
 
   useEffect(() => {
     const container = map.getContainer();
 
-    const stopFollowing = () => {
-      const { mapSettings: current, updateMapSettings: update, intent: phaseIntent } = latest.current;
-      if (!current.autoCenter) return;
-      update({ ...current, mode: phaseIntent === null ? current.mode : "manual", autoCenter: false });
-    };
+    const letGo = () => latest.current.stopFollowing();
     let zoomedByUser = false;
     const markUserZoom = () => {
       zoomedByUser = true;
@@ -104,7 +109,7 @@ export function MapEventsHandler({
       if (event.touches.length > 1) markUserZoom();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (PAN_KEYS.has(event.key)) stopFollowing();
+      if (PAN_KEYS.has(event.key)) letGo();
       if (ZOOM_KEYS.has(event.key)) markUserZoom();
     };
     const rememberUserZoom = () => {
@@ -113,14 +118,14 @@ export function MapEventsHandler({
       chosenZoom.current = map.getZoom();
     };
 
-    map.on("dragstart", stopFollowing);
+    map.on("dragstart", letGo);
     map.on("zoomend", rememberUserZoom);
     container.addEventListener("keydown", onKeyDown);
     container.addEventListener("dblclick", markUserZoom);
     container.addEventListener("touchstart", onTouchStart, { passive: true });
 
     return () => {
-      map.off("dragstart", stopFollowing);
+      map.off("dragstart", letGo);
       map.off("zoomend", rememberUserZoom);
       container.removeEventListener("keydown", onKeyDown);
       container.removeEventListener("dblclick", markUserZoom);
@@ -131,14 +136,14 @@ export function MapEventsHandler({
   useMapWheelZoom(map, {
     redraw,
     around: () => {
-      if (!latest.current.mapSettings.autoCenter) return null;
+      if (!latest.current.autoCenter) return null;
 
       const size = map.getSize();
       const inset = Math.min(latest.current.topInset, size.y / 2);
       return point(size.x / 2, inset + (size.y - inset) / 2);
     },
     onZoom: (zoom) => {
-      if (latest.current.mapSettings.autoCenter) chosenZoom.current = zoom;
+      if (latest.current.autoCenter) chosenZoom.current = zoom;
     },
   });
 

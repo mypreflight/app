@@ -30,6 +30,7 @@ export type AirportMap = {
   stands: ParkingPosition[];
   standNames: StandName[];
   gateNames: StandName[];
+  gateCount: number;
   terminalNames: TerminalName[];
   apronNames: AreaName[];
   taxiways: Taxiway[];

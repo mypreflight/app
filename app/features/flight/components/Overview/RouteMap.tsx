@@ -7,8 +7,8 @@ import { AdsbProvider, useAdsbData } from "~/features/adsb/hooks/useAdsbData";
 import { LazyFlightGlobeMap } from "~/features/flight/components/Map/Box/LazyFlightGlobeMap";
 import { AdsbStatusIndicator } from "~/features/flight/components/Map/Box/Overlay/AdsbStatusIndicator";
 import { LiveTelemetry } from "~/features/flight/components/Map/Box/Overlay/LiveTelemetry";
-import { MapOptionsControl } from "~/features/flight/components/Map/Box/Overlay/MapOptionsControl";
 import { MapTopBar } from "~/features/flight/components/Map/Box/Overlay/MapTopBar";
+import { RouteMapFilters } from "~/features/flight/components/Map/Box/Overlay/RouteMapFilters";
 import { FlightGreatCircle } from "~/features/flight/components/Map/Element/FlightGreatCircle";
 import { FlightPath } from "~/features/flight/components/Map/Element/FlightPath";
 import { MapAircraftMarker } from "~/features/flight/components/Map/Element/MapAircraftMarker";
@@ -19,6 +19,7 @@ import { MapViewMemory } from "~/features/flight/components/Map/Element/MapViewM
 import { MapWheelZoom } from "~/features/flight/components/Map/Element/MapWheelZoom";
 import { MapWorldConstraint } from "~/features/flight/components/Map/Element/MapWorldConstraint";
 import { useMapProjection } from "~/features/flight/hooks/useMapProjection";
+import { isAircraftAt } from "~/features/flight/model/calculation/aircraftAtAirport.calculation";
 import { isInFlightStatus } from "~/features/flight/model/calculation/flight.calculation";
 import { flightMapPositions } from "~/features/flight/model/calculation/flightMapBounds.calculation";
 import type { Flight } from "~/features/flight/model/flight.model";
@@ -102,8 +103,14 @@ function RouteMapContent({ flight }: Props) {
               <MapWorldConstraint crossAntimeridian={true} />
               <FlightGreatCircle start={flight.departureAirport} end={flight.destinationAirport} />
               <FlightPath path={flightPath} />
-              <MapAirportLabel airport={flight.departureAirport} />
-              <MapAirportLabel airport={flight.destinationAirport} />
+              <MapAirportLabel
+                airport={flight.departureAirport}
+                hasAircraft={isAircraftAt(flight.departureAirport, flightPath.at(-1))}
+              />
+              <MapAirportLabel
+                airport={flight.destinationAirport}
+                hasAircraft={isAircraftAt(flight.destinationAirport, flightPath.at(-1))}
+              />
               {flightPath.length > 0 && <MapAircraftMarker path={flightPath} />}
               <MapResizeHandler />
               <MapWheelZoom />
@@ -119,9 +126,9 @@ function RouteMapContent({ flight }: Props) {
             <AdsbStatusIndicator status={flight.status} isOnline={flightPath.length > 0} />
           </MapTopBar>
 
-          <MapOptionsControl size="sm" projection={projection} onProjectionChange={setProjection} />
+          <RouteMapFilters projection={projection} onProjectionChange={setProjection} />
 
-          <MapAttribution withAirspace={true} />
+          <MapAttribution withAirspace={true} className="right-auto left-1 max-w-[calc(100%-4.5rem)]" />
         </MapSettingsProvider>
       </div>
     </TransparentContainer>

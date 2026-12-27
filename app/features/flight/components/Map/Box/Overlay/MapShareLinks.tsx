@@ -1,8 +1,7 @@
-import { Button, Tooltip } from "flowbite-react";
 import { useEffect, useState } from "react";
 import { LuCheck, LuExternalLink, LuLink } from "react-icons/lu";
-import { Link } from "react-router";
 import { IconSwap } from "~/shared/ui/Display/IconSwap";
+import { MapControlButton, MapControlGroup } from "~/shared/ui/Map/MapControl";
 
 const COPIED_FEEDBACK_MS = 2000;
 
@@ -10,8 +9,10 @@ type Props = {
   flightId: string;
 };
 
+/** The flight's public page: opened beside this one, or copied to send to someone. */
 export function MapShareLinks({ flightId }: Props) {
   const [copied, setCopied] = useState(false);
+  const publicPath = `/map/${flightId}`;
 
   useEffect(() => {
     if (!copied) return;
@@ -20,37 +21,30 @@ export function MapShareLinks({ flightId }: Props) {
     return () => window.clearTimeout(reset);
   }, [copied]);
 
-  const handleCopy = () => {
-    const trackingUrl = `${window.location.origin}/map/${flightId}`;
-    navigator.clipboard.writeText(trackingUrl).then(() => setCopied(true));
+  const copy = () => {
+    navigator.clipboard.writeText(`${window.location.origin}${publicPath}`).then(() => setCopied(true));
   };
 
   const openLabel = "Open full-screen tracking in new tab";
   const copyLabel = copied ? "Tracking link copied" : "Copy tracking link to clipboard";
 
   return (
-    <div className="flex gap-2">
-      <Tooltip content={openLabel} style="auto">
-        <Button
-          as={Link}
-          to={`/map/${flightId}`}
-          aria-label={openLabel}
-          target="_blank"
-          size="xs"
-          color="light"
-          className="pointer-coarse:size-11"
-        >
-          <LuExternalLink aria-hidden={true} />
-        </Button>
-      </Tooltip>
-      <Tooltip content={copyLabel} style="auto">
-        <Button size="xs" aria-label={copyLabel} color="light" onClick={handleCopy} className="pointer-coarse:size-11">
-          <IconSwap current={copied ? "copied" : "idle"} icons={{ idle: <LuLink />, copied: <LuCheck /> }} />
-        </Button>
-      </Tooltip>
+    <MapControlGroup label="Share this flight">
+      <MapControlButton
+        aria-label={openLabel}
+        title={openLabel}
+        icon={<LuExternalLink aria-hidden={true} />}
+        onClick={() => window.open(publicPath, "_blank", "noopener")}
+      />
+      <MapControlButton
+        aria-label={copyLabel}
+        title={copyLabel}
+        icon={<IconSwap current={copied ? "copied" : "idle"} icons={{ idle: <LuLink />, copied: <LuCheck /> }} />}
+        onClick={copy}
+      />
       <span role="status" className="sr-only">
         {copied ? "Tracking link copied" : ""}
       </span>
-    </div>
+    </MapControlGroup>
   );
 }

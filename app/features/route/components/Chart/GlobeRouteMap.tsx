@@ -6,6 +6,7 @@ import { airportGlobeMarkers } from "~/features/flight/components/Map/Globe/glob
 import {
   fixGlobeMarkers,
   hoveredFixKey,
+  ringAirportGlobeMarkers,
   ringTitleGlobeMarkers,
   selectableFixOrdinal,
 } from "~/features/route/components/Chart/routeGlobeMarkers";
@@ -60,6 +61,7 @@ export function GlobeRouteMap({ flight, briefing, state, initialView, onViewChan
       ...airportGlobeMarkers(departureAirport),
       ...airportGlobeMarkers(destinationAirport),
       ...fixGlobeMarkers(scene, 1, hoveredFix),
+      ...ringAirportGlobeMarkers(scene),
       ...ringTitleGlobeMarkers(scene),
     ],
     [departureAirport, destinationAirport, scene, hoveredFix],

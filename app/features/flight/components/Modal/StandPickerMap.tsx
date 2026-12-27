@@ -1,6 +1,5 @@
 import L from "leaflet";
 import { useMemo, useState } from "react";
-import { LuMinus, LuPlus } from "react-icons/lu";
 import { MapContainer, Marker } from "react-leaflet";
 import { twMerge } from "tailwind-merge";
 import type { Airport } from "~/features/airport";
@@ -25,6 +24,7 @@ import { standName } from "~/features/parking-position/model/mapper/standName.ma
 import type { Runway } from "~/features/runway";
 import type { Terminal } from "~/features/terminal";
 import { escapeHtml } from "~/shared/lib/escapeHtml";
+import { MapZoomControl } from "~/shared/ui/Map/MapControl";
 
 type Props = {
   airport: Airport;
@@ -42,9 +42,6 @@ const STAND_ZOOM = 17;
 const STANDS_FROM_ZOOM = 14;
 const NO_STANDS_EXTENT_M = 4000;
 const NO_RUNWAYS: string[] = [];
-const CONTROL =
-  "flex size-8 cursor-pointer items-center justify-center text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 dark:text-gray-200 dark:hover:bg-gray-800";
-
 function standPosition(stand: ParkingPosition | undefined): L.LatLngTuple | null {
   return stand?.coordinates ? [stand.coordinates.latitude, stand.coordinates.longitude] : null;
 }
@@ -154,14 +151,11 @@ export function StandPickerMap({
         <MapResizeHandler />
       </MapContainer>
 
-      <div className="absolute end-3 top-3 z-10 flex flex-col divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm dark:divide-gray-700 dark:border-gray-700 dark:bg-gray-900">
-        <button type="button" aria-label="Zoom in" className={CONTROL} onClick={() => map?.zoomIn()}>
-          <LuPlus aria-hidden className="size-4" />
-        </button>
-        <button type="button" aria-label="Zoom out" className={CONTROL} onClick={() => map?.zoomOut()}>
-          <LuMinus aria-hidden className="size-4" />
-        </button>
-      </div>
+      <MapZoomControl
+        onZoomIn={() => map?.zoomIn()}
+        onZoomOut={() => map?.zoomOut()}
+        className="absolute end-3 bottom-3 z-10"
+      />
     </div>
   );
 }

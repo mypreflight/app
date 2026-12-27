@@ -16,7 +16,6 @@ import { FuelPlan } from "~/features/flight/components/FuelAndLoadsheet/FuelPlan
 import { FuelReports } from "~/features/flight/components/FuelAndLoadsheet/FuelReports";
 import { type LoadsheetVariant, VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import { useLoadsheetVariant } from "~/features/flight/hooks/useLoadsheetVariant";
-import { flownTrack, oceanicFixes } from "~/features/flight/model/calculation/briefingPhase.calculation";
 import {
   aboveMinimumTakeoffFuel,
   fuelEnduranceMinutes,
@@ -30,6 +29,7 @@ import {
   shownLoadsheetIssuer,
   weightChange,
 } from "~/features/flight/model/calculation/loadsheets.calculation";
+import { flownTrack, oceanicFixes } from "~/features/flight/model/calculation/routeMilestones.calculation";
 import type { Flight, FlightLoadsheet, FuelBreakdown, Loadsheets } from "~/features/flight/model/flight.model";
 import { type RouteBriefingState, usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import {

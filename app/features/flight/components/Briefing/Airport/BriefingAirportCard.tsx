@@ -63,7 +63,7 @@ const PARKING_POSITION_CHANGEABLE: Record<AirportEnd, (status: FlightStatus) => 
 };
 
 const RUNWAY_LOCKED_AFTER: Record<AirportEnd, string> = {
-  departure: "off-block",
+  departure: "takeoff",
   arrival: "arrival",
 };
 

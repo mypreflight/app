@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { BriefingPhaseHeader } from "~/features/flight/components/Briefing/BriefingPhaseHeader";
 import { FlightPlanRevisionButton } from "~/features/flight/components/Briefing/FlightPlanRevisionReview";
 import { FlightPlanRevisionModal } from "~/features/flight/components/Modal/FlightPlanRevisionModal";
 import {
@@ -172,7 +171,7 @@ const meta = {
     docs: {
       description: {
         component: `
-Opens from **New F-PLN revision available** under the Preflight briefing's title, for the captain of a flight imported
+Opens from **New F-PLN revision available** above the Preflight view's cards, for the captain of a flight imported
 from SimBrief, and from the notice under the flight header for Operations. It compares the newer SimBrief plan with the
 plan the flight uses now and lists only what changes.
 
@@ -331,26 +330,13 @@ export const AfterBoarding: Story = {
   },
 };
 
-export const InTheBriefingHeader: StoryObj = {
-  render: () => (
-    <BriefingPhaseHeader
-      title="Preflight briefing"
-      summary="Boston · off-block 13:00z"
-      notice={<FlightPlanRevisionButton onClick={fn()} />}
-    />
-  ),
+export const TheButtonThatOpensIt: StoryObj = {
+  render: () => <FlightPlanRevisionButton onClick={fn()} />,
   parameters: {
-    docs: {
-      description: {
-        story: "Where the captain finds a waiting revision: under the Preflight briefing's summary line.",
-      },
-    },
+    docs: { description: { story: "How the captain finds a waiting revision on Preflight." } },
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { name: "Preflight briefing" })).toBeVisible();
-    await expect(canvas.getByText("Boston · off-block 13:00z")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "New F-PLN revision available" })).toHaveAttribute(
+    await expect(within(canvasElement).getByRole("button", { name: "New F-PLN revision available" })).toHaveAttribute(
       "aria-haspopup",
       "dialog",
     );

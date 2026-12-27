@@ -160,6 +160,7 @@ export function toAirportMap(ground: GroundDetail, records: AirportRecords): Air
     stands,
     standNames: standNames(stands, joinedStandLines),
     gateNames: gateNames(gates),
+    gateCount: gates.length,
     terminalNames: terminalNames(terminals),
     apronNames: apronNames(aprons, taxiways, [...terminalPaths, ...terminalBuildingPaths]),
     taxiways,

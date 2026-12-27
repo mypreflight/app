@@ -14,7 +14,7 @@ import { NewManifestVersionNotice } from "~/features/flight/components/Cabin/New
 import { LoadsheetChange } from "~/features/flight/components/FuelAndLoadsheet/LoadsheetChange";
 import { type LoadsheetVariant, VariantSwitch } from "~/features/flight/components/FuelAndLoadsheet/VariantSwitch";
 import { useLoadsheetVariant } from "~/features/flight/hooks/useLoadsheetVariant";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument } from "~/features/flight/model/briefingDocument.model";
 import {
   cabinCounts,
   loadChanges,

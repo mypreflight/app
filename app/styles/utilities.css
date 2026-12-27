@@ -63,57 +63,22 @@ input:-webkit-autofill:focus {
 }
 
 .map-aircraft-icon {
-  @apply fill-indigo-900;
+  overflow: visible;
+  fill: #4f46e5;
+  stroke: #fff;
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  filter: drop-shadow(0 1px 1.5px rgb(3 7 18 / 0.45));
 }
 .dark .map-aircraft-icon {
-  @apply fill-indigo-300 stroke-gray-950;
-  stroke-width: 1.5px;
-  paint-order: stroke;
+  fill: #c7d2fe;
+  stroke: #1e1b4b;
 }
 
-.map-airport-label {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
-  text-shadow:
-    0 0 2px #fff,
-    0 0 3px #fff,
-    0 0 5px #fff;
-}
-.dark .map-airport-label {
-  text-shadow:
-    0 0 2px #0b0e14,
-    0 0 3px #0b0e14,
-    0 0 5px #0b0e14;
-}
-.map-airport-label__code {
-  @apply font-mono font-bold text-sm text-indigo-600 dark:text-indigo-300;
-}
-.map-airport-label__sep {
-  @apply text-sm text-indigo-300 dark:text-indigo-500;
-}
-.map-airport-label__name {
-  @apply font-semibold text-sm text-indigo-600 dark:text-indigo-300;
-}
-.map-airport-label--diversion .map-airport-label__code,
-.map-airport-label--diversion .map-airport-label__name {
-  @apply text-red-600 dark:text-red-300;
-}
-.map-airport-label--diversion .map-airport-label__sep {
-  @apply text-red-300 dark:text-red-500;
-}
-
-.map-fix-label {
-  @apply font-mono text-xs font-bold text-gray-600/70 dark:text-gray-300/70;
+.map-fix-label,
+.map-ring-label {
   --map-label-halo: #fff;
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform: translate(5px, -115%);
-  white-space: nowrap;
-  transition: color 150ms ease;
   text-shadow:
     -1px -1px 0 var(--map-label-halo),
     0 -1px 0 var(--map-label-halo),
@@ -125,44 +90,55 @@ input:-webkit-autofill:focus {
     1px 1px 0 var(--map-label-halo),
     0 0 3px var(--map-label-halo);
 }
-.dark .map-fix-label {
+.dark :is(.map-fix-label, .map-ring-label) {
   --map-label-halo: #0b0e14;
 }
+
+.map-fix-label {
+  @apply font-mono text-xs font-semibold text-gray-700 dark:text-gray-300;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(5px, -115%);
+  white-space: nowrap;
+}
 .map-fix-label--etops {
-  @apply text-sky-700/70 dark:text-etops-night/70;
+  @apply font-bold text-sky-700 dark:text-etops-night;
+  /* Below the line, clear of the waypoints named above it. */
+  transform: translate(7px, 15%);
 }
-.map-fix-label:hover,
-.map-fix-label--active {
-  @apply text-gray-600 dark:text-gray-300;
+/* A name without room yet: it shows while its waypoint is pointed at. */
+.map-fix-label--waiting {
+  visibility: hidden;
 }
-.map-fix-label--etops:hover,
-.map-fix-label--etops.map-fix-label--active {
-  @apply text-sky-700 dark:text-etops-night;
+.map-fix-label--active,
+.map-fix-label:hover {
+  @apply text-gray-950 dark:text-white;
+  visibility: visible;
 }
-@media (prefers-reduced-motion: reduce) {
-  .map-fix-label {
-    transition: none;
-  }
+.map-fix-label--etops:is(.map-fix-label--active, :hover) {
+  @apply text-sky-900 dark:text-white;
 }
 .map-fix-passive.leaflet-interactive {
   cursor: inherit;
 }
 
+.map-etops-point {
+  @apply absolute size-2 border-[1.5px] border-white bg-sky-700 dark:border-gray-950 dark:bg-etops-night;
+  box-sizing: content-box;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
 .map-ring-label {
-  @apply font-mono text-xs font-bold text-sky-700 dark:text-etops-night;
+  @apply text-xs/4 font-bold text-sky-700 dark:text-etops-night;
   position: absolute;
   left: 0;
   top: 0;
   transform: translate(-50%, -50%);
   white-space: nowrap;
-  text-shadow:
-    0 0 2px #fff,
-    0 0 3px #fff;
 }
-.dark .map-ring-label {
-  text-shadow:
-    0 0 2px #0b0e14,
-    0 0 3px #0b0e14;
+.map-ring-label--threshold {
+  @apply font-semibold;
 }
 
 .airport-shape-polygon {
@@ -535,27 +511,8 @@ html[data-app-entry] [data-app-entry-content] {
   }
 }
 
-::view-transition-group(tracking-cards) {
-  animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-}
-::view-transition-old(tracking-cards) {
-  display: none;
-}
-::view-transition-new(tracking-cards) {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(tracking-cards) {
-    animation-duration: 0.01ms;
-  }
-}
-
 html[data-tracking-globe-entry] [data-tracking-map] {
   view-transition-name: tracking-globe;
-}
-html[data-tracking-globe-entry] [data-tracking-overlay] {
-  view-transition-name: tracking-overlay;
 }
 ::view-transition-group(tracking-globe) {
   z-index: 1;
@@ -568,12 +525,6 @@ html[data-tracking-globe-entry] [data-tracking-overlay] {
 }
 ::view-transition-old(tracking-globe) {
   z-index: 1;
-}
-::view-transition-group(tracking-overlay) {
-  z-index: 2;
-}
-::view-transition-new(tracking-overlay) {
-  animation: none;
 }
 
 .location-map {
@@ -1304,21 +1255,6 @@ button:not(:disabled),
   ::view-transition-old(history-cards),
   ::view-transition-old(history-profile) {
     animation-duration: 0.01ms;
-  }
-}
-
-[data-tracking-overlay] [data-entering] > * {
-  animation: tracking-cards-in 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-}
-@keyframes tracking-cards-in {
-  from {
-    opacity: 0;
-    transform: translateY(-12px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-tracking-overlay] [data-entering] > * {
-    animation: none;
   }
 }
 
@@ -2472,4 +2408,39 @@ button:not(:disabled),
 .leaflet-airport-runways-pane > svg,
 .leaflet-airport-runway-status-pane > svg {
   pointer-events: none;
+}
+
+/* The pilot's own aircraft over an airport's chart: bright, with a light edge against the greys and blues around it. */
+.own-aircraft-trail {
+  stroke: #4f46e5;
+}
+.dark .own-aircraft-trail {
+  stroke: #a5b4fc;
+}
+
+/* Takeoff: the airport goes at once, and only the land and the aircraft are left to pull back from. */
+.map-lifting .leaflet-map-pane > .leaflet-pane:not(.leaflet-tile-pane, .leaflet-marker-pane) {
+  opacity: 0;
+  transition: opacity 350ms ease-out;
+}
+.map-lifting .leaflet-marker-pane > :not(.own-aircraft) {
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+[data-leaving] .airport-chart > :not(.leaflet-container) {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.map-airport-dot-name {
+  text-shadow:
+    0 0 2px #fff,
+    0 0 2px #fff,
+    0 0 3px #fff;
+}
+.dark .map-airport-dot-name {
+  text-shadow:
+    0 0 2px #0b0e14,
+    0 0 2px #0b0e14,
+    0 0 3px #0b0e14;
 }

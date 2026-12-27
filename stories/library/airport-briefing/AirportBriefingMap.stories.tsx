@@ -12,6 +12,7 @@ import {
   frankfurtWithOutline,
 } from "../../fixtures/airportBriefing";
 import { closed, closure, NOTHING_CLOSED } from "../../fixtures/closures";
+import { closeMapFilters, openedMapFilters, turnOffOnMap } from "../../support/mapFilters";
 
 const frankfurtMap = toAirportMap(NO_GROUND_DETAIL, {
   runways: frankfurtLayoutRunways,
@@ -19,6 +20,8 @@ const frankfurtMap = toAirportMap(NO_GROUND_DETAIL, {
   parkingPositions: frankfurtLayoutStands,
   gates: frankfurtLayoutGates,
 });
+
+const SHOWN_CLOSE_UP = "close up";
 
 const byDesignator = (designator: string) =>
   frankfurtLayoutRunways.find((runway) => runway.designator === designator)?.id ?? "";
@@ -39,11 +42,12 @@ async function zoomOnce(canvasElement: HTMLElement, zoom: () => void) {
 }
 
 async function zoomUntilStands(canvasElement: HTMLElement, zoom: () => void) {
-  const stands = within(canvasElement).getByRole("button", { name: "Stands" });
-  for (let step = 0; step < 8 && stands.hasAttribute("title"); step += 1) {
+  const stands = (await openedMapFilters(canvasElement)).getByRole("checkbox", { name: "Stands" });
+  for (let step = 0; step < 8 && stands.hasAttribute("aria-describedby"); step += 1) {
     await zoomOnce(canvasElement, zoom);
   }
-  await waitFor(() => expect(stands).not.toHaveAttribute("title"));
+  await waitFor(() => expect(stands).not.toHaveAttribute("aria-describedby"));
+  await closeMapFilters(canvasElement);
 }
 
 async function zoomToStands(canvasElement: HTMLElement) {
@@ -122,10 +126,10 @@ before that, and not at all when even the block is too small, so from far out a 
 and any yellow displaced section. Past each end an oval, turned to point along that end's course, names it and its
 magnetic course: green with a light green outline for a runway the ATIS puts in use, maroon otherwise, and grey for
 every end while no ATIS is on hand. A runway the ATIS or a NOTAM closes has maroon ovals and red pavement. Ovals and lengths grow with the runway; an end out of view keeps its oval on the runway at the map's edge,
-and each length sits on the visible part clear of the other runways and labels. The wind sits in the bottom right
-corner, the pilot's stand on the drawer in the bottom left. Stands and gates show from stand level (zoom 16), because
-an airport like Frankfurt has hundreds; their layer buttons say so until then. Clicking a stand opens its popup, with
-the page's actions under it. Each layer can be hidden. The expand button widens the map across its own row; the page
+and each length sits on the visible part clear of the other runways and labels. The zoom sits in the bottom right corner with
+the Filters above it, as on MyPreflight Maps: a tile for each layer with how many of them the airport has, and one for the
+red of what the NOTAMs close. In the bottom left are the pilot's stand and the wind. Stands and gates show from stand level (zoom 16), because an airport like Frankfurt has
+hundreds; their tiles there say so until then. Clicking a stand opens its popup, with the page's actions under it. The expand button widens the map across its own row; the page
 decides what that means.
 `,
       },
@@ -142,7 +146,9 @@ export const Framed: Story = {
     const canvas = within(canvasElement);
     await waitFor(() => expect(runwayEnd(canvasElement, "25L")).toHaveTextContent(/^25L\d{3}°$/));
     await expect(canvas.getByText("Your stand: V155")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Stands" })).toHaveAttribute("title", "Shown once you zoom in");
+    const filters = await openedMapFilters(canvasElement);
+    await expect(filters.getByRole("checkbox", { name: "Stands" })).toHaveAccessibleDescription(SHOWN_CLOSE_UP);
+    await closeMapFilters(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Widen the map" }));
     await expect(args.onToggleExpand).toHaveBeenCalled();
   },
@@ -156,7 +162,7 @@ export const YourStand: Story = {
     docs: {
       description: {
         story:
-          "The pilot's own stand is a pin with its name and ARR or DEP, shown at every zoom and with the Stands layer off; it opens the stand's popup.",
+          "The pilot's own stand is a pin with its name and ARR or DEP, shown at every zoom and with Stands off in the Filters; it opens the stand's popup.",
       },
     },
   },
@@ -398,9 +404,7 @@ export const RunwayPopup: Story = {
 
 export const LayerHidden: Story = {
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Runways" }));
-    await expect(canvas.getByRole("button", { name: "Runways" })).toHaveAttribute("aria-pressed", "false");
+    await turnOffOnMap(canvasElement, ["Runways"]);
     await waitFor(() => expect(runwayEnd(canvasElement, "25L")).toBeNull());
   },
 };

@@ -5,7 +5,9 @@ import { usePlannedRoute } from "~/features/route/hooks/useRouteBriefing";
 import type { GlobeInsets } from "~/shared/lib/globeCamera";
 import type { MapCameraView } from "~/shared/lib/mapCameraView";
 import type { MapFocus } from "~/shared/lib/mapFocus";
-import type { GlobeCameraState, GlobeEntryCamera } from "~/shared/ui/Globe/GlobeMap";
+import type { GlobeCameraState, GlobeEntryCamera, GlobeMarker } from "~/shared/ui/Globe/GlobeMap";
+
+const NO_MARKERS: GlobeMarker[] = [];
 
 type Props = {
   flight: Flight;
@@ -20,6 +22,13 @@ type Props = {
   entryCamera?: GlobeEntryCamera | null;
   onCameraChange?: (camera: GlobeCameraState) => void;
   onReady?: () => void;
+  /** Marks the page adds to the map, such as the airports it lists. */
+  pageMarkers?: GlobeMarker[];
+  /** Left to the page when it marks the ETOPS airports itself. */
+  marksEtopsAirports?: boolean;
+  openAirportId?: string | null;
+  /** Left out where the flight's own airports open nothing. */
+  onAirportClick?: (airportId: string) => void;
   className?: string;
 };
 
@@ -36,6 +45,10 @@ export function FlightRouteGlobeMap({
   entryCamera,
   onCameraChange,
   onReady,
+  pageMarkers = NO_MARKERS,
+  marksEtopsAirports,
+  openAirportId,
+  onAirportClick,
   className,
 }: Props) {
   const plannedRoute = usePlannedRoute();
@@ -56,6 +69,10 @@ export function FlightRouteGlobeMap({
       entryCamera={entryCamera}
       onCameraChange={onCameraChange}
       onReady={onReady}
+      pageMarkers={pageMarkers}
+      marksEtopsAirports={marksEtopsAirports}
+      openAirportId={openAirportId}
+      onAirportClick={onAirportClick}
       className={className}
     />
   );

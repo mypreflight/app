@@ -11,7 +11,7 @@ import { flightFixture } from "../../fixtures/flights";
 import { withApi } from "../../support/api";
 
 const readyFlight = flightFixture({ status: FlightStatus.Ready });
-const taxiingFlight = flightFixture({ status: FlightStatus.TaxiingOut });
+const airborneFlight = flightFixture({ status: FlightStatus.InCruise });
 const runway = frankfurtLayoutRunways[1];
 const assignDeparture = fn(async () => {});
 const assignArrival = fn(async () => {});
@@ -90,9 +90,9 @@ export const AlreadyTheRunway: Story = {
   },
 };
 
-export const AfterOffBlock: Story = {
+export const AfterTakeoff: Story = {
   args: {
-    flight: taxiingFlight,
+    flight: airborneFlight,
     runways: [
       { end: "departure", runwayId: null },
       { end: "arrival", runwayId: null },
@@ -101,15 +101,15 @@ export const AfterOffBlock: Story = {
   parameters: {
     docs: {
       description: {
-        story: "A round trip taxiing out: the departure runway is settled, the arrival runway can still be set.",
+        story: "A round trip in the air: the departure runway is settled, the arrival runway can still be set.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText("Departure runway can't be changed after off-block.")).toBeVisible();
+    await expect(canvas.getByText("Departure runway can't be changed after takeoff.")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Set as arrival runway" }));
-    await waitFor(() => expect(assignArrival).toHaveBeenCalledWith(taxiingFlight.id, runway.id));
+    await waitFor(() => expect(assignArrival).toHaveBeenCalledWith(airborneFlight.id, runway.id));
   },
 };
 

@@ -29,7 +29,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Switches a map between Mercator and the globe, which is the default. Map options on the Tracking map lists Mercator first; the live map at `/map` puts it in its corner as Globe | Mercator.",
+          "Switches a map between Mercator and the globe, which is the default. The rotation and route maps list Mercator first; the live map at `/map` puts it in its corner as Globe | Mercator.",
       },
     },
   },
@@ -40,7 +40,7 @@ type Story = StoryObj<typeof meta>;
 
 export const MercatorFirst: Story = {
   parameters: {
-    docs: { description: { story: "The order in Map options on the Tracking map and the other flight maps." } },
+    docs: { description: { story: "The order on the rotation and route maps." } },
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

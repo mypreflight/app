@@ -13,6 +13,7 @@ import {
   warsawTerminalBuildingMap,
   warsawTerminalBuildingRecords,
 } from "../../fixtures/warsawAirportMap";
+import { turnOffOnMap, turnOnOnMap } from "../../support/mapFilters";
 
 const byDesignator = (designator: string) =>
   warsawRecords.runways.find((runway) => runway.designator === designator)?.id ?? "";
@@ -130,7 +131,7 @@ names and holding positions, aprons, buildings, stand lines, jet bridges, approa
 and navaids, over the runways, terminals, stands and gates the map always had. What is drawn follows the zoom. Far out
 only the runways are left, with the airport's code and name under them; then its outline; with the whole airport in
 view the ground and the buildings; then taxiway names, and closest in the stand and gate names. The zoom has no steps.
-Everything the briefing map does still works on it: the four layers, the stand and runway popups, the pilot's own stand
+Everything the briefing map does still works on it: the Filters, the stand and runway popups, the pilot's own stand
 and runways, and the wind. An airport without
 imported ground detail is drawn the same way from its own records, and until the airport is ready the map shows none.
 `,
@@ -218,7 +219,7 @@ export const ClosedGround: Story = {
     docs: {
       description: {
         story:
-          "Runway 11/29 and taxiway S1 are closed, so their pavement is red under the paint and the letters, which stay. What the map can't colour is counted under the layers and listed on demand: a stretch of a taxiway the map doesn't have, a closure for wide wings only, one whose hours nobody can read, and a NOTAM the rules couldn't read. A click on closed pavement, or on its letter, outlines what is closed and opens a popup that names who closes it.",
+          "Runway 11/29 and taxiway S1 are closed, so their pavement is red under the paint and the letters, which stay. What the map can't colour is counted at the top and listed on demand: a stretch of a taxiway the map doesn't have, a closure for wide wings only, one whose hours nobody can read, and a NOTAM the rules couldn't read. A click on closed pavement, or on its letter, outlines what is closed and opens a popup that names who closes it.",
       },
     },
   },
@@ -337,7 +338,7 @@ export const Stands: Story = {
     docs: {
       description: {
         story:
-          "At the terminal the stands carry their names and lead-in lines, and the Gates layer adds the gate plates. A stand's name clicked opens the same popup as before, with the page's actions.",
+          "At the terminal the stands carry their names and lead-in lines, and Gates in the Filters adds the gate plates. A stand's name clicked opens the same popup as before, with the page's actions.",
       },
     },
   },
@@ -348,7 +349,7 @@ export const Stands: Story = {
     await waitFor(() => expect(everyElement(canvasElement, ".chart-stand-name").length).toBeGreaterThan(0));
     await expect(everyElement(canvasElement, "path.chart-stand-line").length).toBeGreaterThan(0);
     await expect(everyElement(canvasElement, ".chart-gate-plate")).toHaveLength(0);
-    await userEvent.click(canvas.getByRole("button", { name: "Gates" }));
+    await turnOnOnMap(canvasElement, ["Gates"]);
     await waitFor(() => expect(everyElement(canvasElement, ".chart-gate-plate").length).toBeGreaterThan(0));
     const names = [...everyElement(canvasElement, ".chart-stand-name")] as HTMLElement[];
     const frame = canvasElement.querySelector(".leaflet-container")?.getBoundingClientRect() as DOMRect;
@@ -374,14 +375,14 @@ export const ApproachRunway: Story = {
     docs: {
       description: {
         story:
-          "The pilot arrives on 33, which has a localizer, so its barb points along the approach with the course, the identifier and the frequency. It is green because the ATIS lands on 33. It goes away with the Runways layer.",
+          "The pilot arrives on 33, which has a localizer, so its barb points along the approach with the course, the identifier and the frequency. It is green because the ATIS lands on 33. It goes away with Runways off in the Filters.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     await chartDrawn(canvasElement);
     await waitFor(() => expect(everyElement(canvasElement, "path.chart-ils--in-use")).toHaveLength(2));
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "Runways" }));
+    await turnOffOnMap(canvasElement, ["Runways"]);
     await waitFor(() => expect(everyElement(canvasElement, "path.chart-ils")).toHaveLength(0));
   },
 };
@@ -411,13 +412,11 @@ export const LayersHidden: Story = {
     docs: { description: { story: "With every layer off the taxiways, aprons and buildings are what is left." } },
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+    const _canvas = within(canvasElement);
     await chartDrawn(canvasElement);
     await zoomToTerminal(canvasElement, 4);
     await waitFor(() => expect(everyElement(canvasElement, ".chart-stand-name").length).toBeGreaterThan(0));
-    for (const name of ["Runways", "Terminals", "Stands"]) {
-      await userEvent.click(canvas.getByRole("button", { name }));
-    }
+    await turnOffOnMap(canvasElement, ["Runways", "Terminals", "Stands"]);
     await waitFor(() => expect(everyElement(canvasElement, ".chart-stand-name")).toHaveLength(0));
     await expect(everyElement(canvasElement, ".chart-terminal-name")).toHaveLength(0);
     await expect(everyElement(canvasElement, "path.rw-surface")).toHaveLength(0);
@@ -432,19 +431,19 @@ export const TerminalBuilding: Story = {
     docs: {
       description: {
         story:
-          "A terminal building with no name and no stand of its own isn't in the airport's list of terminals. The map draws it like one, without a name, and the Terminals switch hides it with the others.",
+          "A terminal building with no name and no stand of its own isn't in the airport's list of terminals. The map draws it like one, without a name, and Terminals in the Filters hides it with the others.",
       },
     },
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
+    const _canvas = within(canvasElement);
     const building = ".chart-buildings-layer path.terminal-polygon";
     await chartDrawn(canvasElement);
     await expect(everyElement(canvasElement, building)).toHaveLength(1);
     await expect(getComputedStyle(everyElement(canvasElement, building)[0]).fill).toBe(
       getComputedStyle(everyElement(canvasElement, ".airport-terminals-layer path")[0]).fill,
     );
-    await userEvent.click(canvas.getByRole("button", { name: "Terminals" }));
+    await turnOffOnMap(canvasElement, ["Terminals"]);
     await waitFor(() => expect(everyElement(canvasElement, building)).toHaveLength(0));
     await expect(everyElement(canvasElement, "path.chart-building").length).toBeGreaterThan(0);
   },
@@ -515,7 +514,7 @@ export const UnderAPanel: Story = {
     docs: {
       description: {
         story:
-          "On an airport's page the map lies under the panel with the airport's information. The airport is fitted and the switches stand beside the 400 px it covers.",
+          "On an airport's page the map lies under the panel with the airport's information. The airport is fitted beside the 400 px it covers.",
       },
     },
   },
@@ -524,8 +523,8 @@ export const UnderAPanel: Story = {
     const map = everyElement(canvasElement, ".leaflet-container")[0].getBoundingClientRect();
     const starts = [...everyElement(canvasElement, ".chart-pavement")].map((path) => path.getBoundingClientRect().left);
     await expect(Math.min(...starts)).toBeGreaterThan(map.left + 400);
-    const layers = within(canvasElement).getByRole("group", { name: "Map layers" });
-    await expect(layers.getBoundingClientRect().left).toBeGreaterThan(map.left + 400);
+    const filters = within(canvasElement).getByRole("button", { name: "Filters" });
+    await expect(filters.getBoundingClientRect().left).toBeGreaterThan(map.left + 400);
     await expect(within(canvasElement).queryByRole("button", { name: "Widen the map" })).not.toBeInTheDocument();
   },
 };

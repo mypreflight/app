@@ -18,7 +18,7 @@ export function canChangeDepartureParkingPosition(status: FlightStatus): boolean
 }
 
 export function canChangeDepartureRunway(status: FlightStatus): boolean {
-  return isWithin(status, { from: FlightStatus.Created, until: FlightStatus.TaxiingOut });
+  return isWithin(status, { from: FlightStatus.Created, until: FlightStatus.InCruise });
 }
 
 export function canChangeArrivalRunway(status: FlightStatus): boolean {

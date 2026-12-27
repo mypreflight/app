@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { NoticePanel } from "~/features/flight/components/Dashboard/Tracking/Progress/NoticePanel";
 import { useTrackedFlight } from "~/features/flight/hooks/useTrackedFlight";
 import { useCurrentTrackingView } from "~/features/flight/hooks/useTrackingView";
-import { BriefingDocument } from "~/features/flight/model/briefingPhase.model";
+import { BriefingDocument } from "~/features/flight/model/briefingDocument.model";
 import { FlightStatus } from "~/features/flight/model/flight.model";
 import { trackFlightPath } from "~/features/flight/model/mapper/trackingView.mapper";
 
@@ -40,7 +40,7 @@ export function DelayNotice({ isDelayReportShown }: Props) {
     : "It must be settled before the flight can be closed.";
 
   return (
-    <div className="mb-4 rounded-xl bg-white dark:bg-gray-900">
+    <div className="rounded-xl bg-white dark:bg-gray-900">
       <NoticePanel
         tone={isWarning ? "warning" : "neutral"}
         icon={isWarning ? FaTriangleExclamation : FaCircleInfo}
@@ -49,7 +49,7 @@ export function DelayNotice({ isDelayReportShown }: Props) {
         action={
           isDelayReportShown ? undefined : (
             <Link
-              to={trackFlightPath(flight.id, view, null, BriefingDocument.Delay)}
+              to={trackFlightPath(flight.id, view, BriefingDocument.Delay)}
               viewTransition
               className="group inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-bold text-gray-600 hover:text-gray-900 hover:underline dark:text-gray-300 dark:hover:text-white"
             >
