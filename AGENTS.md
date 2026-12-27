@@ -683,6 +683,11 @@ and ESA WorldCover through `MapAttribution`.
 The Leaflet basemap layer calls MapLibre's `redraw()` on every camera sync (`moveend`). Without it the canvas showed the
 previous view at the wrong scale for one frame at the end of each zoom step and on every pan update.
 
+`@maplibre/maplibre-gl-leaflet` (0.1.4) finishes a resize or a zoom step in the next frame without checking that the map
+is still open, so a map closed in between threw `Cannot read properties of null (reading 'getZoom')`. `BasemapLayer` in
+`leafletVectorBasemap.ts` replaces that step (`_transitionEnd`) with the same one behind a check. Compare it with the
+plugin's own when upgrading, and drop it once the plugin checks for itself.
+
 `VITE_CARTO_API_KEY` is optional and only matters for the fallback: when the VersaTiles style cannot be built,
 `MapTileLayer` shows CARTO's raster tiles and appends the key to their URLs as `?key=`. Without it CARTO still serves
 tiles but stamps each one with an "API key required" watermark. It is read through `app/shared/lib/getCartoApiKey.ts`,
