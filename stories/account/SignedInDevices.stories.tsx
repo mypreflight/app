@@ -43,6 +43,16 @@ const tablet: AuthSession = {
   current: false,
 };
 
+const maps: AuthSession = {
+  id: "c1d7a0f4-52e8-4b96-9f0a-7e3b6d1c8a45",
+  client: AuthClient.Maps,
+  deviceName: null,
+  createdAt: "2026-10-29T16:20:00.000Z",
+  lastUsedAt: "2026-10-31T08:05:00.000Z",
+  expiresAt: "2026-11-07T08:05:00.000Z",
+  current: false,
+};
+
 function InteractivePanel({ sessions: initial, loadFailed, signOut }: DevicesArgs) {
   const [sessions, setSessions] = useState(initial);
 
@@ -117,6 +127,26 @@ export const BrowserAndTransponder: Story = {
     await expect(args.signOut).toHaveBeenCalledWith(simPc);
     await waitFor(() => expect(canvas.getByText("Transponder on SIM-PC signed out.")).toBeVisible());
     await expect(canvas.queryByText("Transponder on SIM-PC")).toBeNull();
+  },
+};
+
+export const WithMaps: Story = {
+  args: {
+    sessions: [thisBrowser, maps],
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: "MyPreflight Maps keeps a session of its own, so signing it out leaves the app signed in.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Sign out MyPreflight Maps" }));
+
+    await waitFor(() => expect(body.getByText(/^MyPreflight Maps, signed in at 29/)).toBeVisible());
   },
 };
 

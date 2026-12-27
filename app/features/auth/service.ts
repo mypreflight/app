@@ -2,6 +2,7 @@ import type {
   DeviceSignIn,
   DiscordAuthorizationRequest,
   GoogleSignInRequest,
+  MapsSignIn,
   SignInRequest,
   SignInResponse,
 } from "~/features/auth/model/auth.model";
@@ -38,6 +39,13 @@ export class AuthService extends AbstractAuthorizedApiService {
   async signOut() {
     await this.fetchWithAuth<void>("/api/v1/auth/sign-out", {
       method: "POST",
+    });
+  }
+
+  async startMapsSignIn(codeChallenge: string) {
+    return this.fetchWithAuth<MapsSignIn>("/api/v1/auth/maps", {
+      method: "POST",
+      body: JSON.stringify({ codeChallenge }),
     });
   }
 

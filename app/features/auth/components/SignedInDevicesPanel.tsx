@@ -1,7 +1,7 @@
 import { Badge, Button } from "flowbite-react";
 import React, { useState } from "react";
 import { FaCircleCheck, FaCircleExclamation } from "react-icons/fa6";
-import { LuGlobe, LuRadioTower } from "react-icons/lu";
+import { LuGlobe, LuMap, LuRadioTower } from "react-icons/lu";
 import { SignOutDeviceModal } from "~/features/auth/components/SignOutDeviceModal";
 import type { AuthSessionsControl } from "~/features/auth/hooks/useAuthSessions";
 import { AuthClient, type AuthSession } from "~/features/auth/model/auth.model";
@@ -26,6 +26,7 @@ const note = "Sign out any device you don’t recognise.";
 const clientIcons = {
   [AuthClient.Web]: LuGlobe,
   [AuthClient.Transponder]: LuRadioTower,
+  [AuthClient.Maps]: LuMap,
 };
 
 type SessionTimeProps = {

@@ -19,6 +19,10 @@ export function describeSignOutConsequence(session: AuthSession): string {
     return `The ${device} will be signed out and stop sending flight data until you sign it in again.`;
   }
 
+  if (session.client === AuthClient.Maps) {
+    return `${device}, signed in at ${describeSignInTime(session.createdAt)}, will be signed out and will have to sign in again.`;
+  }
+
   return `The ${device.toLowerCase()} signed in at ${describeSignInTime(session.createdAt)} will be signed out and will have to sign in again.`;
 }
 

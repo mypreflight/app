@@ -21,7 +21,15 @@ export type SignInResponse = {
 export enum AuthClient {
   Web = "web",
   Transponder = "transponder",
+  Maps = "maps",
 }
+
+/** Where to send the browser back to MyPreflight Maps, and with which code. */
+export type MapsSignIn = {
+  code: string;
+  redirectUri: string;
+  expiresIn: number;
+};
 
 export type DeviceSignIn = {
   userCode: string;
