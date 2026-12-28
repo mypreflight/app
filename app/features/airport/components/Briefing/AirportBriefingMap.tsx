@@ -182,9 +182,10 @@ function WindBadge({ wind: { direction, speed }, map }: WindBadgeProps) {
 
   /** The badge stays level while the map turns, so its arrow turns with the runways. */
   useEffect(() => {
-    if (map === null || direction === null) return;
+    if (map === null) return;
     const point = () => {
-      if (arrow.current !== null) arrow.current.style.transform = `rotate(${direction + 180 + mapTurn(map)}deg)`;
+      if (arrow.current === null) return;
+      arrow.current.style.transform = direction === null ? "" : `rotate(${direction + 180 + mapTurn(map)}deg)`;
     };
     point();
     map.on("turn", point);

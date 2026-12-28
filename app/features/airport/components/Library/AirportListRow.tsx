@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { PinToggle } from "~/features/airport/components/Library/PinToggle";
 import type { AirportMarker } from "~/features/airport/model/airport.model";
 import type { ClosestAirport } from "~/features/airport/model/calculation/closestAirports.calculation";
+import { plain } from "~/shared/lib/plainText";
 import { dateToTimezoneTime } from "~/shared/ui/Date/FormattedTimezoneTime";
 import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
 
@@ -25,8 +26,10 @@ type MatchedTextProps = {
 };
 
 function MatchedText({ text, query }: MatchedTextProps) {
-  const wanted = query.trim().toLowerCase();
-  const at = wanted === "" ? -1 : text.toLowerCase().indexOf(wanted);
+  const wanted = plain(query.trim());
+  const searched = plain(text);
+  /** A letter spelled with two, such as ß, moves every letter after it, so nothing is marked then. */
+  const at = wanted === "" || searched.length !== text.length ? -1 : searched.indexOf(wanted);
 
   if (at < 0) {
     return text;

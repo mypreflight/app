@@ -211,7 +211,9 @@ export function useAirportBriefing(airportId: string): AirportBriefing {
 
   useEffect(() => {
     bringWeatherUpToDate(airportId);
-    const timer = window.setInterval(() => bringWeatherUpToDate(airportId), OPENED_WEATHER_MS);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") bringWeatherUpToDate(airportId);
+    }, OPENED_WEATHER_MS);
 
     return () => window.clearInterval(timer);
   }, [bringWeatherUpToDate, airportId]);

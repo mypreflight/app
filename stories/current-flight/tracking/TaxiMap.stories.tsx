@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { FlightStatus } from "~/features/flight";
 import { TaxiMap } from "~/features/flight/components/Dashboard/Tracking/Ground/TaxiMap";
+import { createLift, ViewLeaving } from "~/features/flight/components/Dashboard/Tracking/View/viewLeaving";
 import { UserRole } from "~/features/user/model/user.model";
 import { natFlight } from "../../fixtures/briefing";
 import { notamClosures } from "../../fixtures/closures";
@@ -72,6 +74,72 @@ export const FollowingTheAircraft: Story = {
       "aria-pressed",
       "true",
     );
+  },
+};
+
+async function turnTheMap(canvasElement: HTMLElement): Promise<HTMLElement> {
+  await waitFor(() => expect(canvasElement.querySelector(".own-aircraft")).not.toBeNull());
+  const map = canvasElement.querySelector<HTMLElement>(".leaflet-container") as HTMLElement;
+  const view = canvasElement.ownerDocument.defaultView as Window;
+  map.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, ctrlKey: true, clientX: 200 }));
+  view.dispatchEvent(new MouseEvent("mousemove", { clientX: 280 }));
+  view.dispatchEvent(new MouseEvent("mouseup"));
+  await expect(map.style.transform).toBe("rotate(40deg)");
+
+  return map;
+}
+
+export const Turned: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The aircraft turns with the ground, so its nose stays on the taxiway, and the map goes on following it.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await turnTheMap(canvasElement);
+    const aircraft = canvasElement.querySelector(".own-aircraft");
+    await expect(aircraft).not.toHaveClass("map-label-upright");
+    await expect(aircraft).not.toHaveClass("map-label-along");
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Filters" }));
+    const page = within(canvasElement.ownerDocument.body);
+    const filters = within(await page.findByRole("dialog", { name: "Filters" }));
+    await expect(filters.getByRole("button", { name: "Follow: My aircraft" })).toHaveAttribute("aria-pressed", "true");
+  },
+};
+
+const release = fn();
+const lift = { ...createLift(taxied[taxied.length - 1]), release };
+
+export const TakeoffWhileTurned: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The route's map has north up, so at takeoff a turned map turns north up first and only then draws back.",
+      },
+    },
+  },
+  render: function Render(args) {
+    const [isLeaving, setIsLeaving] = useState(false);
+
+    return (
+      <ViewLeaving.Provider value={isLeaving ? lift : null}>
+        <TaxiMap {...args} />
+        <button type="button" className="absolute start-3 bottom-3 z-10" onClick={() => setIsLeaving(true)}>
+          Take off
+        </button>
+      </ViewLeaving.Provider>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    release.mockClear();
+    const map = await turnTheMap(canvasElement);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Take off" }));
+    await waitFor(() => expect(release).toHaveBeenCalled(), { timeout: 5000 });
+    await expect(map.style.transform).toBe("");
   },
 };
 

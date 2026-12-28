@@ -258,14 +258,18 @@ export const ClosedRunwayHidden: Story = {
     docs: {
       description: {
         story:
-          "ATIS K uses 25C while a NOTAM closes it. With the NOTAM closures turned off in the Filters the red goes, and the runway stays grey: it never turns green as one in use.",
+          "ATIS K uses 25C while a NOTAM closes it. With the NOTAM closures turned off in the Filters the red goes, and the runway stays grey: it never turns green as one in use, and no chevrons lead out from it.",
       },
     },
   },
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(runwayEnd(canvasElement, "25C")).toHaveClass("map-runway-end--closed"));
+    const traffic = () => canvasElement.querySelector("path.chart-traffic")?.getAttribute("d");
+    const leadingToOpenRunways = traffic();
+    await expect(leadingToOpenRunways).toBeTruthy();
     await turnOffOnMap(canvasElement, ["NOTAM closures"]);
     await waitFor(() => expect(runwayEnd(canvasElement, "25C")).toHaveClass("map-runway-end--idle"));
+    await expect(traffic()).toBe(leadingToOpenRunways);
     await expect(runwayEnd(canvasElement, "18")).toHaveClass("map-runway-end--in-use");
   },
 };

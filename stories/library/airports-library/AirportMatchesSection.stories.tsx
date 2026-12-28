@@ -64,10 +64,11 @@ export const ByCode: Story = {
 };
 
 export const WithoutMarks: Story = {
-  args: { query: "orly" },
+  args: { query: "órly" },
   parameters: { docs: { description: { story: "Marks and capitals don't count in a search." } } },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getAllByRole("listitem")[0]).toHaveTextContent("ORY");
+    await expect(within(canvasElement).getAllByRole("listitem")[0].querySelector("mark")).toHaveTextContent("Orly");
   },
 };
 
