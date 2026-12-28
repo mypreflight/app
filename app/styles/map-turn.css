@@ -1,0 +1,29 @@
+/* The map element turns under the finger, and what is read on it turns back. See mapTurn.ts and turnedLabels.ts. */
+
+/* Not inherited, so turning a label doesn't work out the style of everything inside it again. */
+@property --label-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Leaflet moves the map. Without this, MapLibre measures the page on every touch as well. */
+.airport-chart .leaflet-gl-layer {
+  pointer-events: none;
+}
+.airport-chart .leaflet-gl-layer .maplibregl-canvas-container {
+  position: absolute;
+  inset: 0;
+}
+/* The popup's point is 20 px under the card: its margin and its offset. A runway's popup stands 8 px higher. */
+.map-stand-popup .leaflet-popup-content-wrapper {
+  rotate: calc(-1 * var(--popup-turn, 0deg));
+  transform-origin: 50% calc(100% + 20px + var(--popup-lift, 0px));
+}
+.map-stand-popup .leaflet-popup-tip-container {
+  rotate: calc(-1 * var(--popup-turn, 0deg));
+  transform-origin: 50% calc(21px + var(--popup-lift, 0px));
+}
+.map-runway-popup {
+  --popup-lift: 8px;
+}

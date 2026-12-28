@@ -16,6 +16,9 @@ import { ClosurePopupCard } from "~/features/airport/components/Briefing/Closure
 import { RunwayPopupCard } from "~/features/airport/components/Briefing/RunwayPopupCard";
 import { StandPopupCard } from "~/features/airport/components/Briefing/StandPopupCard";
 import { UndrawnClosures } from "~/features/airport/components/Briefing/UndrawnClosures";
+import { CompassButton } from "~/features/airport/components/Map/CompassButton";
+import { TrafficArrows } from "~/features/airport/components/Map/TrafficArrows";
+import { useMapTurnGestures } from "~/features/airport/hooks/useMapTurn";
 import type { Airport } from "~/features/airport/model/airport.model";
 import type { RunwaysInUse } from "~/features/airport/model/atis.model";
 import {
@@ -51,6 +54,7 @@ import type { ParkingPosition } from "~/features/parking-position";
 import type { Runway } from "~/features/runway";
 import { computeRunwayLines } from "~/features/runway/model/calculation/runwayPairs.calculation";
 import type { Terminal } from "~/features/terminal";
+import { mapTurn } from "~/shared/lib/mapTurn";
 import { padZero } from "~/shared/lib/time";
 import { MapControlReading, MapRoundButton, MapZoomControl } from "~/shared/ui/Map/MapControl";
 import { MapFilters } from "~/shared/ui/Map/MapFilters";
@@ -77,6 +81,7 @@ const POPUP_PADDING = 16;
 const POPUP_WIDTH = 232;
 const CLOSURE_POPUP_WIDTH = 300;
 const NO_RUNWAYS: string[] = [];
+const NO_RUNWAYS_IN_USE: RunwaysInUse = { arrival: [], departure: [] };
 
 type Props = {
   airport: Airport;
@@ -169,23 +174,38 @@ function ZoomReached({ zoom, onChange }: ZoomReachedProps) {
 
 type WindBadgeProps = {
   wind: Wind;
+  map: L.Map | null;
 };
 
-function WindBadge({ wind }: WindBadgeProps) {
+function WindBadge({ wind: { direction, speed }, map }: WindBadgeProps) {
+  const arrow = useRef<HTMLSpanElement>(null);
+
+  /** The badge stays level while the map turns, so its arrow turns with the runways. */
+  useEffect(() => {
+    if (map === null || direction === null) return;
+    const point = () => {
+      if (arrow.current !== null) arrow.current.style.transform = `rotate(${direction + 180 + mapTurn(map)}deg)`;
+    };
+    point();
+    map.on("turn", point);
+
+    return () => {
+      map.off("turn", point);
+    };
+  }, [map, direction]);
+
   const label =
-    wind.direction === null
-      ? `Wind variable ${wind.speed} knots`
-      : `Wind from ${padZero(wind.direction, 3)} degrees at ${wind.speed} knots`;
+    direction === null
+      ? `Wind variable ${speed} knots`
+      : `Wind from ${padZero(direction, 3)} degrees at ${speed} knots`;
 
   return (
     <MapControlReading>
-      <LuArrowUp
-        aria-hidden
-        className="size-4"
-        style={wind.direction === null ? undefined : { transform: `rotate(${(wind.direction + 180) % 360}deg)` }}
-      />
+      <span ref={arrow} aria-hidden>
+        <LuArrowUp className="size-4" />
+      </span>
       <span aria-hidden className="font-mono font-bold text-gray-900 dark:text-white">
-        {wind.direction === null ? "VRB" : `${padZero(wind.direction, 3)}°`} {wind.speed}
+        {direction === null ? "VRB" : `${padZero(direction, 3)}°`} {speed}
         <span className="font-medium text-gray-500 dark:text-gray-400">kt</span>
       </span>
       <span className="sr-only">{label}</span>
@@ -230,6 +250,8 @@ export function AirportBriefingMap({
   children,
 }: Props) {
   const [map, setMap] = useState<L.Map | null>(null);
+  const [frame, setFrame] = useState<HTMLDivElement | null>(null);
+  useMapTurnGestures(map, frame, coveredStart);
   const [layers, setLayers] = useState<BriefingMapLayer[]>(initialLayers);
   const [showsNotamClosures, setShowsNotamClosures] = useState(true);
   const closures = useMemo(
@@ -349,6 +371,13 @@ export function AirportBriefingMap({
         </AirportPaneLayer>
       )}
       {shows("runways") && (
+        <TrafficArrows
+          runways={runways}
+          runwaysInUse={hasAtis ? runwaysInUse : NO_RUNWAYS_IN_USE}
+          closedRunwayIds={closed.runwayIds}
+        />
+      )}
+      {shows("runways") && (
         <RunwayStatusLayer
           runways={runways}
           runwaysInUse={runwaysInUse}
@@ -364,7 +393,7 @@ export function AirportBriefingMap({
         <Popup
           key={selectedRunway.pickedAt}
           position={selectedRunway.position}
-          className="map-stand-popup"
+          className="map-stand-popup map-runway-popup"
           closeButton={false}
           offset={[0, -14]}
           minWidth={popupWidth}
@@ -439,6 +468,7 @@ export function AirportBriefingMap({
 
   return (
     <div
+      ref={setFrame}
       className={twMerge(
         "airport-chart relative isolate h-full min-h-72 overflow-hidden bg-gray-100 dark:bg-gray-900",
         className,
@@ -485,10 +515,11 @@ export function AirportBriefingMap({
         className="absolute bottom-3 z-10 flex flex-col items-start gap-2"
       >
         {standNote !== null && <MapControlReading>{standNote}</MapControlReading>}
-        {wind !== null && <WindBadge wind={wind} />}
+        {wind !== null && <WindBadge wind={wind} map={map} />}
       </div>
 
       <div className="absolute end-3 bottom-3 z-10 flex flex-col items-center gap-2">
+        <CompassButton map={map} coveredStart={coveredStart} />
         {onToggleExpand !== undefined && (
           <MapRoundButton
             aria-label={expandLabel}

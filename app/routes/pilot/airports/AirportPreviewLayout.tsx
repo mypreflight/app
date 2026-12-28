@@ -19,8 +19,8 @@ import {
   resolveActiveSection,
 } from "~/features/airport/components/Management/airportSections";
 import { useAirportClosures } from "~/features/airport/hooks/useAirportClosures";
-import type { AirportWeather } from "~/features/airport/hooks/useAirportWeather";
 import { useAtisChoice } from "~/features/airport/hooks/useAtisChoice";
+import { useOpenedAirportWeather } from "~/features/airport/hooks/useOpenedAirportWeather";
 import { resolveWeatherSource } from "~/features/airport/model/calculation/airport.calculation";
 import { type ClosureSource, ClosureSourceKind } from "~/features/airport/model/closure.model";
 import { atisLetter } from "~/features/airport/model/mapper/atis.mapper";
@@ -43,7 +43,7 @@ import { FilterInput } from "~/shared/ui/Filter/FilterInput";
 import { PageHeader } from "~/shared/ui/Shell/PageHeader";
 
 const OVERLAY_QUERY = "(min-width: 1180px)";
-const PANEL_WIDTH = 504;
+const PANEL_WIDTH = 536;
 const PANEL_GAP = 16;
 const PANEL_COVERS = PANEL_WIDTH + PANEL_GAP;
 
@@ -84,7 +84,7 @@ function RunwaySources({ wind, letter, hasAtis }: RunwaySourcesProps) {
 }
 
 export default function AirportPreviewLayout() {
-  const { data, weather: reports } = useLoaderData<typeof clientLoader>();
+  const { data, weather: stored } = useLoaderData<typeof clientLoader>();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -100,12 +100,15 @@ export default function AirportPreviewLayout() {
   const setFilter = (value: string) => setDraft({ section: section.key, filter: value });
   const clearFilter = useCallback(() => setDraft((previous) => ({ ...previous, filter: "" })), []);
 
-  const weather: AirportWeather = reports === null ? { status: "failed" } : { status: "ready", reports };
+  const weather = useOpenedAirportWeather(data.airport.id, stored);
   const atis = useAtisChoice(weather, null);
   const notamClosures = useAirportClosures(data.airport.id);
   const stands = flightStandsAt(currentFlight, data.airport.id);
   const flightRunways = flightRunwaysAt(currentFlight, data.airport.id);
-  const wind = metarWind(reports ?? [], resolveWeatherSource(user?.defaultWeatherSource));
+  const wind = metarWind(
+    weather.status === "ready" ? weather.reports : [],
+    resolveWeatherSource(user?.defaultWeatherSource),
+  );
   const runwaysInUse = {
     arrival: atis.current.flatMap((report) => report.arrivalRunways),
     departure: atis.current.flatMap((report) => report.departureRunways),
@@ -123,6 +126,7 @@ export default function AirportPreviewLayout() {
   const visible = useMemo(() => filterAirportSection(section, data, filter), [section, data, filter]);
   const context: AirportPreviewContext = {
     ...visible,
+    airport: data.airport,
     weather,
     atis,
     notamClosures,

@@ -128,7 +128,9 @@ magnetic course: green with a light green outline for a runway the ATIS puts in 
 every end while no ATIS is on hand. A runway the ATIS or a NOTAM closes has maroon ovals and red pavement. Ovals and lengths grow with the runway; an end out of view keeps its oval on the runway at the map's edge,
 and each length sits on the visible part clear of the other runways and labels. The zoom sits in the bottom right corner with
 the Filters above it, as on MyPreflight Maps: a tile for each layer with how many of them the airport has, and one for the
-red of what the NOTAMs close. In the bottom left are the pilot's stand and the wind. Stands and gates show from stand level (zoom 16), because an airport like Frankfurt has
+red of what the NOTAMs close. Green chevrons show which way
+the traffic goes on the runways in use, and the map turns under two fingers or a drag with Ctrl held. In the bottom left are
+the pilot's stand and the wind. Stands and gates show from stand level (zoom 16), because an airport like Frankfurt has
 hundreds; their tiles there say so until then. Clicking a stand opens its popup, with the page's actions under it. The expand button widens the map across its own row; the page
 decides what that means.
 `,
@@ -287,6 +289,52 @@ export const NoAtis: Story = {
     const ends = [...canvasElement.querySelectorAll(".map-runway-end")];
     await expect(ends.every((end) => end.classList.contains("map-runway-end--unknown"))).toBe(true);
     await expect(canvasElement.querySelectorAll("path.rw-status")).toHaveLength(0);
+    await expect(canvasElement.querySelector(".chart-traffic")).toBeNull();
+  },
+};
+
+export const Traffic: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Green chevrons lead in to 25L, in use for landing, and out from 25C and 18, in use for takeoff. Turning the runways off in the Filters takes them away.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelector("path.chart-traffic")).not.toBeNull());
+    await turnOffOnMap(canvasElement, ["Runways"]);
+    await waitFor(() => expect(canvasElement.querySelector("path.chart-traffic")).toBeNull());
+  },
+};
+
+export const Turned: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Two fingers turn the map, and so does dragging sideways with Ctrl held. Names stay level and the wind's arrow turns with the runways. A compass then stands above the Filters, and pressing it turns north up again.",
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(runwayEnd(canvasElement, "25L")).not.toBeNull());
+    const map = canvasElement.querySelector<HTMLElement>(".leaflet-container") as HTMLElement;
+    await expect(canvas.queryByRole("button", { name: "Turn north up" })).toBeNull();
+    const arrow = canvas.getByText("Wind from 240 degrees at 8 knots").parentElement?.firstElementChild as HTMLElement;
+    await expect(arrow.style.transform).toBe("rotate(420deg)");
+    map.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, ctrlKey: true, clientX: 200 }));
+    window.dispatchEvent(new MouseEvent("mousemove", { clientX: 280 }));
+    window.dispatchEvent(new MouseEvent("mouseup"));
+    const compass = await canvas.findByRole("button", { name: "Turn north up" });
+    await expect(map.style.transform).toBe("rotate(40deg)");
+    await expect(arrow.style.transform).toBe("rotate(460deg)");
+    await expect(runwayEnd(canvasElement, "25L")).not.toBeNull();
+    await userEvent.click(compass);
+    await waitFor(() => expect(canvas.queryByRole("button", { name: "Turn north up" })).toBeNull());
+    await expect(map.style.transform).toBe("");
   },
 };
 

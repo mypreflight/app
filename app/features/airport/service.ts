@@ -85,6 +85,16 @@ export class AirportService extends AbstractAuthorizedApiService {
     return reports.map((report) => ({ ...NOTHING_CLOSED, ...report }));
   }
 
+  /**
+   * Has the API ask for the weather of an airport no flight is using, which nothing else does. It answers at once when
+   * that was done lately. When it can't, the weather it already holds is still there to read.
+   */
+  async bringWeatherUpToDate(airportId: string): Promise<void> {
+    await this.fetchWithAuth<string>(`/api/v1/airport/${airportId}/weather/refresh`, { method: "POST" }).catch(
+      () => undefined,
+    );
+  }
+
   async fetchNotams(airportId: string) {
     return this.fetchWithAuth<Notam[]>(`/api/v1/airport/${airportId}/notam`);
   }

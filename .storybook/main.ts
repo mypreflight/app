@@ -162,6 +162,9 @@ const config: StorybookConfig = {
             "Airport row",
             "Pin toggle",
             "Airport diagram",
+            "Missing airport picture",
+            "Info",
+            "Sun",
           ],
           "Airport briefing",
           [
@@ -173,6 +176,7 @@ const config: StorybookConfig = {
             "NOTAMs",
             "Briefing map",
             "MyPreflight Map",
+            "Runway traffic",
             "Stand popup",
             "Stand assignment",
             "Runway popup",

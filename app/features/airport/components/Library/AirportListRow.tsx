@@ -2,6 +2,7 @@ import React, { type ReactNode } from "react";
 import { Link } from "react-router";
 import { PinToggle } from "~/features/airport/components/Library/PinToggle";
 import type { AirportMarker } from "~/features/airport/model/airport.model";
+import type { ClosestAirport } from "~/features/airport/model/calculation/closestAirports.calculation";
 import { dateToTimezoneTime } from "~/shared/ui/Date/FormattedTimezoneTime";
 import { CountryFlag } from "~/shared/ui/Display/CountryFlag";
 
@@ -11,6 +12,8 @@ type Props = {
   here: boolean;
   distanceNm: number | null;
   query: string;
+  /** Where one of its codes differs from what was typed, when the row is a suggestion. */
+  closest?: Pick<ClosestAirport, "code" | "letter">;
   now: Date;
   pinned: boolean;
   onTogglePin: () => void;
@@ -40,6 +43,27 @@ function MatchedText({ text, query }: MatchedTextProps) {
   );
 }
 
+type CodeProps = Pick<Props, "query" | "closest"> & {
+  code: string;
+};
+
+/** In a suggestion the letter that differs from what was typed stands out. */
+function AirportCode({ code, query, closest }: CodeProps) {
+  if (closest === undefined || closest.letter === null || closest.code !== code) {
+    return <MatchedText text={code} query={query} />;
+  }
+
+  const { letter } = closest;
+
+  return (
+    <span className="font-normal text-gray-500 dark:text-gray-400">
+      {code.slice(0, letter)}
+      <b className="font-bold text-gray-900 dark:text-white">{code[letter]}</b>
+      {code.slice(letter + 1)}
+    </span>
+  );
+}
+
 function distanceFigure(here: boolean, distanceNm: number | null): ReactNode {
   if (here) {
     return <span className="font-semibold">Here</span>;
@@ -57,7 +81,17 @@ function distanceFigure(here: boolean, distanceNm: number | null): ReactNode {
   );
 }
 
-export function AirportListRow({ airport, diagram, here, distanceNm, query, now, pinned, onTogglePin }: Props) {
+export function AirportListRow({
+  airport,
+  diagram,
+  here,
+  distanceNm,
+  query,
+  closest,
+  now,
+  pinned,
+  onTogglePin,
+}: Props) {
   return (
     <li className="group @container/row relative border-t border-gray-200 first:border-t-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/40">
       <Link
@@ -68,10 +102,10 @@ export function AirportListRow({ airport, diagram, here, distanceNm, query, now,
         {diagram}
         <span className="flex w-13 shrink-0 flex-col font-mono">
           <span className="text-base font-bold leading-5 text-gray-900 dark:text-white">
-            <MatchedText text={airport.iataCode} query={query} />
+            <AirportCode code={airport.iataCode} query={query} closest={closest} />
           </span>
           <span className="text-xs font-medium leading-4 text-gray-600 dark:text-gray-400">
-            <MatchedText text={airport.icaoCode} query={query} />
+            <AirportCode code={airport.icaoCode} query={query} closest={closest} />
           </span>
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-px">

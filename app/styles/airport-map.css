@@ -564,3 +564,52 @@
   stroke-linejoin: round;
   paint-order: stroke;
 }
+
+/* Which way the traffic goes on a runway in use. */
+.chart-traffic {
+  stroke: #119c1f;
+}
+.chart-traffic-casing {
+  stroke: #fff;
+}
+.dark .chart-traffic {
+  stroke: #2cc43a;
+}
+.dark .chart-traffic-casing {
+  stroke: #111827;
+}
+
+/* What kind of airport it is: the icons of MyPreflight Maps, at the size of a line of text. */
+.airport-type-icon {
+  --width: 12px;
+  --line: 1.5px;
+  width: 14px;
+  height: 14px;
+  overflow: visible;
+}
+.airport-icon-ring {
+  r: calc((var(--width) - var(--line)) / 2);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--line);
+}
+.airport-icon-core {
+  r: calc(var(--width) / 4);
+  fill: currentColor;
+}
+.airport-icon-disc {
+  r: calc(var(--width) / 2);
+  fill: currentColor;
+}
+.airport-icon-diamond {
+  --side: calc(var(--width) * 0.7071);
+  x: calc(var(--side) / -2);
+  y: calc(var(--side) / -2);
+  width: var(--side);
+  height: var(--side);
+  rotate: 45deg;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--line);
+  stroke-linejoin: round;
+}

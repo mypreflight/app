@@ -8,6 +8,7 @@ import {
 } from "~/features/flight/components/Dashboard/Tracking/View/viewLeaving";
 import type { FoundGround } from "~/features/flight/model/groundSearch.model";
 import { FLIGHT_COLOR } from "~/shared/lib/mapColors";
+import { frameSize, mapTurn, pivotAt, turnNorthUp } from "~/shared/lib/mapTurn";
 import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
 import type { Coordinates } from "~/shared/models/coordinates";
 
@@ -67,7 +68,7 @@ export function WholeAirport({ shape, asked }: WholeAirportProps) {
   return null;
 }
 
-/** Takeoff: the map draws back around the aircraft while the airport fades, then hands over to the route's map. */
+/** Takeoff: the map draws back around the aircraft while the airport fades, then hands over to the route's map, which has north up. */
 export function PullBack() {
   const map = useMap();
   const lift = useContext(ViewLeaving);
@@ -77,10 +78,18 @@ export function PullBack() {
 
     map.stop();
     map.getContainer().classList.add("map-lifting");
-    map.once("moveend", lift.release);
-    map.flyTo([lift.from.latitude, lift.from.longitude], LIFT_ZOOM, { duration: PULL_BACK_SECONDS });
+    const pullBack = () => {
+      map.once("moveend", lift.release);
+      map.flyTo([lift.from.latitude, lift.from.longitude], LIFT_ZOOM, { duration: PULL_BACK_SECONDS });
+    };
+    if (mapTurn(map) === 0) pullBack();
+    else {
+      map.once("turnend", pullBack);
+      turnNorthUp(map, pivotAt(map, frameSize(map).divideBy(2)));
+    }
 
     return () => {
+      map.off("turnend", pullBack);
       map.off("moveend", lift.release);
     };
   }, [map, lift]);

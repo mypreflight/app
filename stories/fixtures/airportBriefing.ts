@@ -97,6 +97,7 @@ export function airportBriefingApi(others: Airport[] = []): ServiceStubs {
         const airport = airports.find(({ id }) => id === airportId);
         return airport ?? Promise.reject(new Error(`No airport ${airportId} in this story.`));
       },
+      bringWeatherUpToDate: async () => undefined,
       fetchWeather: async (airportId: string) =>
         airportId === frankfurt.id ? recentReports(frankfurtWeather) : ([] as AirportWeatherReport[]),
       fetchNotams: async (airportId: string) => (airportId === frankfurt.id ? frankfurtNotams : []),
