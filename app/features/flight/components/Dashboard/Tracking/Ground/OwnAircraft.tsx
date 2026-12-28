@@ -7,6 +7,7 @@ import { AIRCRAFT_ICON_PX, AircraftIcon } from "~/features/flight/components/Map
 import { calculateLastBearing } from "~/features/flight/model/calculation/smooth.calculation";
 import type { FlightPathElement } from "~/features/flight/model/flight.model";
 import { metersPerPixel } from "~/shared/lib/mapScale";
+import { containerToFramePoint, frameSize } from "~/shared/lib/mapTurn";
 import { prefersReducedMotion } from "~/shared/lib/reducedMotion";
 
 const CLOSE_ZOOM = 16.4;
@@ -44,8 +45,8 @@ function trailWeight(map: L.Map): number {
 }
 
 function isNearEdge(map: L.Map, position: L.LatLng): boolean {
-  const { x: width, y: height } = map.getSize();
-  const { x, y } = map.latLngToContainerPoint(position);
+  const { x: width, y: height } = frameSize(map);
+  const { x, y } = containerToFramePoint(map, map.latLngToContainerPoint(position));
 
   return (
     x < width * EDGE_SHARE || x > width * (1 - EDGE_SHARE) || y < height * EDGE_SHARE || y > height * (1 - EDGE_SHARE)

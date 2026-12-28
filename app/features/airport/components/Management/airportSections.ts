@@ -4,6 +4,7 @@ import type { Crumb } from "~/shared/ui/Section/Breadcrumbs";
 
 export type AirportSectionKey =
   | "history"
+  | "info"
   | "weather"
   | "atis"
   | "runways"
@@ -91,7 +92,10 @@ export const airportSections: AirportSection[] = [
   },
 ];
 
-const weatherSection: AirportSection = {
+const infoSection: AirportSection = { key: "info", path: "info", title: "Info", filterPlaceholder: "", layers: [] };
+
+/** Where an airport opens in the library, though its info is listed before it. */
+export const libraryLandingSection: AirportSection = {
   key: "weather",
   path: "weather",
   title: "Weather",
@@ -104,7 +108,8 @@ const atisSection: AirportSection = { key: "atis", path: "atis", title: "ATIS", 
 const LIBRARY_ORDER: AirportSectionKey[] = ["notams", "runways", "terminals", "parkingPositions", "gates"];
 
 export const librarySections: AirportSection[] = [
-  weatherSection,
+  infoSection,
+  libraryLandingSection,
   atisSection,
   ...LIBRARY_ORDER.flatMap((key) => airportSections.filter((section) => section.key === key)).map((section) =>
     section.key === "parkingPositions" ? { ...section, title: "Stands" } : section,
@@ -115,7 +120,7 @@ export function resolveActiveSection(pathname: string, sections: AirportSection[
   const segments = pathname.split("/").filter(Boolean);
   return (
     sections.find((section) => segments.includes(section.path)) ??
-    (sections === airportSections ? landingSection : sections[0])
+    (sections === librarySections ? libraryLandingSection : landingSection)
   );
 }
 

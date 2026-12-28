@@ -47,6 +47,7 @@ export function filterAirportSection(
         }),
       };
     case "history":
+    case "info":
     case "weather":
     case "atis":
     case "groundDetail":

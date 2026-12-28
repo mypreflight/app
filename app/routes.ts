@@ -34,6 +34,7 @@ export default [
       route("airports-library", "routes/pilot/airports/AirportLibraryRoute.tsx"),
       route("airports-library/:id", "routes/pilot/airports/AirportPreviewLayout.tsx", [
         index("routes/pilot/airports/AirportLibraryIndexRoute.tsx"),
+        route("info", "routes/pilot/airports/AirportInfoTab.tsx"),
         route("weather", "routes/pilot/airports/AirportWeatherTab.tsx"),
         route("atis", "routes/pilot/airports/AirportAtisTab.tsx"),
         route("notams", "routes/pilot/airports/AirportNotamsTab.tsx"),

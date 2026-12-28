@@ -54,7 +54,8 @@ export type Airport = {
 export type AirportMarker = Pick<
   Airport,
   "id" | "icaoCode" | "iataCode" | "name" | "city" | "country" | "timezone" | "location"
->;
+> &
+  Partial<Pick<ManagedAirport, "aerodromeType" | "annualPassengers">>;
 
 export enum WeatherSource {
   AviationWeatherGov = "aviation_weather_gov",

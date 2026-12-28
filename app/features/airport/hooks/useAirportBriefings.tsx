@@ -17,6 +17,8 @@ import type { Refreshed } from "~/shared/models/refreshed";
 
 export const WEATHER_REFRESH_MS = MINUTE_MS;
 export const NOTAMS_REFRESH_MS = 10 * MINUTE_MS;
+/** The API asks its sources at most every 5 minutes, and answers at once in between. */
+const OPENED_WEATHER_MS = MINUTE_MS;
 
 export type AirportNotams = { status: "loading" } | { status: "ready"; notams: Notam[] | null };
 
@@ -46,6 +48,7 @@ const EMPTY_BRIEFING: AirportBriefing = {
 
 type AirportBriefingsContextValue = {
   briefingFor: (airportId: string) => AirportBriefing;
+  bringWeatherUpToDate: (airportId: string) => Promise<void>;
 };
 
 function orNone<T>(records: Promise<T[]>): Promise<T[]> {
@@ -75,8 +78,8 @@ export function AirportBriefingsProvider({ children }: Props) {
     }));
   }, []);
 
-  const refreshLive = useCallback(
-    (airportId: string) => {
+  const readWeather = useCallback(
+    (airportId: string) =>
       airportService.fetchWeather(airportId).then(
         (reports) => update(airportId, { weather: { status: "ready", reports }, refreshedAt: new Date() }),
         () =>
@@ -88,7 +91,21 @@ export function AirportBriefingsProvider({ children }: Props) {
                   [airportId]: { ...(current[airportId] ?? EMPTY_BRIEFING), weather: { status: "failed" } },
                 },
           ),
-      );
+      ),
+    [airportService, update],
+  );
+
+  const bringWeatherUpToDate = useCallback(
+    async (airportId: string) => {
+      await airportService.bringWeatherUpToDate(airportId);
+      await readWeather(airportId);
+    },
+    [airportService, readWeather],
+  );
+
+  const refreshLive = useCallback(
+    (airportId: string) => {
+      readWeather(airportId);
       airportService.fetchClosures(airportId).then(
         (value) => update(airportId, { closures: { status: "ready", value } }),
         () =>
@@ -113,7 +130,7 @@ export function AirportBriefingsProvider({ children }: Props) {
         () => update(airportId, { notams: { status: "ready", notams: null } }),
       );
     },
-    [airportService, update],
+    [airportService, readWeather, update],
   );
 
   const loadLayout = useCallback(
@@ -177,11 +194,12 @@ export function AirportBriefingsProvider({ children }: Props) {
   }, [ids, refreshLive]);
 
   const briefingFor = useCallback((airportId: string) => briefings[airportId] ?? EMPTY_BRIEFING, [briefings]);
-  const value = useMemo(() => ({ briefingFor }), [briefingFor]);
+  const value = useMemo(() => ({ briefingFor, bringWeatherUpToDate }), [briefingFor, bringWeatherUpToDate]);
 
   return <AirportBriefingsContext.Provider value={value}>{children}</AirportBriefingsContext.Provider>;
 }
 
+/** The briefing of the pinned airport the pilot has open, which also keeps its weather up to date. */
 export function useAirportBriefing(airportId: string): AirportBriefing {
   const context = useContext(AirportBriefingsContext);
 
@@ -189,5 +207,16 @@ export function useAirportBriefing(airportId: string): AirportBriefing {
     throw new Error("useAirportBriefing must be used within an AirportBriefingsProvider");
   }
 
-  return context.briefingFor(airportId);
+  const { briefingFor, bringWeatherUpToDate } = context;
+
+  useEffect(() => {
+    bringWeatherUpToDate(airportId);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") bringWeatherUpToDate(airportId);
+    }, OPENED_WEATHER_MS);
+
+    return () => window.clearInterval(timer);
+  }, [bringWeatherUpToDate, airportId]);
+
+  return briefingFor(airportId);
 }
